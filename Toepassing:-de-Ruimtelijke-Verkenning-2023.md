@@ -121,3 +121,32 @@ Inzoomend op de inbreiding (het percentage woningbouw in bestaand bebouwd gebied
 ![image](https://github.com/user-attachments/assets/560394a9-d46a-4c5f-9a4b-a946ad788fcd)
 
 _Figuur 8 Aandeel inbreiding (t.o.v. aantal nieuwe woningen) per scenario 2018 – 2050. Bron Hamers et al. (2023)._
+
+### Groen in de woonomgeving
+
+Zoals aangegeven zijn de stedelijke dichtheden in Snelle Wereld en vooral Regionaal Geworteld relatief laag. Dit als gevolg van een combinatie van groene of ontbrekende woonvoorkeuren en een vrij soepel stedenbouwkundig en ruimtelijk beleid. Ook op hoger schaalniveau heeft nieuwbouw in de spreidingsscenario’s Snelle Wereld en Regionaal Geworteld het meeste groen binnen bereik. Nieuwbouw-woningen hebben in deze scenario’s gemiddeld 8 m2 meer groen (een toename van 40 procent) binnen 500 meter van de woning dan de huidige woningvoorraad (zie Figuur 9). In Mondiaal Ondernemend en Groen Land neemt de bereikbaarheid van het groen conform het stedelijk karakter van deze scenario’s juist licht af.
+
+![image](https://github.com/user-attachments/assets/83628712-9948-40e9-8645-64533435d1a2)
+
+_Figuur 9 Gemiddelde oppervlakte groen binnen 500 meter van nieuwe woningen per scenario. Bron Hamers et al. (2023)._
+
+### Woningbouw op ongeschikte (natte, slappe, zettingsgevoelige) bodems
+
+In alle normatieve scenario’s vindt bij omgevingsscenario Meer tot maximaal een vijfde van de woningbouw plaats in gebieden met natte, slappe, of zettingsgevoelige bodems (Figuur 10). Relatief gezien wordt in Mondiaal Ondernemend en Regionaal Geworteld het meest gebouwd in deze gebieden. In Groen Land en Snelle Wereld is dat het minst het geval. Dat komt in Groen Land doordat deze gronden vanwege het principe ‘water en bodem leidend’ worden gemeden en in Snelle Wereld doordat er relatief meer woningbouw in hoog-Nederland komt vanwege de lagere woningprijzen aldaar. Dat heeft tot gevolg dat relatief veel nieuwbouwlocaties tot stand komen in de kleinschaliger zandgebieden waar de landschappelijke kwaliteit op dit moment relatief hoog wordt gewaardeerd. Bij Minder is het aandeel van de woningbouw in gebieden met slappe, zettingsgevoelige of natte bodems lager. Bij dit omgevingsscenario varieert het aandeel van 10 procent in Groen Land en Snelle Wereld tot 14 procent in Mondiaal Ondernemend en Regionaal Geworteld.
+
+![image](https://github.com/user-attachments/assets/5816870e-b161-4447-9ade-6d203d8fae8e)
+
+_Figuur 10 Bouw van nieuwe woningen op ongeschikte bodems per scenario, 2018 - 2050. Bron Hamers et al. (2023)._ 
+
+### Woningbouw in overstroombare gebieden
+
+In Groen Land wordt op de minst gevaarlijke plekken gebouwd. Slechts 3 procent (Meer) en 5 procent (Minder) van de nieuwbouwwoningen komt op locaties met tenminste een middelgrote diepte en kans terecht. In de andere scenario’s ligt dit percentage tussen de 10 en 15 procent. Dit percentage is vooral hoog in de spreidingsscenario’s Regionaal Geworteld en Snelle Wereld. Groen Land is in beide opzichten dus het meest veilig: relatief de minste woningbouw op overstroombare plekken en op deze locaties de minste woningbouw op de gevaarlijkere plekken. Mondiaal Ondernemend laat relatief de hoogste blootstelling zien (woningbouw op overstroombare plekken), en Regionaal Geworteld en Snelle Wereld het hoogste gevaar (diepte en kans). In lijn met de uitgangspunten van Groen Land worden overstroombare locaties daar het meest vermeden (Figuur 11). 
+
+![image](https://github.com/user-attachments/assets/743f23ab-9b58-4972-8802-c23a961036c2)
+
+_Figuur 11 Overstromingsrisico van nieuwe woningen per scenario, 2018 - 2050. Bron Hamers et al. (2023)._
+
+
+
+
+
