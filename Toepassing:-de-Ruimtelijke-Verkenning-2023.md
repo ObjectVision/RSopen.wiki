@@ -51,5 +51,25 @@ Groen in de stad[1] | Restrictief tenzij bestaand plan | Restrictief | Restricti
 Hooggewaardeerd landschap | Restrictief vanaf 35 woningen/ha | Restrictief vanaf 40 woningen/ha | Restrictief vanaf 30 woningen/ha | Restrictief vanaf 30 woningen/ha
 Energielabel bestaande bebouwing | Restrictief indien hoger dan D | Restrictief indien hoger dan D | Restrictief indien hoger dan C | Restrictief indien hoger dan D
 
+![image](https://github.com/user-attachments/assets/dafb77d1-5cc9-4599-8880-e68f7fa6103b)
+
+_Figuur 3 Beschikbare locaties per scenario voor het ontwikkelpakket eengezinswoningen (stedelijk – vrije sector) in de omgeving van Amsterdam._
+
+### Geschiktheid
+
+De vervolgvraag is welke beschikbare plekken het meest geschikt worden voorondersteld voor de regionale opgaven. Zoals aangegeven in paragraaf 2.3 wordt deze geschiktheid geduid op basis van zowel empirie (voor zover beschikbaar) als ontwerp, waarbij de empirie voor elk scenario gelijk is. Figuur 4 illustreert deze empirische basis voor specifieke subsectoren binnen wonen (de ontwikkeloptie ‘Stedelijk – Meergezins – Vrije Sector)’, werken (Zakelijke Dienstverlening) en verblijfsrecreatie. De figuur laat zien dat vooral de geschiktheid voor wonen en werken sterk kan overlappen. In beide gevallen zijn de bereikbaarheid van banen en de beschikbaarheid van stedelijke voorzieningen sterk dominant. Deze overlap betekent dat het potentieel veel kan uitmaken in welke volgorde deze twee sectoren worden gealloceerd. Aangezien wonen in deze toepassing het eerst aan de beurt komt, komt tenminste een deel van de regionale banengroei in de meeste regio’s (i.e. in regio’s met een groei van zowel woningen als banen) terecht op plekken die vanuit het perspectief van deze sector suboptimaal zijn. Dit kan worden voorkomen door vooronderstelde toplocaties voor, in dit geval, werken, restrictief te maken voor sectoren die eerder worden gealloceerd (in dit geval wonen). Deze uitzonderingen zijn in deze toepassing niet gemaakt.
+
+![image](https://github.com/user-attachments/assets/25bcb945-e6f5-48ae-b1f5-705f14dee80a)
+
+_Figuur 4 Empirisch bepaalde geschiktheid voor de ontwikkeloptie meergezinswoning (stedelijk, vrije sector, linksboven), voor verblijfsrecreatie (rechtsboven) en voor de subsector zakelijke dienstverlening (linksonder). De kaarten geven alleen de geschiktheid binnen de beschikbare locaties weer voor het Mondiaal Ondernemend scenario._
+
+Zoals aangegeven in Hoofdstuk 2 is de ontwerpcomponent in principe leidend bij de definitie van de geschiktheid van locaties voor de sectoren, en wordt deze in RuimteScanner 2.0 geoperationaliseerd volgens het ‘ladder’ concept, met treden die van onder naar boven geredeneerd een aflopende geschiktheid toegewezen krijgen. Tabel 5 en de kaarten in Figuur 5 laten de opbouw van de ladder zien voor de sector wonen. 
+
+![image](https://github.com/user-attachments/assets/535ddb4a-ed29-4a49-8efe-285538e6e464)
+
+_Figuur 5 Opbouw van de geschiktheidstreden voor wonen per scenario. De groene locaties komen als eerste aan de beurt voor ontwikkeling. De kaarten geven alleen de geschiktheid binnen de beschikbare locaties weer voor het betreffende scenario._
+
+Vooral harde plannen spelen in deze studie een belangrijke rol. Ze vormen in elk scenario het eerste en dus belangrijkste ordenende principe. Het aantal en de beleidsmatige/thematische achtergrond van de daaropvolgende principes verschillen per scenario, al naar gelang de normatieve insteek hiervan. Het gaat hierbij om het al dan niet voorrang geven aan gronden in eigendom van ontwikkelaars, en/of aan locaties met een beperkt overstromingsgevaar, of plekken met een hoge bereikbaarheid via hoogwaardig openbaar vervoer. Naast plancapaciteit krijgen ook bouwterreinen en braakliggende gronden in elk scenario een (laatste) plaats in de geschiktheidsladder. Pas als deze gevuld zijn komen andere, reeds in gebruik zijnde locaties in aanmerking voor ontwikkeling. Voor de overige sectoren gelden vergelijkbare principes die, op een vergelijkbare manier zijn uitgewerkt voor zover data (over bijvoorbeeld plancapaciteit) beschikbaar was en dat relevant geacht werd. Overstromingsrisico speelde bijvoorbeeld geen rol bij zonnevelden en windmolenparken.
+
 
 
