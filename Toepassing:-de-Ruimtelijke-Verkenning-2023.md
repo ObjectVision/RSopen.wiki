@@ -103,3 +103,21 @@ De spreiding in Regionaal Geworteld en Snelle Wereld geldt op beide schaalniveau
 ![image](https://github.com/user-attachments/assets/ebcd52ce-cff1-465b-bb98-6b6ffe334e21)
 
 _Figuur 6 Allocatieresultaten in 2050 voor de vier scenario’s in het omgevingsscenario Meer._ 
+
+### Stedelijke uitleg en transformatie
+
+Figuur 7 laat de transformatie van bestaand grondgebruik zien die gepaard gaat met de allocatie van de regionale ontwikkelingen in de context van omgevingsscenario Meer. De omvang van de verstedelijking (op zogenaamde uitleglocaties) is het grootst in de spreidingsscenario’s Regionaal Geworteld en Snelle Wereld (ongeveer 600 km2). In Groen Land is de verandering van landelijk groen naar stedelijk gebruik ongeveer de helft kleiner. Dit is geheel in lijn met de focus in dit scenario op binnenstedelijke ontwikkeling in hoge dichtheden. Mondiaal Ondernemend neemt in dit opzicht een middenpositie in. Het landelijk groen dat hiermee verloren gaat bestaat in alle gevallen bijna geheel uit grondgebonden landbouw. Naast verstedelijking neemt ook energieproductie (vooral zonnevelden) een aanzienlijk areaal landelijk groen in, vooral in Mondiaal Ondernemend en in Groen Land. In dat laatste scenario worden de nieuw aangelegde zonnevelden gecombineerd met de bestaande (landbouw)functie (open ruimtes tussen de zonne-collectoren). 
+
+![image](https://github.com/user-attachments/assets/dd8b3f66-5e6a-4bfa-b2b9-af09a4fef78b)
+
+_Figuur 7 Transformatie grondgebruik per scenario in omgevingsscenario Meer, 2018 - 2050. Bron (Hamers et al., 2023)._
+
+De bebouwing van stedelijk groen (zoals volkstuinen) is vrij beperkt. Dit type groen wordt in alle scenario’s in meer of mindere mate beschermd. De bebouwing hiervan neemt met 22 km2 het meest toe in Mondiaal Ondernemend. Hoogwaardig groen zoals parken en plantsoenen wordt hierbij over het algemeen gevrijwaard, tenzij er harde verstedelijkingsplannen liggen. Naast verstedelijking van groen is er ook sprake van stedelijke transformatie en herontwikkeling, vooral in Mondiaal Ondernemend en in Groen Land. Bijbehorende arealen zijn bijna even groot als het areaal landelijk groen dat in deze scenario’s bebouwd wordt. In vooral Regionaal Geworteld is de stedelijke transformatie aanzienlijk lager. Dat heeft zowel te maken met de spreiding van de verstedelijking over Nederland in dit scenario als met de kleinere rol van binnenstedelijke ontwikkeling.
+
+### Inbreiding
+
+Inzoomend op de inbreiding (het percentage woningbouw in bestaand bebouwd gebied) blijkt dat Groen Land het hoogste aandeel toegevoegde woningen binnen de bestaande stad heeft (zie Figuur 8). Zo’n 65 procent (Meer) tot 75 procent (Minder) van de woningbouw wordt binnenstedelijk gerealiseerd. Ook Mondiaal Ondernemend laat hoge inbreidingspercentages zien (55 resp. 70 procent). In Snelle Wereld en vooral Regionaal Geworteld ligt het aandeel inbreiding aanzienlijker lager. De concentratie is vooral sterk in omgevingsscenario Minder omdat hier relatief veel binnenstedelijke ruimte geschikt is (beschikbare plancapaciteit) ten opzichte van de opgave. Zeker gezien de relatief hoge dichtheden die op deze plekken veelal wordt gerealiseerd, kan een groot deel van de opgave op deze locaties worden gerealiseerd. 
+
+![image](https://github.com/user-attachments/assets/560394a9-d46a-4c5f-9a4b-a946ad788fcd)
+
+_Figuur 8 Aandeel inbreiding (t.o.v. aantal nieuwe woningen) per scenario 2018 – 2050. Bron Hamers et al. (2023)._
