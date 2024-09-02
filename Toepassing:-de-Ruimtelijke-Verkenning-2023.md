@@ -71,5 +71,35 @@ _Figuur 5 Opbouw van de geschiktheidstreden voor wonen per scenario. De groene l
 
 Vooral harde plannen spelen in deze studie een belangrijke rol. Ze vormen in elk scenario het eerste en dus belangrijkste ordenende principe. Het aantal en de beleidsmatige/thematische achtergrond van de daaropvolgende principes verschillen per scenario, al naar gelang de normatieve insteek hiervan. Het gaat hierbij om het al dan niet voorrang geven aan gronden in eigendom van ontwikkelaars, en/of aan locaties met een beperkt overstromingsgevaar, of plekken met een hoge bereikbaarheid via hoogwaardig openbaar vervoer. Naast plancapaciteit krijgen ook bouwterreinen en braakliggende gronden in elk scenario een (laatste) plaats in de geschiktheidsladder. Pas als deze gevuld zijn komen andere, reeds in gebruik zijnde locaties in aanmerking voor ontwikkeling. Voor de overige sectoren gelden vergelijkbare principes die, op een vergelijkbare manier zijn uitgewerkt voor zover data (over bijvoorbeeld plancapaciteit) beschikbaar was en dat relevant geacht werd. Overstromingsrisico speelde bijvoorbeeld geen rol bij zonnevelden en windmolenparken.
 
+_Tabel 5 Ordenende principes achter de geschiktheidsladders voor wonen en werken, waarbij de belangrijkste verschillen cursief zijn aangegeven._
 
+Ordenend principe | Mondiaal Ondernemend | Snelle Wereld | Groen Land | Regionaal Geworteld
+-- | -- | -- | -- | --
+No 1 | Plannen (hard/zacht) | Plannen (hard/zacht) | Plannen (hard/zacht) | Plannen (hard/zacht)
+No 2 | Eigendom   (ontwikkelende partij, overig) | Overstromingsgevaar   (diverse klassen) | Bereikbaarheid hoogwaardig openbaar vervoer (diverse klassen) | Landschap (hoog   gewaardeerd ja/nee)
+No 3 | Bouwterrein/braak (ja, nee) | Plancapaciteit (zacht, overig) | Overstromingsgevaar   (diverse klassen) | Nabijheid kleine bevolkingskernen (ja/nee)
+No 4 | - | Eigendom (ontwikkelende partij, overig) | Bestaand bebouwd gebied (ja, nee) | Plancapaciteit (zacht, overig)
+No 5 | - | Bouwterrein/braak (ja, nee) | Plancapaciteit (zacht, overig) | Bouwterrein/braak (ja, nee)
+No 6 | - | - | Bouwterrein/braak (ja, nee) | -
 
+### Dichtheid
+
+Het laatste onderdeel in de toewijzing van de regionale projecties aan beschikbare en geschikte locaties is het bepalen van de dichtheid. Omwille van bovengenoemde maatschappelijke doelen en prioriteiten (‘land take’, overstromingsrisico, bereikbaarheid etc.) zijn de (toegestane) dichtheden van wonen en werken vooral hoog in Groen Land. Deze hoge dichtheden worden ingesteld via lokale opslagen op waargenomen dichtheden rond (hoogwaardige) OV-locaties en groot water in en nabij bestaand stedelijk gebied (bijvoorbeeld het havengebied in Rotterdam en Amsterdam-Noord). In dit geval bedraagt de lokale opslag in deze gebieden een factor twee, wat betekent dat de maximale dichtheden in deze scenario’s twee keer zo hoog als de huidige dichtheid in deze gebieden. Daarnaast worden in deze twee scenario’s ‘Super Stedelijke’ woonmilieus toegestaan (op bepaalde, centrale locaties), zodat deze maximaal toegestane dichtheden in (steden)bouwkundig opzicht ook gehaald kunnen worden. De andere scenario’s kennen lagere dichtheden. 
+
+De dichtheden van zonnevelden en windmolenparken worden gebaseerd op kentallen ten aanzien van de technische mogelijkheden en worden in de scenario’s gedifferentieerd. Ook de dichtheid van verblijfsrecreatie wordt in elk scenario gedifferentieerd.
+
+## Resultaten
+
+Met RuimteScanner 2.0 wordt een zeer uitgebreide set aan resultaten gegenereerd. In deze paragraaf gaan we nader in op enkele beleidsthema’s waarvoor relevante uitkomsten van de verschillende scenario’s vergeleken worden. De allocatieresultaten (zoals Figuur 6) zijn weergegeven als nieuwe ontwikkeling van een subsector per gridcel. Als een cel ‘Wonen Eengezins Vrije Sector’ is, betekent dit dat hier alleen nog eensgezins vrijesectorwoningen staan. Nieuwe ontwikkeling betekent dat de cel nu homogeen is, en dus alle eventueel voorgaande gebruiken gesloopt zijn. De dichtheid hiervan kan regionaal verschillen binnen één subsector. 
+
+### Verstedelijkingspatronen
+
+Conform de verschillende invoer en de diversiteit aan achterliggende scenario’s levert de allocatieprocedure sterk verschillende resultaten op. Qua ruimtelijke patronen valt op het eerste gezicht vooral de stedelijke concentratie (Groen Land) versus spreiding (Regionaal Geworteld en Snelle Wereld) op. Deze doet zich vooral voor in de context van het omgevingsscenario Meer (zie Figuur 6). 
+
+De concentratie in Groen Land doet zich vooral op lokaal schaalniveau voor, binnen regio’s. Dit wordt gestuurd door de beperkt beschikbare en geschikt veronderstelde ruimte in het buitengebied en mogelijk gemaakt voor de hoge (toegestane) dichtheden in en rond de stad. Deze uitkomst illustreert daarmee goed de werking van de RuimteScanner. Op nationale schaal is de verstedelijking in dit scenario beperkt, zeker ten opzichte van Mondiaal Ondernemend. Dit is het gevolg van de vooronderstelde voorkeuren van o.a. bedrijven en huishoudens voor middelgrote steden in de zogenaamde ‘intermediaire zone’ (de zone tussen de drukke Randstad en de meer perifere landsdelen in het zuiden en noorden van het land). 
+
+De spreiding in Regionaal Geworteld en Snelle Wereld geldt op beide schaalniveaus. De nationale spreiding is wederom het resultaat van nadrukkelijke regionale voorkeuren (Regionaal Geworteld) of juist de afwezigheid hiervan (Snelle Wereld). Deze afwezigheid van ‘traditionele’ locatievoorkeuren in dit laatste scenario verklaart eveneens de binnen-regionale spreiding in dit scenario. Locaties moeten in dit scenario vooral goedkoop en snel ontwikkeld kunnen worden.
+
+![image](https://github.com/user-attachments/assets/ebcd52ce-cff1-465b-bb98-6b6ffe334e21)
+
+_Figuur 6 Allocatieresultaten in 2050 voor de vier scenario’s in het omgevingsscenario Meer._ 
