@@ -19,7 +19,8 @@ Of download het project in een .zip vanaf [hier](https://github.com/ObjectVision
 ### Brondata
 De benodigde geografische brondata kan vanaf [[hier]] worden gedownload. Let op: de data is vrij omvangrijk.
 
-# Model Configuration
+# Model configuratie
+Er zijn vele 'knoppen' om aan te draaien in dit model. Model generieke instellingen zijn te vinden in 
 Several settings are available in the `/ModelParameters`, such as the study area. The model is usually run per continent, which can be chosen in the `StudyArea_manually` parameter.  
 
 ![image](https://github.com/user-attachments/assets/fb1478cb-e39c-4d0b-bc2c-10aa06445a69)
