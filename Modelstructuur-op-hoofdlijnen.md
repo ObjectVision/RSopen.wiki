@@ -107,6 +107,8 @@ Het empirische deel van de geschiktheid van werklocaties kan, in tegenstelling t
 
 In tegenstelling tot wonen wordt de dichtheid (uitgedrukt in m2 pandvoetafdruk per baan) vooraf per regio en subsector bepaald (in plaats van per ontwikkelpakket). De virtuele ontwikkelaar kiest alleen welke subsector waar te realiseren en heeft hierbij geen keuze tussen ontwikkelpaketten. Deze dichtheid wordt in basis gebaseerd op waarnemingen voor deze sectoren in het basisjaar. In varianten (beleid/ontwerp) kan hiervan met generieke of locatie-specifieke op- en afslagen worden afgeweken (zie Hoofdstuk 3).
 
+Naast een toekomstige dichtheid per subsector (uitgedrukt in m2 pandfootprint per baan) kan de dichtheid van huidige werklocaties veranderen in de toekomst. Deze 'verdunning' van werklocaties kan bijvoorbeeld het gevolg zijn van digitalisering en automatisering. De groeivoet van deze veranderingen zijn in de stellen in de variant parameters. Dit kan betekenen dat er eerst 10 banen in een cel zijn en in een later zichtjaar nog maar 7. Deze afname wordt vervolgens gecompenseerd via het allocatie proces mocht er nog een regionale restopgave zijn. 
+
 ### Overige sectoren
 
 Standaard wordt de allocatie van wonen en werken gevolgd door die van respectievelijk zonne-energie, verblijfsrecreatie en windenergie. Deze sectoren hebben geen subsectoren. Er vindt binnen deze sectoren dus geen concurrentie plaats. De regionale opgaven worden simpelweg toegewezen aan de beschikbare locaties met de hoogste geschiktheden voor deze sectoren. 
