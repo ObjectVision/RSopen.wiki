@@ -48,7 +48,7 @@ Deze klassen wordt individueel gealloceerd via discrete allocatie. Echter, onder
 |Snijmais|Grondgebonden vee|WWL|True|
 
 ## Geschiktheid
-Zoals eerder genoemd wordt per gewas de geschiktheid op locatie bepaald. Dit wordt gedaan gebruik maken van de 'Net Present Value' (NVP) zoals uitgelegd door [Koomen, Diogo, et al (2015)](https://www.sciencedirect.com/science/article/pii/S0198971514001112), en kan als volgt kort worden samengevat. De NPV-benadering is een veel gebruikte methode om de verwachte netto economische opbrengsten te bepaling in lange termijn projecten door de verwachte cash flows over een periode te verdisconteren. Deze cash flows zijn afhankelijk van de productie kosten op plot land, marktprijzen, en de oogsten. Waar de oogst afhankelijk is van biofysische eigenschappen van een stuk land. Deze NPV van een stuk land kan daardoor worden gebruikt als de maximale prijs die een boer bereid is om te betalen voor dat stuk land zonder verlies te lopen. 
+Zoals eerder genoemd wordt per gewas de geschiktheid op locatie bepaald. Dit wordt gedaan gebruik maken van de 'Net Present Value' (NVP) zoals uitgelegd door [Koomen, Diogo, Dekkers & Rietveld (2015)](https://www.sciencedirect.com/science/article/pii/S0198971514001112), en kan als volgt kort worden samengevat. De NPV-benadering is een veel gebruikte methode om de verwachte netto economische opbrengsten te bepaling in lange termijn projecten door de verwachte cash flows over een periode te verdisconteren. Deze cash flows zijn afhankelijk van de productie kosten op plot land, marktprijzen, en de oogsten. Waar de oogst afhankelijk is van biofysische eigenschappen van een stuk land. Deze NPV van een stuk land kan daardoor worden gebruikt als de maximale prijs die een boer bereid is om te betalen voor dat stuk land zonder verlies te lopen. 
 
 $NPV_{cj} = -Inv_{cj} + \sum_{y=1}^n \frac{R_{cjy} - C_{cjy}}{(1+r)^y}$
 
@@ -61,7 +61,7 @@ Waar:
 - $r$ is de disconteringsvoet
 - $n$ is levensduur van een project in jaren
 
-Om tot een locatie-specifieke bepaling van de potentiele bruto opbrengsten van een productie systeem($R_{cjy}$) te komen, is een cel-specifieke beschrijving van de biofysische geschiktheid nodig in combinatie met de maximaal haalbare oogst per stuk land en de bijbehorende marktprijzen.
+Om tot een locatie-specifieke bepaling van de potentiele bruto opbrengsten van een productie systeem ($R_{cjy}$) te komen, is een cel-specifieke beschrijving van de biofysische geschiktheid nodig in combinatie met de maximaal haalbare oogst per stuk land en de bijbehorende marktprijzen.
 
 $R_{cjy} = \sum_{k=1}^n ym_k * yr_{ck} * p_k$
 
@@ -74,8 +74,3 @@ Waar:
 - $p_k$ is de marktprijs van product $k$.
 
 
-$Geschiktheid = NPV = netto opbrengst * kapitalisatie factor - conversie kosten$
-
-
-
-$kapitalisatie factor = \sum{}$
