@@ -88,3 +88,16 @@ $feed_c = \frac{YM_{grass} * YR_{grass,c} * P_{grass,c}}{P_{feedgrass}}$
 
 Hierin is $YM_{grass}$ de maximaal haalbare grasopbrengst (in ton/ha), $YR_{grass,c}$ is de opbrengstderving van gras in cel $c$, $P_{grass,c}$ is het aandeel gras in de gewasrotatieschema in cel $c$, en $P_{feedgrass}$ is het aandeel gras in de voedercompositie. 
 
+```
+net revenues := gross_revenues - total costs
+
+gross_revenues := milk_production * (milkprice + manure rev - holding costs)
+total_costs := gras1/feed_costs + gras2/feed_costs + snijmais/feed_costs + concentraat/feed_costs + dd_costs
+
+feed_costs := production_costs + (DM_yield * feeding_costs)
+DM_yield := (~MaxYieldGrass + DD_GrasYield) * (1f - YieldReduction) * Rotation
+
+
+
+
+```
