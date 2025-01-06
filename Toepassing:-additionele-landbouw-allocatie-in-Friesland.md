@@ -93,8 +93,8 @@ Hierin is $YM_{grass}$ de maximaal haalbare grasopbrengst (in ton/ha), $YR_{gras
 
 net revenues := gross_revenues - total costs
 
-gross_revenues := milk_production * (~milkprice + ~manure rev - ~holding costs)
-total_costs := gras1/feed_costs + gras2/feed_costs + snijmais/feed_costs + concentraat/feed_costs + dd_costs
+gross_revenues          := milk_production * (~milkprice + ~manure rev - ~holding costs)
+total_costs             := gras1/feed_costs + gras2/feed_costs + snijmais/feed_costs + concentraat/feed_costs + dd_costs
 
 total_feed              := TotalFeedExo ? exo : endo
 total_feed_exo          := const(~MaxYieldGrass / ~Perc_Feed_DM, per_grid)
