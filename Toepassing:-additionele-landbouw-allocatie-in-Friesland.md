@@ -31,6 +31,7 @@ Landbouw klassen:
 Landbouw gewassen:
 
 |Naam|LandbouwK|Yield reduction bron|Aantasting door verzilting|
+| | | | |
 |Riet|rietteelt|Exotisch|True|
 |Lisdodde|rietteelt|Exotisch|True|
 |Consumptieaardappelen|akkerbouw|WWL|True|
