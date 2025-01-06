@@ -50,7 +50,7 @@ Deze klassen wordt individueel gealloceerd via discrete allocatie. Echter, onder
 ## Geschiktheid
 Zoals eerder genoemd wordt per gewas de geschiktheid op elke locatie bepaald. Dit wordt gedaan door gebruik te maken van de Netto Contante Waarde (of Net Present Value (NVP)) zoals uitgelegd door [Koomen, Diogo, Dekkers & Rietveld (2015)](https://www.sciencedirect.com/science/article/pii/S0198971514001112) en in [Diogo, Koomen & Kuhlman (2015)](https://www.sciencedirect.com/science/article/pii/S0308521X15000797), en kan als volgt kort worden samengevat: 
 
-De NPV-benadering is een veel gebruikte methode om de verwachte netto economische opbrengsten te bepalen in lange termijn projecten door de verwachte cash flows over een periode te verdisconteren. Deze cash flows zijn afhankelijk van de productiekosten op een stuk land, marktprijzen, en de oogsten. Hierin is de oogst afhankelijk is van biofysische eigenschappen van dit stuk land. Deze NPV van een stuk land kan daarna worden gebruikt als de maximale prijs die een boer bereid is om te betalen voor dat stuk land zonder verlies te lopen. 
+De NPV-benadering is een veel gebruikte methode om de verwachte netto economische opbrengsten te bepalen in lange termijn projecten door de verwachte cash flows over een periode te verdisconteren. Deze cash flows zijn afhankelijk van de productiekosten op een stuk land, marktprijzen, en de oogsten. Hierin is de oogst afhankelijk is van biofysische eigenschappen van dit stuk land (i.e. bodemtype, klimaat en hydrologische condities). Deze NPV van een stuk land kan daarna worden gebruikt als de maximale prijs die een boer bereid is om te betalen voor dat stuk land zonder verlies te lopen, i.e. de biedprijs in het allocatieproces.
 
 $NPV_{cj} = -I_{cj} + \sum_{y=1}^n \frac{R_{cjy} - C_{cjy}}{(1+r)^y}$
 
@@ -75,4 +75,15 @@ Waar:
 - $yr_{ck}$ is de opbrengstenderving van product $k$ in cel $c$.
 - $p_k$ is de marktprijs van product $k$.
 
+### Melkvee
+Melkvee heeft een andere benadering dan de andere gewassen. Er wordt namelijk een gewasrotatie verondersteld. Waarbij het gewas niet het uiteindelijk product is. Er wordt immers melkgeproduceerd uit koeien, en die koeien hebben grasland nodig (indirect via hooi en direct door zelf te grazen), en daarnaast ook mais als veevoer. Oftewel gras en mais worden omgezet in melk via een voeder-conversie efficientie, i.e. de hoeveelheid melk geproduceerd per eenheid voeder wordt als proxy gebruikt voor melk productiviteit:
 
+$melk_c = FCE * feed_c$
+
+Waar $melk_c$ de melkproductie uit de totale hoeveelheid voeder uit cel $c$ (in ton/ha). $FCE$ is de feed conversion efficiency (ton melk/ton voeder). $feed_c$ is de totale hoeveelheid voeder beschikbaar in cel $c$ (ton/ha). De FCE en de voeder compositie zijn afgeleid van [Van Duinkerken, et al. (2007)](https://library.wur.nl/WebQuery/wurpubs/357553). In Nederland wordt grasvoer aangevuld met snijmais en concentraat. In deze studie wordt uitgegaan van een FCE van 1.39 ton melk/ton voeder, en de voedercompositie uitgedrukt in drooggewicht van 60% gras, 20% snijmais en 20% concentraat. 
+
+De totale hoeveelheid voeder beschikbaar per cel wordt bepaald als functie van de lokaal haalbare grasopbrengst en het aandeel van gras in de voedercompositie:
+
+$feed_c = \frac{max(Y_{grass}) * YR_{grass,c} * P_{grass,c}}{P_{feedgrass}}$
+
+Hierin is $max(Y_{grass}$ de maximaal haalbare grasopbrengst (in ton/ha), $YR_{grass,c}$ is de opbrengstderving van gras in cel $c$, $P_{grass,c}$ is het aandeel gras in de gewasrotatieschema in cel $c$, en $P_{feedgrass}$ is het aandeel gras in de voedercompositie. 
