@@ -52,12 +52,12 @@ Zoals eerder genoemd wordt per gewas de geschiktheid op elke locatie bepaald. Di
 
 De NPV-benadering is een veel gebruikte methode om de verwachte netto economische opbrengsten te bepalen in lange termijn projecten door de verwachte cash flows over een periode te verdisconteren. Deze cash flows zijn afhankelijk van de productiekosten op een stuk land, marktprijzen, en de oogsten. Hierin is de oogst afhankelijk is van biofysische eigenschappen van dit stuk land. Deze NPV van een stuk land kan daarna worden gebruikt als de maximale prijs die een boer bereid is om te betalen voor dat stuk land zonder verlies te lopen. 
 
-$NPV_{cj} = -Inv_{cj} + \sum_{y=1}^n \frac{R_{cjy} - C_{cjy}}{(1+r)^y}$
+$NPV_{cj} = -I_{cj} + \sum_{y=1}^n \frac{R_{cjy} - C_{cjy}}{(1+r)^y}$
 
 Waar:
 
 - $NPV_{cj}$ is de netto contante waarde voor productiesysteem $j$ in cel $c$ in jaar $0$.
-- $Inv_{cj}$ zijn initiele investeringkosten voor productiesysteem $j$ in cel $c$ in jaar $0$.
+- $I_{cj}$ zijn initiele investeringkosten voor productiesysteem $j$ in cel $c$ in jaar $0$.
 - $R_{cjy}$ zijn de jaarlijkse bruto opbrengsten voor productiesysteem $j$ in cel $c$ in jaar $0$.
 - $C_{cjy}$ zijn jaarlijkse totale kosten voor productiesysteem $j$ in cel $c$ in jaar $0$.
 - $r$ is de disconteringsvoet
