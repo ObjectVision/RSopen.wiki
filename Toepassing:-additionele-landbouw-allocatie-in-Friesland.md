@@ -14,8 +14,7 @@ De twee nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, da
 (beleids)variant-invoer. De allocatie van de subsectoren binnen de twee nieuwe sectoren gebeurt op basis van de bestaande iteratieve allocatieprocedure.
 
 ## Klassen
-
-Landbouw klassen:
+Er worden op dit moment (d.d. 6 januari 2025) 10 landbouw klassen onderscheiden:
 
 - Rietteelt
 - Akkerbouw
@@ -28,28 +27,29 @@ Landbouw klassen:
 - grondgebonden vee
 - grondgebonden vee (intensief)
 
-Landbouw gewassen:
+Deze klassen wordt individueel gealloceerd via discrete allocatie. Echter, onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse rietteelt twee gewassen: riet en lisdodde. Elk van deze gewassen heeft een specifieke geschiktheid, en wordt wel of niet aangetast door verzilting. In de volgende tabel worden alle huidige gewassen getoond, met de bijbehorende lanbouw klasse, de bron van de 'opbrengstenderving' (yield reduction) en of het gewas door verzilting aangetast wordt.
 
-|Naam|LandbouwK|Yield reduction bron|Aantasting door verzilting|
+|Naam|LandbouwK|Opbrengstderving bron|Aantasting door verzilting|
 | - | - | - | - |
-|Riet|rietteelt|Exotisch|True|
-|Lisdodde|rietteelt|Exotisch|True|
-|Consumptieaardappelen|akkerbouw|WWL|True|
-|Zetmeelaardappelen|akkerbouw|WWL|True|
-|Suikerbieten|akkerbouw|WWL|False|
-|Wintertarwe|akkerbouw|WWL|False|
-|Zaaiuien|akkerbouw|WWL|True|
+|Riet|Rietteelt|Exotisch|True|
+|Lisdodde|Rietteelt|Exotisch|True|
+|Consumptieaardappelen|Akkerbouw|WWL|True|
+|Zetmeelaardappelen|Akkerbouw|WWL|True|
+|Suikerbieten|Akkerbouw|WWL|False|
+|Wintertarwe|Akkerbouw|WWL|False|
+|Zaaiuien|Akkerbouw|WWL|True|
 |Rijst|Rijst|Exotisch|False|
 |Yacon|Yacon|Exotisch|False|
 |Cranberry|Cranberry|Exotisch|False|
-|Appelbomen|boomgaard|WWL|True|
-|Moerasbomen|moerasbomen|Exotisch|False|
-|Gras_maai|gg_vee|WWL|False|
-|Gras_beweiden|gg_vee|WWL|False|
-|Snijmais|gg_vee|WWL|True|
+|Appelbomen|Boomgaard|WWL|True|
+|Moerasbomen|Moerasbomen|Exotisch|False|
+|Gras maai|Grondgebonden vee|WWL|False|
+|Gras beweiden|Grondgebonden vee|WWL|False|
+|Snijmais|Grondgebonden vee|WWL|True|
 
-- Gewaskeuzen
-- Modeltypen
-- Link gewasssen naar modeltypen
-- Suitability per gewas
-- NPV
+## Geschiktheid
+Zoals eerder genoemd wordt per gewas de geschiktheid op locatie bepaald. 
+
+Geschiktheid = NPV = netto opbrengst * kapitalisatie factor - conversie kosten
+
+kapitalisatie factor = 
