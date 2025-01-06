@@ -48,8 +48,14 @@ Deze klassen wordt individueel gealloceerd via discrete allocatie. Echter, onder
 |Snijmais|Grondgebonden vee|WWL|True|
 
 ## Geschiktheid
-Zoals eerder genoemd wordt per gewas de geschiktheid op locatie bepaald. 
+Zoals eerder genoemd wordt per gewas de geschiktheid op locatie bepaald. Dit wordt gedaan gebruik maken van de 'Net Present Value' (NVP) zoals uitgelegd door [Koomen, Diogo, et al (2015)](https://www.sciencedirect.com/science/article/pii/S0198971514001112), en kan als volgt kort worden samengevat. De NPV-benadering is een veel gebruikte methode om de verwachte netto economische opbrengsten te bepaling in lange termijn projecten door de verwachte cash flows over een periode te verdisconteren. Deze cash flows zijn afhankelijk van de productie kosten op plot land, marktprijzen, en de oogsten. Waar de oogst afhankelijk is van biofysische eigenschappen van een stuk land. Deze NPV van een stuk land kan daardoor worden gebruikt als de maximale prijs die een boer bereid is om te betalen voor dat stuk land zonder verlies te lopen. 
 
-Geschiktheid = NPV = netto opbrengst * kapitalisatie factor - conversie kosten
+$NPV_{cj} = -Inv_{cj} + \sum_{y=1}^n \frac{R_{cjy} - C_{cjy}}{(1+r)^y}$
 
-kapitalisatie factor = 
+
+
+$Geschiktheid = NPV = netto opbrengst * kapitalisatie factor - conversie kosten$
+
+
+
+$kapitalisatie factor = \sum{}$
