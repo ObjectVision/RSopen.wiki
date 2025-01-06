@@ -13,7 +13,39 @@ Bij de definitie van de landbouw- en natuurklassen wordt waar nodig/mogelijk aan
 De twee nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbinnen, ‘subsectoren’ (gewastypen, natuurdoeltypen) aan RSOpen toegevoegd. De ruimtelijke allocatie van landbouw- en natuur wordt hiermee geïntegreerd met die van de bestaande sectoren in het model: wonen, werken, recreatie, zonne-energie en windenergie. Deltares bepaalt, in overleg met de regio, in welke volgorde de sectoren ruimtelijk worden gealloceerd. Dit is zogenaamde 
 (beleids)variant-invoer. De allocatie van de subsectoren binnen de twee nieuwe sectoren gebeurt op basis van de bestaande iteratieve allocatieprocedure.
 
+## Klassen
 
+Landbouw klassen:
+
+- Rietteelt
+- Akkerbouw
+- Cranberry
+- Boomgaard
+- Moerasbomen
+- Rijst
+- Yacon
+- grondgebonden vee (extensief)
+- grondgebonden vee
+- grondgebonden vee (intensief)
+
+Landbouw gewassen:
+
+|Naam|LandbouwK|Yield reduction bron|Aantasting door verzilting|
+|Riet|rietteelt|Exotisch|True|
+|Lisdodde|rietteelt|Exotisch|True|
+|Consumptieaardappelen|akkerbouw|WWL|True|
+|Zetmeelaardappelen|akkerbouw|WWL|True|
+|Suikerbieten|akkerbouw|WWL|False|
+|Wintertarwe|akkerbouw|WWL|False|
+|Zaaiuien|akkerbouw|WWL|True|
+|Rijst|Rijst|Exotisch|False|
+|Yacon|Yacon|Exotisch|False|
+|Cranberry|Cranberry|Exotisch|False|
+|Appelbomen|boomgaard|WWL|True|
+|Moerasbomen|moerasbomen|Exotisch|False|
+|Gras_maai|gg_vee|WWL|False|
+|Gras_beweiden|gg_vee|WWL|False|
+|Snijmais|gg_vee|WWL|True|
 
 - Gewaskeuzen
 - Modeltypen
