@@ -89,15 +89,17 @@ $feed_c = \frac{YM_{grass} * YR_{grass,c} * P_{grass,c}}{P_{feedgrass}}$
 Hierin is $YM_{grass}$ de maximaal haalbare grasopbrengst (in ton/ha), $YR_{grass,c}$ is de opbrengstderving van gras in cel $c$, $P_{grass,c}$ is het aandeel gras in de gewasrotatieschema in cel $c$, en $P_{feedgrass}$ is het aandeel gras in de voedercompositie. 
 
 ```
+~ betekent parameter waarde
+
 net revenues := gross_revenues - total costs
 
 gross_revenues := milk_production * (milkprice + manure rev - holding costs)
 total_costs := gras1/feed_costs + gras2/feed_costs + snijmais/feed_costs + concentraat/feed_costs + dd_costs
 
-feed_costs := production_costs + (DM_yield * feeding_costs)
-DM_yield := (~MaxYieldGrass + DD_GrasYield) * (1f - YieldReduction) * Rotation
-
-
-
-
+feed_costs(gras)        := (~Production_costs * ~rotation) + (DM_yield * ~feeding_costs)
+DM_yield(gras)          := (~MaxYieldGrass + ~DD_GrasYield) * (1f - YieldReduction) * ~Rotation
+feed_costs(mais)        := (~Production_costs * ~rotation) - (~CAP_subsidy * ~rotation) - feed_surplus_deficit + (feed_requirement * ~feeding_costs)
+feed_surplus_deficit    := ((~DM_yield(mais) * ~rotation) - feed_requirement) * ~price_DM_ton
+feed_requirement        := ~total_feed - ~feed_concentrate_requirement - gras1/DM_yield - gras2/DM_yield
+feed_costs(concentraat) := ~total_feed * (1 - ~perc_Feed_DM) * (~feed_concentrate/price_DM_ton + ~feed_concentrate/feeding_costs)
 ```
