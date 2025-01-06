@@ -63,27 +63,28 @@ Waar:
 - $r$ is de disconteringsvoet
 - $n$ is levensduur van een project in jaren
 
-Om tot een locatie-specifieke bepaling van de potentiele bruto opbrengsten van een productie systeem ($R_{cjy}$) te komen, is een cel-specifieke beschrijving van de biofysische geschiktheid nodig in combinatie met de maximaal haalbare oogst per stuk land en de bijbehorende marktprijzen.
+Om tot een locatie-specifieke bepaling van de potentiele bruto opbrengsten van een productie systeem ($R_{cjy}$) te komen, is een cel-specifieke beschrijving van de biofysische geschiktheid nodig in combinatie met de maximaal haalbare oogst per stuk land, de bijbehorende marktprijzen, en eventuele subsidies.
 
-$R_{cjy} = \sum_{k=1}^n ym_k * yr_{ck} * p_k$
+$R_{cjy} = \sum_{k=1}^n YM_k * YR_{ck} * P_k$
 
 Waar:
 
 - $k$ is een product is dat is geproduceerd in productiesysteem  $j$.
 - $n$ is het totale aantal producten dat wordt geproduceerd in productiesysteem $j$.
-- $ym_k$ is de maximaal haalbare oogst van product $k$ onder optimale biosfysische condities.
-- $yr_{ck}$ is de opbrengstenderving van product $k$ in cel $c$.
-- $p_k$ is de marktprijs van product $k$.
+- $YM_k$ is de maximaal haalbare oogst van product $k$ onder optimale biosfysische condities.
+- $YR_{ck}$ is de opbrengstenderving van product $k$ in cel $c$.
+- $P_k$ is de marktprijs van product $k$.
 
 ### Melkvee
 Melkvee heeft een andere benadering dan de andere gewassen. Er wordt namelijk een gewasrotatie verondersteld. Waarbij het gewas niet het uiteindelijk product is. Er wordt immers melkgeproduceerd uit koeien, en die koeien hebben grasland nodig (indirect via hooi en direct door zelf te grazen), en daarnaast ook mais als veevoer. Oftewel gras en mais worden omgezet in melk via een voeder-conversie efficientie, i.e. de hoeveelheid melk geproduceerd per eenheid voeder wordt als proxy gebruikt voor melk productiviteit:
 
 $melk_c = FCE * feed_c$
 
-Waar $melk_c$ de melkproductie uit de totale hoeveelheid voeder uit cel $c$ (in ton/ha). $FCE$ is de feed conversion efficiency (ton melk/ton voeder). $feed_c$ is de totale hoeveelheid voeder beschikbaar in cel $c$ (ton/ha). De FCE en de voeder compositie zijn afgeleid van [Van Duinkerken, et al. (2007)](https://library.wur.nl/WebQuery/wurpubs/357553). In Nederland wordt grasvoer aangevuld met snijmais en concentraat. In deze studie wordt uitgegaan van een FCE van 1.39 ton melk/ton voeder, en de voedercompositie uitgedrukt in drooggewicht van 60% gras, 20% snijmais en 20% concentraat. 
+Waar $melk_c$ de melkproductie uit de totale hoeveelheid voeder uit cel $c$ (in ton/ha). $FCE$ is de feed conversion efficiency (FCE) (ton melk/ton voeder). $feed_c$ is de totale hoeveelheid voeder beschikbaar in cel $c$ (ton/ha). De FCE en de voeder compositie zijn afgeleid van [Van Duinkerken, et al. (2007)](https://library.wur.nl/WebQuery/wurpubs/357553). In Nederland wordt grasvoer aangevuld met snijmais en concentraat. In deze studie wordt uitgegaan van een FCE van 1.39 ton melk/ton voeder, en de voedercompositie uitgedrukt in drooggewicht van 60% gras, 20% snijmais en 20% concentraat. 
 
 De totale hoeveelheid voeder beschikbaar per cel wordt bepaald als functie van de lokaal haalbare grasopbrengst en het aandeel van gras in de voedercompositie:
 
-$feed_c = \frac{max(Y_{grass}) * YR_{grass,c} * P_{grass,c}}{P_{feedgrass}}$
+$feed_c = \frac{YM_{grass} * YR_{grass,c} * P_{grass,c}}{P_{feedgrass}}$
 
-Hierin is $max(Y_{grass}$ de maximaal haalbare grasopbrengst (in ton/ha), $YR_{grass,c}$ is de opbrengstderving van gras in cel $c$, $P_{grass,c}$ is het aandeel gras in de gewasrotatieschema in cel $c$, en $P_{feedgrass}$ is het aandeel gras in de voedercompositie. 
+Hierin is $YM_{grass}$ de maximaal haalbare grasopbrengst (in ton/ha), $YR_{grass,c}$ is de opbrengstderving van gras in cel $c$, $P_{grass,c}$ is het aandeel gras in de gewasrotatieschema in cel $c$, en $P_{feedgrass}$ is het aandeel gras in de voedercompositie. 
+
