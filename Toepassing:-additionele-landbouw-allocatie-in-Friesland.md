@@ -52,6 +52,26 @@ Zoals eerder genoemd wordt per gewas de geschiktheid op locatie bepaald. Dit wor
 
 $NPV_{cj} = -Inv_{cj} + \sum_{y=1}^n \frac{R_{cjy} - C_{cjy}}{(1+r)^y}$
 
+Waar:
+
+- $NPV_{cj}$ is de netto contante waarde voor productiesysteem $j$ in cel $c$ in jaar $0$.
+- $Inv_{cj}$ zijn initiele investeringkosten voor productiesysteem $j$ in cel $c$ in jaar $0$.
+- $R_{cjy}$ zijn de jaarlijkse bruto opbrengsten voor productiesysteem $j$ in cel $c$ in jaar $0$.
+- $C_{cjy}$ zijn jaarlijkse totale kosten voor productiesysteem $j$ in cel $c$ in jaar $0$.
+- $r$ is de disconteringsvoet
+- $n$ is levensduur van een project in jaren
+
+Om tot een locatie-specifieke bepaling van de potentiele bruto opbrengsten van een productie systeem($R_{cjy}$) te komen, is een cel-specifieke beschrijving van de biofysische geschiktheid nodig in combinatie met de maximaal haalbare oogst per stuk land en de bijbehorende marktprijzen.
+
+$R_{cjy} = \sum_{k=1}^n ym_k * yr_{ck} * p_k$
+
+Waar:
+
+- $k$ is een product is dat is geproduceerd in productiesysteem  $j$.
+- $n$ is het totale aantal producten dat wordt geproduceerd in productiesysteem $j$.
+- $ym_k$ is de maximaal haalbare oogst van product $k$ onder optimale biosfysische condities.
+- $yr_{ck}$ is de opbrengstenderving van product $k$ in cel $c$.
+- $p_k$ is de marktprijs van product $k$.
 
 
 $Geschiktheid = NPV = netto opbrengst * kapitalisatie factor - conversie kosten$
