@@ -5,6 +5,7 @@ De informatie hier is eerst opgeschreven in het rapport genaamd: [RuimteScanner 
 - [[Introductie]]
 - [[Modelstructuur op hoofdlijnen]]
 - [[Toepassing: de Ruimtelijke Verkenning 2023]]
+- [[Toepassing: additionele landbouw allocatie in Friesland]]
 - [[Conclusie en discussie]]
 - [[Referenties]]
 - [[Installatie tutorial]]
