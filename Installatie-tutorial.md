@@ -27,15 +27,13 @@ Er zijn vele 'knoppen' om aan te draaien in dit model. Model generieke instellin
 1. First, choose your study area in the `ModelParameters`. If changed, reload the configuration (alt + r)
 
 
-2. Generate pre-processed data in `/SourceData/MakeUnlinkedData`; first run b1 and b2, then reload, generate b3, reload, generate b4 and b5, and reload.
+2. Genereer pre-processed data in twee fases: generiek door `/WriteBasedata/Generate_Run1` te activeren, reload, en dan variant specifieke data via '/WriteVariantData/Generate_Run1'.
 
+3. Nu heb je alle benodigde data om het model te kunnen draaien voor een variant. 
 
-3. Now you have all the necessary files. And the actual model can be run. 
+4. Om een zichtjaar door te rekenen activeer je `/Allocatie/Zichtjaren/Y2030/Impl/Generate`. Dit zal in de LocalData een aantal mappen genereren met hierin tif-bestanden. Na elk zichtjaar herlaad je de configuratie start je een volgende. Het model bouwt namelijk voort op de resultaten uit het vorige zichtjaar.
 
-4. double-click `/Analysis/Future/Indicators/Prep/Generate_All` to generate all model outcome files and write them to tiff files. This will generate population, built-up, and degree of urbanisation grid files for all decades.
-
-
-6. The `/Analysis/Future/Indicators` container can assess a range of indicators.
+6. Nadat zichtjaren zijn uitgerekend kun je in `/Indicatoren` een reeks aan indicatoren vinden die je kunt uitrekenen en bekijken. 
 
 # Hardware requirements
 - [GeoDMS 15.10.2](https://github.com/ObjectVision/GeoDMS/releases/tag/v15.10.2) and its models run on Windows 10 or later versions.
