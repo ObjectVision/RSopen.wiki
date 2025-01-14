@@ -28,12 +28,15 @@ Er zijn vele 'knoppen' om aan te draaien in dit model. Model generieke instellin
 
 
 2. Genereer pre-processed data in twee fases: generiek door `/WriteBasedata/Generate_Run1` te activeren, reload, en dan variant specifieke data via '/WriteVariantData/Generate_Run1'.
+![image](https://github.com/user-attachments/assets/ecb6b22b-2ec5-4a56-85c4-330863cf2eaa)
+
 
 3. Nu heb je alle benodigde data om het model te kunnen draaien voor een variant. 
 
 4. Om een zichtjaar door te rekenen activeer je `/Allocatie/Zichtjaren/Y2030/Impl/Generate`. Dit zal in de LocalData een aantal mappen genereren met hierin tif-bestanden. Na elk zichtjaar herlaad je de configuratie start je een volgende. Het model bouwt namelijk voort op de resultaten uit het vorige zichtjaar.
 
 6. Nadat zichtjaren zijn uitgerekend kun je in `/Indicatoren` een reeks aan indicatoren vinden die je kunt uitrekenen en bekijken. 
+![image](https://github.com/user-attachments/assets/94768e26-8382-42c2-a73c-2238b1b0c0b7)
 
 # Hardware requirements
 - [GeoDMS 15.10.2](https://github.com/ObjectVision/GeoDMS/releases/tag/v15.10.2) and its models run on Windows 10 or later versions.
