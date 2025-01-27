@@ -1,3 +1,7 @@
+Terug naar [[Toepassing: additionele landbouw allocatie in Friesland]]
+
+------
+
 Er worden op dit moment (d.d. 6 januari 2025) tien landbouw klassen onderscheiden:
 
 - Rietteelt
