@@ -100,3 +100,7 @@ feed_costs(concentraat) := total_feed * (1 - ~perc_Feed_DM) * (~feed_concentrate
 milk_production         := ~total_feed * ~FCE
 
 ```
+
+### Landbouw allocatie
+
+
