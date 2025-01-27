@@ -1,20 +1,20 @@
 Voor [[Deltares]] is een afsplitsing van de hoofd branch van RSopen gemaakt voor het studiegebied Friesland waar de focus op landbouw allocatie ligt. Nog steeds zullen er stedelijke claims moeten worden vervuld, maar additioneel zal er ook landbouw worden gealloceerd.
 
 ## Achtergrond
-Rijk en regio’s hebben te maken met verschillende maatschappelijke opgaven op het raakvlak van water, bodem en ruimtegebruik. In het landelijke gebied gaat het hier bijvoorbeeld om de kosten van waterbeheer, broeikasgasemissies van dalende veenbodems, soortenrijkdom (natuur) en landbouwproductie. Op deze onderling-afhankelijke thema’s is breed geïnformeerd en integraal afgewogen beleid nodig, met oog voor zowel onzekerheden op de lange-termijn (klimaatverandering, veranderende voorkeuren qua natuur en landbouwproductie etc.) als ruimtelijke verschillen in het hier en nu (bijvoorbeeld bodemtype ).
+Rijk en regio’s hebben te maken met verschillende maatschappelijke opgaven op het raakvlak van water, bodem en ruimtegebruik. In het landelijke gebied gaat het hier bijvoorbeeld om de kosten van waterbeheer, broeikasgasemissies van dalende veenbodems, soortenrijkdom (natuur) en landbouwproductie. Op deze onderling-afhankelijke thema’s is breed geïnformeerd en integraal afgewogen beleid nodig, met oog voor zowel onzekerheden op de lange-termijn (klimaatverandering, veranderende voorkeuren qua natuur en landbouwproductie, etc.) als ruimtelijke verschillen in het hier en nu (bijvoorbeeld bodemtype ).
 
 ### Naar een nieuwe RSOpen versie, inclusief landbouw en natuur
-Ruimtelijke modellen kunnen helpen dit soort beleidsvorming te ondersteunen. In onderhavig project bouwt Deltares aan een dergelijk model. De basis wordt gevormd door RSOpen, de open source versie van RuimteScanner. Dit model werd tot nu toe vooral toegepast door het Planbureau voor de Leefomgeving (PBL), met name in nationale studies, met een focus op vooral stedelijk ruimtegebruik en, meer recent, energie. In dit project wordt het model doorontwikkeld voor regionale toepassingen op het raakvlak van water, bodem en ruimtegebruik. De focus is hierbij op het landelijke gebied. Landbouw en natuur vormen hierbij twee belangrijke nieuwe ruimtegebruiksklassen.
+Ruimtelijke modellen kunnen helpen dit soort beleidsvorming te ondersteunen. In onderhavig project bouwt Deltares aan een dergelijk model. De basis wordt gevormd door RSOpen, de open source versie van de RuimteScanner. Dit model werd tot nu toe vooral toegepast door het Planbureau voor de Leefomgeving (PBL), met name in nationale studies, met een focus op vooral stedelijk ruimtegebruik en, meer recent, energie. In dit project wordt het model doorontwikkeld voor regionale toepassingen op het raakvlak van water, bodem en ruimtegebruik. De focus is hierbij op het landelijke gebied. Landbouw en natuur vormen hierbij twee belangrijke nieuwe ruimtegebruiksklassen.
 
 ### Bodem, grondwater, opbrengstenderving en de geschiktheid van plekken voor landbouw en natuur
-Bij de definitie van de landbouw- en natuurklassen wordt waar nodig/mogelijk aangesloten bij de zgn. [[Waterwijzer Landbouw]] en [[Waterwijzer Natuur]]. Deze modellen leiden de potentiële derving van opbrengsten respectievelijk natuurdoelbereik af uit invoer ten aanzien van bodemtype en grondwaterstanden (GxG). Deze derving vormt belangrijke input voor de geschiktheidskaarten die voor deze klassen moeten worden uitgewerkt in de RuimteScanner. Wat betreft landbouw worden deze geschiktheidskaarten verder opgebouwd volgens Diogo e.a. 2015 en 2017. De uiteindelijke geschiktheid van deze klassen wordt hiermee uitgedrukt in termen van NPV (EUR). 
+Bij de definitie van de landbouw- en natuurklassen wordt waar nodig/mogelijk aangesloten bij de zogenaamde [[Waterwijzer Landbouw]] en [[Waterwijzer Natuur]]. Deze modellen leiden de potentiële derving van opbrengsten respectievelijk natuurdoelbereik af uit invoer ten aanzien van bodemtype en grondwaterstanden (GxG). Deze derving vormt belangrijke input voor de geschiktheidskaarten die voor deze klassen moeten worden uitgewerkt in de RuimteScanner. Wat betreft landbouw worden deze geschiktheidskaarten verder opgebouwd volgens [Diogo, Koomen & Kuhlman (2015)](https://www.sciencedirect.com/science/article/pii/S0308521X15000797) en [Diogo, Reidsma, Schaap, Andree & Koomen, 2017](https://doi.org/10.1016/j.agsy.2017.06.013). De uiteindelijke geschiktheid van deze klassen wordt hiermee uitgedrukt in termen van de Netto Contante Waarde (of Net Present Value (NPV), en in euro's). 
 
 ### De integratie van de nieuwe klassen in het allocatiemechanisme
-De nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbinnen, ‘subsectoren’ (gewastypen, natuurdoeltypen) aan RSOpen toegevoegd. De ruimtelijke allocatie van landbouw- en natuur wordt hiermee geïntegreerd met die van de bestaande sectoren in het model: wonen, werken, recreatie, zonne-energie en windenergie. Deltares bepaalt, in overleg met de regio, in welke volgorde de sectoren ruimtelijk worden gealloceerd. Dit is zogenaamde 
-(beleids)variant-invoer. De allocatie van de subsectoren binnen de twee nieuwe sectoren gebeurt op basis van de bestaande iteratieve allocatieprocedure.
+De nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbinnen, ‘subsectoren’ (landbouwtypen) aan RSOpen toegevoegd. De ruimtelijke allocatie van landbouw wordt hiermee geïntegreerd met die van de bestaande sectoren in het model: wonen, werken, recreatie, zonne-energie en windenergie. Deltares bepaalt, in overleg met de regio, in welke volgorde de sectoren ruimtelijk worden gealloceerd. Dit is zogenaamde 
+(beleids)variant-invoer. De allocatie van de subsectoren binnen de nieuwe sector gebeurt op basis van een discrete allocatieprocedure.
 
 ## Klassen
-Er worden op dit moment (d.d. 6 januari 2025) 10 landbouw klassen onderscheiden:
+Er worden op dit moment (d.d. 6 januari 2025) tien landbouw klassen onderscheiden:
 
 - Rietteelt
 - Akkerbouw
@@ -63,7 +63,7 @@ Waar:
 - $r$ is de disconteringsvoet
 - $n$ is levensduur van een project in jaren
 
-Om tot een locatie-specifieke bepaling van de potentiele bruto opbrengsten van een productie systeem ($R_{cjy}$) te komen, is een cel-specifieke beschrijving van de biofysische geschiktheid nodig in combinatie met de maximaal haalbare oogst per stuk land, de bijbehorende marktprijzen, en eventuele subsidies.
+Om tot een locatie-specifieke bepaling van de potentiële bruto opbrengsten van een productie systeem ($R_{cjy}$) te komen, is een cel-specifieke beschrijving van de biofysische geschiktheid nodig in combinatie met de maximaal haalbare oogst per stuk land, de bijbehorende marktprijzen, en eventuele subsidies.
 
 $R_{cjy} = \sum_{k=1}^n YM_k * YR_{ck} * P_k$
 
@@ -71,16 +71,16 @@ Waar:
 
 - $k$ is een product is dat is geproduceerd in productiesysteem  $j$.
 - $n$ is het totale aantal producten dat wordt geproduceerd in productiesysteem $j$.
-- $YM_k$ is de maximaal haalbare oogst van product $k$ onder optimale biosfysische condities.
+- $YM_k$ is de maximaal haalbare oogst van product $k$ onder optimale biofysische condities.
 - $YR_{ck}$ is de opbrengstenderving van product $k$ in cel $c$.
 - $P_k$ is de marktprijs van product $k$.
 
 ### Melkvee
-Melkvee heeft een andere benadering dan de andere gewassen. Er wordt namelijk een gewasrotatie verondersteld. Waarbij het gewas niet het uiteindelijk product is. Er wordt immers melkgeproduceerd uit koeien, en die koeien hebben grasland nodig (indirect via hooi en direct door zelf te grazen), en daarnaast ook mais als veevoer. Oftewel gras en mais worden omgezet in melk via een voeder-conversie efficientie, i.e. de hoeveelheid melk geproduceerd per eenheid voeder wordt als proxy gebruikt voor melk productiviteit:
+Melkvee heeft een andere benadering dan de andere gewassen. Er wordt namelijk een gewasrotatie verondersteld. Waarbij het gewas niet het uiteindelijk product is. Er wordt immers melk geproduceerd uit koeien, en die koeien hebben grasland nodig (indirect via hooi en direct door zelf te grazen), en daarnaast ook maïs als veevoer. Oftewel gras en maïs worden omgezet in melk via een voederconversie efficiëntie, i.e. de hoeveelheid melk geproduceerd per eenheid voeder wordt als proxy gebruikt voor melk productiviteit:
 
 $melk_c = FCE * feed_c$
 
-Waar $melk_c$ de melkproductie uit de totale hoeveelheid voeder uit cel $c$ (in ton/ha). $FCE$ is de feed conversion efficiency (FCE) (ton melk/ton voeder). $feed_c$ is de totale hoeveelheid voeder beschikbaar in cel $c$ (ton/ha). De FCE en de voeder compositie zijn afgeleid van [Van Duinkerken, et al. (2007)](https://library.wur.nl/WebQuery/wurpubs/357553). In Nederland wordt grasvoer aangevuld met snijmais en concentraat. In deze studie wordt uitgegaan van een FCE van 1.39 ton melk/ton voeder, en de voedercompositie uitgedrukt in drooggewicht van 60% gras, 20% snijmais en 20% concentraat. 
+Waar $melk_c$ de melkproductie uit de totale hoeveelheid voeder uit cel $c$ (in ton/ha). $FCE$ is de feed conversion efficiency (FCE) (ton melk/ton voeder). $feed_c$ is de totale hoeveelheid voeder beschikbaar in cel $c$ (ton/ha). De FCE en de voeder compositie zijn afgeleid van [Van Duinkerken, et al. (2007)](https://library.wur.nl/WebQuery/wurpubs/357553). In Nederland wordt grasvoer aangevuld met snijmaïs en concentraat. In deze studie wordt uitgegaan van een FCE van 1.39 ton melk/ton voeder, en de voedercompositie uitgedrukt in drooggewicht van 60% gras, 20% snijmaïs en 20% concentraat. 
 
 De totale hoeveelheid voeder beschikbaar per cel wordt bepaald als functie van de lokaal haalbare grasopbrengst en het aandeel van gras in de voedercompositie:
 
