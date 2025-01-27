@@ -36,4 +36,6 @@ Deze klassen wordt individueel gealloceerd via discrete allocatie. Echter, onder
 |Gras maai|Grondgebonden vee|WWL|False|
 |Gras beweiden|Grondgebonden vee|WWL|False|
 |Snijmais|Grondgebonden vee|WWL|True|
+
+
 ### [[Landbouw geschiktheid]]
