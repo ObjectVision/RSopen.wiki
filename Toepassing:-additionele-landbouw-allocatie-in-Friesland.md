@@ -18,3 +18,4 @@ De nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbin
 
 ## [[Landbouw geschiktheid]]
 
+## [[Friesland resultaten]]
