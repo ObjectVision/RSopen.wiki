@@ -15,5 +15,9 @@ De nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbin
 
 ## [[Methode]]
 
+## [[Friesland resultaten|Resultaten]]
 
-## [[Friesland resultaten]]
+## Conclusie/discussie
+
+Work-in-progress
+Vervolgvragen
