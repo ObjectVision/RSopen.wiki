@@ -17,7 +17,7 @@ Er worden op dit moment (d.d. 6 januari 2025) tien landbouw klassen onderscheide
 - grondgebonden vee
 - grondgebonden vee (intensief)
 
-Deze klassen wordt individueel gealloceerd via [discrete allocatie](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation). Echter, onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse rietteelt twee gewassen: riet en lisdodde. Elk van deze gewassen heeft een specifieke geschiktheid, en wordt wel of niet aangetast door verzilting. In de volgende tabel worden alle gewassen getoond, met de bijbehorende landbouw klasse, de bron van de 'opbrengstenderving' (yield reduction) en of het gewas door verzilting aangetast wordt.
+Deze klassen wordt individueel gealloceerd via [discrete allocatie](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation). Echter, onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse rietteelt twee gewassen: riet en lisdodde. Elk van deze gewassen heeft een specifieke geschiktheid, en wordt wel of niet aangetast door verzilting. In de volgende tabel worden alle gewassen getoond, met de bijbehorende landbouw klasse, de bron van de 'opbrengstenderving' (yield reduction) en of het gewas door verzilting aangetast wordt. Opbrengstenderving is afname van de maximaal haalbare opbrengst van land (oogst) op een locatie als gevolg van bodem-fysische ofwel klimatologische omstandigheden. Het wordt uitgedrukt in een getal tussen 0 en 1. 
 
 |Naam|LandbouwK|Opbrengstderving bron|Aantasting door verzilting|
 | - | - | - | - |
