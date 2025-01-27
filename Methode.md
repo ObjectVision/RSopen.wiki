@@ -43,6 +43,19 @@ Opbrengstenderving is de afname van de maximaal haalbare opbrengst van land (oog
 - <mark style="background-color: blue">Water Wijzer Landbouw (WWL)</mark> 
 - <mark style="background-color: blue">WUR kansenkaarten (voor exotische gewassen)</mark> 
 
+#### Verzilting
+Een speciale case van opbrengstenderving is de zoutschade voor bepaalde gewassen. Als een bodem te zout is zijn bepaalde gewassen niet meer rendabel. De bron hiervoor is het Deltaprogramma Zoetwater (Schasfoort et al. 2024, in prep.). Deltaprogramma Zoetwater (Schasfoort et al., 2024, in prep.). Deze studie heeft voor elk deltascenario een ruimtelijke kaart gemaakt met de verandering van verziltingsrisico tussen nu en 2050. Voor twee scenario's is ook een kaart voor 2100 beschikbaar. Deze kaart bestaat uit de volgende klassen:
+
+- 0: Kleiner risico
+- 1: Nagenoeg gelijk risico
+- 2: Enig groter risico
+- 3: Matig groter risico
+- 4: Aanzienlijk groter risico
+
+Bij het aanmaken van deze kaart is rekening gehouden met twee verziltingsprocessen: brakke kwel die in de wortelzone komt, en verzilting van beregeningswater. De kaart geeft alleen de toename weer in verzilting tussen het huidig klimaat en 2050/2100. Het is niet mogelijk exact te duiden welke klasse zoutschade oplevert. Een kleine toename in verzilting kan in de ene regio resulteren in een sterke vermindering van gewasgroei. In een andere regio is de zoutconcentratie dan nog zo laag dat dit geen invloed heeft. Daarom is gekozen om de verziltingsklassen enig, matig en aanzienlijk groter risico (2-4) samen te voegen tot één klasse: verziltingsgevoelig. Dit zijn namelijk de klassen waarbij de zoutconcentratie toeneemt naar de toekomst.
+
+In de ruimtescanner zijn zoutgevoelige gewassen in 2050 en 2100 niet meer rendabel in een gedeelte van deze regio's. Het percentage land binnen de verziltingsgevoelige gebieden waarin de zoutproblematiek zorgt voor niet-renadbele teelten is in de Ruimtescanner aan te passen. Voor nu is dat percentage op 40% gezet. Dat betekent dat 40% van de cellen die verziltingsgevoelig zijn, ook daadwerkelijk aangetast worden. Dit is geimplementeerd door een random getal te trekken tussen 0 en 1, die te vermenigvulden met de boolean verziltingsgevoeligheidskaart en die ruimtelijk te clusteren met een kernel van 1000 meter. Vervolgens bepalen we een zaaglijn om hieruit 40% aangetaste cellen te selecteren.
+
 ### Landbouw geschiktheid
 
 Zoals eerder genoemd wordt per gewas de geschiktheid op elke locatie bepaald. Dit wordt gedaan door gebruik te maken van de Netto Contante Waarde (of Net Present Value (NVP)) zoals uitgelegd door [Koomen, Diogo, Dekkers & Rietveld (2015)](https://www.sciencedirect.com/science/article/pii/S0198971514001112) en in [Diogo, Koomen & Kuhlman (2015)](https://www.sciencedirect.com/science/article/pii/S0308521X15000797), en kan als volgt kort worden samengevat: 
