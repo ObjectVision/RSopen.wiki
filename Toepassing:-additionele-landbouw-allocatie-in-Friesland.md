@@ -19,5 +19,5 @@ De nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbin
 
 ## Conclusie/discussie
 
-Work-in-progress
-Vervolgvragen
+- Work-in-progress
+- Vervolgvragen
