@@ -27,7 +27,7 @@ Er worden op dit moment (d.d. 6 januari 2025) 10 landbouw klassen onderscheiden:
 - grondgebonden vee
 - grondgebonden vee (intensief)
 
-Deze klassen wordt individueel gealloceerd via discrete allocatie. Echter, onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse rietteelt twee gewassen: riet en lisdodde. Elk van deze gewassen heeft een specifieke geschiktheid, en wordt wel of niet aangetast door verzilting. In de volgende tabel worden alle huidige gewassen getoond, met de bijbehorende lanbouw klasse, de bron van de 'opbrengstenderving' (yield reduction) en of het gewas door verzilting aangetast wordt.
+Deze klassen wordt individueel gealloceerd via discrete allocatie. Echter, onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse rietteelt twee gewassen: riet en lisdodde. Elk van deze gewassen heeft een specifieke geschiktheid, en wordt wel of niet aangetast door verzilting. In de volgende tabel worden alle gewassen getoond, met de bijbehorende landbouw klasse, de bron van de 'opbrengstenderving' (yield reduction) en of het gewas door verzilting aangetast wordt.
 
 |Naam|LandbouwK|Opbrengstderving bron|Aantasting door verzilting|
 | - | - | - | - |
