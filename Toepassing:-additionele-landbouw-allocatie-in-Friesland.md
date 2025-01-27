@@ -14,41 +14,9 @@ De nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbin
 (beleids)variant-invoer. De allocatie van de subsectoren binnen de nieuwe sector gebeurt op basis van een discrete allocatieprocedure.
 
 
-## [[RVF-Klassen]]
-Er worden op dit moment (d.d. 6 januari 2025) tien landbouw klassen onderscheiden:
+## [[Landbouwklassen]]
 
-- Rietteelt
-- Akkerbouw
-- Cranberry
-- Boomgaard
-- Moerasbomen
-- Rijst
-- Yacon
-- grondgebonden vee (extensief)
-- grondgebonden vee
-- grondgebonden vee (intensief)
-
-Deze klassen wordt individueel gealloceerd via discrete allocatie. Echter, onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse rietteelt twee gewassen: riet en lisdodde. Elk van deze gewassen heeft een specifieke geschiktheid, en wordt wel of niet aangetast door verzilting. In de volgende tabel worden alle gewassen getoond, met de bijbehorende landbouw klasse, de bron van de 'opbrengstenderving' (yield reduction) en of het gewas door verzilting aangetast wordt.
-
-|Naam|LandbouwK|Opbrengstderving bron|Aantasting door verzilting|
-| - | - | - | - |
-|Riet|Rietteelt|Exotisch|True|
-|Lisdodde|Rietteelt|Exotisch|True|
-|Consumptieaardappelen|Akkerbouw|WWL|True|
-|Zetmeelaardappelen|Akkerbouw|WWL|True|
-|Suikerbieten|Akkerbouw|WWL|False|
-|Wintertarwe|Akkerbouw|WWL|False|
-|Zaaiuien|Akkerbouw|WWL|True|
-|Rijst|Rijst|Exotisch|False|
-|Yacon|Yacon|Exotisch|False|
-|Cranberry|Cranberry|Exotisch|False|
-|Appelbomen|Boomgaard|WWL|True|
-|Moerasbomen|Moerasbomen|Exotisch|False|
-|Gras maai|Grondgebonden vee|WWL|False|
-|Gras beweiden|Grondgebonden vee|WWL|False|
-|Snijmais|Grondgebonden vee|WWL|True|
-
-## Geschiktheid
+## [[Landbouw geschiktheid]]
 Zoals eerder genoemd wordt per gewas de geschiktheid op elke locatie bepaald. Dit wordt gedaan door gebruik te maken van de Netto Contante Waarde (of Net Present Value (NVP)) zoals uitgelegd door [Koomen, Diogo, Dekkers & Rietveld (2015)](https://www.sciencedirect.com/science/article/pii/S0198971514001112) en in [Diogo, Koomen & Kuhlman (2015)](https://www.sciencedirect.com/science/article/pii/S0308521X15000797), en kan als volgt kort worden samengevat: 
 
 De NPV-benadering is een veel gebruikte methode om de verwachte netto economische opbrengsten te bepalen in lange termijn projecten door de verwachte cash flows over een periode te verdisconteren. Deze cash flows zijn afhankelijk van de productiekosten op een stuk land, marktprijzen, en de oogsten. Hierin is de oogst afhankelijk is van biofysische eigenschappen van dit stuk land (i.e. bodemtype, klimaat en hydrologische condities). Deze NPV van een stuk land kan daarna worden gebruikt als de maximale prijs die een boer bereid is om te betalen voor dat stuk land zonder verlies te lopen, i.e. de biedprijs in het allocatieproces.
