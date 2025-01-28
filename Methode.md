@@ -12,7 +12,7 @@ Er worden op dit moment (d.d. 6 januari 2025) tien landbouw klassen onderscheide
 - Boomgaard
 - Moerasbomen
 - Rijst
-- Yacon
+- [Yacon](https://en.wikipedia.org/wiki/Yac%C3%B3n)
 - grondgebonden vee (extensief)
 - grondgebonden vee
 - grondgebonden vee (intensief)
