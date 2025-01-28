@@ -133,5 +133,6 @@ In deze variant, neemt voor de minimale claims de grondgebonden vee typen en akk
 ### Landbouw allocatie
 
 <mark style="background-color: blue">to be added</mark> 
-De invoer voor de allocatie module bestaat uit de geschiktheid per landbouwklasse per cel en de minimale en maximale regionale vraag voor elke landbouwklasse. Het [discrete allocatie algoritme](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation) gaat  
+De invoer voor de allocatie module bestaat uit de geschiktheid per landbouwklasse per cel en de minimale en maximale regionale vraag voor elke landbouwklasse. In die geschiktheidskaarten zitten beschikbaarheden, al verwerkt. Het [discrete allocatie algoritme](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation) gaat vervolgens zo alloceren dat de totale geschiktheid per regio wordt gemaximaliseerd door de relatieve geschiktheidsverschillen aan te passen. Dit contrasteerd met stap-voor-stap allocatie (zoals voor de andere sectoren in het Ruimtescanner model) waar een strikte volgorde van sectoren en subsectoren is gedefinieerd en hier een 'greedy' hoogste waarde eerst algoritme wordt toegepast die niet kijkt naar alternatieven en hun opportuniteitskosten. 
+
 
