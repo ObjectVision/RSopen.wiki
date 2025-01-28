@@ -1,15 +1,12 @@
 Om diverse indicatoren te kunnen berekenen is er een landsdekkende landgebruikskaart nodig. Echter, het resultaat van de stedelijke sectoren is geen landgebruik maar woningen, banen, etc. Om dit vervolgens te kunnen vertalen is de methode van [Claassens, Koomen & Rijken, 2023](https://hdl.handle.net/1871.1/4c610809-d295-446a-8627-1b257acad3dd) gebruikt om de dominante klasse te bepalen. Echter voor landbouw en natuur gronden is een andere methode ontwikkeld voor deze toepassing.
 
-#### Basisjaar
-
-gg_basis := MakeDefined(gg_basis1, LU_ModelType/v/overig_totaal)
-gg_basis1 := IsNull(gg_basis0) && gg_CBS == CBSKlasse/v/overige_agrarisch_gebruik ? LU_ModelType/v/landbouw_gg_vee : gg_basis0;
-gg_basis0 := MakeDefined(gg_CBS_MT, gg_Landbouw);
-gg_landbouw := MakeDefined(gg_Landbouw_Voedergewas, gg_Landbouw_LGN);
-
-
+Bronnen:
 - Voedergewassen, ingedeeld in zes categorieen. Geproduceerd door het LEI op basis van BRP en landbouwtellingen van 2014. 
 - [Landelijk Grondgebruiksbestand Nederland (LGN)](https://lgn.nl/over-lgn), ingedeeld in 51 klassen. Geproduceerd door Wageningen Enviromental Research.
+- [Bestand Bodemgebruik (BBG)](https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/bestand-bodemgebruik), ingedeeld in 39 klassen. Geproduceerd door het CBS, versie 2017.
+
+#### Basisjaar
+Om de landgebruikskaart te maken in het basisjaar worden voor de stedelijke functies het Bestand Bodemgebruik gebruikt gelijk aan [Claassens, Koomen & Rijken, 2023](https://hdl.handle.net/1871.1/4c610809-d295-446a-8627-1b257acad3dd). Echter voor het landelijk gebied wordt eerst de voedergewassenkaart als basis genomen. Waar deze kaart geen data heeft, wordt deze aangevuld met LGN. Dit noemen we _gg landbouw_. Vervolgens wordt de BBG-kaart aangevuld met die _gg landbouw_-kaart waar de BBG-kaart geen data heeft. Vervolgens wordt waar deze kaart geen data heeft en in het BBG de klasse 'overig agragrisch gebruik' is de klasse landbouw_gg_vee toegekend. Als laatste worden aan de dan nog niet gedefinieerde locaties de klasse 'overig_totaal' toegekend. 
 
 
 | Voedergewassen |
