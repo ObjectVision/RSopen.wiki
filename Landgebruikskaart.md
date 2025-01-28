@@ -21,7 +21,7 @@ gg_landbouw := MakeDefined(gg_Landbouw_Voedergewas, gg_Landbouw_LGN);
 | Andere boerderijen |
 | Geen data |
 
-Vertaal tabel LGN naar Modeltypen
+_Vertaal tabel LGN naar Modeltypen. Alleen gebruikte klassen zijn getoond._
 | LGN-klasse | ModelType |
 | - | - |
 | agrarisch gras | Landbouw_gg_vee_extensief |
