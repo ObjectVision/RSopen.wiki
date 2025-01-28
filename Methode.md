@@ -40,7 +40,7 @@ Deze klassen wordt individueel gealloceerd via [discrete allocatie](https://gith
 #### Opbrengstenderving
 Opbrengstenderving is de afname van de maximaal haalbare opbrengst van land (oogst) op een locatie als gevolg van bodem-fysische, hydrologische, ofwel klimatologische omstandigheden. Het wordt uitgedrukt in een getal tussen 0 en 1. Bijvoorbeeld zal de oogst van aardappelen op zandgronden rond de 50 ton per ha zijn, terwijl deze op natte veengronden nagenoeg nul zal zijn, dit vertaalt zich in een opbrengstendervingswaarde van 0 op die locaties. In deze studie wordt gebruik gemaakt van twee bronnen voor opbrengstenderving:
 
-- <mark style="background-color: blue">Water Wijzer Landbouw (WWL)</mark> 
+- [Water Wijzer Landbouw (WWL)](https://waterwijzerlandbouw.wur.nl/downloads/3.0/WWL_tabel_4.0.6.zip) 
 - <mark style="background-color: blue">WUR kansenkaarten (voor exotische gewassen)</mark> 
 
 #### Verzilting
