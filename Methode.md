@@ -1,4 +1,4 @@
-Terug naar [[Toepassing: additionele landbouw allocatie in Friesland]]
+Terug naar [[Methode]]
 
 ------
 
