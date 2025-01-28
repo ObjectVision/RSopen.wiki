@@ -24,12 +24,36 @@ gg_landbouw := MakeDefined(gg_Landbouw_Voedergewas, gg_Landbouw_LGN);
 Vertaal tabel LGN naar Modeltypen
 | LGN-klasse | ModelType |
 | - | - |
-| agrarisch gras |  |
-|  |  |
-|  |  |
-|  |  |
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| agrarisch gras | Landbouw_gg_vee_extensief |
+| maïs | Landbouw_gg_vee_extensief |
+| aardappelen | Landbouw_akkerbouw |
+| bieten | Landbouw_akkerbouw |
+| granen | Landbouw_akkerbouw |
+| boomgaarden | Landbouw_boomgaard |
+| loofbos | Natuur_Totaal |
+| naaldbos | Natuur_Totaal |
+| bos in secundair bebouwd gebied | Natuur_Totaal |
+| kwelders | Natuur_Totaal |
+| open zand in kustgebied | Natuur_Totaal |
+| duinen met lage vegetatie | Natuur_Totaal |
+| duinen met hoge vegetatie | Natuur_Totaal |
+| duinheide | Natuur_Totaal |
+| open stuifzand en/of rivierzand | Natuur_Totaal |
+| heide | Natuur_Totaal |
+| matig vergraste heide | Natuur_Totaal |
+| sterk vergraste heide | Natuur_Totaal |
+| hoogveen | Natuur_Totaal |
+| bos in hoogveengebied | Natuur_Totaal |
+| overige moeras vegetatie | Natuur_Totaal |
+| rietvegetatie | Landbouw_rietteelt|
+| bos in moerasgebied | Landbouw_moerasbomen |
+| natuurlijk beheerde agrarische graslanden | Landbouw_gg_vee_extensief |
+| gras in het kustgebied |Natuur_Totaal |
+| struikvegetatie in hoogveengebied (laag) | Natuur_Totaal |
+| struikvegetatie in moerasgebied (laag) | Natuur_Totaal |
+| overige struikvegetatie (laag) | Natuur_Totaal |
+| struikvegetatie in hoogveengebied (hoog) | Natuur_Totaal |
+| struikvegetatie in moerasgebied (hoog) | Natuur_Totaal |
+| overige struikvegetatie (hoog) | Natuur_Totaal|
+
 
