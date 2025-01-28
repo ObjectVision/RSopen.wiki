@@ -9,6 +9,8 @@ gg_landbouw := MakeDefined(gg_Landbouw_Voedergewas, gg_Landbouw_LGN);
 
 
 - Voedergewassen, ingedeeld in zes categorieen. Geproduceerd door het LEI op basis van BRP en landbouwtellingen van 2014. 
+- [Landelijk Grondgebruiksbestand Nederland (LGN)](https://lgn.nl/over-lgn), ingedeeld in 51 klassen. Geproduceerd door Wageningen Enviromental Research.
+
 
 | Voedergewassen |
 | - | 
@@ -18,4 +20,16 @@ gg_landbouw := MakeDefined(gg_Landbouw_Voedergewas, gg_Landbouw_LGN);
 | Standaard |
 | Andere boerderijen |
 | Geen data |
+
+Vertaal tabel LGN naar Modeltypen
+| LGN-klasse | ModelType |
+| - | - |
+| agrarisch gras |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
 
