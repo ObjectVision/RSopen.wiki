@@ -134,4 +134,7 @@ In deze variant, neemt voor de minimale claims de grondgebonden vee typen en akk
 
 De invoer voor de allocatie module bestaat uit de geschiktheid per landbouwklasse per cel en de minimale en maximale regionale vraag voor elke landbouwklasse. In die geschiktheidskaarten zitten de beschikbaarheden (inverse van restrictie) al verwerkt. Het [discrete allocatie algoritme](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation) gaat vervolgens zo alloceren dat de totale geschiktheid per regio wordt gemaximaliseerd door de relatieve geschiktheidsverschillen aan te passen, terwijl de areaal totalen binnen de gestelde minimum en maximum grenzen moeten liggen. Dit contrasteerd met stap-voor-stap allocatie (zoals voor de andere sectoren in het Ruimtescanner model) waar een strikte volgorde van sectoren en subsectoren is gedefinieerd en hier een 'greedy' hoogste waarde eerst algoritme wordt toegepast die niet kijkt naar alternatieven en hun opportuniteitskosten. 
 
+### Berekening indicatoren
 
+- [[Landgebruikskaart]]
+Om diverse indicatoren te kunnen berekenen is er een landsdekkende landgebruikskaart nodig. Echter, het resultaat van de stedelijke sectoren is geen landgebruik maar woningen, banen, etc. Om dit vervolgens te kunnen vertalen is de methode van [Claassens, Koomen & Rijken, 2023](https://hdl.handle.net/1871.1/4c610809-d295-446a-8627-1b257acad3dd) gebruikt om de dominante klasse te bepalen. Echter voor landbouw en natuur gronden is een andere methode ontwikkeld voor deze toepassing. Voor de 
