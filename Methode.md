@@ -44,7 +44,7 @@ Opbrengstenderving is de afname van de maximaal haalbare opbrengst van land (oog
 - <mark style="background-color: blue">WUR kansenkaarten (voor exotische gewassen)</mark> 
 
 #### Verzilting
-Een speciale case van opbrengstenderving is de zoutschade voor bepaalde gewassen. Als een bodem te zout is zijn bepaalde gewassen niet meer rendabel. De bron hiervoor is het Deltaprogramma Zoetwater (Schasfoort et al. 2024, in prep.). Deltaprogramma Zoetwater (Schasfoort et al., 2024, in prep.). Deze studie heeft voor elk deltascenario een ruimtelijke kaart gemaakt met de verandering van verziltingsrisico tussen nu en 2050. Voor twee scenario's is ook een kaart voor 2100 beschikbaar. Deze kaart bestaat uit de volgende klassen:
+Een speciale case van opbrengstenderving is de zoutschade voor bepaalde gewassen. Als een bodem te zout is zijn bepaalde gewassen niet meer rendabel. De bron hiervoor is het Deltaprogramma Zoetwater (Schasfoort et al. 2024, in prep.). Deze studie heeft voor elk deltascenario een ruimtelijke kaart gemaakt met de verandering van verziltingsrisico tussen nu en 2050. Voor twee scenario's is ook een kaart voor 2100 beschikbaar. Deze kaart bestaat uit de volgende klassen:
 
 - 0: Kleiner risico
 - 1: Nagenoeg gelijk risico
