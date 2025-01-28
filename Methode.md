@@ -120,8 +120,18 @@ milk_production         := ~total_feed * ~FCE
 
 ```
 
+### Regionale vraag (claims)
+
+Er zijn twee varianten ingebouwd: een waar voornamelijk grasland plaats maakt voor exotische gewassen, en een conservatieve variant dat meer een business-as-usual trend beschrijft. 
+
+#### Exotische variant
+Hierin nemen minimale claims van de drie grondgebonden vee typen af met een ingesteld percentage (10%), en deze afname wordt vervolgens verdeeld om de minimale hoeveelheid voor rietteelt (35%), cranberry (10%), moerasbomen (35%), rijst (10%) en yacon (10%) te worden. Boomgaard heeft als minimum de stand in 2020. De minimale claim voor akkerbouw neemt met 20% af ten opzichte van het huidige areaal om er zeker van te zijn dat er genoeg ruimte beschikbaar is. De maximale claims zijn allen niet gedefinieerd en zijn dus niet begrenzd. 
+
+#### Conservatieve variant
+In deze variant, neemt voor de minimale claims de grondgebonden vee typen en akkerbouw met 5% af ten opzichte van het huidige areaal. Voor de andere typen is het huidige areaal het minimum. De maximale claims zijn voor cranberry, moerasbomen, yacon en rijst gelijk aan het huidige areaal van rietteelt. Boomgaard is gelijk aan zijn eigen huidige areaal. Voor de drie grondgebonden vee typen zijn de maximale waarden onbegrenzd. Rietteelt mag met 100% toenemen en Akkerbouw met 5%.  
+
 ### Landbouw allocatie
 
 <mark style="background-color: blue">to be added</mark> 
-
+De invoer voor de allocatie module bestaat uit de geschiktheid per landbouwklasse per cel en de minimale en maximale regionale vraag voor elke landbouwklasse. Het [discrete allocatie algoritme](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation) gaat  
 
