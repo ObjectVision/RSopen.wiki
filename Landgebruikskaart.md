@@ -9,13 +9,13 @@ Bronnen:
 - [Landelijk Grondgebruiksbestand Nederland (LGN)](https://lgn.nl/over-lgn), ingedeeld in 51 klassen. Geproduceerd door Wageningen Enviromental Research.
 - [Bestand Bodemgebruik (BBG)](https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/bestand-bodemgebruik), ingedeeld in 39 klassen. Geproduceerd door het CBS, versie 2017.
 
-#### Basisjaar
+### Basisjaar
 Om de landgebruikskaart te maken in het basisjaar wordt voor het landelijk gebied eerst de voedergewassenkaart als basis genomen. Waar deze kaart geen data heeft, wordt deze aangevuld met LGN (zie vertaaltabel onderaan). Dit noemen we _gg landbouw_. Vervolgens wordt de BBG-kaart vertaald naar Modeltypen: wonen, werken, infrastructuur, verblijfsrecreatie, natuur en water. Alle klassen die niet logisch daar op aansluiten krijgen de categorie 'Overig'. De BBG-klasse 'overig agragrisch gebruik' laten we ondefinieerd. Deze kaart noemen we _gg CBS_, en deze wordt aangevuld met de eerder gemaakte _gg landbouw_-kaart waar de _gg CBS_ geen data heeft. Vervolgens wordt waar deze kaart geen data heeft en in het BBG de klasse 'overig agragrisch gebruik' is de klasse landbouw_gg_vee toegekend. Als laatste worden aan de dan nog niet gedefinieerde locaties de klasse 'overig_totaal' toegekend. 
 
 ![image](https://github.com/user-attachments/assets/c094aa2e-768b-4755-917b-6570890ef503)
 
-#### Zichtjaar
-Voor de stedelijke sectoren wordt de methode van [Claassens, Koomen & Rijken, 2023](https://hdl.handle.net/1871.1/4c610809-d295-446a-8627-1b257acad3dd) gebruikt om dominantie per cel te bepalen. Hierna wordt voor het landelijk gebied alleen de cellen vervangen met het allocatie resultaat als daar is gealloceerd. Alle cellen die dan nog niet zijn ingevuld krijgen de waarden uit het basisjaar. 
+### Zichtjaar
+Voor de stedelijke sectoren wordt de methode van [Claassens, Koomen & Rijken (2023)](https://hdl.handle.net/1871.1/4c610809-d295-446a-8627-1b257acad3dd) gebruikt om dominantie per cel te bepalen. Hierna wordt voor het landelijk gebied alleen de cellen vervangen met het allocatie resultaat als daar is gealloceerd. Alle cellen die dan nog niet zijn ingevuld krijgen de waarden uit het basisjaar. 
 
 
 | Voedergewassen |
