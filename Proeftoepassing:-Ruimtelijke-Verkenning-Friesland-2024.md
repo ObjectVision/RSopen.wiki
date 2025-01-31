@@ -23,11 +23,19 @@ De nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbin
 
 ## Conclusie/discussie
 
-- Work-in-progress
+In deze proeftoepassing werd het RSOpen model doorontwikkeld en gebruikt om kansrijke agrarische landgebruikstarnsities in Friesland in kaart te brengen. Dit in het licht van de mogelijke toekomstige peilopzet en, dus, vernatting van veenweidegebieden in zogenaamde WBS (Water en Bodem Sturend) scenario's. De belangrijkste modelontwikkeling bestond uit:
+>> de toevoeging van een aantal agrarische klassen als landgebruiksopties in de ruimtelijke allocatiemodule, zowel traditioneel (bijvoorbeeld gras en aardappelen) als nieuw/exotisch (bijvoorbeeld rijst of yukon);
+>> de beschrijving, per agarische klasse, van de maximale lokale kosten en opbrengsten (onder oprtimale water- en bodemhuishoudkundige condities) en, daarmee, de maximale lokale netto contante waarde;
+>> de lokale specificatie van de lokale effecten hierop, via opbrengstenderving, van verzilting;
+>> idem t.a.v. peilverhoging en het effect daarvan op grondwaterstanden, via de zogenaamde WaterWijzerLandbouw methodiek;
+>> de incorperatie van regionale claims (minima en maxima) ten aanzien van het totale regionale lanmdgebruik van deze klassen;
+>> de toevoeging van de SOMERS-effectmodule, waarmee de cumulatieve lokale CO2-emissies uit bodemdaling kunenn worden berekend.
+>> de toevoeging avn een preprocessing module waarin bepaald toekomstig groindgebruik opgelegd kan worden aan het model (waterretentiegebieden in dit geval).
 
-- Vervolgvragen
+De resultaten zijn hoerboven veschfeven en gepresneteerd aan de provincie Friesland, in het kader van het zogemnaamde Laag Nederland 2050 project. De focus van de presentatie was op de kaarten van kansrijk toekomstig ruimtegebruik (en dus niet op bijbehorende CO2 emissies en agrarische opbrengsten). Dit enerzijds gezien de politieke gevoeligheid van deze thema'sin o.a. deze provincie. Een andere reden is het feit dat het hier gaat om een _proef_toepassing. De modelontwikkeling is namelijk nog niet afgerond en dus nog niet gevalideerd.
 
-- Verbeterpunten
+Belangrijkste punten voor doorontwikkeling:
+
 Empirie:
 a.	Update agrarische kentallen van Diogo et al per gewas/rotatie, incl plausibele transitiekosten, subsidies, recente prijzen etc. (met WUR)
 b.	Slag (checks) op CO2 emissies per grondgebruikstype, incl methaan en incl emissie stedelijk gebied
@@ -52,4 +60,5 @@ b.	Gaan we ook nog door met Friesland verder/beter uitwerken?
 
   - parameter waarden 
   - transitiekosten
-  - 
+
+- Vervolgvragen
