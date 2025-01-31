@@ -1,3 +1,5 @@
 - SOMERS
 - HIS-SSM
 - Landgebruikskaart
+- Bereikbaarheid groen
+- Bereikbaarheid banen
