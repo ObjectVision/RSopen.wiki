@@ -1,6 +1,3 @@
-- SOMERS methodiek, en gecumuleerd over jaren.
-- doen we nog meer?
-- vergridden
-- waterretentie?, 
+Om $CO_2$ uitstoot van veengebieden te kunnen berekenen wordt het registratiesysteem SOMERS ([Subsurface Organic Matter Emission Registration System](https://www.nobveenweiden.nl/bevindingen-rekenregels/)) gebruikt. Dit is ontwikkeld om de landelijke CO2-uitstoot reductie in het veenweidegebied jaarlijks bij te houden. Met SOMERS 2.0 zijn [rekenregels](https://www.nobveenweiden.nl/wp-content/uploads/2024/01/Rekenregels_excel_SOMERS_2.0-1.xlsx) opgesteld om de toekomstige uitstoot te bepalen onder gestandaardiseerde omstandigheden.
 
-Om $CO_2$ uitstoot van veengebieden te kunnen berekenen wordt het registratiesysteem SOMERS (Subsurface Organic Matter Emission Registration System) gebruikt. Dit is ontwikkeld om de landelijke CO2-uitstoot reductie in het veenweidegebied jaarlijks bij te houden. Met SOMERS 2.0 zijn [rekenregels](https://www.nobveenweiden.nl/bevindingen-rekenregels/) opgesteld om de toekomstige uitstoot te bepalen onder gestandaardiseerde omstandigheden.
+Deze rekenregels zijn toegepast op de huidige veenpercelen. die vergrid zijn naar een 25-meter grid. Om de uitstoot in de toekomst te bepalen wordt verondersteld dat de uitstoot gelijk blijft zolang het landgebruik niet verandert naar stedelijke gebruik of waterretentiegebieden. In het eerste geval wordt een parameter waarde toegepast, die nu op 0 ton/ha/jaarlijks staat ingesteld. Het zlefde geldt voor wanneer een perceel een waterretentiegebied wordt.
