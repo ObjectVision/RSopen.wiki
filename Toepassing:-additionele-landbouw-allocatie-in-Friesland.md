@@ -15,6 +15,8 @@ Bij de definitie van de landbouw- en natuurklassen wordt waar nodig/mogelijk aan
 De nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbinnen, ‘subsectoren’ (landbouwtypen) aan RSOpen toegevoegd. De ruimtelijke allocatie van landbouw wordt hiermee geïntegreerd met die van de bestaande sectoren in het model: wonen, werken, recreatie, zonne-energie en windenergie. Deltares bepaalt, in overleg met de regio, in welke volgorde de sectoren ruimtelijk worden gealloceerd. Dit is zogenaamde 
 (beleids)variant-invoer. De allocatie van de subsectoren binnen de nieuwe sector gebeurt op basis van een discrete allocatieprocedure.
 
+## [[Scenior beschrijving]]
+
 ## [[Methode]]
 
 ## [[Resultaten|Friesland resultaten]]
