@@ -25,3 +25,7 @@ De nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbin
 
 - Work-in-progress
 - Vervolgvragen
+- Verbeterpunten
+  - parameter waarden 
+  - transitiekosten
+  - 
