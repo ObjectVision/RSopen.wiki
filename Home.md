@@ -6,7 +6,7 @@ Deze pagina beschrijft de open source versie van het het RuimteScanner (RS) mode
 - [[Modelstructuur op hoofdlijnen]]
 - [[Toepassing: de Ruimtelijke Verkenning 2023]]
 - [[Proeftoepassing: Ruimtelijke Verkenning Friesland 2024]]
-- [[Indicatoren]]
+- [[Effectmodules en indicatoren]]
 - [[Conclusie en discussie]]
 - [[Referenties]]
 - [[Installatie tutorial]]
