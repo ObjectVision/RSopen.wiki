@@ -24,8 +24,32 @@ De nieuwe ruimtegebruiksklassen worden als zogenaamde ‘sectoren’ en, daarbin
 ## Conclusie/discussie
 
 - Work-in-progress
+
 - Vervolgvragen
+
 - Verbeterpunten
+Empirie:
+a.	Update agrarische kentallen van Diogo et al per gewas/rotatie, incl plausibele transitiekosten, subsidies, recente prijzen etc. (met WUR)
+b.	Slag (checks) op CO2 emissies per grondgebruikstype, incl methaan en incl emissie stedelijk gebied
+2.	Modelstructuur:
+a.	Natuurklassen toevoegen aan RuimteScanner, afgestemd met waterwijzer natuur en MNP 
+b.	Verdere uitwerking en implementaties gedrag van boeren (met Marnix, OV en WUR)
+c.	Combinatie van ruimtelijke optimalisatie van grondgebruik én peilstrategie, rekening houdend met landbouwopbrengsten én CO-emissies (kosten) uit veenoxidatie en evt onderstaande nieuwe indicatoren (#Lange termijn grex).
+3.	Koppeling/afstemming aan/met voorgeschakelde modellen:
+a.	Waterwijzer natuur (conform WWL) of MNP. Ik denk dat we deze afweging moeten maken na gesprekken met PBL/WUR (MNP) en KWR (WWL). Lijkt mij leuk om op te pakken. Ook om in eerste instantie met PBL (en WUR) te bespreken hoe de afweging in landgebruik voor wel/niet natuur in de Ruimtescanner zou moeten zitten en wat hiervoor nodig is (los van welk model we gebruiken). 
+4.	Scenario-invoer:
+a.	CO2 claims opleggen (maxima per provincie) en hiermee rekening houden in RuimteScanner bij de allocatie van CO2 emitterende grondgebruiksklassen
+b.	Idem voor stikstof emissies
+c.	Verziltingsrisico’s meenemen die uitgesplitst zijn per variant (BaU vs WBS)
+d.	WBS variant afstemmen: met PBL en andere interne projecten en met nieuwe regionale casus (zie hieronder). 
+5.	Nieuwe indicatoren:
+a.	Ecosysteemdiensten, inclusief soortenrijkdom (MNP, met WUR). Niet mijn expertise, maar lijkt mij wel heel leuk om conceptueel aan mee te denken hoe dat meegenomen kan worden. Er zijn geloof ik wat CAD-collega’s die veel met ecosysteemdiensten werken, maar dat weet jij beter dan ik 😉
+b.	Bodemdaling en de kosten daarvan op gebouwen en infra. Misschien goed om begin volgend jaar nog eens met Roel te praten (voordat hij naar Noorwegen vertrekt) over het bodemdalingsmodel Atlantis en de effectmodule die dit jaar is ontwikkeld. Daar zitten vast bruikbare resultaten /aannames bij. Misschien ook schade aan gebouwen? Deze module en Atlantis sluiten ook mooi aan bij de LHM modellering dacht ik. Ik kan dit begin volgend jaar wel oppakken als jij dit ook een goed idee vindt? 
+c.	Stikstof (emissies, prijzen), conform CO2-emissies uit SOMERS. Stikstof wordt niet in SOMERS berekend. Of bedoelde je wat anders?
+6.	Toepassing/toetsen:
+a.	Toepassing in andere provincie (NH?), met meer stedelijk gebied en ook (hoge) zandgronden (droge natuur). Kunnen we weer aanhaken bij een lopend project? Het was nu wel erg fijn dat we de grondwater modellering van LN2050 konden gebruiken om de WWL te draaien. In zo’n model gaat namelijk enorm veel tijd zitten (wat niet past bij het doel van dit project neem ik aan). 
+b.	Gaan we ook nog door met Friesland verder/beter uitwerken?
+
   - parameter waarden 
   - transitiekosten
   - 
