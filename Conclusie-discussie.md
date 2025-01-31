@@ -15,7 +15,7 @@ Empirie:
 * Update kentallen t.a.v. agrarische kosten en opbrengsten, incl plausibele transitiekosten, subsidies, recente prijzen etc. (met WUR)
 
 Modelstructuur:
-* Natuurklassen toevoegen, afgestemd met de WaterWijzer Natuur en MetaNatuurPlanner (met PBL, WUR, KWR)
+* Natuurklassen toevoegen, afgestemd met de [WaterWijzerNatuur](https://www.kwrwater.nl/tools-producten/waterwijzer-natuur/) en [MetaNatuurPlanner](https://www.pbl.nl/modellen/metanatuurplanner-model-for-nature-policy-mnp), met PBL, WUR, KWR;
 * Expliciet rekening houden met verschillende typen agrariers (gedrag), bijv als onderdeel van transitiekosten (met WUR)
 * gecombineerde ruimtelijke optimalisatie van zowel landgebruik als peilsttageie, per peilvak, o.b.v. zowel lokale landbouwopbrengsten als broeiklasemissies uit veenoxidatie
 
