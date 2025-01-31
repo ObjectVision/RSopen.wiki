@@ -1,3 +1,7 @@
+Terug naar [[Proeftoepassing: Ruimtelijke Verkenning Friesland 2024]]
+
+------
+
 In deze proeftoepassing werd het RSOpen model doorontwikkeld en gebruikt om kansrijke agrarische landgebruikstarnsities in Friesland in kaart te brengen. Dit in het licht van de mogelijke toekomstige peilopzet en, dus, vernatting van veenweidegebieden in zogenaamde WBS (Water en Bodem Sturend) scenario's. De belangrijkste modelontwikkeling bestond uit:
 1. de toevoeging van een aantal agrarische klassen als landgebruiksopties in de ruimtelijke allocatiemodule, zowel traditioneel (bijvoorbeeld gras en aardappelen) als nieuw/exotisch (bijvoorbeeld rijst of yukon);
 2. de beschrijving, per agarische klasse, van de maximale lokale kosten en opbrengsten (onder oprtimale water- en bodemhuishoudkundige condities) en, daarmee, de maximale lokale netto contante waarde;
