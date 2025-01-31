@@ -1,7 +1,7 @@
 - [[Introductie]]
 - [[Modelstructuur op hoofdlijnen]]
 - [[Toepassing: de Ruimtelijke Verkenning 2023]]
-- [[Toepassing: additionele landbouw allocatie in Friesland]]
+- [[Proeftoepassing: Ruimtelijke Verkenning Friesland 2024]]
 - [[Indicatoren]]
 - [[Conclusie en discussie]]
 - [[Referenties]]
