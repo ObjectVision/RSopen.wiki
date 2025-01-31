@@ -36,8 +36,8 @@ De resultaten zijn hierboven beschreven en gepresenteerd aan de provincie Friesl
 
 Belangrijkste punten voor doorontwikkeling:
 
-*Empirie:
-**Update kentallen agrarische kosten en opbrengsten, incl plausibele transitiekosten, subsidies, recente prijzen etc. (met WUR)
+* Empirie:
+** Update kentallen agrarische kosten en opbrengsten, incl plausibele transitiekosten, subsidies, recente prijzen etc. (met WUR)
 b.	Slag (checks) op CO2 emissies per grondgebruikstype, incl methaan en incl emissie stedelijk gebied
 2.	Modelstructuur:
 a.	Natuurklassen toevoegen aan RuimteScanner, afgestemd met waterwijzer natuur en MNP 
