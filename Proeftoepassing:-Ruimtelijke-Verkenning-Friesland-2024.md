@@ -1,4 +1,4 @@
-Voor [Deltares](https://www.deltares.nl/over-ons) is een afsplitsing van de hoofd branch van RSopen gemaakt voor het studiegebied Friesland waar de focus op landbouw allocatie ligt. Nog steeds zullen er stedelijke claims moeten worden vervuld, maar additioneel zal er ook landbouw worden gealloceerd.
+Voor [Deltares](https://www.deltares.nl/over-ons) is een afsplitsing van de hoofd branch van RSopen gemaakt voor het studiegebied Friesland, met de focus op landbouwallocatie.
 
 De model code voor dit project is [hier](https://github.com/ObjectVision/RSopen/releases/tag/oplevering_RVF24) te downloaden.
 
