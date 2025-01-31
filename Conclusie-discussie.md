@@ -30,9 +30,9 @@ SOMERS effectmodule broeikasgasemissies:
 * hiermee _netto_ broeikasgasemisses berekenen
 
 Nieuwe effectmodules/indicatoren:
-*Ecosysteemdiensten (bestuiving, CO2 vastlegging, soortenrijkdom (met PBL en WUR (MNP etc.));
-*Bodemdaling en de kosten daarvan op gebouwen en infrastructuur, via het Atlantis model (bodemdaling) en het werk van Deltaris/Arcadis t.a.v de beprijzing daarvan per woonmilieu en inricvhtingsvariant. 
-*Stikstofemissies, per landgebruikstype
+* Ecosysteemdiensten (bestuiving, CO2 vastlegging, soortenrijkdom (met PBL en WUR (MNP etc.));
+* Bodemdaling en de kosten daarvan op gebouwen en infrastructuur, via het Atlantis model (bodemdaling) en het werk van Deltaris/Arcadis t.a.v de beprijzing daarvan per woonmilieu en inricvhtingsvariant. 
+* Stikstofemissies, per landgebruikstype
 
 Nieuwe scenario-invoer:
 * Maximale broeikasgasemissies opleggen, per provincie, en hiermee rekening houden in RuimteScanner bij de allocatie van CO2 emitterende grondgebruiksklassen
