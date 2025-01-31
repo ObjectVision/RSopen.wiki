@@ -11,7 +11,7 @@ In deze proeftoepassing werd het RSOpen model doorontwikkeld en gebruikt om kans
 6. de toevoeging van de SOMERS-effectmodule, waarmee de cumulatieve lokale CO2-emissies uit bodemdaling kunenn worden berekend.
 7. de toevoeging avn een preprocessing module waarin bepaald toekomstig groindgebruik opgelegd kan worden aan het model (waterretentiegebieden in dit geval).
 
-De resultaten zijn hierboven beschreven en gepresenteerd aan de provincie Friesland. Dit in het kader van het zogenaamde Laag Nederland 2050 project. De focus van de presentatie was op de kaarten van kansrijk toekomstig ruimtegebruik (en dus niet op bijbehorende CO2 emissies en agrarische opbrengsten). Dit enerzijds gezien de politieke gevoeligheid van deze thema'sin o.a. deze provincie. Een andere reden is het feit dat het hier gaat om een _proef_toepassing. De modelontwikkeling is namelijk nog niet afgerond en dus nog niet gevalideerd.
+De resultaten zijn hierboven beschreven en gepresenteerd aan de provincie Friesland. Dit in het kader van het zogenaamde Laag Nederland 2050 project. De focus van de presentatie was op de kaarten van kansrijk toekomstig ruimtegebruik (en dus niet op bijbehorende CO2 emissies en agrarische opbrengsten). Dit enerzijds gezien de politieke gevoeligheid van deze thema'sin o.a. deze provincie. Een andere reden is het feit dat het hier gaat om een _proef_ toepassing. De modelontwikkeling is namelijk nog niet afgerond en dus nog niet gevalideerd.
 
 De belangrijkste punten voor doorontwikkeling en verdere (proef)toepassingen van RSOpen zijn ala volgt.
 
