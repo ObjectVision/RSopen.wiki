@@ -16,7 +16,7 @@ De nieuwe agrarische ruimtegebruiksklassen worden als zogenaamde â€˜subsectorenâ
 
 In lijn met de vraagstukken in het LN2050 project worden de volgende indicatoren aan het model toegevoegd: 1) agrarische opbrengsten; 2) CO2-emissies uit veenoxidatie. De opbrengsten worden eenvoudig afgeleid van genoemde geschiktheidskaarten. De CO2-emissies worden berekend in een post-processing module gebaseerd op het [SOMERS model](https://www.nobveenweiden.nl/bevindingen-rekenregels/).
 
-## [[Scenario beschrijving]]
+## [[Scenario's en beleidsvarianten]]
 
 ## [[Methode]]
 
