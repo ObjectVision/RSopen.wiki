@@ -1,7 +1,3 @@
-Terug naar [[Proeftoepassing: Ruimtelijke Verkenning Friesland 2024]]
-
-------
-
 ## Toekomstig grondgebruik Friesland
 
 ### Huidige situatie
