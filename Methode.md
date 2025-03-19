@@ -1,7 +1,3 @@
-Terug naar [[Proeftoepassing: Ruimtelijke Verkenning Friesland 2024]]
-
-------
-
 ### Landbouwklassen 
 
 Er worden op dit moment (d.d. 6 januari 2025) tien landbouw klassen onderscheiden:
