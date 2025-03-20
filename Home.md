@@ -1,6 +1,6 @@
 # Welcome to the RSopen wiki!
 
-Deze pagina beschrijft de open source versie van het het RuimteScanner (RS) model: RSOpen.  De beschrijving van de modelstructuur op hoofdlijnen is geabseerd op [RuimteScanner 2.0: Systeembeschrijving van een exploratief ruimtelijk allocatiemodel voor actoren, objecten en grondgebruik door Koomen, Rijken, en Claassens (2024)](https://research.vu.nl/en/publications/ruimtescanner-20-systeembeschrijving-van-een-exploratief-ruimteli)
+Deze pagina beschrijft de open source versie van het het RuimteScanner (RS) model: RSOpen.  De tekst is op hoofdlijnen gebaseerd op [RuimteScanner 2.0: Systeembeschrijving van een exploratief ruimtelijk allocatiemodel voor actoren, objecten en grondgebruik door Koomen, Rijken, en Claassens (2024)](https://research.vu.nl/en/publications/ruimtescanner-20-systeembeschrijving-van-een-exploratief-ruimteli)
 
 - [[Introductie]]
 - [[Modelstructuur op hoofdlijnen]]
