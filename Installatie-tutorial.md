@@ -4,7 +4,7 @@ Met GeoDMS, de RSopen project scripts, en de geografische brondata, kun je scena
 # Installatie componenten
 
 ### GeoDMS software
-We raden aan de recente versie [GeoDMS 15.10.2](https://github.com/ObjectVision/GeoDMS/releases/tag/v15.10.2) te gebruiken. 
+We raden aan de recente versie [GeoDMS 17.1.0](https://github.com/ObjectVision/GeoDMS/releases/tag/v17.1.0) te gebruiken. 
 
 Voor meer informatie over hoe je GeoDMS moet installeren een configuratie script moet inladen, kijk eens [hier](https://github.com/ObjectVision/GeoDMS_Academy/wiki/Module-0%2C-Install-GeoDMS-GUI-and-setup-a-configuration).
 
