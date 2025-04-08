@@ -8,7 +8,7 @@
 * Claassens, J., Koomen, E., & Rijken, B. (2023). Actualisering landgebruik Deltascenario’s 2023 SPINlab Research Memorandum (pp. 34). Amsterdam: Vrije Universiteit Amsterdam,.
 * de Kleijn, M., Beijaard, F., Koomen, E., & van Lanen, R. (2018). Simulating past land use patterns; The impact of the Romans on the Lower-Rhine delta in the first century AD. Journal of Archaeological Science: Reports, 20, 244-256.
 * Dekkers, J. E. C. (2005). Grondprijzen, geschiktheidkaarten en parameterinstelling in de Ruimtescanner. Technisch achtergrondrapport bij Ruimtelijke Beelden. Bilthoven.
-* Dekkers, J. E. C., & Rietveld, P. (2011). Explaining land-use transition in a segmented land market; potential input to Land Use Scanner. In E. Koomen & J. Borsboom-van Beurden (Reds.), Land-use modeling in planning practice. Dordrecht: Springer.
+* [Dekkers, J. E. C., & Rietveld, P. (2011). Explaining land-use transition in a segmented land market; potential input to Land Use Scanner. In E. Koomen & J. Borsboom-van Beurden (Reds.), Land-use modeling in planning practice. Dordrecht: Springer.](https://library.oapen.org/bitstream/handle/20.500.12657/34538/1/415792.pdf#page=161)
 * Diogo, V., Koomen, E., & Kuhlman, T. (2015). An economic theory-based explanatory model of agricultural land-use patterns: the Netherlands as a case study. Agricultural Systems, 139, 1-16.
 * Diogo, V., Reidsma, P., Schaap, B., Andree, B. P. J., & Koomen, E. (2017). Assessing local and regional economic impacts of climatic extremes and feasibility of adaptation measures in Dutch arable farming systems. Agricultural Systems, 157, 216-229.
 * Faasen, C. J., Franck, P. A. L., & Taris, A. M. H. W. (2014). Handboek risicozonering windturbines (3.1 druk, pp. 212): Rijksdienst voor Ondernemend Nederland.
@@ -47,4 +47,4 @@
 * Verdonk, L. (2023). Analysing the location choice of solar fields in the Netherlands. BSc thesis Earth science and Economics.
 * Wolters, H. A., Born, G. J. v. d., Dammers, E., & Reinhard, S. (2018). Deltascenario’s voor de 21e eeuw, actualisering 2017. Utrecht: Deltares.
 * Zondag, B., De Bok, M., Willigers, J., Baak, J., Pieters, M., Ruijs, K., & De Graaff, T. (2015). Systeem Documentatie TIGRIS XL V6.0. Den Haag: Significance.
-* Zondag, B., & Geurs, K. (2011). Coupling a detailed land-use model and a land-use and transport interaction model. In E. Koomen & J. Borsboom-van Beurden (Reds.), Land-use modeling in planning practice (pp. 79-95). Dordrecht: Springer.
+* [Zondag, B., & Geurs, K. (2011). Coupling a detailed land-use model and a land-use and transport interaction model. In E. Koomen & J. Borsboom-van Beurden (Reds.), Land-use modeling in planning practice (pp. 79-95). Dordrecht: Springer.](https://link.springer.com/chapter/10.1007/978-94-007-1822-7_5)
