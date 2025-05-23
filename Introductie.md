@@ -4,12 +4,12 @@
 ==== WIP =====
 
 - 1992 SimEurope, VU/GeoDan
-- RIVM Sector 5
+- RIVM Sector 5 -> RPD
   - LUMOS consortium
     - LGN/BBG
   - 1998 paper Hilferink/Rietvled, 500m -> 100m
 - MNP Ruimtescanner 100m
-- PBL
+- RPB -> PBL
 
 --------------------------
 
