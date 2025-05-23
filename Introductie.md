@@ -3,11 +3,11 @@
 
 ==== WIP =====
 
-- 1992 SimEurope, VU/GeoDan
-- RIVM Sector 5 -> MNP
+- 1994 SimEurope, VU/GeoDan
+- 1996 RIVM Sector 5 -> MNP
   - LUMOS consortium
-    - LGN/BBG
-  - 1998 paper Hilferink/Rietvled, 500m -> 100m
+    - LGN+BBG -> Lumos landuse kaart
+- 1998 paper Hilferink/Rietvled, 500m -> 100m
 - MNP Ruimtescanner 100m
 - MNP + (RPD -> RPB) -> PBL
 
