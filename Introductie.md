@@ -1,5 +1,8 @@
-WIP
+
 ## Geschiedenis
+
+==== WIP =====
+
 - 1992 SimEurope, VU/GeoDan
 - RIVM Sector 5
   - LUMOS consortium
