@@ -1,3 +1,15 @@
+WIP
+## Geschiedenis
+- 1992 SimEurope, VU/GeoDan
+- RIVM Sector 5
+  - LUMOS consortium
+    - LGN/BBG
+  - 1998 paper Hilferink/Rietvled, 500m -> 100m
+- MNP Ruimtescanner 100m
+- PBL
+
+--------------------------
+
 Het model RuimteScanner wordt al ruim 25 jaar toegepast voor het simuleren en evalueren van veranderingen in ruimtegebruik. Recente toepassingen variëren van het in beeld brengen van toekomstscenario’s (Kuiper, Hamers, et al., 2023; Wolters et al., 2018), het extrapoleren van trendmatige ontwikkelingen (Koomen et al., 2018; Kuiper, Rijken, et al., 2023) tot het vooraf (ex ante) evalueren van specifieke beleidsmaatregelen (bijvoorbeeld in het waterbeheer in veenweidegebieden, zie: Claassens et al., 2020; Van den Born et al., 2016). Naast deze beleidsgerelateerde toepassingen wordt het model ook gebruikt in uiteenlopende wetenschappelijke studies die zich bijvoorbeeld richten op de reconstructie van ruimtegebruik in de Romeinse tijd (de Kleijn et al., 2018) of de mogelijke gevolgen van klimaatverandering voor toekomstige stedelijke hitte-eilanden (Koomen & Diogo, 2017) en agrarisch ruimtegebruik (Diogo et al., 2017). De ruimtelijke toewijzingsprincipes van het model worden ook toegepast in andere ruimtelijke allocatiemodellen. Recente voorbeelden zijn het wereldwijde 2UP model dat PBL ontwikkelde om toekomstige veranderingen in bevolkingsspreiding en stedelijk ruimtegebruik te simuleren (Koomen et al., 2023; van Huijstee et al., 2018) en het LUISA-platform dat het Joint Research Centre van de Europese Commissie gebruikt (Lavalle et al., 2020; Perpiñá Castillo et al., 2020). 
 
 De veelheid aan toepassingen geeft aan dat het model flexibel is in het soort toepassing (trendextrapolatie, scenario verkenning), de onderzochte thema’s en daaraan gerelateerde ruimtegebruikstypen die worden gesimuleerd, tijdshorizon en studiegebied. Deze flexibiliteit hangt samen met de relatieve eenvoud en de open structuur van het model. In basis kent het slechts twee typen input: een regionale vraag naar ruimte voor verschillende typen gebruik (‘sectoren’) en een lokaal (per gridcel) gedefinieerde geschiktheid voor elke sector (Figuur 1). De ruimtevraag bestaat vaak uit projecties van regionale ontwikkelingen binnen sectoren als wonen, werken, recreatie, landbouw en natuur, zo’n 30 jaar vooruit (maar kortere of langere tijdshorizonten zijn ook uitgewerkt). Deze projecties zijn meestal afkomstig uit regionale modellen maar kunnen ook worden gebaseerd op expert judgement of beleidsdoelen. De lokale geschiktheid wordt op basis van statistische analyse, expert judgement of combinaties daarvan bepaald. De geschiktheid kan op verschillende manieren worden gespecificeerd, van grondprijzen uitgedrukt in euro’s per vierkante meter tot abstracte ‘rapportcijfers’. Belangrijke elementen hierin zijn omgevingsrechtelijke restricties en locatiefactoren die aangeven wat aantrekkelijke locaties voor specifieke ruimtegebruikstypen zijn. 
