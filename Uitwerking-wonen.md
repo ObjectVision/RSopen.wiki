@@ -2,7 +2,61 @@
 
 In lijn met de huidige praktijk van ruimtelijke ontwikkelingen komt deze sector in de allocatie als eerste aan bod. In de huidige modelimplementatie gebeurt dit in onderlinge concurrentie tussen vier subsectoren: eengezins-koop, eengezins-huur, meergezins-koop, meergezins-huur. Voor elk van de vier woningtypen wordt een regionale projectie van toekomstige ontwikkelingen ingevoerd. Deze is afkomstig uit Tigris XL (zie paragraaf 2.1). Het regionale schaalniveau waarop deze opgaven in eerste instantie worden gedefinieerd en toegewezen is de zogenaamde NVM-woningmarktregio (66 regio’s). Eventuele overloop, in het geval van een ruimtetekort, wordt gealloceerd op COROP-niveau (40 regio’s) en als dat ook niet lukt op provincieniveau (12 regio’s). 
 
-Kenmerkend voor deze sector is dat de toewijzing van de regionale woningbouwopgaven gebeurt in vooraf gedefinieerde pakketten, de zogenaamde ‘ontwikkelpakketten’. Dit zijn gestileerde woonmilieus met een omvang van één hectare, gebaseerd op kentallen en expertoordelen ten aanzien van plausibele (steden)bouwkundige samenstellingen ervan, waaronder woningdichtheid, vloeroppervlak per woning, bouwlagen per pand, pandvoetafdruk, diverse perceel- en terreinoppervlakten (uitgeefbaar openbaar, groen, water, infrastructuur). Zie Bijlage 1 voor een voorbeeld van een set van ontwikkelpakketten uit de toepassing Ruimtelijke Verkenningen (Tabel 6) en een uitgebreid overzicht van de kenmerken van de ontwikkelpakketten (Tabel 7). Voor elk van de vier subsectoren (woningtypen) krijgt de denkbeeldige ontwikkelaar de keuze uit één of meerdere ontwikkelpakketten waarbij het woningtype homogeen is. Het keuzepalet is op elke locatie hetzelfde. Welke optie daar gekozen wordt hangt af van de regionale vraag naar een specifiek woontype en de relatieve geschiktheid voor de verschillende ontwikkelpakketten. De gedetailleerde (steden)bouwkundige uitwerking van ontwikkelpakketten en, daarmee, de gesimuleerde nieuwbouw, biedt aanknopingspunten voor een breed palet aan effectberekeningen, bijvoorbeeld voor overstromingsschade en ecosysteemdiensten.
+Kenmerkend voor deze sector is dat de toewijzing van de regionale woningbouwopgaven gebeurt in vooraf gedefinieerde pakketten, de zogenaamde ‘ontwikkelpakketten’. Dit zijn gestileerde woonmilieus met een omvang van één hectare, gebaseerd op kentallen en expertoordelen ten aanzien van plausibele (steden)bouwkundige samenstellingen ervan, waaronder woningdichtheid, vloeroppervlak per woning, bouwlagen per pand, pandvoetafdruk, diverse perceel- en terreinoppervlakten (uitgeefbaar openbaar, groen, water, infrastructuur). Zie Tabel 6 voor een voorbeeld van een set van ontwikkelpakketten uit de toepassing Ruimtelijke Verkenningen en een uitgebreid overzicht van de kenmerken van de ontwikkelpakketten (Tabel 7). Voor elk van de vier subsectoren (woningtypen) krijgt de denkbeeldige ontwikkelaar de keuze uit één of meerdere ontwikkelpakketten waarbij het woningtype homogeen is. Het keuzepalet is op elke locatie hetzelfde. Welke optie daar gekozen wordt hangt af van de regionale vraag naar een specifiek woontype en de relatieve geschiktheid voor de verschillende ontwikkelpakketten. De gedetailleerde (steden)bouwkundige uitwerking van ontwikkelpakketten en, daarmee, de gesimuleerde nieuwbouw, biedt aanknopingspunten voor een breed palet aan effectberekeningen, bijvoorbeeld voor overstromingsschade en ecosysteemdiensten.
+
+_Tabel 6: Ontwikkelpakketten in de Ruimtelijke Verkenningen toepassing en hun kenmerken._
+| Pakketnaam            | Woningtype   | Sector       | Woonoppervlakte | IsHoogbouw | Dichtheid |
+|-----------------------|--------------|--------------|------------------|------------|-----------|
+| SuperStedelijkVS      | Meergezins   | VrijeSector  | 75               | Ja         | 242,7     |
+| HoogStedelijkVS       | Meergezins   | VrijeSector  | 85               | Nee        | 137,7     |
+| StedelijkMGVS         | Meergezins   | VrijeSector  | 95               | Nee        | 61,6      |
+| LaagStedelijkMGVS     | Meergezins   | VrijeSector  | 105              | Nee        | 37,1      |
+| StedelijkEGVS         | Eengezins    | VrijeSector  | 125              | Nee        | 53,5      |
+| LaagStedelijkEGVS     | Eengezins    | VrijeSector  | 140              | Nee        | 34,2      |
+| DorpsLandelijkVS      | Eengezins    | VrijeSector  | 160              | Nee        | 18,1      |
+| DorpsLandLaagVS       | Eengezins    | VrijeSector  | 160              | Nee        | 7,6       |
+| TinyHousesVS          | Eengezins    | VrijeSector  | 25               | Nee        | 15,2      |
+| TinyHousesLaagVS      | Eengezins    | VrijeSector  | 25               | Nee        | 9,1       |
+| SuperStedelijkSH      | Meergezins   | SocialeHuur  | 65               | Ja         | 280,0     |
+| HoogStedelijkSH       | Meergezins   | SocialeHuur  | 75               | Nee        | 156,0     |
+| StedelijkMGSH         | Meergezins   | SocialeHuur  | 85               | Nee        | 68,8      |
+| LaagStedelijkMGSH     | Meergezins   | SocialeHuur  | 95               | Nee        | 41,1      |
+| StedelijkEGSH         | Eengezins    | SocialeHuur  | 100              | Nee        | 66,9      |
+| LaagStedelijkEGSH     | Eengezins    | SocialeHuur  | 115              | Nee        | 41,6      |
+| DorpsLandelijkSH      | Eengezins    | SocialeHuur  | 130              | Nee        | 22,2      |
+
+
+_Tabel 7 In te stellen kenmerken per ontwikkelpakket._
+| Naam                       | Uitleg|
+|-|-|
+| Woninghoofdtype            | Meergezins (MG) of eengezins (EG)|
+| Woningsectortype           | Vrije sector (VS) of Sociale huur (SH)|
+| Oppervlakte per woning     ||
+| Aantal kamers              ||
+| Aantal badkamers           ||
+| Heeft privé parkeermogelijkheid ||
+| Floor Space Index (FSI)    | Netto FSI (= vloeroppervlak van alle gebouwen / terreinoppervlakte) per buurt|
+| Ground Space Index (GSI)   | Netto GSI (= pandfootprint / terreinoppervlak) per buurt|
+| Woonpand type              | Vrijstaand, twee-onder-één-kap, rijtjeswoning, appartement|
+| Weging nationaal niveau    | Voornamelijk onderscheid tussen Randstad en daarbuiten, eventueel grotere steden. Op basis van reistijd tot 500.000 inwoners.|
+| Weging regionaal niveau    | Reistijd tot treinstations|
+| Weging lokaal niveau       | Hoeveelheid voorzieningen op basis van een stedelijke attractiviteit index (winkels, horeca, musea, monumenten)|
+| Weging zeer nabij groen    | Buffer om groen in Bestand Bodemgebruik van CBS|
+| % verhard in uitgeefbare grond ||
+| % verhard in openbare ruimte ||
+| % boom in onverhard uitgeefbaar ||
+| % gras in onverhard uitgeefbaar ||
+| % struik in onverhard uitgeefbaar ||
+| % boom in onverhard openbaar ||
+| % gras in onverhard openbaar ||
+| % struik in onverhard openbaar ||
+|      |    | 
+| _Afgeleide parameters_ ||
+| BVO per woning        | Via vormfactor|
+| Aantal bouwlagen      | FSI / GSI|
+| Is gebouw hoogbouw    | (Aantal bouwlagen * bouwlaaghoogte) > hoogbouwgrens|
+| Dichtheid             | FSI / BVO|
+
 
 De stand in het basisjaar voor deze sector wordt bepaald op basis van twee bronnen: de panden en de verblijfsobjecten uit de Basisregistratie Adressen en Gebouwen (BAG) en een dataset die per pand de eigendomssituatie aangeeft (woningcorporatie, particuliere huur, koop; zie: van der Molen et al., 2023). Betreft het woningcorporatiebezit dan wordt het geclassificeerd als sociale huurwoning en vervolgens op BAG-pandtypering verbijzonderd naar een- of meergezinswoning (voor de methode zie: [Object Vision, 2023](https://github.com/ObjectVision/BAG-Tools/wiki/woonpand_type)). Op een vergelijkbare wijze worden particuliere huur en koopwoningen samengenomen als vrije sector en het pandtype verbijzonderd.
 
