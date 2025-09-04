@@ -13,11 +13,11 @@ Onderstaand is een **strakke, reproduceerbare** beschrijving in GitHub-Markdown 
 
 ## Parameters
 
-* $S_{ij}\in\mathbb{R}$: **totale winst** bij keuze $(i,j)$:
+* $S_{ij}$: **totale winst** bij keuze $(i,j)$:
   verkoopopbrengst $-$ verwervingskosten (huidige panden) $-$ sloop $-$ bouw $-$ woon/bouwrijp maken $-$ plan- en bovengrondse kosten.
-* $D_{ij}\in\mathbb{Z}_{\ge 0}$: aantal objecten van $j$ in cel $i$ **na** herontwikkeling (nieuw gerealiseerd in die cel).
-* $E_{ij}\in\mathbb{Z}_{\ge 0}$: **bestaande** objecten van $j$ in cel $i$ (status quo).
-* $C_{jr}\in\mathbb{Z}_{\ge 0}$: **boven­grens (cap) op eindvoorraad** van subsector $j$ in regio $r$.
+* $D_{ij}$: aantal objecten van $j$ in cel $i$ **na** herontwikkeling (nieuw gerealiseerd in die cel).
+* $E_{ij}$: **bestaande** objecten van $j$ in cel $i$ (status quo).
+* $C_{jr}$: **boven­grens (cap) op eindvoorraad** van subsector $j$ in regio $r$.
 * (optioneel) $A_{ij}\in\{0,1\}$: haalbaarheidsmasker (1 = keuze toegestaan, 0 = verboden).
 
 > **Opmerking.** Als de beleidsdoelen claims op **toevoegingen** zijn i.p.v. eindvoorraden, zie § 4 (alternatieve formulering).
