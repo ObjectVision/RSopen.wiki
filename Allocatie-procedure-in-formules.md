@@ -2,6 +2,14 @@ Zichtjaar > Sequenties > SectorAllocRegio > Iters > Subsector
 
 Iteraties
 Sequenties
+
+Ai moet gewoon A zijn
+zaaglijn= 
+
+
+Fij,a wel meenemen
+
+
 y = year (i.e. Zichtjaren)
 s = sequentie
 
@@ -37,7 +45,7 @@ for each j: max SUM i:= 1...n S_{ij}  \cdot X_{ij}  s.t. zelfde condities als hi
 
 Aannames:
 - elke land unit heeft een aparte ontwikkelaar (eigenaar) die een onafhankelijke keuze maakt.
-
+- uitkopen huidig opstal obv huidige prijzen
 
 
 voor elke land unit is de eigenaar voornemens dit te verkopen aan kopersgroepen (subsectoren), zijn investeringskeuze is afhankelijk van de maximale haalbare winst en wat hij dus nog kan verkopen.
