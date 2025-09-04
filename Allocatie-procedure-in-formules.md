@@ -14,13 +14,16 @@ j = subsector index: 1...k
 - $E_{ij}$ = Current number of objects of subsector j in land unit i
 - $X_{ij}$ = Allocatie resultaat (tussen 0 en 1, in praktijk 0 of 1)
 
-for each i: max $\sum_{1...k}^j S_{ij} \cdot X_{ij}$  s.t. 
-- land unit: $\sum_{0...k}^j X_{ij} = 1$
+$\forall i: \max \sum_j S_{ij} \cdot X_{ij}$  s.t. 
+- land unit: $\sum_{j=0}^k X_{ij} = 1$
 
-for each j: max $\sum_{1...n}^i S_{ij} \cdot X_{ij}$  s.t. 
-- claim: for each r: $\sum i \in r: X_{ij} \cdot D_{ij} + X_{i_0} \cdot E_{ij} = C_{jr}$
+$$
+\sum_{j=0}^k X_{ij} = 1
+$$
 
-- zaaglijn: X_ij alleen toegewezen als S_ij boven toegewezen grens waarde van S_ij obv C_jr
+$\forall j: \max \sum_i S_{ij} \cdot X_{ij}$  s.t. 
+- claim: $\forall r: \sum_{i \in r}: X_{ij} \cdot D_{ij} + X_{i_0} \cdot E_{ij} = C_{jr}$
+
 
 Er is een greedy heuristiek geimplementeerd om zodanige X_{ij} te vinden, waarbij in iteraties de meest profijtelijke allocatie per land unit i wordt gevonden (i.e. combinatie van subsector j en bijbehorende dichtheid).
 
