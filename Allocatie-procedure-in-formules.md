@@ -80,7 +80,7 @@ $$\mathcal{L}(x,\lambda)=\sum_{i,j} S_{ij}x_{ij}-\sum_{j,r}\lambda_{jr}\!\left(\
   *Comment:* Voor vast $\lambda$ ontkoppelt $\mathcal{L}$ in **cel-keuzes** met “penalty’s” $\lambda_{jr}D_{ij}$ en beloning $\lambda_{jr}E_{ij}$ bij niets doen—klassiek in Lagrange-heuristieken.
 * **Greedy volgens waarde-dichtheid.** Een veelgebruikte heuristiek (knapsack-literatuur) selecteert paren $(i,j)$ op **waarde-per-unit**:
 
-  $$e_{ij} = \frac{S_{ij}}{D_{ij}}\quad (\text{negeer } D_{ij}=0) \qquad  \text{(8)}$$
+$$e_{ij} = \frac{S_{ij}}{D_{ij}}\quad (\text{negeer } D_{ij}=0) \qquad  \text{(8)}$$
 
   Sorteer dalend op $e_{ij}$, accepteer zolang (4) niet wordt geschonden en cel $i$ nog vrij is. Dit is snel en vaak sterk, maar niet altijd optimaal.
 
@@ -90,33 +90,7 @@ $$\mathcal{L}(x,\lambda)=\sum_{i,j} S_{ij}x_{ij}-\sum_{j,r}\lambda_{jr}\!\left(\
 
 Als beleid claims op **netto toevoegingen** afdwingt, definieer $\Delta_{ij}(x)=D_{ij}x_{ij}-E_{ij}(1-x_{i0})$. De regionale **additions-cap** wordt:
 
-
-$$\sum_{i:r(i)=r}\Delta_{ij}(x)\leC^{\text{add}}_{jr}\qquad\text{met}\quad C^{\text{add}}_{jr}=C_{jr}-\sum_{i:r(i)=r}E_{ij}$$
-
-
-$$\sum_{i:r(i)=r} \Delta_{ij}(x) \le C^{\text{add}}_{jr} \qquad \text{met} \quad C^{\text{add}}_{jr} = C_{jr} - \sum_{i:r(i)=r} E_{ij}$$
-
-$$
-\sum_{i:\,r(i)=r} \Delta_{ij}(x)\;\le\; C^{\text{add}}_{jr}
-\qquad\text{met}\quad
-C^{\text{add}}_{jr}=C_{jr}-\sum_{i:\,r(i)=r}E_{ij}.
-$$
-
-$$\sum_{i:\,r(i)=r} \Delta_{ij}(x)\le C^{\text{add}}_{jr}\qquad \text{met}\qquad C^{\text{add}}_{jr}=C_{jr}-\sum_{i:\,r(i)=r} E_{ij}\qquad \text{(9)}$$
-
-$$\sum_{i\,:\,r(i)=r} \Delta_{ij}(x)\le C^{\mathrm{add}}_{jr}\;\;,\;\;
-C^{\mathrm{add}}_{jr}=C_{jr}-\sum_{i\,:\,r(i)=r}E_{ij}\qquad \text{(9)}$$
-
-$$
-\begin{aligned}
-\sum_{i\,:\,r(i)=r}\Delta_{ij}(x) &\le C^{\mathrm{add}}_{jr} && \text{(9a)}\\
-C^{\mathrm{add}}_{jr} &= C_{jr}-\sum_{i\,:\,r(i)=r} E_{ij} && \text{(9b)}
-\end{aligned}
-$$
-
-$$\sum_{i \mid r(i)=r} \Delta_{ij}(x) \le C^{\mathrm{add}}_{jr} \qquad \text{(9a)}$$
-
-$$C^{\mathrm{add}}_{jr} = C_{jr} - \sum_{i \mid r(i)=r} E_{ij} \qquad \text{(9b)}$$
+$$\sum_{i:r(i)=r}\Delta_{ij}(x)\le C_{jr}^\mathrm{add}\qquad\text{met}\quad C{jr}^\mathrm{add}=C_{jr}-\sum_{i:r(i)=r}E_{ij} \qquad  \text{(9)}$$
 
 *Comment:* (9) is algebraïsch equivalent aan (4); (4) is vaak conceptueel helderder als de cap op **eindstand** is geformuleerd.
 
