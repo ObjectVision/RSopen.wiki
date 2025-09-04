@@ -25,7 +25,7 @@ Onderstaand is een **strakke, reproduceerbare** beschrijving in GitHub-Markdown 
 ## Beslissingsvariabelen
 
 * $x_{ij}\in\{0,1\}$: 1 als cel $i$ **herontwikkeld** wordt naar subsector $j$; anders 0.
-* $x_{i0}\in\{0,1\}$: 1 als cel $i$ **ongewijzigd** blijft (status quo); anders 0.
+* $x_{i0}\in \{0,1\}$: 1 als cel $i$ **ongewijzigd** blijft (status quo); anders 0.
   Buitenoptie $j=0$ heeft by definition $S_{i0}=0,\ D_{i0}=0$.
 
 ---
@@ -34,19 +34,13 @@ Onderstaand is een **strakke, reproduceerbare** beschrijving in GitHub-Markdown 
 
 ### Doelfunctie (maximaliseer totale winst)
 
-$$
-\max_{x}\;\sum_{i\in I}\sum_{j\in J} S_{ij}\,x_{ij} \tag{1}
-$$
+$$\max_{x}\sum_{i\in I}\sum_{j\in J} S_{ij} \cdot x_{ij} \qquad \text{(1)}$$
 
 *Comment:* Omdat prijzen vast zijn en in $S_{ij}$ zitten, volstaat het maximaliseren van totale ontwikkelaarswinst.
 
 ### Exclusiviteit per cel (exact één keuze: herontwikkel of niets doen)
 
-$$
-\sum_{j\in J} x_{ij} + x_{i0} \;=\; 1
-\qquad \forall i\in I.
-\tag{2}
-$$
+$$\sum_{j\in J} x_{ij} + x_{i0} \=\; 1 \qquad \forall i\in I \qquad \text{(2)}$$
 
 *Comment:* Laat desgewenst $\le 1$ toe als “onbeslist” ook mag.
 
@@ -54,39 +48,25 @@ $$
 
 Definieer voor rapportage en caps de **eindvoorraad** in cel $i$:
 
-$$
-F_{ij}(x)\;=\;E_{ij}\,x_{i0}\;+\;D_{ij}\,x_{ij}.
-\tag{3}
-$$
+$$F_{ij}(x)=E_{ij} x_{i0} + D_{ij} x_{ij} \text{(3)}$$
 
 *Comment:* Bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{i\cdot}$ in die cel; bij niets doen $(x_{i0}=1)$ blijft $E_{ij}$ staan.
 
 ### Regionale caps op eindvoorraden
 
-$$
-\sum_{i:\,r(i)=r} F_{ij}(x) \;\le\; C_{jr}
-\qquad \forall j\in J,\ \forall r\in R.
-\tag{4}
-$$
+$$\sum_{i: r(i)=r} F_{ij}(x) \le C_{jr} \qquad \forall j\in J,\ \forall r\in R \text{(4)}$$
 
-*Comment:* Caps worden per $(j,r)$ **niet overschreden**. Als $\sum_{i:\,r(i)=r} E_{ij}>C_{jr}$, vereist (4) **wegherontwikkeling** (soms met $S_{ij}<0$).
+*Comment:* Caps worden per $(j,r)$ **niet overschreden**. Als $\sum_{i: r(i)=r} E_{ij}>C_{jr}$, vereist (4) **wegherontwikkeling** (soms met $S_{ij}<0$).
 
 ### Haalbaarheid (optioneel)
 
-$$
-x_{ij} \;\le\; A_{ij}
-\qquad \forall i\in I,\ \forall j\in J.
-\tag{5}
-$$
+$$x_{ij} \le A_{ij} \qquad \forall i\in I \forall j\in J \text{(5)}$$
 
 *Comment:* Forceert $x_{ij}=0$ waar een alternatief technisch/planologisch niet is toegestaan.
 
 ### Domein
 
-$$
-x_{ij}\in\{0,1\},\quad x_{i0}\in\{0,1\}.
-\tag{6}
-$$
+$$x_{ij}\in\{0,1\} \quad x_{i0}\in\{0,1\} \text{(6)}$$
 
 ---
 
@@ -95,20 +75,12 @@ $$
 * **Probleemklasse.** (1)–(6) is een **0–1 MILP** met per cel één keuze en capaciteitsrestricties per $(j,r)$. Dit is nauw verwant aan de **Multiple Knapsack Problem (MKP)** en de **(Generalized) Assignment Problem (GAP)** (Combinatorial Optimization).
 * **Decentraal met rationering.** Geen prijsendogeniteit: caps werken als **administratieve quota**. De **Lagrangiaan** bij (4) introduceert **schaduwprijzen** $\lambda_{jr}\ge 0$ (klassieke **Lagrangian relaxation**), bruikbaar voor decompositie/heuristiek:
 
-  $$
-  \mathcal{L}(x,\lambda)=
-  \sum_{i,j} S_{ij}x_{ij}
-  -\sum_{j,r}\lambda_{jr}\!\left(\sum_{i:r(i)=r}(E_{ij}x_{i0}+D_{ij}x_{ij})-C_{jr}\right).
-  \tag{7}
-  $$
+$$\mathcal{L}(x,\lambda)=\sum_{i,j} S_{ij}x_{ij}-\sum_{j,r}\lambda_{jr}\!\left(\sum_{i:r(i)=r}(E_{ij}x_{i0}+D_{ij}x_{ij})-C_{jr}\right) \text{(7)}$$
 
   *Comment:* Voor vast $\lambda$ ontkoppelt $\mathcal{L}$ in **cel-keuzes** met “penalty’s” $\lambda_{jr}D_{ij}$ en beloning $\lambda_{jr}E_{ij}$ bij niets doen—klassiek in Lagrange-heuristieken.
 * **Greedy volgens waarde-dichtheid.** Een veelgebruikte heuristiek (knapsack-literatuur) selecteert paren $(i,j)$ op **waarde-per-unit**:
 
-  $$
-  e_{ij} \;=\; \frac{S_{ij}}{D_{ij}}\quad (\text{negeer } D_{ij}=0).
-  \tag{8}
-  $$
+  $$e_{ij} = \frac{S_{ij}}{D_{ij}}\quad (\text{negeer } D_{ij}=0) \text{(8)}$$
 
   Sorteer dalend op $e_{ij}$, accepteer zolang (4) niet wordt geschonden en cel $i$ nog vrij is. Dit is snel en vaak sterk, maar niet altijd optimaal.
 
@@ -118,12 +90,7 @@ $$
 
 Als beleid claims op **netto toevoegingen** afdwingt, definieer $\Delta_{ij}(x)=D_{ij}x_{ij}-E_{ij}(1-x_{i0})$. De regionale **additions-cap** wordt:
 
-$$
-\sum_{i:\,r(i)=r} \Delta_{ij}(x)\;\le\; C^{\text{add}}_{jr}
-\qquad\text{met}\quad
-C^{\text{add}}_{jr}=C_{jr}-\sum_{i:\,r(i)=r}E_{ij}.
-\tag{9}
-$$
+$$\sum_{i:r(i)=r} \Delta_{ij}(x)\le C^{\text{add}}_{jr}\qquad\text{met}\quadC^{\text{add}}_{jr}=C_{jr}-\sum_{i:r(i)=r}E_{ij} \text{(9)}$$
 
 *Comment:* (9) is algebraïsch equivalent aan (4); (4) is vaak conceptueel helderder als de cap op **eindstand** is geformuleerd.
 
