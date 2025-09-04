@@ -90,7 +90,33 @@ $$\mathcal{L}(x,\lambda)=\sum_{i,j} S_{ij}x_{ij}-\sum_{j,r}\lambda_{jr}\!\left(\
 
 Als beleid claims op **netto toevoegingen** afdwingt, definieer $\Delta_{ij}(x)=D_{ij}x_{ij}-E_{ij}(1-x_{i0})$. De regionale **additions-cap** wordt:
 
-$$\sum_{i:r(i)=r} \Delta_{ij}(x)\le C^{\text{add}}_{jr}\qquad\text{met}\quadC^{\text{add}}_{jr}=C_{jr}-\sum_{i:r(i)=r}E_{ij} \qquad  \text{(9)}$$
+
+$$\sum_{i:r(i)=r}\Delta_{ij}(x)\leC^{\text{add}}_{jr}\qquad\text{met}\quad C^{\text{add}}_{jr}=C_{jr}-\sum_{i:r(i)=r}E_{ij}$$
+
+
+$$\sum_{i:r(i)=r} \Delta_{ij}(x) \le C^{\text{add}}_{jr} \qquad \text{met} \quad C^{\text{add}}_{jr} = C_{jr} - \sum_{i:r(i)=r} E_{ij}$$
+
+$$
+\sum_{i:\,r(i)=r} \Delta_{ij}(x)\;\le\; C^{\text{add}}_{jr}
+\qquad\text{met}\quad
+C^{\text{add}}_{jr}=C_{jr}-\sum_{i:\,r(i)=r}E_{ij}.
+$$
+
+$$\sum_{i:\,r(i)=r} \Delta_{ij}(x)\le C^{\text{add}}_{jr}\qquad \text{met}\qquad C^{\text{add}}_{jr}=C_{jr}-\sum_{i:\,r(i)=r} E_{ij}\qquad \text{(9)}$$
+
+$$\sum_{i\,:\,r(i)=r} \Delta_{ij}(x)\le C^{\mathrm{add}}_{jr}\;\;,\;\;
+C^{\mathrm{add}}_{jr}=C_{jr}-\sum_{i\,:\,r(i)=r}E_{ij}\qquad \text{(9)}$$
+
+$$
+\begin{aligned}
+\sum_{i\,:\,r(i)=r}\Delta_{ij}(x) &\le C^{\mathrm{add}}_{jr} && \text{(9a)}\\
+C^{\mathrm{add}}_{jr} &= C_{jr}-\sum_{i\,:\,r(i)=r} E_{ij} && \text{(9b)}
+\end{aligned}
+$$
+
+$$\sum_{i \mid r(i)=r} \Delta_{ij}(x) \le C^{\mathrm{add}}_{jr} \qquad \text{(9a)}$$
+
+$$C^{\mathrm{add}}_{jr} = C_{jr} - \sum_{i \mid r(i)=r} E_{ij} \qquad \text{(9b)}$$
 
 *Comment:* (9) is algebraïsch equivalent aan (4); (4) is vaak conceptueel helderder als de cap op **eindstand** is geformuleerd.
 
@@ -163,9 +189,7 @@ Iedere eigenaar van land unit i en ontwikkelaar van subsector j wordt geacht de 
 $\forall i: \max \sum_j S_{ij} \cdot X_{ij}$  s.t. 
 - land unit: $\sum_{j=0}^k X_{ij} = 1$
 
-$$
-\sum_{j=0}^k X_{ij} = 1
-$$
+$$\sum_{j=0}^k X_{ij} = 1$$
 
 $\forall j: \max \sum_i S_{ij} \cdot X_{ij}$  s.t. 
 - claim: $\forall r: \sum_{i \in r}: X_{ij} \cdot D_{ij} + X_{i_0} \cdot E_{ij} = C_{jr}$
