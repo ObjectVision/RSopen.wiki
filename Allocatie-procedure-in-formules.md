@@ -67,6 +67,11 @@ $$\forall i \in r: \quad Z_{jr} < S_{ij} \implies x_{ij} = 0  \qquad \text{(5)}$
 - elke land unit heeft een aparte ontwikkelaar (eigenaar) die een onafhankelijke keuze maakt.
 - uitkopen huidig opstal obv huidige prijzen
 
+---
 
+# Binnen algeheel allocatie proces
 
+Zichtjaren > Sequenties > Sector Alloc regios
+
+Bovenstaand proces geschiedt binnen een zichtjaar, een sequentie en binnen een sector-alloc-regio (e.g. Wonen NVM). De volgordelijkheid van de sector-alloc-regios is ingesteld in de variant parameters
 
