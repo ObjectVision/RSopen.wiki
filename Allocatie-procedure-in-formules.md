@@ -1,13 +1,13 @@
 # Gedecentraliseerd allocatiemodel met vaste prijzen
 
-Onderstaand is een **strakke, reproduceerbare** beschrijving in GitHub-Markdown met genummerde formules. Het model beschrijft hoe **eigenaren/developers per cel $i$** een subsector $j$ kiezen op basis van **totale winst** $S_{ij}$, terwijl **ruimtelijke caps/claims** per subsector-regio $(j,r)$ niet overschreden worden. Prijzen zijn **vast** (geen marktevenwicht of prijsaanpassing). Voor decompositie en interpretatie van caps kunnen **Lagrangian relaxation / shadow prices** worden gebruikt.
+Het model beschrijft hoe **eigenaren/developers per land unit $i$** een subsector $j$ kiezen op basis van **totale winst** $S_{ij}$, terwijl **ruimtelijke claims** per subsector-regio $(j,r)$ niet overschreden worden. Prijzen zijn **vast** (geen marktevenwicht of prijsaanpassing). Voor decompositie en interpretatie van claims kunnen **Lagrangian relaxation / shadow prices** worden gebruikt.
 
 ---
 
 ## Sets, mapping
 
-* $I$: set van land units (cellen), index $i$.
-* $J$: set van subsectoren/alternatieven, index $j$.
+* $I$: set van land units (e.g. rastercellen), index $i$.
+* $J$: set van subsectoren, index $j$.
 * $R$: set van regio’s, index $r$.
 * $r(i)\in R$: regiomapping: de regio waarin cel $i$ ligt.
 
