@@ -1,6 +1,6 @@
 # Gedecentraliseerd allocatiemodel met vaste prijzen
 
-Onderstaand is een **strakke, reproduceerbare** beschrijving in GitHub-Markdown met genummerde formules. Het model beschrijft hoe **eigenaren/developers per cel $i$** een subsector $j$ kiezen op basis van **totale winst** $S_{ij}$, terwijl **ruimtelijke caps/claims** per subsector-regio $(j,r)$ niet overschreden worden. Prijzen zijn **vast** (geen marktevenwicht of prijsaanpassing). Dit resulteert in een **0–1 Mixed-Integer Linear Program (MILP)** dat structureel verwant is aan de **Multiple Knapsack Problem (MKP)** en de **(Generalized) Assignment Problem (GAP)**. Voor decompositie en interpretatie van caps kunnen **Lagrangian relaxation / shadow prices** worden gebruikt.
+Onderstaand is een **strakke, reproduceerbare** beschrijving in GitHub-Markdown met genummerde formules. Het model beschrijft hoe **eigenaren/developers per cel $i$** een subsector $j$ kiezen op basis van **totale winst** $S_{ij}$, terwijl **ruimtelijke caps/claims** per subsector-regio $(j,r)$ niet overschreden worden. Prijzen zijn **vast** (geen marktevenwicht of prijsaanpassing). Voor decompositie en interpretatie van caps kunnen **Lagrangian relaxation / shadow prices** worden gebruikt.
 
 ---
 
