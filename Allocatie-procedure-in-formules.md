@@ -31,7 +31,7 @@ Het model beschrijft hoe eigenaren/developers per land unit $i$ een subsector $j
 
 We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet gesatureerd is tot aan $C_{jr}$ door eerdere toewijzingen.
 
-De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$.
+De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$, waarin $M$ een heel groot getal is.
 
 $$Z_{jr} := \min_{i \in r} \left[ S_{ij} \cdot x_{ij} + M \cdot (1 - x_{ij}) \right] \qquad \text{(1)}$$
 
