@@ -13,12 +13,11 @@ Het model beschrijft hoe **eigenaren/developers per land unit $i$** een subsecto
 
 ## Parameters
 
-* $S_{ij}$: **totale winst** bij keuze $(i,j)$:
-  verkoopopbrengst $-$ verwervingskosten (huidige panden) $-$ sloop $-$ bouw $-$ woon/bouwrijp maken $-$ plan- en bovengrondse kosten.
-* $D_{ij}$: aantal objecten van $j$ in cel $i$ **na** herontwikkeling (nieuw gerealiseerd in die cel).
-* $E_{ij}$: **bestaande** objecten van $j$ in cel $i$ (status quo).
-* $C_{jr}$: **boven­grens (cap) op eindvoorraad** van subsector $j$ in regio $r$.
-* (optioneel) $A_{ij}\in\{0,1\}$: haalbaarheidsmasker (1 = keuze toegestaan, 0 = verboden).
+* $S_{ij}$: winst bij keuze $(i,j)$: verkoopopbrengst $-$ verwervingskosten (huidige panden) $-$ sloop $-$ bouw $-$ woon/bouwrijp maken $-$ plan- en bovengrondse kosten.
+* $D_{ij}$: aantal objecten van $j$ in land unit $i$ na ontwikkeling (nieuw gerealiseerd in die cel).
+* $E_{ij}$: huidige aantal objecten van $j$ in land unit $i$ (status quo).
+* $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$.
+* $Z_{jr}$: per $j$ en per $r$ de zaaglijn in $S$ waarvoor geldt dat de $\sum_{i \in r}{S_{ij} \cdot x_{ij} } <= C_{jr}$ waarin $S_{ij} > Z_jr$.
 
 > **Opmerking.** Als de beleidsdoelen claims op **toevoegingen** zijn i.p.v. eindvoorraden, zie § 4 (alternatieve formulering).
 
@@ -35,7 +34,8 @@ Het model beschrijft hoe **eigenaren/developers per land unit $i$** een subsecto
 ### Functies
 We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet gesatureerd is. 
 
-Consequentie hiervan is dat er voor iedere j een zaagwaarde (Z_j) is, waarvoor geldt dat voor iedere i met S_ij > Z_j dat die gealloceerd is aan j of een betere optie en voor iedere i <= Z_j dan is die i tenminste niet aan die j toegewezen. 
+
+De consequentie hiervan is dat er voor iedere $j$ een zaagwaarde $Z_jr$ is, waarvoor geldt dat voor iedere $i$ met $S_{ij} > Z_jr$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $i <= Z_j$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
 
 $$\forall j\max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \text{(1)}$$
 
