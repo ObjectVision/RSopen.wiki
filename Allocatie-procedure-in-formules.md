@@ -7,9 +7,9 @@ Het model beschrijft hoe **eigenaren/developers per land unit $i$** een subsecto
 ## Sets, mapping
 
 * $I$: set van land units (e.g. rastercellen), index $i$.
-* $J$: set van subsectoren, index $j$.
-* $R$: set van regio’s, index $r$.
-* $r(i)\in R$: regiomapping: de regio waarin cel $i$ ligt.
+* $J$: set van subsectoren (e.g. eengezins vrije sector woningen), index $j$.
+* $R$: set van regio’s (e.g. NVM, COROP, Provincie), index $r$.
+* $r(i)\in R$: regiomapping: de regio waarin land unit $i$ ligt.
 
 ## Parameters
 
@@ -17,68 +17,51 @@ Het model beschrijft hoe **eigenaren/developers per land unit $i$** een subsecto
 * $D_{ij}$: aantal objecten van $j$ in land unit $i$ na ontwikkeling (nieuw gerealiseerd in die cel).
 * $E_{ij}$: huidige aantal objecten van $j$ in land unit $i$ (status quo).
 * $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$.
-* $Z_{jr}$: per $j$ en per $r$ de zaaglijn in $S$ waarvoor geldt dat de $\sum_{i \in r}{S_{ij} \cdot x_{ij} } <= C_{jr}$ waarin $S_{ij} > Z_jr$.
-
-> **Opmerking.** Als de beleidsdoelen claims op **toevoegingen** zijn i.p.v. eindvoorraden, zie § 4 (alternatieve formulering).
 
 ## Beslissingsvariabelen
 
-* $x_{ij}\in\{0,1\}$: 1 als cel $i$ **herontwikkeld** wordt naar subsector $j$; anders 0.
-* $x_{i0}\in \{0,1\}$: 1 als cel $i$ **ongewijzigd** blijft (status quo); anders 0.
+* $x_{ij}\in\{0,1\}$: 1 als land unit $i$ **herontwikkeld** wordt naar subsector $j$; anders 0.
+* $x_{i0}\in \{0,1\}$: 1 als land unit $i$ **ongewijzigd** blijft (status quo); anders 0.
   Buitenoptie $j=0$ heeft by definition $S_{i0}=0,\ D_{i0}=0$.
 
 ---
 
-## Model (eindvoorraden; vervanging van huidig gebruik)
+## Model 
 
-### Functies
-We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet gesatureerd is. 
+We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet gesatureerd is tot aan $C_{jr}$ door eerdere toewijzingen.
 
+De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$. Er geldt dat voor iedere $i$ met $S_{ij} > Z_{jr}$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $S_{ij} <= Z_{jr}$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
 
-De consequentie hiervan is dat er voor iedere $j$ een zaagwaarde $Z_jr$ is, waarvoor geldt dat voor iedere $i$ met $S_{ij} > Z_jr$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $i <= Z_j$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
+Voor elke land unit $i$ geldt dus (1) gegeven de voorwaarden (2-5):
 
 $$\forall j\max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \text{(1)}$$
 
-*Comment:* Omdat prijzen vast zijn en in $S_{ij}$ zitten, volstaat het maximaliseren van totale ontwikkelaarswinst.
+*NB:* omdat prijzen vast zijn en in $S_{ij}$ zitten, volstaat het maximaliseren van totale ontwikkelaarswinst.
 
-### Exclusiviteit per cel (exact één keuze: herontwikkel of niets doen)
+#### Exclusiviteit per land unit $i$ (exact één keuze: herontwikkel of niets doen)
 
-$$\sum_{j\in J} x_{ij} + x_{i0} \=\; 1 \qquad \forall i\in I \qquad \text{(2)}$$
+$$\sum_{j\in J} x_{ij} + x_{i0} = 1 \qquad \forall i\in I \qquad \text{(2)}$$
 
-*Comment:* Laat desgewenst $\le 1$ toe als “onbeslist” ook mag.
-
-### Eindvoorraad in een cel (status-quo óf nieuwe subsector)
-
-Definieer voor rapportage en caps de **eindvoorraad** in cel $i$:
+#### Eindvoorraad in land unit $i$ (status-quo óf nieuwe subsector)
 
 $$F_{ij}(x)=E_{ij} x_{i0} + D_{ij} x_{ij} \qquad  \text{(3)}$$
 
-*Comment:* Bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{i\cdot}$ in die cel; bij niets doen $(x_{i0}=1)$ blijft $E_{ij}$ staan.
+Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}$ in die land unit; bij niets doen $(x_{i0}=1)$ blijft $E_{ij}$ staan.
 
-### Regionale caps op eindvoorraden
+#### Regionale claims op eindvoorraden
 
 $$\sum_{i: r(i)=r} F_{ij}(x) \le C_{jr} \qquad \forall j\in J,\ \forall r\in R \qquad  \text{(4)}$$
 
-*Comment:* Caps worden per $(j,r)$ **niet overschreden**. Als $\sum_{i: r(i)=r} E_{ij}>C_{jr}$, vereist (4) **wegherontwikkeling** (soms met $S_{ij}<0$).
+#### Domein
 
-### Haalbaarheid (optioneel)
-
-$$x_{ij} \le A_{ij} \qquad \forall i\in I \forall j\in J  \qquad \text{(5)}$$
-
-*Comment:* Forceert $x_{ij}=0$ waar een alternatief technisch/planologisch niet is toegestaan.
-
-### Domein
-
-$$x_{ij}\in\{0,1\} \quad x_{i0}\in\{0,1\} \qquad  \text{(6)}$$
+$$x_{ij}\in\{0,1\} \quad x_{i0}\in\{0,1\} \qquad  \text{(5)}$$
 
 ---
 
 ## Interpretatie & theoretische ankers
+* **Decentraal met rationering.** Geen prijsendogeniteit: claims werken als **administratieve quota**. De **Lagrangiaan** bij (4) introduceert **schaduwprijzen** $\lambda_{jr}\ge 0$ (klassieke **Lagrangian relaxation**), bruikbaar voor decompositie/heuristiek:
 
-* **Probleemklasse.** (1)–(6) is een **0–1 MILP** met per cel één keuze en capaciteitsrestricties per $(j,r)$. Dit is nauw verwant aan de **Multiple Knapsack Problem (MKP)** en de **(Generalized) Assignment Problem (GAP)** (Combinatorial Optimization).
-* **Decentraal met rationering.** Geen prijsendogeniteit: caps werken als **administratieve quota**. De **Lagrangiaan** bij (4) introduceert **schaduwprijzen** $\lambda_{jr}\ge 0$ (klassieke **Lagrangian relaxation**), bruikbaar voor decompositie/heuristiek:
-
-$$\mathcal{L}(x,\lambda)=\sum_{i,j} S_{ij}x_{ij}-\sum_{j,r}\lambda_{jr}\!\left(\sum_{i:r(i)=r}(E_{ij}x_{i0}+D_{ij}x_{ij})-C_{jr}\right) \qquad  \text{(7)}$$
+$$\mathcal{L}(x,\lambda)=\sum_{i,j} S_{ij}x_{ij}-\sum_{j,r}\lambda_{jr}\!\left(\sum_{i:r(i)=r}(E_{ij}x_{i0}+D_{ij}x_{ij})-C_{jr}\right) \qquad  \text{(6)}$$
 
   *Comment:* Voor vast $\lambda$ ontkoppelt $\mathcal{L}$ in **cel-keuzes** met “penalty’s” $\lambda_{jr}D_{ij}$ en beloning $\lambda_{jr}E_{ij}$ bij niets doen—klassiek in Lagrange-heuristieken.
 * **Greedy volgens waarde-dichtheid.** Een veelgebruikte heuristiek (knapsack-literatuur) selecteert paren $(i,j)$ op **waarde-per-unit**:
@@ -88,49 +71,6 @@ $$e_{ij} = \frac{S_{ij}}{D_{ij}}\quad (\text{negeer } D_{ij}=0) \qquad  \text{(8
   Sorteer dalend op $e_{ij}$, accepteer zolang (4) niet wordt geschonden en cel $i$ nog vrij is. Dit is snel en vaak sterk, maar niet altijd optimaal.
 
 ---
-
-## 1-regel alternatief: caps op **toevoegingen** i.p.v. eindvoorraad  *(optioneel)*
-
-Als beleid claims op **netto toevoegingen** afdwingt, definieer $\Delta_{ij}(x)=D_{ij}x_{ij}-E_{ij}(1-x_{i0})$. De regionale **additions-cap** wordt:
-
-$$\sum_{i:r(i)=r}\Delta_{ij}(x)\le C_{jr}^\mathrm{add}\qquad\text{met}\quad C{jr}^\mathrm{add}=C_{jr}-\sum_{i:r(i)=r}E_{ij} \qquad  \text{(9)}$$
-
-*Comment:* (9) is algebraïsch equivalent aan (4); (4) is vaak conceptueel helderder als de cap op **eindstand** is geformuleerd.
-
----
-
-## Samenvattende eigenschappen
-
-* **Decentraal gedrag:** Eigenaren kiezen per cel de optie met hoogste $S_{ij}$, maar een **planner/rationeerder** selecteert feitelijk welke keuzes door mogen gaan i.v.m. (4).
-* **Vervanging gemodelleerd:** (3) borgt dat herontwikkeling in $i$ het bestaande gebruik $E$ **verdringt** en elders gecompenseerd moet worden om caps te halen.
-* **Complexiteit:** NP-moeilijk (zoals MKP/GAP); **MILP-solvers** (Gurobi/CPLEX/OR-Tools/CBC) zijn geschikt; **Lagrange-relaxatie** en **greedy-heuristieken** bieden snelle near-optimal oplossingen.
-* **Theoretische haakjes:** *Multiple Knapsack / Generalized Assignment*, *Lagrangian relaxation & surrogate pricing*, *binary assignment*, *quantity rationing* (administratieve quota i.p.v. prijsaanpassing).
-
----
-
-## Korte toelichting bij implementatie
-
-* **Warm start:** start met greedy (8), fixeers $x$, en geef dit aan de MILP-solver als startoplossing.
-* **Maskers:** encodeer planologische uitsluitingen in $A_{ij}$ en zet $x_{ij}\le A_{ij}$.
-* **Stabiliteit:** als caps krap zijn of $D_{ij}$ groot, profiteert de solver sterk van **pre-sorting** op $e_{ij}$ en **cutting planes** (knapsack cover cuts).
-* **Rapportage:** gebruik (3) om eindvoorraden uit het gekozen $x$ te reconstrueren per $(j,r)$.
-
----
-
-> **Notatiecheck**
->
-> * Formules (1)–(6): hoofdmodel met eindvoorraden.
-> * (7): Lagrangiaan (theoretisch/heuristisch nuttig, prijzen blijven exogeen).
-> * (8): greedy-efficiency.
-> * (9): alternatief met additions-caps (equivalentie bij $C^{\text{add}}_{jr}=C_{jr}-\sum E_{ij}$).
-
-
-
-
-
-
-
--------------------
 
 # Eerdere overpeinzingen
 
