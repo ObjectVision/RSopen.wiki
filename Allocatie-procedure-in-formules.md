@@ -32,9 +32,12 @@ Het model beschrijft hoe **eigenaren/developers per land unit $i$** een subsecto
 
 ## Model (eindvoorraden; vervanging van huidig gebruik)
 
-### Doelfunctie (maximaliseer totale winst)
+### Functies
+We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet gesatureerd is. 
 
-$$\max_{x}\sum_{i\in I}\sum_{j\in J} S_{ij} \cdot x_{ij} \qquad \text{(1)}$$
+Consequentie hiervan is dat er voor iedere j een zaagwaarde (Z_j) is, waarvoor geldt dat voor iedere i met S_ij > Z_j dat die gealloceerd is aan j of een betere optie en voor iedere i <= Z_j dan is die i tenminste niet aan die j toegewezen. 
+
+$$\forall j\max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \text{(1)}$$
 
 *Comment:* Omdat prijzen vast zijn en in $S_{ij}$ zitten, volstaat het maximaliseren van totale ontwikkelaarswinst.
 
