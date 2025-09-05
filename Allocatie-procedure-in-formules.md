@@ -33,11 +33,11 @@ We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover
 
 De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$, waarin $M$ een heel groot getal is.
 
-$$Z_{jr} := \min_{i \in r} \left[ S_{ij} \cdot x_{ij} + M \cdot (1 - x_{ij}) \right] \qquad \text{(1)}$$
+$$Z_{jr} := \min_{i \in r} \left[ S_{ij} \cdot x_{ij} + M \cdot (1 - x_{ij}) \right] \qquad \text{(0)}$$
 
 Er geldt dat voor iedere $i$ met $S_{ij} > Z_{jr}$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $S_{ij} <= Z_{jr}$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
 
-Voor elke land unit $i$ geldt dus (1) gegeven de voorwaarden (2) en (5):
+Voor elke land unit $i$ wordt $x_{ij}$ op 1 gezet op basis van de hoogste $S_{ij}$ gegeven de voorwaarden (2) en (5):
 
 $$\forall i \max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \text{(1)}$$
 
