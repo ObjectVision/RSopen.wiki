@@ -69,7 +69,10 @@ $$\forall i \in r: \quad Z_{jr} < S_{ij} \implies x_{ij} = 0  \qquad \text{(5)}$
 
 # Binnen algeheel allocatie proces
 
-Zichtjaren > Sequenties > Sector Alloc regios
+Zichtjaren > Sequenties > Sector Alloc regios > iteraties
 
-Bovenstaand proces geschiedt binnen een zichtjaar, een sequentie en binnen een sector-alloc-regio (e.g. Wonen NVM). De volgordelijkheid van de sector-alloc-regios is ingesteld in de variant parameters
+Bovenstaand proces geschiedt binnen een zichtjaar, een sequentie en binnen een sector-alloc-regio (e.g. Wonen NVM). De volgordelijkheid van de sector-alloc-regios is ingesteld in de variant parameters. Uiteindelijk wordt dus bovenstaand model iteratief toegepast binnen elke sector-alloc-regio. 
 
+- sequenties door verdringing door andere sectoren.
+- figuur samenhang stappen
+- overflow
