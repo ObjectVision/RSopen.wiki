@@ -31,11 +31,15 @@ Het model beschrijft hoe eigenaren/developers per land unit $i$ een subsector $j
 
 We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet gesatureerd is tot aan $C_{jr}$ door eerdere toewijzingen.
 
-De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$. Er geldt dat voor iedere $i$ met $S_{ij} > Z_{jr}$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $S_{ij} <= Z_{jr}$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
+De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$.
 
-Voor elke land unit $i$ geldt dus (1) gegeven de voorwaarden (2-5):
+$$Z_{jr} := \min_{i \in r \land x_{ij} \gt 0} S_{ij} \cdot x_{ij} + \inf \cdot (1 - x_{ij}) \qquad \text{(1)}$$
 
-$$\forall j\max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \text{(1)}$$
+Er geldt dat voor iedere $i$ met $S_{ij} > Z_{jr}$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $S_{ij} <= Z_{jr}$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
+
+Voor elke land unit $i$ geldt dus (1) gegeven de voorwaarden (2) en (5):
+
+$$\forall i \max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \text{(1)}$$
 
 *NB:* omdat prijzen vast zijn en in $S_{ij}$ zitten, volstaat het maximaliseren van totale ontwikkelaarswinst.
 
@@ -51,15 +55,11 @@ Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}
 
 #### Regionale claims op eindvoorraden
 
-$$\sum_{i: r(i)=r} F_{ij}(x) \le C_{jr} \qquad \forall j\in J,\ \forall r\in R \qquad  \text{(4)}$$
+$$\sum_{i: r(i)=r} F_{ij}(x) \ge C_{jr} \qquad \forall j\in J,\ \forall r\in R \qquad  \text{(4)}$$
 
 #### Beperking op toewijzing aan gesatureerde subsectoren
 
 $$\forall i \in r: \quad Z_{jr} < S_{ij} \implies x_{ij} = 0  \qquad \text{(5)}$$
-
-#### Domein
-
-$$x_{ij}\in\{0,1\} \quad x_{i0}\in\{0,1\} \qquad  \text{(6)}$$
 
 ---
 
