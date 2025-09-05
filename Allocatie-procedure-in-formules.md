@@ -41,8 +41,6 @@ Voor elke land unit $i$ wordt $x_{ij}$ op 1 gezet op basis van de hoogste $S_{ij
 
 $$\forall i \max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \text{(1)}$$
 
-*NB:* omdat prijzen vast zijn en in $S_{ij}$ zitten, volstaat het maximaliseren van totale ontwikkelaarswinst.
-
 #### Exclusiviteit per land unit $i$ (exact één keuze: herontwikkel of niets doen)
 
 $$\sum_{j\in J} x_{ij} + x_{i0} = 1 \qquad \forall i\in I \qquad \text{(2)}$$
