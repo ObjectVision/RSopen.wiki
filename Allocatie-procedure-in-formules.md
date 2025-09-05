@@ -33,7 +33,7 @@ We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover
 
 De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$.
 
-$$Z_{jr} := \min_{i \in r \land x_{ij} \gt 0} S_{ij} \cdot x_{ij} + \inf \cdot (1 - x_{ij}) \qquad \text{(1)}$$
+$$Z_{jr} := \min_{i \in r} \left[ S_{ij} \cdot x_{ij} + M \cdot (1 - x_{ij}) \right] \qquad \text{(1)}$$
 
 Er geldt dat voor iedere $i$ met $S_{ij} > Z_{jr}$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $S_{ij} <= Z_{jr}$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
 
