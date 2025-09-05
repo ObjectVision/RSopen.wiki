@@ -64,11 +64,6 @@ $$x_{ij}\in\{0,1\} \quad x_{i0}\in\{0,1\} \qquad  \text{(5)}$$
 $$\mathcal{L}(x,\lambda)=\sum_{i,j} S_{ij}x_{ij}-\sum_{j,r}\lambda_{jr}\!\left(\sum_{i:r(i)=r}(E_{ij}x_{i0}+D_{ij}x_{ij})-C_{jr}\right) \qquad  \text{(6)}$$
 
   *Comment:* Voor vast $\lambda$ ontkoppelt $\mathcal{L}$ in **cel-keuzes** met “penalty’s” $\lambda_{jr}D_{ij}$ en beloning $\lambda_{jr}E_{ij}$ bij niets doen—klassiek in Lagrange-heuristieken.
-* **Greedy volgens waarde-dichtheid.** Een veelgebruikte heuristiek (knapsack-literatuur) selecteert paren $(i,j)$ op **waarde-per-unit**:
-
-$$e_{ij} = \frac{S_{ij}}{D_{ij}}\quad (\text{negeer } D_{ij}=0) \qquad  \text{(8)}$$
-
-  Sorteer dalend op $e_{ij}$, accepteer zolang (4) niet wordt geschonden en cel $i$ nog vrij is. Dit is snel en vaak sterk, maar niet altijd optimaal.
 
 ---
 
