@@ -53,9 +53,13 @@ Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}
 
 $$\sum_{i: r(i)=r} F_{ij}(x) \le C_{jr} \qquad \forall j\in J,\ \forall r\in R \qquad  \text{(4)}$$
 
+#### Beperking op toewijzing aan gesatureerde subsectoren
+
+$$\forall i \in r: \quad Z_{jr} < S_{ij} \implies x_{ij} = 0  \qquad \text{(5)}$$
+
 #### Domein
 
-$$x_{ij}\in\{0,1\} \quad x_{i0}\in\{0,1\} \qquad  \text{(5)}$$
+$$x_{ij}\in\{0,1\} \quad x_{i0}\in\{0,1\} \qquad  \text{(6)}$$
 
 ---
 
