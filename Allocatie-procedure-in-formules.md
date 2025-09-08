@@ -76,3 +76,10 @@ Bovenstaand proces geschiedt binnen een zichtjaar, een sequentie en binnen een s
 - sequenties door verdringing door andere sectoren.
 - figuur samenhang stappen
 - overflow
+
+## Overflow
+Eerst wordt geprobeerd claims op het laagste ruimtelijke niveau gealloceerd te krijgen (regio A). Vervolgens kan het zo zijn dat er in die regio (regio A) onvoldoede geschikte plekken zijn om een claim een realiseren. In dat geval wordt in de volgende sector-alloc-regio (oftewel, dezelfde sector als eerst, maar op een hoger ruimtelijk niveau) de claim kwijt te kunnen. Hiertoe wordt op het hogere niveau de rest claim bepaald (claim minus wat er op dat moment staat, i.e. na allocatie uit in de vorige sector-alloc-regio). De kans is groot dat er in dat grotere gebied (regio B, deze bevat ook A) wel nog beschikbaar plekken zijn. Het allocatieproces verloopt exact gelijk als voor enkel regio A, alleen wordt er nu dus een deel van de claim die eigenlijk voor regio A bedoeld was, naar buurgebieden verplaatst. 
+
+<img width="536" height="618" alt="image" src="https://github.com/user-attachments/assets/278c3649-3cf4-40c5-be3b-d094beccda10" />
+
+Een kant tekening hierbij is dat wat er op elke locatie (gridcel) geplaatst kan worden kan verschillen over regio's. Zo is de toegestone woningdichtheid en woningtypen locatie (regio) specifiek. Neem bijvoorbeeld Amsterdam, hier kunnen kleine hoge-dichtheid hoogbouw appartementen gebouwd worden. Echter, om wat voor reden dan ook blijkt er te weinig geschikte locaties te zijn om de woningclaim te realiseren. Dan wordt in de volgende sector-alloc-regio van wonen die claim bij die van bijvoobeeld de provincie Noord-Holland opgeteld. Dit zou ervoor kunnen zorgen dat die woningen nu in Zaandam of Purmerend geplaatst gaan worden. Echter daar is de toegestane dichtheid en type woningen anders en zal dit resulteren in wellicht grotere laagbouw appartementen. 
