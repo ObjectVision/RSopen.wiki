@@ -73,9 +73,11 @@ Zichtjaren > Sequenties > Sector Alloc regios > iteraties
 
 Bovenstaand proces geschiedt binnen een zichtjaar, een sequentie en binnen een sector-alloc-regio (e.g. Wonen NVM). De volgordelijkheid van de sector-alloc-regios is ingesteld in de variant parameters. Uiteindelijk wordt dus bovenstaand model iteratief toegepast binnen elke sector-alloc-regio. 
 
-- sequenties door verdringing door andere sectoren.
 - figuur samenhang stappen
 - overflow
+
+## Verdringing
+Sequenties zijn nodig om verdrongen wooneenheden, banen, etc in een sequentie in een volgende sequentie te heralloceren, voor zover de verdringing restclaims opleverede.
 
 ## Overflow
 Eerst wordt geprobeerd claims op het laagste ruimtelijke niveau gealloceerd te krijgen (regio A). Vervolgens kan het zo zijn dat er in die regio (regio A) onvoldoede geschikte plekken zijn om een claim een realiseren. In dat geval wordt in de volgende sector-alloc-regio (oftewel, dezelfde sector als eerst, maar op een hoger ruimtelijk niveau) de claim kwijt te kunnen. Hiertoe wordt op het hogere niveau de rest claim bepaald (claim minus wat er op dat moment staat, i.e. na allocatie uit in de vorige sector-alloc-regio). De kans is groot dat er in dat grotere gebied (regio B, deze bevat ook A) wel nog beschikbaar plekken zijn. Het allocatieproces verloopt exact gelijk als voor enkel regio A, alleen wordt er nu dus een deel van de claim die eigenlijk voor regio A bedoeld was, naar buurgebieden verplaatst. 
