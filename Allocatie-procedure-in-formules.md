@@ -2,7 +2,7 @@ Het model van land use allocatie en ontwikkeling schematiseert hoe eigenaren van
 
 ---
 
-## Sets, mapping
+## Sets
 
 * $I$: set van land units (e.g. rastercellen), index $i$.
 * $J$: set van subsectoren (e.g. eengezins vrije sector woningen), index $j$.
