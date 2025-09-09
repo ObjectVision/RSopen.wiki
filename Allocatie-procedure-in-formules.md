@@ -13,8 +13,8 @@ Het model van land allocatie en ontwikkeling schematiseert hoe eigenaren van lan
 * $S_{ij}$: Ontwikkel-winst van land unit $i$ wanneer deze ontwikkeld wordt t.b.v. subsector $j$.
 * $D_{ij}$: aantal objecten van $j$ in land unit $i$ na ontwikkeling (nieuw gerealiseerd in die cel).
 * $E_{ij}$: huidige aantal objecten van $j$ in land unit $i$ (status quo).
-* $R_r^i\in \\{0,1\\}$: regio assignment matrix, de mate waarin land unit $i$  in regio $r$ ligt, i.e. 
-$$\forall i: \sum_{r} R_r^i = 1$$
+* $R_{ir}\in \\{0,1\\}$: regio assignment matrix, de mate waarin land unit $i$  in regio $r$ ligt, i.e. 
+$$\forall i: \sum_{r} R_{ir} = 1$$
 * $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$.
 
 
@@ -35,7 +35,7 @@ $$\max Z_{jr} \qquad \forall j, \forall r  \qquad \text{(1)}$$
 
 Gegeven voorwaarde (2):
 
-$$ Z_{jr} \cdot R_r^i \cdot x_{ij}  \le S_{ij} \cdot x_{ij} \qquad \forall i, \forall j, \forall r \qquad \text{(2)}$$
+$$ Z_{jr} \cdot {ir} \cdot x_{ij}  \le S_{ij} \cdot x_{ij} \qquad \forall i, \forall j, \forall r \qquad \text{(2)}$$
 
 Er geldt dat voor iedere $i$ met $S_{ij} > Z_{jr}$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $S_{ij} <= Z_{jr}$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
 
@@ -49,7 +49,7 @@ $$\sum_{j} x_{ij} + x_{i0} = 1 \qquad \forall i \qquad \text{(4)}$$
 
 Regionale claims op eindvoorraden:
 
-$$\sum_{i} R_r^i \cdot \left( E_{ij} x_{i0} + D_{ij} x_{ij} \right) \ge C_{jr} \qquad \forall j, \forall r \qquad  \text{(5)}$$
+$$\sum_{i} R_{ir} \cdot \left( E_{ij} x_{i0} + D_{ij} x_{ij} \right) \ge C_{jr} \qquad \forall j, \forall r \qquad  \text{(5)}$$
 
 Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}$ in die land unit; bij niets doen $(x_{i0}=1)$ blijft $E_{ij}$ staan.
 
