@@ -35,7 +35,7 @@ $$\max Z_{jr} \qquad \forall j\in J, \forall r\in R  \qquad \text{(1)}$$
 
 Gegeven voorwaarde (2):
 
-$$ Z_{jr} \cdot x_{ij}  \le S_{ij} \cdot x_{ij} \qquad \text{(2)}$$
+$$ Z_{jr} \cdot R_r^i \cdot x_{ij}  \le S_{ij} \cdot x_{ij} \qquad \forall i\in I, \forall j\in J, \forall r\in R \qquad \text{(2)}$$
 
 Er geldt dat voor iedere $i$ met $S_{ij} > Z_{jr}$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $S_{ij} <= Z_{jr}$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
 
