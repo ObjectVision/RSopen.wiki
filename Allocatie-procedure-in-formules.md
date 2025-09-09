@@ -14,7 +14,7 @@ Het model van land allocatie en ontwikkeling schematiseert hoe eigenaren van lan
 * $D_{ij}$: aantal objecten van $j$ in land unit $i$ na ontwikkeling (nieuw gerealiseerd in die cel).
 * $E_{ij}$: huidige aantal objecten van $j$ in land unit $i$ (status quo).
 * $R_r^i\in \\{0,1\\}$: regio assignment matrix, de mate waarin land unit $i$  in regio $r$ ligt, i.e. 
-$$\sum_{r} R_r^i = 1 \quad \forall i \in I$$
+$$\forall i: \sum_{r} R_r^i = 1$$
 * $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$.
 
 
