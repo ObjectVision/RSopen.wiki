@@ -7,7 +7,7 @@ Het model beschrijft hoe eigenaren/developers per land unit $i$ een subsector $j
 * $I$: set van land units (e.g. rastercellen), index $i$.
 * $J$: set van subsectoren (e.g. eengezins vrije sector woningen), index $j$.
 * $R$: set van regio’s (e.g. NVM, COROP, Provincie), index $r$.
-* $r(i)\in R$: regiomapping: de regio waarin land unit $i$ ligt.
+* $R_r^i\in \\{0,1\\}$: regio incidence matrix: de regio waarin land unit $i$ ligt.
 
 ## Parameters
 
@@ -21,8 +21,8 @@ Het model beschrijft hoe eigenaren/developers per land unit $i$ een subsector $j
 
 ## Beslissingsvariabelen
 
-* $x_{ij}\in\{0,1\}$: 1 als land unit $i$ herontwikkeld wordt naar subsector $j$; anders 0.
-* $x_{i0}\in \{0,1\}$: 1 als land unit $i$ ongewijzigd blijft (status quo); anders 0.
+* $x_{ij}\in\\{0,1\\}$: 1 als land unit $i$ herontwikkeld wordt naar subsector $j$; anders 0.
+* $x_{i0}\in \\{0,1\\}$: 1 als land unit $i$ ongewijzigd blijft (status quo); anders 0.
   Buitenoptie $j=0$ heeft by definition $S_{i0}=0,\ D_{i0}=0$.
 
 ---
@@ -31,7 +31,7 @@ Het model beschrijft hoe eigenaren/developers per land unit $i$ een subsector $j
 
 We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet gesatureerd is tot aan $C_{jr}$ door eerdere toewijzingen. De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is, een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$. Met andere woorden, iedere ontwikkelaar $j$ ontwikkelt verkregen land units binnen regio $r$ tot aan $Z_{jr}$:
 
-$$\max Z_{jr} \qquad \forall{j,r} \qquad \text{(1)}$$ 
+$$\max Z_{jr} \qquad \forall j\in J, \forall r\in R  \qquad \text{(1)}$$ 
 
 Gegeven voorwaarde (2):
 
@@ -41,7 +41,7 @@ Er geldt dat voor iedere $i$ met $S_{ij} > Z_{jr}$ dat die gealloceerd is aan $j
 
 Iedere eigenaar van land unit $i$ wordt veronderstelt de land units beschikbaar te stellen aan de ontwikkelaar van subsector $j$ voor zover subsector $j$ deze unit nog wil ontwikkelen. 
 
-$$\max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \forall i \qquad \text{(3)}$$
+$$\max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \forall i\in I \qquad \text{(3)}$$
 
 Exclusiviteit per land unit $i$ (exact één keuze: herontwikkel of niets doen)
 
