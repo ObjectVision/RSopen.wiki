@@ -24,6 +24,7 @@ Het model van land use allocatie en ontwikkeling schematiseert hoe eigenaren van
 * $x_{ij}\in\\{0,1\\}$: 1 als land unit $i$ herontwikkeld wordt naar subsector $j$; anders 0.
 * $x_{i0}\in \\{0,1\\}$: 1 als land unit $i$ ongewijzigd blijft (status quo); anders 0.
   Buitenoptie $j=0$ heeft by definition $S_{i0}=0,\ D_{i0}=0$.
+* $z_{jr}$: minimale ontwikkel-winst die ontwikkelaar $j$ in regio $r$ kan verlangen,
 
 ---
 
