@@ -7,7 +7,7 @@ Het model van land allocatie en ontwikkeling schematiseert hoe eigenaren van lan
 * $I$: set van land units (e.g. rastercellen), index $i$.
 * $J$: set van subsectoren (e.g. eengezins vrije sector woningen), index $j$.
 * $R$: set van regio’s (e.g. NVM, COROP, Provincie), index $r$.
-* $R_r^i\in \\{0,1\\}$: regio incidence matrix, de mate waarin land unit $i$  in regio $r$ ligt.
+* $R_r^i\in \\{0,1\\}$: regio assignment matrix, de mate waarin land unit $i$  in regio $r$ ligt, i.e. $SUM_{r \in  R} R_r^i = 1 \forall i \in I$
 
 ## Parameters
 
