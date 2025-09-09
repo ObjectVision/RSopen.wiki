@@ -29,9 +29,9 @@ Het model beschrijft hoe eigenaren/developers per land unit $i$ een subsector $j
 
 ## Model 
 
-We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet gesatureerd is tot aan $C_{jr}$ door eerdere toewijzingen. De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is, een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$. Met andere woorden, iedere ontwikkelaar $j$ kiest voor de meest geschikte land units $i$ om te ontwikkelen binnen regio $r$:
+We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet gesatureerd is tot aan $C_{jr}$ door eerdere toewijzingen. De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is, een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$. Met andere woorden, iedere ontwikkelaar $j$ ontwikkelt verkregen land units binnen regio $r$ tot aan $Z_{jr}$:
 
-$$\forall{j,r} \max Z_{jr} \qquad \text{(1)}$$ 
+$$\max Z_{jr} \qquad \forall{j,r} \qquad \text{(1)}$$ 
 
 Gegeven voorwaarde (2):
 
@@ -39,23 +39,23 @@ $$ Z_{jr} \cdot x_{ij}  \le S_{ij} \cdot x_{ij} \qquad \text{(2)}$$
 
 Er geldt dat voor iedere $i$ met $S_{ij} > Z_{jr}$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $S_{ij} <= Z_{jr}$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
 
-Voor elke land unit $i$ wordt $x_{ij}$ op 1 gezet op basis van de hoogste $S_{ij}$ gegeven de voorwaarden (2) en (5):
+Iedere eigenaar van land unit $i$ wordt veronderstelt de land units beschikbaar te stellen aan de ontwikkelaar van subsector $j$ voor zover subsector $j$ deze unit nog wil ontwikkelen. 
 
-$$\forall i \max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \text{(3)}$$
+$$\max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \forall i \qquad \text{(3)}$$
 
-#### Exclusiviteit per land unit $i$ (exact één keuze: herontwikkel of niets doen)
+Exclusiviteit per land unit $i$ (exact één keuze: herontwikkel of niets doen)
 
 $$\sum_{j\in J} x_{ij} + x_{i0} = 1 \qquad \forall i\in I \qquad \text{(4)}$$
 
-#### Regionale claims op eindvoorraden
+Regionale claims op eindvoorraden
 
 $$\sum_{i: r(i)=r} E_{ij} x_{i0} + D_{ij} x_{ij} \ge C_{jr} \qquad \forall j\in J,\ \forall r\in R \qquad  \text{(5)}$$
 
 Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}$ in die land unit; bij niets doen $(x_{i0}=1)$ blijft $E_{ij}$ staan.
 
-#### Beperking op toewijzing aan gesatureerde subsectoren
+Beperking op toewijzing aan gesatureerde subsectoren
 
-$$\forall i \in r: \quad Z_{jr} < S_{ij} \implies x_{ij} = 0  \qquad \text{(6)}$$
+$$Z_{jr} < S_{ij} \implies x_{ij} = 0 \qquad \forall i \in r \qquad \text{(6)}$$
 
 ---
 
