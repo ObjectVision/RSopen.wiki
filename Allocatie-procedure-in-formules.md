@@ -1,4 +1,4 @@
-Het model beschrijft hoe eigenaren/developers per land unit $i$ een subsector $j$ kiezen op basis van winst $S_{ij}$, terwijl regionale claims per subsector-regio $(j,r)$ niet overschreden worden. Prijzen zijn vast (geen marktevenwicht of prijsaanpassing). 
+Het model van land use allocatie en ontwikkeling schematiseert hoe eigenaren van land units een sub-sector ontwikkelaar kiezen en of ontwikkelaren van subsectoren te verkrijgen land units willen ontwikkelen, wat verondersteld wordt gestuurd te worden door de ontwikkel-winsten en regionale claims per subsector-regio. Ontwikkel-winsten worden verondersteld exogeen te zijn: verkoopopbrengst $-$ verwervingskosten (huidige panden) $-$ sloop $-$ bouw $-$ woon/bouwrijp maken $-$ plan- en bovengrondse kosten gegeven een potentiele dichtheid. Er wordt geen marktevenwicht of prijsaanpassing geschat.
 
 ---
 
@@ -11,7 +11,7 @@ Het model beschrijft hoe eigenaren/developers per land unit $i$ een subsector $j
 
 ## Parameters
 
-* $S_{ij}$: Suitability, gedefinieerd als de winst bij keuze $(i,j)$: verkoopopbrengst $-$ verwervingskosten (huidige panden) $-$ sloop $-$ bouw $-$ woon/bouwrijp maken $-$ plan- en bovengrondse kosten gegeven een potentiele dichtheid.
+* $S_{ij}$: Ontwikkel-winst van land unit $i$ wanneer deze ontwikkeld wordt t.b.v. subsector $j$.
 * $D_{ij}$: aantal objecten van $j$ in land unit $i$ na ontwikkeling (nieuw gerealiseerd in die cel).
 * $E_{ij}$: huidige aantal objecten van $j$ in land unit $i$ (status quo).
 * $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$.
