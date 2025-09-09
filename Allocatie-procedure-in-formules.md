@@ -2,18 +2,19 @@ Het model van land allocatie en ontwikkeling schematiseert hoe eigenaren van lan
 
 ---
 
-## Sets en relatie
+## Sets
 
 * $I$: set van land units (e.g. rastercellen), index $i$.
 * $J$: set van subsectoren (e.g. eengezins vrije sector woningen), index $j$.
 * $R$: set van regio’s (e.g. NVM, COROP, Provincie), index $r$.
-* $R_r^i\in \\{0,1\\}$: regio assignment matrix, de mate waarin land unit $i$  in regio $r$ ligt, i.e. $SUM_{r \in  R} R_r^i = 1 \forall i \in I$
 
 ## Parameters
 
 * $S_{ij}$: Ontwikkel-winst van land unit $i$ wanneer deze ontwikkeld wordt t.b.v. subsector $j$.
 * $D_{ij}$: aantal objecten van $j$ in land unit $i$ na ontwikkeling (nieuw gerealiseerd in die cel).
 * $E_{ij}$: huidige aantal objecten van $j$ in land unit $i$ (status quo).
+* $R_r^i\in \\{0,1\\}$: regio assignment matrix, de mate waarin land unit $i$  in regio $r$ ligt, i.e. 
+$$\sum_{r} R_r^i = 1 \quad \forall i \in I$$
 * $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$.
 
 
@@ -30,25 +31,25 @@ Het model van land allocatie en ontwikkeling schematiseert hoe eigenaren van lan
 
 We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet gesatureerd is tot aan $C_{jr}$ door eerdere toewijzingen. De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is, een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$. Met andere woorden, iedere ontwikkelaar $j$ ontwikkelt verkregen land units binnen regio $r$ tot aan $Z_{jr}$:
 
-$$\max Z_{jr} \qquad \forall j\in J, \forall r\in R  \qquad \text{(1)}$$ 
+$$\max Z_{jr} \qquad \forall j, \forall r  \qquad \text{(1)}$$ 
 
 Gegeven voorwaarde (2):
 
-$$ Z_{jr} \cdot R_r^i \cdot x_{ij}  \le S_{ij} \cdot x_{ij} \qquad \forall i\in I, \forall j\in J, \forall r\in R \qquad \text{(2)}$$
+$$ Z_{jr} \cdot R_r^i \cdot x_{ij}  \le S_{ij} \cdot x_{ij} \qquad \forall i, \forall j, \forall r \qquad \text{(2)}$$
 
 Er geldt dat voor iedere $i$ met $S_{ij} > Z_{jr}$ dat die gealloceerd is aan $j$ of een betere optie en voor iedere $S_{ij} <= Z_{jr}$ dat die $i$ tenminste niet aan die $j$ is toegewezen. 
 
 Iedere eigenaar van land unit $i$ wordt veronderstelt de land units beschikbaar te stellen aan de ontwikkelaar van subsector $j$ voor zover subsector $j$ deze unit nog wil ontwikkelen. 
 
-$$\max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \forall i\in I \qquad \text{(3)}$$
+$$\max_{x}\sum_{i} S_{ij} \cdot x_{ij} \qquad \forall i \qquad \text{(3)}$$
 
 Exclusiviteit per land unit $i$ (exact één keuze: herontwikkel of niets doen):
 
-$$\sum_{j\in J} x_{ij} + x_{i0} = 1 \qquad \forall i\in I \qquad \text{(4)}$$
+$$\sum_{j} x_{ij} + x_{i0} = 1 \qquad \forall i \qquad \text{(4)}$$
 
 Regionale claims op eindvoorraden:
 
-$$\sum_{i \in I} R_r^i \cdot \left( E_{ij} x_{i0} + D_{ij} x_{ij} \right) \ge C_{jr} \qquad \forall j\in J,\ \forall r\in R \qquad  \text{(5)}$$
+$$\sum_{i} R_r^i \cdot \left( E_{ij} x_{i0} + D_{ij} x_{ij} \right) \ge C_{jr} \qquad \forall j, \forall r \qquad  \text{(5)}$$
 
 Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}$ in die land unit; bij niets doen $(x_{i0}=1)$ blijft $E_{ij}$ staan.
 
