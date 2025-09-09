@@ -49,7 +49,7 @@ $$\sum_{j} x_{ij} + x_{i0} = 1 \qquad \forall i \qquad \text{(4)}$$
 
 Regionale claims op eindvoorraden:
 
-$$\sum_{i} R_{ir} \cdot \left( E_{ij} x_{i0} + D_{ij} x_{ij} \right) \ge C_{jr} \qquad \forall j, \forall r \qquad  \text{(5)}$$
+$$\sum_{i} R_{ir} \cdot \left( E_{ij} \cdot x_{i0} + D_{ij} \cdot x_{ij} \right) \ge C_{jr} \qquad \forall j, \forall r \qquad  \text{(5)}$$
 
 Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}$ in die land unit; bij niets doen $(x_{i0}=1)$ blijft $E_{ij}$ staan.
 
