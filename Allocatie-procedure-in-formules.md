@@ -43,19 +43,16 @@ Iedere eigenaar van land unit $i$ wordt veronderstelt de land units beschikbaar 
 
 $$\max_{x}\sum_{i\in I} S_{ij} \cdot x_{ij} \qquad \forall i\in I \qquad \text{(3)}$$
 
-Exclusiviteit per land unit $i$ (exact één keuze: herontwikkel of niets doen)
+Exclusiviteit per land unit $i$ (exact één keuze: herontwikkel of niets doen):
 
 $$\sum_{j\in J} x_{ij} + x_{i0} = 1 \qquad \forall i\in I \qquad \text{(4)}$$
 
-Regionale claims op eindvoorraden
+Regionale claims op eindvoorraden:
 
-$$\sum_{i: r(i)=r} E_{ij} x_{i0} + D_{ij} x_{ij} \ge C_{jr} \qquad \forall j\in J,\ \forall r\in R \qquad  \text{(5)}$$
+$$\sum_{i \in I} R_r^i \cdot \left( E_{ij} x_{i0} + D_{ij} x_{ij} \right) \ge C_{jr} \qquad \forall j\in J,\ \forall r\in R \qquad  \text{(5)}$$
 
 Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}$ in die land unit; bij niets doen $(x_{i0}=1)$ blijft $E_{ij}$ staan.
 
-Beperking op toewijzing aan gesatureerde subsectoren
-
-$$Z_{jr} < S_{ij} \implies x_{ij} = 0 \qquad \forall i \in r \qquad \text{(6)}$$
 
 ---
 
