@@ -7,7 +7,7 @@ Het model beschrijft hoe eigenaren/developers per land unit $i$ een subsector $j
 * $I$: set van land units (e.g. rastercellen), index $i$.
 * $J$: set van subsectoren (e.g. eengezins vrije sector woningen), index $j$.
 * $R$: set van regio’s (e.g. NVM, COROP, Provincie), index $r$.
-* $R_r^i\in \\{0,1\\}$: regio incidence matrix: de regio waarin land unit $i$ ligt.
+* $R_r^i\in \\{0,1\\}$: regio incidence matrix, de regio $r$ waarin land unit $i$ ligt.
 
 ## Parameters
 
