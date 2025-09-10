@@ -1,4 +1,5 @@
-Het model van land allocatie en ontwikkeling schematiseert hoe eigenaren van land units een sub-sector ontwikkelaar kiezen en of ontwikkelaren van subsectoren te verkrijgen land units willen ontwikkelen, wat verondersteld wordt gestuurd te worden door de ontwikkel-winsten en regionale claims per subsector-regio. Ontwikkel-winsten worden verondersteld exogeen te zijn: verkoopopbrengst van de te ontwikkelen objecten $-$ ( verwervingskosten van huidige objecten $+$ sloopkosten $+$ bouwkosten van de te ontwikkelen objecten $+$ woon/bouwrijp maken $+$ plan- en bovengrondse kosten gegeven een potentiele dichtheid ). Er wordt geen marktevenwicht of prijsaanpassing geschat.
+## Modeloverzicht
+Het model van landallocatie en -ontwikkeling schematiseert hoe eigenaren van land units (bijvoorbeeld rastercellen) een subsector kiezen, en hoe ontwikkelaars van subsectoren besluiten of zij een land unit willen ontwikkelen. De keuzes worden verondersteld gestuurd te worden door **ontwikkelwinsten** en **regionale claims** per subsector-regio. N.B. Het model schat géén marktevenwicht of prijsaanpassing.
 
 ---
 
@@ -8,27 +9,40 @@ Het model van land allocatie en ontwikkeling schematiseert hoe eigenaren van lan
 * $J$: set van subsectoren (e.g. eengezins vrije sector woningen), index $j$.
 * $R$: set van regio’s (e.g. NVM, COROP, Provincie), index $r$.
 
-## Parameters
+---
 
-* $S_{ij}$: Ontwikkel-winst van land unit $i$ wanneer deze ontwikkeld wordt t.b.v. subsector $j$.
-* $D_{ij}$: aantal objecten van $j$ in land unit $i$ na ontwikkeling (nieuw gerealiseerd in die cel).
-* $E_{ij}$: huidige aantal objecten van $j$ in land unit $i$ (status quo).
+## Parameters
+- $p_j$: gemiddelde verkoopprijs per object in subsector $j$  
+- $c^b_j$: bouwkosten per object in subsector $j$  
+- $c^s_j$: sloopkosten per object in subsector $j$  
+- $D_{ij}$: aantal objecten van subsector $j$ dat in land unit $i$ kan worden gerealiseerd bij potentiële dichtheid  
+- $E_{ij}$: bestaand aantal objecten van subsector $j$ in land unit $i$  
+- $K^v_i$: verwervingskosten van de huidige objecten in land unit $i$  
+- $K^w_i$: kosten voor woon-/bouwrijp maken van land unit $i$  
+- $K^p_i$: plan- en proceskosten voor land unit $i$  
+- $K^g_i$: bovengrondse kosten voor land unit $i$  
 * $R_{ir}\in \\{0,1\\}$: regio assignment matrix, de mate waarin land unit $i$  in regio $r$ ligt, i.e. 
 $$\forall i: \sum_{r} R_{ir} = 1$$
-* $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$.
+- $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$
 
+De ontwikkelwinst $S_{ij}$ van land unit $i$ voor subsector $j$ wordt berekend als:
+
+$$S_{ij} = p_j \cdot D_{ij} - K^v_i \cdot E_{ij} - c^s_j \cdot E_{ij} - c^b_j \cdot D_{ij} - K^w_i - K^p_i - K^g_i$$
+
+---
 
 ## Beslissingsvariabelen
 
 * $x_{ij}\in\\{0,1\\}$: 1 als land unit $i$ herontwikkeld wordt naar subsector $j$; anders 0.
 * $x_{i0}\in \\{0,1\\}$: 1 als land unit $i$ ongewijzigd blijft (status quo); anders 0.
   Buitenoptie $j=0$ heeft by definition $S_{i0}=0,\ D_{i0}=0$.
-* $z_{jr}$: minimale ontwikkel-winst die ontwikkelaar $j$ in regio $r$ kan verlangen.
+* $Z_{jr}$: minimale ontwikkel-winst die ontwikkelaar $j$ in regio $r$ kan verlangen.
 
 ---
 
-## Model 
+## Formulering van het model
 
+### Doel/heuristiek
 We wijzen ontwikkelopties $ij$ toe in aflopende volgende van $S_{ij}$ voor zover subsector $j$ nog niet $C_{jr}$ kan realiseren met eerdere toewijzingen. De consequentie hiervan is dat er voor iedere $j$ indien gesatureerd is, een laatste toewijzing is met waarde $S_{ij}$, dit noemen we $Z_{jr}$. Met andere woorden, iedere ontwikkelaar $j$ ontwikkelt verkregen land units binnen regio $r$ tot aan $Z_{jr}$:
 
 $$\max Z_{jr} \qquad \forall j, \forall r  \qquad \text{(1)}$$ 
@@ -52,7 +66,6 @@ Regionale claims op eindvoorraden:
 $$\sum_{i} R_{ir} \cdot \left( E_{ij} \cdot x_{i0} + D_{ij} \cdot x_{ij} \right) \ge C_{jr} \qquad \forall j, \forall r \qquad  \text{(5)}$$
 
 Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}$ in die land unit; bij niets doen $(x_{i0}=1)$ blijft $E_{ij}$ staan.
-
 
 ---
 
