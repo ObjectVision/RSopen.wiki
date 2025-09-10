@@ -83,11 +83,20 @@ Wanneer in een eerdere sequentie objecten worden verdrongen, levert dit *restcla
 
 ## Overflow-mechanisme
 Het alloceren start altijd op het **laagste ruimtelijke niveau** (bijvoorbeeld regio A).  
-- Indien alle claims binnen regio A kunnen worden geplaatst, stopt het proces daar.  
+- Eerst wordt geprobeerd alle claims binnen regio A te plaatsen.
 - Indien dit **niet lukt** (te weinig geschikte locaties), wordt de **restclaim** bepaald:  
   $$\text{restclaim} = \text{claim} - \text{gerealiseerd in A}$$  
 - Deze restclaim wordt vervolgens doorgeschoven naar een **hoger ruimtelijk niveau** (regio B, dat A bevat).  
 - Het allocatieproces verloopt in regio B identiek, maar nu met de resterende claims. Zo kunnen claims die lokaal niet passen alsnog regionaal worden opgevangen.
+
+<img width="536" height="618" alt="image" src="https://github.com/user-attachments/assets/278c3649-3cf4-40c5-be3b-d094beccda10" />
+
+### Dichtheden
+Bij allocatie is niet alleen de keuze *welke subsector in welke land unit* wordt ontwikkeld van belang, maar ook **met welke dichtheid** dit gebeurt.
+
+- Elke subsector heeft een **potentiële dichtheid** ($D_{ij}$), die de maximale intensiteit van gebruik in een land unit aangeeft (bijv. aantal woningen per hectare).  
+- De ontwikkel-winst ($S_{ij}$) is berekend gegeven deze potentiële dichtheid, inclusief bouwkosten, sloopkosten en bijkomende plan- en inrichtingskosten.  
+- Bij toewijzing van een claim wordt dus impliciet een keuze voor een bepaalde dichtheid gemaakt: hogere dichtheden vergen meer investeringen maar kunnen per saldo meer objecten opleveren.  
 
 ---
 
@@ -97,25 +106,3 @@ Bij elke iteratie worden opties met de hoogste ontwikkelwinst ($S_{ij}$) geselec
 
 ---
 
-*Figuur: overzicht van de stappen in het allocatieproces (in te voegen).*
-
-
-
-
-
-Zichtjaren > Sequenties > Sector Alloc regios > iteraties
-
-Bovenstaand proces geschiedt binnen een zichtjaar, een sequentie en binnen een sector-alloc-regio (e.g. Wonen NVM). De volgordelijkheid van de sector-alloc-regios is ingesteld in de variant parameters. Uiteindelijk wordt dus bovenstaand model iteratief toegepast binnen elke sector-alloc-regio. 
-
-- figuur samenhang stappen
-- overflow
-
-## Verdringing
-Sequenties zijn nodig om verdrongen wooneenheden, banen, etc in een sequentie in een volgende sequentie te heralloceren, voor zover de verdringing restclaims opleverede.
-
-## Overflow
-Eerst wordt geprobeerd claims op het laagste ruimtelijke niveau gealloceerd te krijgen (regio A). Vervolgens kan het zo zijn dat er in die regio (regio A) onvoldoede geschikte plekken zijn om een claim een realiseren. In dat geval wordt in de volgende sector-alloc-regio (oftewel, dezelfde sector als eerst, maar op een hoger ruimtelijk niveau) de claim kwijt te kunnen. Hiertoe wordt op het hogere niveau de rest claim bepaald (claim minus wat er op dat moment staat, i.e. na allocatie uit in de vorige sector-alloc-regio). De kans is groot dat er in dat grotere gebied (regio B, deze bevat ook A) wel nog beschikbaar plekken zijn. Het allocatieproces verloopt exact gelijk als voor enkel regio A, alleen wordt er nu dus een deel van de claim die eigenlijk voor regio A bedoeld was, naar buurgebieden verplaatst. 
-
-<img width="536" height="618" alt="image" src="https://github.com/user-attachments/assets/278c3649-3cf4-40c5-be3b-d094beccda10" />
-
-Een kant tekening hierbij is dat wat er op elke locatie (gridcel) geplaatst kan worden kan verschillen over regio's. Zo is de toegestone woningdichtheid en woningtypen locatie (regio) specifiek. Neem bijvoorbeeld Amsterdam, hier kunnen kleine hoge-dichtheid hoogbouw appartementen gebouwd worden. Echter, om wat voor reden dan ook blijkt er te weinig geschikte locaties te zijn om de woningclaim te realiseren. Dan wordt in de volgende sector-alloc-regio van wonen die claim bij die van bijvoobeeld de provincie Noord-Holland opgeteld. Dit zou ervoor kunnen zorgen dat die woningen nu in Zaandam of Purmerend geplaatst gaan worden. Echter daar is de toegestane dichtheid en type woningen anders en zal dit resulteren in wellicht grotere laagbouw appartementen. 
