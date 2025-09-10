@@ -91,7 +91,7 @@ Het alloceren start altijd op het laagste ruimtelijke niveau (bijvoorbeeld regio
 <img width="536" height="618" alt="image" src="https://github.com/user-attachments/assets/278c3649-3cf4-40c5-be3b-d094beccda10" />
 
 ### Dichtheden
-Bij allocatie is niet alleen de keuze *welke subsector in welke land unit* wordt ontwikkeld van belang, maar ook **met welke dichtheid** dit gebeurt.
+Bij allocatie is niet alleen de keuze welke subsector in welke land unit wordt ontwikkeld van belang, maar ook met welke dichtheid dit gebeurt.
 
 - Elke subsector heeft een potentiële dichtheid ($D_{ij}$), die de maximale intensiteit van gebruik in een land unit aangeeft (bijv. aantal woningen per hectare).  
 - De ontwikkel-winst ($S_{ij}$) is berekend gegeven deze potentiële dichtheid, inclusief bouwkosten, sloopkosten en bijkomende plan- en inrichtingskosten.  
