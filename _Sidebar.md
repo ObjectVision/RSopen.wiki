@@ -1,6 +1,6 @@
 - [[Introductie]]
 - [[Modelstructuur op hoofdlijnen]]
-- [[Toepassing - Ruimtelijke Verkenningen 2023]]
+- [[Toepassing ‐ Ruimtelijke Verkenningen 2023]]
 - [[Proeftoepassing ‐ Ruimtelijke Verkenning Friesland 2024]]
 - [[Effectmodules en indicatoren]]
 - [[Conclusie en discussie]]
