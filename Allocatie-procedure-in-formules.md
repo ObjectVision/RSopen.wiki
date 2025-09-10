@@ -64,6 +64,45 @@ Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}
 
 # Binnen algeheel allocatie proces
 
+Het allocatieproces wordt op meerdere niveaus herhaald. De hiërarchie is als volgt:
+
+1. **Zichtjaren** – per zichtjaar wordt het model opnieuw uitgevoerd.  
+2. **Sequenties** – binnen een zichtjaar vinden meerdere sequenties plaats.  
+3. **Sector-alloc-regio’s** – binnen elke sequentie wordt per sector-alloc-regio gealloceerd (bijvoorbeeld *Wonen – NVM*).  
+4. **Iteraties** – binnen een sector-alloc-regio wordt het allocatiemodel iteratief toegepast totdat claims zijn verwerkt.
+
+De volgorde van sector-alloc-regio’s wordt bepaald in de variantparameters. Uiteindelijk wordt dus hetzelfde model meerdere keren uitgevoerd, afhankelijk van zichtjaar, sequentie, regio en iteratie.
+
+---
+
+## Sequenties en verdringing
+Sequenties zijn nodig om **verdrongen objecten** (zoals woningen of banen) opnieuw te kunnen alloceren.  
+Wanneer in een eerdere sequentie objecten worden verdrongen, levert dit *restclaims* op. Deze restclaims worden in de volgende sequentie opnieuw ingebracht, zodat ze alsnog elders gealloceerd kunnen worden.
+
+---
+
+## Overflow-mechanisme
+Het alloceren start altijd op het **laagste ruimtelijke niveau** (bijvoorbeeld regio A).  
+- Indien alle claims binnen regio A kunnen worden geplaatst, stopt het proces daar.  
+- Indien dit **niet lukt** (te weinig geschikte locaties), wordt de **restclaim** bepaald:  
+  $$\text{restclaim} = \text{claim} - \text{gerealiseerd in A}$$  
+- Deze restclaim wordt vervolgens doorgeschoven naar een **hoger ruimtelijk niveau** (regio B, dat A bevat).  
+- Het allocatieproces verloopt in regio B identiek, maar nu met de resterende claims. Zo kunnen claims die lokaal niet passen alsnog regionaal worden opgevangen.
+
+---
+
+## Iteraties
+Binnen elke sector-alloc-regio loopt het allocatieproces iteratief.  
+Bij elke iteratie worden opties met de hoogste ontwikkelwinst ($S_{ij}$) geselecteerd, totdat de regionale claims ($C_{jr}$) zijn ingevuld of geen geschikte opties meer beschikbaar zijn.
+
+---
+
+*Figuur: overzicht van de stappen in het allocatieproces (in te voegen).*
+
+
+
+
+
 Zichtjaren > Sequenties > Sector Alloc regios > iteraties
 
 Bovenstaand proces geschiedt binnen een zichtjaar, een sequentie en binnen een sector-alloc-regio (e.g. Wonen NVM). De volgordelijkheid van de sector-alloc-regios is ingesteld in de variant parameters. Uiteindelijk wordt dus bovenstaand model iteratief toegepast binnen elke sector-alloc-regio. 
