@@ -1,5 +1,5 @@
 ## Modeloverzicht
-Het model van landallocatie en -ontwikkeling schematiseert hoe eigenaren van land units (bijvoorbeeld rastercellen) een subsector kiezen, en hoe ontwikkelaars van subsectoren besluiten of zij een land unit willen ontwikkelen. De keuzes worden verondersteld gestuurd te worden door **ontwikkelwinsten** en **regionale claims** per subsector-regio. N.B. Het model schat géén marktevenwicht of prijsaanpassing.
+Het model van landallocatie en -ontwikkeling schematiseert hoe eigenaren van land units (bijvoorbeeld rastercellen) een subsector kiezen, en hoe ontwikkelaars van subsectoren besluiten of zij een land unit willen ontwikkelen. De keuzes worden verondersteld gestuurd te worden door ontwikkelwinsten en regionale claims per subsector-regio. N.B. Het model schat géén marktevenwicht of prijsaanpassing.
 
 ## Sets
 
@@ -69,23 +69,23 @@ Oftewel, bij herontwikkeling $(x_{ij}=1)$ vervangt $D_{ij}$ de bestaande $E_{ij}
 
 Het allocatieproces wordt op meerdere niveaus herhaald. De hiërarchie is als volgt:
 
-1. **Zichtjaren** – per zichtjaar wordt het model opnieuw uitgevoerd.  
-2. **Sequenties** – binnen een zichtjaar vinden meerdere sequenties plaats.  
-3. **Sector-alloc-regio’s** – binnen elke sequentie wordt per sector-alloc-regio gealloceerd (bijvoorbeeld *Wonen – NVM*).  
-4. **Iteraties** – binnen een sector-alloc-regio wordt het allocatiemodel iteratief toegepast totdat claims zijn verwerkt.
+1. Zichtjaren – per zichtjaar wordt het model opnieuw uitgevoerd.  
+2. Sequenties – binnen een zichtjaar vinden meerdere sequenties plaats.  
+3. Sector-alloc-regio’s – binnen elke sequentie wordt per sector-alloc-regio gealloceerd (bijvoorbeeld *Wonen – NVM*).  
+4. Iteraties – binnen een sector-alloc-regio wordt het allocatiemodel iteratief toegepast totdat claims zijn verwerkt.
 
 De volgorde van sector-alloc-regio’s wordt bepaald in de variantparameters. Uiteindelijk wordt dus hetzelfde model meerdere keren uitgevoerd, afhankelijk van zichtjaar, sequentie, regio en iteratie.
 
 ## Sequenties en verdringing
-Sequenties zijn nodig om **verdrongen objecten** (zoals woningen of banen) opnieuw te kunnen alloceren.  
-Wanneer in een eerdere sequentie objecten worden verdrongen, levert dit *restclaims* op. Deze restclaims worden in de volgende sequentie opnieuw ingebracht, zodat ze alsnog elders gealloceerd kunnen worden.
+Sequenties zijn nodig om verdrongen objecten (zoals woningen of banen) opnieuw te kunnen alloceren.  
+Wanneer in een eerdere sequentie objecten worden verdrongen, levert dit restclaims op. Deze restclaims worden in de volgende sequentie opnieuw ingebracht, zodat ze alsnog elders gealloceerd kunnen worden.
 
 ## Overflow-mechanisme
-Het alloceren start altijd op het **laagste ruimtelijke niveau** (bijvoorbeeld regio A).  
+Het alloceren start altijd op het laagste ruimtelijke niveau (bijvoorbeeld regio A).  
 - Eerst wordt geprobeerd alle claims binnen regio A te plaatsen.
-- Indien dit **niet lukt** (te weinig geschikte locaties), wordt de **restclaim** bepaald:  
+- Indien dit niet lukt (te weinig geschikte locaties), wordt de restclaim bepaald:  
   $$\text{restclaim} = \text{claim} - \text{gerealiseerd in A}$$  
-- Deze restclaim wordt vervolgens doorgeschoven naar een **hoger ruimtelijk niveau** (regio B, dat A bevat).  
+- Deze restclaim wordt vervolgens doorgeschoven naar een hoger ruimtelijk niveau (regio B, dat A bevat).  
 - Het allocatieproces verloopt in regio B identiek, maar nu met de resterende claims. Zo kunnen claims die lokaal niet passen alsnog regionaal worden opgevangen.
 
 <img width="536" height="618" alt="image" src="https://github.com/user-attachments/assets/278c3649-3cf4-40c5-be3b-d094beccda10" />
@@ -93,7 +93,7 @@ Het alloceren start altijd op het **laagste ruimtelijke niveau** (bijvoorbeeld r
 ### Dichtheden
 Bij allocatie is niet alleen de keuze *welke subsector in welke land unit* wordt ontwikkeld van belang, maar ook **met welke dichtheid** dit gebeurt.
 
-- Elke subsector heeft een **potentiële dichtheid** ($D_{ij}$), die de maximale intensiteit van gebruik in een land unit aangeeft (bijv. aantal woningen per hectare).  
+- Elke subsector heeft een potentiële dichtheid ($D_{ij}$), die de maximale intensiteit van gebruik in een land unit aangeeft (bijv. aantal woningen per hectare).  
 - De ontwikkel-winst ($S_{ij}$) is berekend gegeven deze potentiële dichtheid, inclusief bouwkosten, sloopkosten en bijkomende plan- en inrichtingskosten.  
 - Bij toewijzing van een claim wordt dus impliciet een keuze voor een bepaalde dichtheid gemaakt: hogere dichtheden vergen meer investeringen maar kunnen per saldo meer objecten opleveren.  
 
