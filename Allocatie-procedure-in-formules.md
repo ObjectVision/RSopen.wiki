@@ -13,7 +13,7 @@ Het model van landallocatie en -ontwikkeling schematiseert hoe eigenaren van lan
 - $c^s_{ij}$: sloopkosten op land unit $i$ per object van subsector $j$  
 - $D_{ij}$: aantal objecten van subsector $j$ dat in land unit $i$ kan worden gerealiseerd bij potentiële dichtheid  
 - $E_{ij}$: bestaand aantal objecten van subsector $j$ in land unit $i$  
-- $K^v_i$: verwervingskosten van de huidige objecten in land unit $i$  
+- $K^v_{ij}$: verwervingskosten van de huidige objecten op land unit $i$ per object van subsector $j$  
 - $K^w_i$: kosten voor woon-/bouwrijp maken van land unit $i$  
 - $K^p_i$: plan- en proceskosten voor land unit $i$  
 - $K^g_i$: bovengrondse kosten voor land unit $i$  
