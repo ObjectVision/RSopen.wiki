@@ -21,13 +21,13 @@ Het model van landallocatie en -ontwikkeling schematiseert hoe eigenaren van lan
 $$\forall i: \sum_{r} R_{ir} = 1$$
 - $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$
 
-De ontwikkelkosten $c^ow_{ij}# van land unit i voor subsector j worden berekend als:
+De ontwikkelkosten $c^ow_{ij}# van land unit $i$ voor subsector $j$ worden berekend als:
 
-$$c^{ow}_{ij} := K^w_i + K^p_i + K^g_i + \sum_j [ (K^v_{ij} + c^s_ij) \cdot E_{ij} ] $$
+$$c^{ow}_{ij} := K^w_i + K^p_i + K^g_i + \sum_j [ (K^v_{ij} + c^s_{ij}) \cdot E_{ij} ] $$
 
 De ontwikkelwinst $S_{ij}$ van land unit $i$ voor subsector $j$ wordt berekend als:
 
-$$S_{ij} = (p_ij - c^b_ij) \cdot D_{ij} - c^{ow}_{ij}$$
+$$S_{ij} = (p_{ij} - c^b_{ij}) \cdot D_{ij} - c^{ow}_{ij}$$
 
 ## Beslissingsvariabelen
 
