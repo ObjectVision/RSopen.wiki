@@ -9,8 +9,8 @@ Het model van landallocatie en -ontwikkeling schematiseert hoe eigenaren van lan
 
 ## Parameters
 - $p_{ij}$: potentiele verkoopprijs van een woonobject op land unit $i$ in subsector $j$ (met kenmerken van het onderliggende ontwikkelpakket)  
-- $c^b_{ij}$: bouwkosten per object op land unit $i$ in subsector $j$ (met kenmerken van het onderliggende ontwikkelpakket) 
-- $c^s_j$: sloopkosten per object in subsector $j$  
+- $c^b_{ij}$: bouwkosten op land unit $i$ per object van subsector $j$ (met kenmerken van het onderliggende ontwikkelpakket) 
+- $c^s_{ij}$: sloopkosten op land unit $i$ per object van subsector $j$  
 - $D_{ij}$: aantal objecten van subsector $j$ dat in land unit $i$ kan worden gerealiseerd bij potentiële dichtheid  
 - $E_{ij}$: bestaand aantal objecten van subsector $j$ in land unit $i$  
 - $K^v_i$: verwervingskosten van de huidige objecten in land unit $i$  
