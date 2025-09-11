@@ -8,8 +8,8 @@ Het model van landallocatie en -ontwikkeling schematiseert hoe eigenaren van lan
 * $R$: set van regio’s (e.g. NVM, COROP, Provincie), index $r$.
 
 ## Parameters
-- $p_j$: gemiddelde verkoopprijs per object in subsector $j$  
-- $c^b_j$: bouwkosten per object in subsector $j$  
+- $p_{ij}$: potentiele verkoopprijs van een woonobject op land unit $i$ in subsector $j$ (met kenmerken van het onderliggende ontwikkelpakket)  
+- $c^b_{ij}$: bouwkosten per object op land unit $i$ in subsector $j$ (met kenmerken van het onderliggende ontwikkelpakket) 
 - $c^s_j$: sloopkosten per object in subsector $j$  
 - $D_{ij}$: aantal objecten van subsector $j$ dat in land unit $i$ kan worden gerealiseerd bij potentiële dichtheid  
 - $E_{ij}$: bestaand aantal objecten van subsector $j$ in land unit $i$  
@@ -21,7 +21,7 @@ Het model van landallocatie en -ontwikkeling schematiseert hoe eigenaren van lan
 $$\forall i: \sum_{r} R_{ir} = 1$$
 - $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$
 
-De ontwikkelkosten $c^ow_{ij}$ van land unit $i$ voor subsector $j$ worden berekend als:
+De ontwikkelkosten $c^{ow}_{ij}$ van land unit $i$ voor subsector $j$ worden berekend als:
 
 $$c^{ow}_{ij} := K^w_i + K^p_i + K^g_i + \sum_j [ (K^v_{ij} + c^s_{ij}) \cdot E_{ij} ] $$
 
