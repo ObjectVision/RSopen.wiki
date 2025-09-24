@@ -11,3 +11,8 @@ Een tweede aandachtspunt betreft de waarschijnlijkheid van de ruimtelijke patron
 Verder verdient het de aanbeveling om de actor-laag in het model uit te breiden met bevolking en huishoudens. Analoog aan de banen zouden de regionale projecties van huishoudens uit Tigris XL gebruikt kunnen worden voor de allocatie van 'wonen'. Dit alleen al omwille van interne modelconsistentie en eenvoud in uitlegbaarheid. Daarnaast zou dit nuttig zijn voor effectmodellen zoals slachtoffers bij overstromingen. 
 
 Tot slot is de scope van het vernieuwde RuimteScanner model vooralsnog beperkt tot stedelijke functies. In eerdere toepassingen werden ook landelijke functies zoals landbouw en natuur integraal meegenomen. Het ligt voor de hand deze te herintroduceren. Zeker gezien de huidige maatschappelijke en beleidsmatige focus op landbouw- en natuur gerelateerde dossiers (stikstof, watertekorten en -overschotten, waterkwaliteit, soortenrijkdom). Het verdient daarbij de aanbeveling om aan te sluiten op de (effect)modellen ten aanzien van deze functies bij de diverse kennisinstellingen die hieraan rekenen, zoals WUR (ecosysteemdiensten) en Deltares (Landelijk Water Model).
+
+---
+
+### Aandachtspunten:
+- Mismatch TIGRIS claims en RS startjaar. Basisjaar in TIGRIS is 2014, terwijl RS actuele gegevens (nu 2025) uit de BAG haalt. Deze mismatch zorgt al voor overallocatie voor allocatie is begonnen in bepaalde regio's.
