@@ -16,3 +16,4 @@ Tot slot is de scope van het vernieuwde RuimteScanner model vooralsnog beperkt t
 
 ### Aandachtspunten:
 - Mismatch TIGRIS claims en RS startjaar. Basisjaar in TIGRIS is 2014, terwijl RS actuele gegevens (nu 2025) uit de BAG haalt. Deze mismatch zorgt al voor overallocatie voor allocatie is begonnen in bepaalde regio's.
+- Panden zonder vbo, door missend 1..n pand-relatie in BAG-Tools ([zie issue #300](https://github.com/ObjectVision/RSopen/issues/300))
