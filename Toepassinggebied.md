@@ -1,5 +1,3 @@
-# Toepassingsgebied en modelkwaliteit Ruimtescanner
-
 ## Doel en toepassingsgebied
 De Ruimtescanner is een ruimtelijk modelinstrument dat op nationaal en regionaal niveau de verdeling van ruimtevraag en -aanbod simuleert binnen beleidsmatige en fysieke randvoorwaarden.  
 Het model wordt ingezet voor beleidsverkenningen en ruimtelijke analyses waarin inzicht gewenst is in:
