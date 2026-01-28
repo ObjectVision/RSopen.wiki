@@ -12,6 +12,6 @@ Qua doorontwikkeling van het RSOpen model is de focus in 2024 op de berekening, 
 
 ## [[Methode]]
 
-## [[Nog toevoegen: resultaten|Friesland resultaten]]
+## [[Nog verder uitwerken: resultaten|Friesland resultaten]]
 
 ## [[Nog toevoegen: conclusie/discussie]]
