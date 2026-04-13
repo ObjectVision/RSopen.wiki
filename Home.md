@@ -38,7 +38,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 - [[Uitwerking wonen]]
 - [[Uitwerking werken]]
 - [[Uitwerking overige sectoren]] — Zon, wind en verblijfsrecreatie
-- [[Uitwerking Landbouw]]
+- [[Uitwerking landbouw|Landbouw methode]]
 
 ### Resultaten
 
