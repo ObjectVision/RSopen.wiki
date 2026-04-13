@@ -102,14 +102,14 @@ In de huidige implementatie levert de BAG-nieuwbouw geen mutaties op voor wind- 
 De nettomutaties worden opgeteld bij de oorspronkelijke startstaat per subsector per gridcel:
 
 ```
-StartState_metBAGnieuwbouw = max(StartState + BAG_nieuwbouw, 0)
+StartState_metBAGnieuwbouw = max_elem(StartState + BAG_nieuwbouw, 0)
 ```
 
-De `max(..., 0)` zorgt ervoor dat de stand niet negatief kan worden. Dit kan voorkomen wanneer meer sloop dan nieuwbouw is geregistreerd in een cel.
+De `max_elem(..., 0)` zorgt ervoor dat de stand niet negatief kan worden. Dit kan voorkomen wanneer meer sloop dan nieuwbouw is geregistreerd in een cel.
 
 ### Correctie bij overschrijding celoppervlakte
 
-Voor pandfootprint (zowel wonen als werken) geldt een aanvullende correctie: als de som van startstaat en BAG-nieuwbouw de celgrootte (`NrMeter2PerCell`) overschrijdt, wordt de bestaande stand naar beneden bijgesteld zodat het totaal op de celgrootte uitkomt. De BAG-nieuwbouw "corrigeert" in dat geval dus de oorspronkelijke startstaat. Dit kan optreden door overlappende pandgeometrieën of afrondingseffecten.
+Voor pandfootprint (zowel wonen als werken) geldt een aanvullende correctie: als de som van startstaat en BAG-nieuwbouw de celgrootte (`NrMeter2PerCell`) overschrijdt, wordt de bestaande stand naar beneden bijgesteld zodat het totaal op de celgrootte uitkomt. De BAG-nieuwbouw "corrigeert" in dat geval dus de oorspronkelijke startstaat. Dit kan optreden door overlappende pandgeometrieën, fouten in de BAG, of afrondingseffecten.
 
 ### Subsectorbepaling
 
