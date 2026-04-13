@@ -1,6 +1,3 @@
-
-## Geschiedenis
-
 ## Geschiedenis
 
 De RuimteScanner kent een ontwikkelgeschiedenis van ruim dertig jaar, waarin het model meerdere fundamentele transformaties heeft doorgemaakt.
