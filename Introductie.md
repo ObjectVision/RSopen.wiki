@@ -32,7 +32,7 @@ De meest recente transformatie betreft de ontwikkeling van RuimteScanner 2.0, wa
 - Ontwerpcomponent: naast de empirische geschiktheidsbepaling is een ontwerpcomponent geïntroduceerd (het tredeconcept), waarmee beleidsvoorkeuren expliciet kunnen worden verkend.
 - Open source: het model is beschikbaar gesteld als RSopen via GitHub, zodat externe partijen het model kunnen inzien, gebruiken en aanpassen.
 
-RuimteScanner 2.0 is in 2023 voor het eerst toegepast in de Planmonitor NOVI 2023 [(Kuiper, Rijken et al., 2023)]((https://www.pbl.nl/publicaties/planmonitor-novi-2023)) en de Ruimtelijke Verkenning 2023 [(Kuiper, Hamers et al., 2023)]((https://www.pbl.nl/publicaties/vier-scenarios-voor-de-inrichting-van-nederland-in-2050)). De systeembeschrijving is vastgelegd in [Koomen, Rijken en Claassens (2024)](https://research.vu.nl/en/publications/ruimtescanner-20-systeembeschrijving-van-een-exploratief-ruimteli).
+RuimteScanner 2.0 is in 2023 voor het eerst toegepast in de Planmonitor NOVI 2023 [(Kuiper, Rijken et al., 2023)](https://www.pbl.nl/publicaties/planmonitor-novi-2023) en de Ruimtelijke Verkenning 2023 [(Kuiper, Hamers et al., 2023)](https://www.pbl.nl/publicaties/vier-scenarios-voor-de-inrichting-van-nederland-in-2050). De systeembeschrijving is vastgelegd in [Koomen, Rijken en Claassens (2024)](https://research.vu.nl/en/publications/ruimtescanner-20-systeembeschrijving-van-een-exploratief-ruimteli).
 
 ## Doel en positionering
 
