@@ -23,27 +23,16 @@ Het onderscheid tussen punt 1 en 2 is cruciaal: sommige restricties gelden overa
 
 ## Restricties
 
-[[Restrictie generatie]]
+Restricties zijn ruimtelijke beperkingen die locaties uitsluiten voor bepaalde sectoren. Ze worden als boolean rasterkaarten (25×25 m) aangeleverd door een apart GeoDMS-project dat beleidsbronnen van EU-, rijks- en provinciaal niveau vertaalt naar het modelgrid. Zie [Restrictie-generatie](Restrictie-generatie) voor een volledig overzicht van de brondata, de classificatiemethode en de geëxporteerde kaartlagen.
 
-Restricties zijn ruimtelijke beperkingen die locaties uitsluiten voor bepaalde sectoren. Ze worden extern aangeleverd als kaartlagen en per variant geselecteerd via de parameter `RestrictiesVariant_<sector>` in `VariantK.dms`.
-
-### Hardheid van restricties
-
-Restricties worden ingedeeld naar hardheid:
-
-- **Zeer hard**: wettelijk bindende restricties (bijv. Natura 2000, geluidscontouren luchthavens). Altijd actief.
-- **Hard**: sterk onderbouwde restricties (bijv. grondwaterbeschermingsgebieden). Actief in de meeste varianten.
-- **Middel**: beleidsmatig onderbouwde restricties. Actief afhankelijk van de variant.
-- **Zacht**: richtinggevende restricties. Alleen actief in restrictievere varianten.
-
-De parameter `RestrictiesVariant_<sector>` selecteert de combinatie van hardheidsniveaus die actief is. Bijvoorbeeld `ZeerHardHardMiddel` activeert de eerste drie niveaus. De beschikbare opties moeten overeenkomen met de containernamen in het restrictiesbestand (aangestuurd via `Restricties_filedate` in `ModelParameters.dms`).
+Per sector bestaan vier hardheidscategorieën (ZeerHard, Hard, Middel, Zacht) die de juridische of beleidsmatige bindendheid weerspiegelen. De parameter `RestrictiesVariant_<sector>` in `VariantK.dms` selecteert welke combinatie van hardheidsniveaus in een bepaalde beleidsvariant actief is. Bijvoorbeeld `ZeerHardHardMiddel` activeert de eerste drie niveaus. De beschikbare opties moeten overeenkomen met de containernamen in het restrictiesbestand (aangestuurd via `Restricties_filedate` in `ModelParameters.dms`).
 
 ### Sector-specifieke restricties
 
 Naast de generieke restricties per hardheidsniveau zijn er sector-specifieke booleans in `VariantK.dms` die aanvullende restricties activeren:
 
 | Parameter | Sector | Omschrijving |
-|-----------|--------|--------------|
+| --- | --- | --- |
 | `NietBouwenInNatura2000Buffer` | Wonen/Werken | Bufferzone rond Natura 2000 |
 | `NietBouwenVerVanOV` | Wonen/Werken | Locaties ver van OV |
 | `NietBouwenOpZeehaven` | Wonen/Werken | Zeehavengebieden |
@@ -64,7 +53,7 @@ Voor overstromingsgevaar gelden vijf zones (zone 0 t/m 5, oplopend gevaar). Per 
 
 ## Stimuli
 
-Stimuli werken als het omgekeerde van restricties: ze markeren locaties die extra geschikt zijn voor bepaalde functies. Net als restricties worden ze ingedeeld naar hardheid en per variant geselecteerd via `StimuliVariant_<sector>`.
+Stimuli werken als het omgekeerde van restricties: ze markeren locaties die extra geschikt zijn voor bepaalde functies. Net als restricties worden ze in het [restrictie-generatieproces](Restrictie-generatie#stimuli) opgebouwd uit beleidsbronnen en ingedeeld naar hardheid (Hard, Middel, Zacht), en per variant geselecteerd via `StimuliVariant_<sector>`.
 
 Stimuli beïnvloeden niet de beschikbaarheid (de zeef) maar de geschiktheid. Ze worden meegenomen in de [geschiktheidsbepaling](Geschiktheid) als onderdeel van de ontwerpcomponent (tredes).
 
@@ -104,8 +93,8 @@ Zie [Dichtheid](Dichtheid) voor de relatie met dichtheidsparameters.
 
 De zeef bevat een sloopbescherming op basis van de leeftijd van bestaande panden. Twee parameters regelen dit:
 
-- `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (vast, in `ModelParameters/Wonen`): minimale pandleeftijd waarbinnen sloop niet is toegestaan, zelfs binnen harde plancapaciteit.
-- `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (in `VariantK.dms`, standaard 30–55 jaar): idem, maar buiten harde plancapaciteit.
+* `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (vast, in `ModelParameters/Wonen`): minimale pandleeftijd waarbinnen sloop niet is toegestaan, zelfs binnen harde plancapaciteit.
+* `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (in `VariantK.dms`, standaard 30–55 jaar): idem, maar buiten harde plancapaciteit.
 
 Daarnaast geldt een energielabelondergrens (`GeenSloopvanafELabel`): woningen met een hoger energielabel dan de drempel mogen niet worden gesloopt.
 
@@ -115,6 +104,8 @@ De volledige keten van beschikbaarheidsbepaling is als volgt:
 
 ```
 Inputdata (restricties, stimuli, plancapaciteit, BAG, BBG/BGT)
+    │           │
+    │           └─→ Restricties en stimuli opgebouwd via apart project (zie Restrictie-generatie)
     │
     ├─→ Basisjaarzeef (per sector × subsector, op AdminDomain 25m)
     │     Bepaalt: evident benut, IsRestrictief in basisjaar
@@ -133,3 +124,4 @@ Inputdata (restricties, stimuli, plancapaciteit, BAG, BBG/BGT)
                 │
                 └─→ Allocatie (alleen beschikbare cellen)
 ```
+
