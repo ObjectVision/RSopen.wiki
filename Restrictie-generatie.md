@@ -1,4 +1,4 @@
-De RuimtelijkeRestricties-configuratie is een apart [GeoDMS-project](https://github.com/pbl-nl/model-RS-RuimtelijkeRestricties) dat ruimtelijk beleid vertaalt naar boolean rasterkaarten op een 25×25 meter grid. Per gridcel wordt bepaald of die cel **restrictief** is (ontwikkeling niet of beperkt toegestaan) of **stimulerend** (ontwikkeling expliciet gewenst). De geëxporteerde kaarten worden als directe input gebruikt in de RuimteScanner.
+De RuimtelijkeRestricties-configuratie is een apart [GeoDMS-project](https://github.com/pbl-nl/model-RS-RuimtelijkeRestricties) dat ruimtelijk beleid vertaalt naar boolean rasterkaarten op een 25×25 meter grid. Per gridcel wordt bepaald of die cel restrictief is (ontwikkeling niet of beperkt toegestaan) of stimulerend (ontwikkeling expliciet gewenst). De geëxporteerde kaarten worden als directe input gebruikt in de RuimteScanner.
 
 ## Sectoren en hardheid
 
@@ -8,14 +8,14 @@ Elke restrictie krijgt een **hardheidscategorie** toegewezen die de juridische o
 
 | Categorie | Betekenis | Voorbeeld |
 |---|---|---|
-| **ZeerHard** | Wettelijk verbod, ontwikkeling uitgesloten | Natura 2000, militair terrein, kustfundament |
-| **Hard** | Sterk beschermingsregime, in principe niet toegestaan | NNN, waterwingebieden, rivierbed grote rivieren |
-| **Middel** | Afweging nodig, ontwikkeling niet vanzelfsprekend | Reserveringsgebieden, regionale waterkeringen |
-| **Zacht** | Aandachtspunt, geen harde belemmering | Stiltegebieden, grondwaterbeschermingsgebieden |
+| ZeerHard | Wettelijk verbod, ontwikkeling uitgesloten | Natura 2000, militair terrein, kustfundament |
+| Hard | Sterk beschermingsregime, in principe niet toegestaan | NNN, waterwingebieden, rivierbed grote rivieren |
+| Middel | Afweging nodig, ontwikkeling niet vanzelfsprekend | Reserveringsgebieden, regionale waterkeringen |
+| Zacht | Aandachtspunt, geen harde belemmering | Stiltegebieden, grondwaterbeschermingsgebieden |
 
 Stimuli kennen drie categorieën (Hard, Middel, Zacht) en werken omgekeerd: ze markeren gebieden waar ontwikkeling juist is voorzien of gestimuleerd.
 
-De export bestaat uit **20 restrictiekaarten** (5 sectoren × 4 hardheidscategorieën) en **15 stimulikaarten** (5 sectoren × 3 hardheidscategorieën), elk als GeoTIFF.
+De export bestaat uit 20 restrictiekaarten (5 sectoren × 4 hardheidscategorieën) en 15 stimulikaarten (5 sectoren × 3 hardheidscategorieën), elk als GeoTIFF.
 
 ## Hoe het werkt
 
@@ -31,7 +31,7 @@ Elke vergridde beleidslaag wordt vervolgens handmatig toegewezen aan een of meer
 
 ### Stap 3: Aggregatie per hardheidscategorie
 
-Per hardheidscategorie worden alle bronnen samengenomen met een logische OR: als *minstens één* bron een cel als restrictief markeert, is de cel restrictief in de totaalkaart. Dit gebeurt apart per sector. De formule is conceptueel:
+Per hardheidscategorie worden alle bronnen samengenomen met een logische OR: als minstens één bron een cel als restrictief markeert, is de cel restrictief in de totaalkaart. Dit gebeurt apart per sector. De formule is conceptueel:
 
 ```
 Restrictie_Wonen_ZeerHard = EU OF AMvB OF Bevi OF PRV_Friesland OF PRV_Groningen OF ... OF Overigen
@@ -43,11 +43,11 @@ Restrictie_Wonen_ZeerHard = EU OF AMvB OF Bevi OF PRV_Friesland OF PRV_Groningen
 
 | Bron | Hardheid (Wonen/Werken) | Wind/Zon |
 |---|---|---|
-| **Natura 2000** (PDOK, nov 2024) | ZeerHard | niet restrictief |
+| Natura 2000 (PDOK, nov 2024) | ZeerHard | niet restrictief |
 
 ### Rijksniveau: AMvB (Omgevingswet-besluiten)
 
-**Besluit kwaliteit leefomgeving (BKL):**
+#### Besluit kwaliteit leefomgeving (BKL):
 
 | Laag | Hardheid (Wonen/Werken) | Wind/Zon |
 |---|---|---|
@@ -62,13 +62,13 @@ Restrictie_Wonen_ZeerHard = EU OF AMvB OF Bevi OF PRV_Friesland OF PRV_Groningen
 | Stroomvoerend deel rivierbed | Hard | -- |
 | Reserveringsgebieden | Middel | -- |
 
-**Besluit activiteiten leefomgeving (BAL):**
+#### Besluit activiteiten leefomgeving (BAL):
 
 | Laag | Hardheid |
 |---|---|
 | Militaire terreinen en objecten | ZeerHard (Wonen/Werken) |
 
-**BARRO (Besluit algemene regels ruimtelijke ordening):**
+#### BARRO (Besluit algemene regels ruimtelijke ordening):
 
 | Laag | Hardheid |
 |---|---|
@@ -77,7 +77,7 @@ Restrictie_Wonen_ZeerHard = EU OF AMvB OF Bevi OF PRV_Friesland OF PRV_Groningen
 | Natuur-/recreatiegebied Schiezone | Hard |
 | Voorkeurstracés buisleidingen | ZeerHard |
 
-**Regeling algemene regels (Rarro):**
+#### Regeling algemene regels (Rarro):
 
 | Laag | Hardheid |
 |---|---|
@@ -86,7 +86,7 @@ Restrictie_Wonen_ZeerHard = EU OF AMvB OF Bevi OF PRV_Friesland OF PRV_Groningen
 | A-zone munitieopslagplaats (excl. MC Rucphen) | ZeerHard |
 | B-zone munitieopslagplaats (excl. MC Rucphen) | ZeerHard |
 
-**Luchthavenindelingbesluit Schiphol (LIB):**
+#### Luchthavenindelingbesluit Schiphol (LIB):
 
 | Laag | Hardheid (Wonen/Werken) |
 |---|---|
@@ -107,15 +107,15 @@ Restrictie_Wonen_ZeerHard = EU OF AMvB OF Bevi OF PRV_Friesland OF PRV_Groningen
 
 | Bron | Hardheid (Wonen/Werken) |
 |---|---|
-| **Rijksmonumenten** (punten, RCE 2025) | ZeerHard |
-| **Rijksmonumentencontouren** (vlakken, RCE 2025) | ZeerHard |
-| **Beschermde stads-/dorpsgezichten** (rijksbeschermd) | ZeerHard |
-| **Beschermde stads-/dorpsgezichten** (niet-rijksbeschermd) | Middel |
-| **Hoogspanningslijnen** (TenneT Netkaart 2024, gebufferd) | ZeerHard |
-| **Buisleidingen** (REV-portaal, vergrid) | Hard |
-| **RES-analysekaart zon** (restrictieve gebieden) | Hard (alleen Zon) |
+| Rijksmonumenten (punten, RCE 2025) | ZeerHard |
+| Rijksmonumentencontouren (vlakken, RCE 2025) | ZeerHard |
+| Beschermde stads-/dorpsgezichten (rijksbeschermd) | ZeerHard |
+| Beschermde stads-/dorpsgezichten (niet-rijksbeschermd) | Middel |
+| Hoogspanningslijnen (TenneT Netkaart 2024, gebufferd) | ZeerHard |
+| Buisleidingen (REV-portaal, vergrid) | Hard |
+| RES-analysekaart zon (restrictieve gebieden) | Hard (alleen Zon) |
 
-**Regionale luchthavens** (alleen restrictief voor sector Wonen):
+#### Regionale luchthavens (alleen restrictief voor sector Wonen):
 
 | Luchthaven | Lden ≥70 dB | 56--70 dB | 48--56 dB |
 |---|---|---|---|
@@ -127,7 +127,7 @@ Restrictie_Wonen_ZeerHard = EU OF AMvB OF Bevi OF PRV_Friesland OF PRV_Groningen
 
 ### Provinciaal niveau (PRV)
 
-Per provincie worden lagen uit de **omgevingsverordening** (Omgevingswet) verwerkt. De selectie verschilt per provincie; typische lagen zijn:
+Per provincie worden lagen uit de omgevingsverordening (Omgevingswet) verwerkt. De selectie verschilt per provincie; typische lagen zijn:
 
 - Natuurnetwerk Nederland (NNN) → Hard
 - Waterwingebieden → Hard
@@ -139,13 +139,13 @@ Per provincie worden lagen uit de **omgevingsverordening** (Omgevingswet) verwer
 - Grondwaterbeschermingsgebieden → Zacht
 - Zoekgebieden wind/zon → als stimulus (niet restrictie)
 
-**Hoe de selectie tot stand komt:** per provincie wordt het gpkg-bestand van de omgevingsverordening ingelezen. Hieruit wordt automatisch een CSV gegenereerd met alle beschikbare laagnamen. In die CSV wordt handmatig een 0 (niet gebruiken) of 1 (wel gebruiken) ingevuld per laag. Dit CSV-selectiebestand wordt vervolgens teruggelezen, en alleen de geselecteerde lagen worden vergrid en meegenomen. Om een laag toe te voegen of te verwijderen hoef je dus alleen de CSV aan te passen en de configuratie opnieuw te draaien.
+Hoe de selectie tot stand komt: per provincie wordt het gpkg-bestand van de omgevingsverordening ingelezen. Hieruit wordt automatisch een CSV gegenereerd met alle beschikbare laagnamen. In die CSV wordt handmatig een 0 (niet gebruiken) of 1 (wel gebruiken) ingevuld per laag. Dit CSV-selectiebestand wordt vervolgens teruggelezen, en alleen de geselecteerde lagen worden vergrid en meegenomen. Om een laag toe te voegen of te verwijderen hoef je dus alleen de CSV aan te passen en de configuratie opnieuw te draaien.
 
 De toewijzing aan een hardheidscategorie en sector gebeurt wél in het .dms-bestand van de betreffende provincie (onder `Templates/Restricties/PRV/<Provincie>.dms`).
 
 ### Stimuli
 
-De stimuli worden op vergelijkbare wijze opgebouwd, maar met minder bronnen. De **geëxporteerde stimulikaarten** bevatten momenteel alleen de provinciale stimuli (PRV). Typische voorbeelden: zoekgebieden voor wind- en zonne-energie, glastuinbouwconcentratiegebieden.
+De stimuli worden op vergelijkbare wijze opgebouwd, maar met minder bronnen. De geëxporteerde stimulikaarten bevatten momenteel alleen de provinciale stimuli (PRV). Typische voorbeelden: zoekgebieden voor wind- en zonne-energie, glastuinbouwconcentratiegebieden.
 
 ## Wat zit er in het eindresultaat?
 
