@@ -23,6 +23,8 @@ Het onderscheid tussen punt 1 en 2 is cruciaal: sommige restricties gelden overa
 
 ## Restricties
 
+[[Restrictie generatie]]
+
 Restricties zijn ruimtelijke beperkingen die locaties uitsluiten voor bepaalde sectoren. Ze worden extern aangeleverd als kaartlagen en per variant geselecteerd via de parameter `RestrictiesVariant_<sector>` in `VariantK.dms`.
 
 ### Hardheid van restricties
