@@ -6,7 +6,7 @@ Deze wiki is het technische naslagwerk van RSopen, de open-sourceversie van het 
 
 ## Deel I — Wat is het model?
 
-- [Introductie](Introductie) — Context, doel en positionering van RuimteScanner
+- [Introductie](Introductie) — Geschiedenis, doel en positionering van RuimteScanner
 - [Modelstructuur op hoofdlijnen](Modelstructuur-op-hoofdlijnen) — Het drielagenmodel, hybride allocatie, synthese
 - [Toepassinggebied](Toepassinggebied) — Wat kun je wel en niet met het model?
 
@@ -17,24 +17,27 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 ### Voorbereiding
 
 - [Tijdsdynamiek](Tijdsdynamiek) — Basisjaar, zichtjaren, padafhankelijkheid, sequences en iteraties
-- [Startstaat (basisjaar)](Startstaat ) — Opbouw vanuit BAG, LISA en overige registraties
+- [Startstaat (basisjaar)](Startstaat) — Opbouw vanuit BAG, LISA en overige registraties
+  - [BAG nieuwbouw in details](BAG-nieuwbouw-in-details) — Opnemen van recente ontwikkelingen in het eerste zichtjaar
 
 ### De vier fasen vóór allocatie
 
 - [Beschikbaarheid](Beschikbaarheid) — Restricties, stimuli, zeefanalyse, plancapaciteit en evident benut
+  - [Plancapaciteit](Plancapaciteit)
 - [Geschiktheid](Geschiktheid) — Empirische component, ontwerpcomponent en het tredeconcept
 - [Dichtheid](Dichtheid) — Woningdichtheid, werkdichtheid, energiedichtheid en dichtheidsfactoren
 
 ### Allocatie
 
 - [Allocatie procedure in formules](Allocatie-procedure-in-formules) — De formele beschrijving van het allocatieproces
-- [Overflow](overflow) — Wat er gebeurt wanneer regionale claims niet lokaal passen
+  - [Overflow](overflow) — Wat er gebeurt wanneer regionale claims niet lokaal passen
 
 ### Sectoruitwerkingen
 
 - [Uitwerking wonen](Uitwerking-wonen)
 - [Uitwerking werken](Uitwerking-werken)
 - [Uitwerking overige sectoren](Uitwerking-overige-sectoren) — Zon, wind en verblijfsrecreatie
+- [[Uitwerking Landbouw]]
 
 ### Resultaten
 
@@ -49,9 +52,9 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 
 ## Deel IV — Overig
 
-- [Installatie tutorial](Installatie-tutorial)
-- [Programmatuur en dataelementen van het model](Programmatuur-en-dataelementen-van-het-model)
-- [Referenties](Referenties)
+- [[Installatie tutorial]]
+- [[Programmatuur en dataelementen van het model]
+- [[Referenties]]
 
 ---
 
