@@ -1,9 +1,32 @@
-[[Home]]
-- [[Introductie]]
-- [[Modelstructuur op hoofdlijnen]]
-- [[Allocatie procedure in formules]]
-- [[Toepassing ‐ Ruimtelijke Verkenningen 2023]]
-- [[Proeftoepassing ‐ Ruimtelijke Verkenning Friesland 2024]]
-- [[Effectmodules en indicatoren]]
-- [[Conclusie en discussie]]
-- [[Referenties]]
+[Home](Home)
+
+**Deel I — Wat is het model?**
+* [Introductie](Introductie)
+* [Modelstructuur op hoofdlijnen](Modelstructuur-op-hoofdlijnen)
+* [Toepassinggebied](Toepassinggebied)
+
+**Deel II — Hoe werkt het model?**
+* [Tijdsdynamiek](Tijdsdynamiek)
+* [Startstaat (basisjaar)](Startstaat)
+  * [BAG nieuwbouw in details](BAG-nieuwbouw-in-details)
+* [Beschikbaarheid](Beschikbaarheid)
+  * [Plancapaciteit](Plancapaciteit)
+* [Geschiktheid](Geschiktheid)
+* [Dichtheid](Dichtheid)
+* [Allocatie procedure in formules](Allocatie-procedure-in-formules)
+  * [Overflow](overflow)
+* [Uitwerking wonen](Uitwerking-wonen)
+* [Uitwerking werken](Uitwerking-werken)
+* [Uitwerking overige sectoren](Uitwerking-overige-sectoren)
+* [Landgebruikskaart](Landgebruikskaart)
+* [Effectmodules en indicatoren](Effectmodules-en-indicatoren)
+
+**Deel III — Toepassingen**
+* [Scenario's en beleidsvarianten](Scenario's-en-beleidsvarianten)
+* [Toepassing: RV 2023](Toepassing-‐-Ruimtelijke-Verkenningen-2023)
+* [Proeftoepassing: Friesland 2024](Proeftoepassing-‐-Ruimtelijke-Verkenning-Friesland-2024)
+
+**Deel IV — Overig**
+* [Installatie tutorial](Installatie-tutorial)
+* [Programmatuur en dataelementen](Programmatuur-en-dataelementen-van-het-model)
+* [Referenties](Referenties)
