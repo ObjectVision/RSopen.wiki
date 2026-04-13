@@ -10,7 +10,7 @@ Qua doorontwikkeling van het RSOpen model is de focus in 2024 op de berekening, 
 
 ## [[Nog toevoegen: scenario's en beleidsvarianten]]
 
-## [[Methode]]
+## [[Methode|Landbouw methode]]
 
 ## [[Nog verder uitwerken: resultaten|Friesland resultaten]]
 
