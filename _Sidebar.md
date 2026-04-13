@@ -12,6 +12,7 @@
 * [Beschikbaarheid](Beschikbaarheid)
   * [Plancapaciteit](Plancapaciteit)
 * [Geschiktheid](Geschiktheid)
+  * [[Restrictie generatie]]
 * [Dichtheid](Dichtheid)
 * [Allocatie procedure in formules](Allocatie-procedure-in-formules)
   * [Overflow](overflow)
