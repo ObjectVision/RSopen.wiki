@@ -10,8 +10,8 @@
 * [Startstaat (basisjaar)](Startstaat)
   * [[BAG nieuwbouw in details]]
 * [Beschikbaarheid](Beschikbaarheid)
-  * [Plancapaciteit](Plancapaciteit)
   * [[Restrictie generatie]]
+  * [Plancapaciteit](Plancapaciteit)
 * [Geschiktheid](Geschiktheid)
 * [Dichtheid](Dichtheid)
 * [Allocatie procedure in formules](Allocatie-procedure-in-formules)
