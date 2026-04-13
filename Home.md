@@ -24,6 +24,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 
 - [[Beschikbaarheid]] — Restricties, stimuli, zeefanalyse, plancapaciteit en evident benut
   - [[Plancapaciteit]]
+  - [[Restrictie generatie]]
 - [[Geschiktheid]] — Empirische component, ontwerpcomponent en het tredeconcept
 - [[Dichtheid]] — Woningdichtheid, werkdichtheid, energiedichtheid en dichtheidsfactoren
 
