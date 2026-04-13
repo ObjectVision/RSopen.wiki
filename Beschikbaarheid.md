@@ -1,4 +1,4 @@
-Voordat locaties in aanmerking komen voor allocatie worden ze getoetst op beschikbaarheid. Een locatie is beschikbaar als ze niet restrictief is voor de betreffende sector en subsector. De beschikbaarheidsbepaling — in het model aangeduid als de **zeefanalyse** — integreert informatie uit restricties, stimuli, plancapaciteit, evident benut en een aantal sector-specifieke voorwaarden. Deze pagina beschrijft de opbouw en werking van deze zeef.
+Voordat locaties in aanmerking komen voor allocatie, worden ze getoetst op beschikbaarheid. Een locatie is beschikbaar als ze niet restrictief is voor de betreffende sector en subsector. De beschikbaarheidsbepaling (in het model aangeduid als de zeefanalyse) integreert informatie uit restricties, stimuli, plancapaciteit, evident benut en een aantal sectorspecifieke voorwaarden. Deze pagina beschrijft de opbouw en werking van deze zeef.
 
 ## De zeefanalyse
 
@@ -14,10 +14,10 @@ De basisjaarzeef (`Zeef_Basisjaar_T`) bepaalt welke cellen in principe beschikba
 
 De zichtjaarzeef (`Zeef_T`) bouwt voort op de basisjaarzeef en voegt dynamische restricties toe. Een cel is restrictief als aan ten minste één van de volgende voorwaarden is voldaan:
 
-1. **Restrictief buiten plancapaciteit**: de cel ligt buiten de plancapaciteit én voldoet aan een of meer restrictiecriteria.
-2. **Restrictief ook binnen plancapaciteit**: de cel voldoet aan restricties die ook gelden binnen de plancapaciteit.
-3. **Restrictief in het basisjaar**: de cel was al restrictief in de basisjaarzeef.
-4. **Te hoog bouwjaar**: het bestaande pand op de locatie is te jong om te slopen (binnen of buiten harde plancapaciteit).
+1. Restrictief buiten plancapaciteit: de cel ligt buiten de plancapaciteit én voldoet aan een of meer restrictiecriteria.
+2. Restrictief ook binnen plancapaciteit: de cel voldoet aan restricties die ook gelden binnen de plancapaciteit.
+3. Restrictief in het basisjaar: de cel was al restrictief in de basisjaarzeef.
+4. Te hoog bouwjaar: het bestaande pand op de locatie is te jong om te slopen (binnen of buiten harde plancapaciteit).
 
 Het onderscheid tussen punt 1 en 2 is cruciaal: sommige restricties gelden overal, andere alleen buiten de plancapaciteit. Locaties mét plancapaciteit worden daardoor minder snel restrictief verklaard, wat de beleidsintentie weerspiegelt dat geplande ontwikkellocaties beschermd zijn tegen bepaalde restricties.
 
