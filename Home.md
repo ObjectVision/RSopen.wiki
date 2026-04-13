@@ -17,7 +17,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 ### Voorbereiding
 
 - [Tijdsdynamiek](Tijdsdynamiek) — Basisjaar, zichtjaren, padafhankelijkheid, sequences en iteraties
-- [Startstaat (basisjaar)](BAG-nieuwbouw-in-details) — Opbouw vanuit BAG, LISA en overige registraties
+- [Startstaat (basisjaar)](Startstaat ) — Opbouw vanuit BAG, LISA en overige registraties
 
 ### De vier fasen vóór allocatie
 
