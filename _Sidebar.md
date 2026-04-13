@@ -11,8 +11,8 @@
   * [[BAG nieuwbouw in details]]
 * [Beschikbaarheid](Beschikbaarheid)
   * [Plancapaciteit](Plancapaciteit)
-* [Geschiktheid](Geschiktheid)
   * [[Restrictie generatie]]
+* [Geschiktheid](Geschiktheid)
 * [Dichtheid](Dichtheid)
 * [Allocatie procedure in formules](Allocatie-procedure-in-formules)
   * [Overflow](overflow)
