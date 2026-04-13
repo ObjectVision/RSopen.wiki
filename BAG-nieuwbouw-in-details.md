@@ -13,7 +13,7 @@ Uit de recentste jaargang worden drie sets samengesteld, zowel voor verblijfsobj
 
 - **Voorraad**: objecten met een actieve status op de peildatum.
 - **Alle statussen**: de volledige set inclusief objecten in aanbouw en gevormd.
-- **Toekomst**: objecten die een vergunningsstatus of ingetrokken status hebben en dus een toekomstige mutatie vertegenwoordigen.
+- **Toekomst**: objecten die een vergunningsstatus of ingetrokken status hebben, maar waarvan de geldigheidsdatum na de recentste jaardatum ligt en dus een toekomstige mutatie vertegenwoordigen.
 
 ## Vijf mutatiecategorieën
 
@@ -25,7 +25,7 @@ Door de twee jaargangen met elkaar te vergelijken identificeert het model vijf c
 |---|---|---|---|
 | 1 | `NieuwVBO_TussenModelenRecentJaar` | VBO zit in voorraad van het recentste jaar maar niet in de voorraad van het modeljaar | Gerealiseerde nieuwbouw en toevoegingen die al hebben plaatsgevonden. |
 | 2 | `NieuwVBO_NaRecentJaarWelActief` | VBO heeft in het recentste jaar de status *Verblijfsobject gevormd* | Objecten waarvan de bouw zo ver gevorderd is dat ze al een VBO-registratie hebben, maar die nog niet als voorraad tellen. |
-| 3 | `NieuwVBO_NaRecentJaar` | VBO zit in de toekomst-set van het recentste jaar maar niet in de voorraad-set | Objecten waarvoor een bouwvergunning is verleend of de bouw is gestart, maar die nog geen actieve VBO-status hebben. |
+| 3 | `NieuwVBO_NaRecentJaar` | VBO zit in de toekomst-set van het recentste jaar maar niet in de voorraad-set | Objecten waarvoor een bouwvergunning is verleend of de bouw is gestart, maar die nog niet geldig zijn, en dus geen actieve VBO-status hebben. |
 
 ### Onttrekkingen
 
