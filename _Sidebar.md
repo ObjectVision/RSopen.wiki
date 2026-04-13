@@ -8,7 +8,7 @@
 **Deel II — Hoe werkt het model?**
 * [Tijdsdynamiek](Tijdsdynamiek)
 * [Startstaat (basisjaar)](Startstaat)
-  * [BAG nieuwbouw in details](BAG-nieuwbouw-in-details)
+  * [[BAG nieuwbouw in details]]
 * [Beschikbaarheid](Beschikbaarheid)
   * [Plancapaciteit](Plancapaciteit)
 * [Geschiktheid](Geschiktheid)
