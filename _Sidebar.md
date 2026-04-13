@@ -1,3 +1,4 @@
+[[Home]]
 - [[Introductie]]
 - [[Modelstructuur op hoofdlijnen]]
 - [[Allocatie procedure in formules]]
