@@ -19,6 +19,7 @@
 * [Uitwerking wonen](Uitwerking-wonen)
 * [Uitwerking werken](Uitwerking-werken)
 * [Uitwerking overige sectoren](Uitwerking-overige-sectoren)
+* [[Uitwerking landbouw|Landbouw methode]]
 * [Landgebruikskaart](Landgebruikskaart)
 * [Effectmodules en indicatoren](Effectmodules-en-indicatoren)
 
