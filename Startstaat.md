@@ -1,5 +1,3 @@
-# Startstaat (basisjaar)
-
 De startstaat beschrijft de ruimtelijke uitgangssituatie van het model in het basisjaar. Ze bepaalt voor elke gridcel hoeveel woningen, banen, pandfootprint, windturbines, zonnepanelen en recreatiewoningen er aanwezig zijn. De startstaat vormt het vertrekpunt van de allocatie: alles wat het model toewijst aan toekomstige zichtjaren is een verandering ten opzichte van deze stand.
 
 ## Opbouw per sector
