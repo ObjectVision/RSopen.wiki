@@ -31,47 +31,38 @@ Deze pagina beschrijft de werking van het landbouwmodule in RSopen. Het landbouw
 
 ## Landbouwklassen en gewassen
 
-Het model onderscheidt twee niveaus: landbouwklassen en gewassen. De landbouwklassen zijn de eenheden die worden gealloceerd; elke landbouwklasse kan één of meerdere gewassen bevatten.
+Er worden twaalf landbouwklassen onderscheiden die individueel worden gealloceerd via [discrete allocatie](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation):
 
-De huidige configuratie kent twaalf landbouwklassen (conform `LandbouwKlasses` in `Classifications/Actor`):
+Rietteelt, Aardappelen, Bieten, Granen, Cranberry, Boomgaard, Moerasbomen, Rijst, Yacon, grondgebonden vee (extensief), grondgebonden vee, grondgebonden vee (intensief).
 
-| Landbouwklasse | Omschrijving |
-|---|---|
-| Rietteelt | Natte teelt (riet, lisdodde) |
-| Aardappelen | Akkerbouwgewas |
-| Bieten | Akkerbouwgewas |
-| Granen | Akkerbouwgewas |
-| Rijst | Exotisch gewas |
-| Yacon | Exotisch gewas |
-| Cranberry | Exotisch gewas |
-| Boomgaard | Fruitteelt |
-| Moerasbomen | Natte bosbouw |
-| gg_vee (extensief) | Grondgebonden veehouderij, < 1,4 melkkoeien/ha |
-| gg_vee | Grondgebonden veehouderij, 1,4–2 melkkoeien/ha |
-| gg_vee (intensief) | Grondgebonden veehouderij, ≥ 2 melkkoeien/ha |
+Onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse Rietteelt twee gewassen: Riet en Lisdodde. De meeste andere klassen bevatten momenteel een enkel gewas, maar de structuur is zodanig dat elke klasse meerdere gewassen kan bevatten. Elk gewas heeft een specifieke opbrengstderving en kan wel of niet worden aangetast door verzilting.
 
-Elke landbouwklasse wordt uitgesplitst in gewassen. Elk gewas heeft een eigen bron voor opbrengstderving (yield reduction) en kan wel of niet aangetast worden door verzilting. De koppeling is als volgt:
+### Gewassentabel
 
-| Gewas | Landbouwklasse | Opbrengstdervingsbron | Aantasting door verzilting |
-|---|---|---|---|
-| Riet | Rietteelt | Exotisch (WUR kansenkaarten) | Ja |
-| Lisdodde | Rietteelt | Exotisch (WUR kansenkaarten) | Ja |
+| Gewas | LandbouwKlasse | Opbrengstderving bron | Aantasting door verzilting |
+| --- | --- | --- | --- |
+| Riet | Rietteelt | Exotisch | Ja |
+| Lisdodde | Rietteelt | Exotisch | Ja |
 | Aardappelen | Aardappelen | WWL | Ja |
 | Bieten | Bieten | WWL | Nee |
 | Granen | Granen | WWL | Nee |
-| Rijst | Rijst | Exotisch (WUR kansenkaarten) | Nee |
-| Yacon | Yacon | Exotisch (WUR kansenkaarten) | Nee |
-| Cranberry | Cranberry | Exotisch (WUR kansenkaarten) | Nee |
+| Cranberry | Cranberry | Exotisch | Nee |
 | Boomgaard | Boomgaard | WWL | Ja |
-| Moerasbomen | Moerasbomen | Exotisch (WUR kansenkaarten) | Nee |
-| Gras | gg_vee | WWL | Nee |
-| Mais | gg_vee | WWL | Ja |
+| Moerasbomen | Moerasbomen | Exotisch | Nee |
+| Rijst | Rijst | Exotisch | Nee |
+| Yacon | Yacon | Exotisch | Nee |
+| Gras beweiden | GG vee (extensief) | WWL | Nee |
+| Gras maai | GG vee | WWL | Nee |
+| Snijmais | GG vee (intensief) | WWL | Ja |
 
-De gewasrotatie per landbouwklasse wordt per bodemtype (kleiig/zandig) bepaald als vaste ratio.
+De klasse Aardappelen is een samengesteld gewas (consumptie-, poot- en zetmeelaardappelen). De parameterwaarden zijn gewogen gemiddelden. In de code is de structuur voorbereid voor eventuele uitsplitsing naar afzonderlijke subtypes.
+
+### Twee economische templates
+
+De geschiktheidsberekening voor landbouw verloopt via twee templates: `Dairy_T` voor de drie grondgebonden vee-klassen, en `Akkerbouw_T` voor alle overige landbouwklassen (negen stuks). Het verschil is dat Dairy_T een voederconversiemodel bevat (gras en mais worden via FCE omgezet in melkproductie), terwijl Akkerbouw_T een directe keten volgt (opbrengst x prijs - kosten = netto-opbrengst). Beide templates produceren dezelfde interface: Suitability, NPV, NetRevenue en Conversion_costs.
 
 ### Opbrengstderving
-
-Opbrengstderving (yield reduction) is de afname van de maximaal haalbare opbrengst op een locatie als gevolg van bodemfysische, hydrologische of klimatologische omstandigheden. Het wordt uitgedrukt als een getal tussen 0 en 1, waarbij 0 geen reductie (optimale condities) en 1 volledige mislukking betekent.
+Opbrengstderving is de afname van de maximaal haalbare opbrengst op een locatie als gevolg van bodem-fysische, hydrologische of klimatologische omstandigheden. Het wordt uitgedrukt als een getal tussen 0 en 1. Bijvoorbeeld: de oogst van aardappelen op zandgronden ligt rond de 50 ton per ha, terwijl deze op natte veengronden nagenoeg nul is, wat zich vertaalt in een opbrengstdervingswaarde van 0 op die locaties.
 
 Er worden twee bronnen voor opbrengstderving gebruikt:
 
@@ -82,7 +73,9 @@ Er worden twee bronnen voor opbrengstderving gebruikt:
 
 Een bijzondere vorm van opbrengstderving is zoutschade. Voor gewassen die als verziltingsgevoelig zijn aangemerkt (zie tabel hierboven) kan toenemende verzilting leiden tot verminderde of onmogelijke teelt.
 
-De bron hiervoor is het Deltaprogramma Zoetwater (Schasfoort et al., in prep.), dat per deltascenario ruimtelijke kaarten heeft opgesteld met de verandering van verziltingsrisico tussen heden en 2050 (en voor twee scenario's ook 2100). Deze kaarten kennen vijf klassen:
+Verzilting is een speciale case van opbrengstderving. De bron hiervoor is het Deltaprogramma Zoetwater (Schasfoort et al. 2024, in prep.), dat per deltascenario ruimtelijke kaarten heeft gemaakt met de verandering van verziltingsrisico tussen nu en 2050. De verziltingsklassen "enig", "matig" en "aanzienlijk groter risico" (2-4) zijn samengevoegd tot een klasse "verziltingsgevoelig". Hierbij is rekening gehouden met twee processen: brakke kwel in de wortelzone en verzilting van beregeningswater. 
+
+De verziltingsgevoeligheid per gewas is bepaald aan de hand van Maas-Hoffman relaties, overgenomen uit [Mulder et al. (2018)](https://research.wur.nl/en/publications/waterwijzer-landbouw-instrumentarium-voor-kwantificeren-van-effec).
 
 | Klasse | Omschrijving |
 |---|---|
@@ -92,11 +85,8 @@ De bron hiervoor is het Deltaprogramma Zoetwater (Schasfoort et al., in prep.), 
 | 3 | Matig groter risico |
 | 4 | Aanzienlijk groter risico |
 
-Klassen 2–4 worden samengevoegd tot verziltingsgevoelig. Hierbij is rekening gehouden met twee processen: brakke kwel in de wortelzone en verzilting van beregeningswater.
-
 Omdat een kleine toename in verzilting in reeds licht verzilte gebieden grotere gevolgen kan hebben dan in gebieden waar verzilting nu nog niet speelt, wordt niet het hele verziltingsgevoelige gebied als aangetast beschouwd. In plaats daarvan is een aannemingspercentage instelbaar (standaard 40%): dit percentage van de verziltingsgevoelige cellen wordt ook daadwerkelijk als aangetast gemodelleerd. De selectie van welke cellen worden aangetast geschiedt via een ruimtelijk gecorreleerde random trekking (randomgetal × verziltingskaart, ruimtelijk geclustered met een kernel van 1000 meter, vervolgens afgekapt bij het gewenste percentiel).
 
-De verziltingsgevoeligheid per gewas is vastgesteld aan de hand van Maas-Hoffman relaties, overgenomen uit [Mulder et al. (2018)](https://research.wur.nl/en/publications/waterwijzer-landbouw-instrumentarium-voor-kwantificeren-van-effec).
 
 ---
 
