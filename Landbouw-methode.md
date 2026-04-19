@@ -7,37 +7,31 @@ Deze pagina beschrijft de werking van het landbouwmodule in RSopen. Het landbouw
 ## Inhoud
 
 - [Landbouwklassen en gewassen](#landbouwklassen-en-gewassen)
+- [Geschiktheid](#geschiktheid)
+  - [Netto contante waarde (NPV)](#netto-contante-waarde-npv)
+  - [Bruto opbrengsten](#bruto-opbrengsten)
+  - [Kapitalisatie](#kapitalisatie)
   - [Opbrengstderving](#opbrengstderving)
   - [Verzilting](#verzilting)
-- [Landbouw geschiktheid (suitability)](#landbouw-geschiktheid-suitability)
-  - [Kapitalisatie](#kapitalisatie)
+  - [Akkerbouw: gewaskeuze binnen een klasse](#akkerbouw-gewaskeuze-binnen-een-klasse)
+  - [Melkvee](#melkvee)
+  - [Scenario-afhankelijke prijzen](#scenario-afhankelijke-prijzen)
+  - [Landbouwbeleid en subsidies (GLB)](#landbouwbeleid-en-subsidies-glb)
   - [Transitiekosten](#transitiekosten)
   - [Boervarianten](#boervarianten)
-- [Melkvee (gg_vee)](#melkvee-gg_vee)
-  - [Voedermodel](#voedermodel)
-  - [Economische prestatie](#economische-prestatie)
-  - [Pseudocode melkvee-berekening](#pseudocode-melkvee-berekening)
-- [Waterbeheer: drooglegging en deep drainage](#waterbeheer-drooglegging-en-deep-drainage)
+- [Beschikbaarheid](#beschikbaarheid)
 - [Regionale vraag (claims)](#regionale-vraag-claims)
-- [Allocatieproces](#allocatieproces)
-  - [Beschikbaarheid per cel](#beschikbaarheid-per-cel)
-  - [Discrete allocatie](#discrete-allocatie)
-  - [Verhouding tot de overige sectoren](#verhouding-tot-de-overige-sectoren)
-- [Exogeen opleggen van landgebruik](#exogeen-opleggen-van-landgebruik)
-- [Variantspecifieke instellingen](#variantspecifieke-instellingen)
-- [Berekening indicatoren](#berekening-indicatoren)
+- [Allocatie](#allocatie)
+- [Exogeen opleggen](#exogeen-opleggen)
+- [Indicatoren](#indicatoren)
 
 ---
 
 ## Landbouwklassen en gewassen
 
-Er worden twaalf landbouwklassen onderscheiden die individueel worden gealloceerd via [discrete allocatie](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation):
+Er worden twaalf landbouwklassen onderscheiden die individueel worden gealloceerd via [discrete allocatie](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation): Rietteelt, Aardappelen, Bieten, Granen, Cranberry, Boomgaard, Moerasbomen, Rijst, Yacon, grondgebonden vee (extensief), grondgebonden vee, grondgebonden vee (intensief).
 
-Rietteelt, Aardappelen, Bieten, Granen, Cranberry, Boomgaard, Moerasbomen, Rijst, Yacon, grondgebonden vee (extensief), grondgebonden vee, grondgebonden vee (intensief).
-
-Onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse Rietteelt twee gewassen: Riet en Lisdodde. De meeste andere klassen bevatten momenteel een enkel gewas, maar de structuur is zodanig dat elke klasse meerdere gewassen kan bevatten. Elk gewas heeft een specifieke opbrengstderving en kan wel of niet worden aangetast door verzilting.
-
-### Gewassentabel
+Onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse Rietteelt twee gewassen: Riet en Lisdodde. De meeste andere klassen bevatten momenteel een enkel gewas, maar de structuur (`GewasSoortYR/perLandbouwK_domain`) is zodanig dat elke klasse meerdere gewassen kan bevatten. Elk gewas heeft een specifieke opbrengstderving en kan wel of niet worden aangetast door verzilting.
 
 | Gewas | LandbouwKlasse | Opbrengstderving bron | Aantasting door verzilting |
 | --- | --- | --- | --- |
@@ -55,341 +49,267 @@ Onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse Riett
 | Gras maai | GG vee | WWL | Nee |
 | Snijmais | GG vee (intensief) | WWL | Ja |
 
-De klasse Aardappelen is een samengesteld gewas (consumptie-, poot- en zetmeelaardappelen). De parameterwaarden zijn gewogen gemiddelden. In de code is de structuur voorbereid voor eventuele uitsplitsing naar afzonderlijke subtypes.
+De klasse Aardappelen is een samengesteld gewas (consumptie-, poot- en zetmeelaardappelen). De parameterwaarden zijn gewogen gemiddelden op basis van de areaalverhoudingen uit [BIJ12/KWIN-AGV 2024](https://www.bij12.nl/wp-content/uploads/2024/09/Gewasprijzen-akkerbouw-2024.pdf). In de code is de structuur voorbereid voor eventuele uitsplitsing naar afzonderlijke subtypes.
 
-### Twee economische templates
-
-De geschiktheidsberekening voor landbouw verloopt via twee templates: `Dairy_T` voor de drie grondgebonden vee-klassen, en `Akkerbouw_T` voor alle overige landbouwklassen (negen stuks). Het verschil is dat Dairy_T een voederconversiemodel bevat (gras en mais worden via FCE omgezet in melkproductie), terwijl Akkerbouw_T een directe keten volgt (opbrengst x prijs - kosten = netto-opbrengst). Beide templates produceren dezelfde interface: Suitability, NPV, NetRevenue en Conversion_costs.
-
-### Opbrengstderving
-Opbrengstderving is de afname van de maximaal haalbare opbrengst op een locatie als gevolg van bodem-fysische, hydrologische of klimatologische omstandigheden. Het wordt uitgedrukt als een getal tussen 0 en 1. Bijvoorbeeld: de oogst van aardappelen op zandgronden ligt rond de 50 ton per ha, terwijl deze op natte veengronden nagenoeg nul is, wat zich vertaalt in een opbrengstdervingswaarde van 0 op die locaties.
-
-Er worden twee bronnen voor opbrengstderving gebruikt:
-
-- [Water Wijzer Landbouw (WWL)](https://waterwijzerlandbouw.wur.nl/): voor gangbare gewassen (gras, maïs, aardappelen, bieten, granen, boomgaard). WWL berekent gewasopbrengsten als functie van bodemtype, grondwaterstand en klimaat.
-- WUR kansenkaarten: voor exotische gewassen (riet, lisdodde, rijst, yacon, cranberry, moerasbomen). Deze kaarten zijn opgesteld door Wageningen University & Research specifiek voor teelten die in Nederland niet gangbaar zijn.
-
-### Verzilting
-
-Een bijzondere vorm van opbrengstderving is zoutschade. Voor gewassen die als verziltingsgevoelig zijn aangemerkt (zie tabel hierboven) kan toenemende verzilting leiden tot verminderde of onmogelijke teelt.
-
-Verzilting is een speciale case van opbrengstderving. De bron hiervoor is het Deltaprogramma Zoetwater (Schasfoort et al. 2024, in prep.), dat per deltascenario ruimtelijke kaarten heeft gemaakt met de verandering van verziltingsrisico tussen nu en 2050. De verziltingsklassen "enig", "matig" en "aanzienlijk groter risico" (2-4) zijn samengevoegd tot een klasse "verziltingsgevoelig". Hierbij is rekening gehouden met twee processen: brakke kwel in de wortelzone en verzilting van beregeningswater. 
-
-De verziltingsgevoeligheid per gewas is bepaald aan de hand van Maas-Hoffman relaties, overgenomen uit [Mulder et al. (2018)](https://research.wur.nl/en/publications/waterwijzer-landbouw-instrumentarium-voor-kwantificeren-van-effec).
-
-| Klasse | Omschrijving |
-|---|---|
-| 0 | Kleiner risico |
-| 1 | Nagenoeg gelijk risico |
-| 2 | Enig groter risico |
-| 3 | Matig groter risico |
-| 4 | Aanzienlijk groter risico |
-
-Omdat een kleine toename in verzilting in reeds licht verzilte gebieden grotere gevolgen kan hebben dan in gebieden waar verzilting nu nog niet speelt, wordt niet het hele verziltingsgevoelige gebied als aangetast beschouwd. In plaats daarvan is een aannemingspercentage instelbaar (standaard 40%): dit percentage van de verziltingsgevoelige cellen wordt ook daadwerkelijk als aangetast gemodelleerd. De selectie van welke cellen worden aangetast geschiedt via een ruimtelijk gecorreleerde random trekking (randomgetal × verziltingskaart, ruimtelijk geclustered met een kernel van 1000 meter, vervolgens afgekapt bij het gewenste percentiel).
-
+De geschiktheidsberekening voor landbouw verloopt via twee templates: `Dairy_T` voor de drie grondgebonden vee-klassen, en `Akkerbouw_T` voor alle overige landbouwklassen (negen stuks). Het verschil is dat `Dairy_T` een voederconversiemodel bevat (gras en mais worden via een feed conversion efficiency omgezet in melkproductie), terwijl `Akkerbouw_T` een directe keten volgt (opbrengst x prijs - kosten = netto-opbrengst). Beide templates produceren dezelfde interface: Suitability, NPV, NetRevenue en Conversion_costs.
 
 ---
 
-## Landbouw geschiktheid (suitability)
+## Geschiktheid
 
-De geschiktheid (suitability) van een locatie voor een landbouwklasse wordt bepaald via een Netto Contante Waarde-benadering (Net Present Value, NPV), zoals beschreven in [Koomen, Diogo, Dekkers & Rietveld (2015)](https://www.sciencedirect.com/science/article/pii/S0198971514001112) en [Diogo, Koomen & Kuhlman (2015)](https://www.sciencedirect.com/science/article/pii/S0308521X15000797).
+De geschiktheid (suitability) van een cel voor een landbouwklasse is het centrale sturingssignaal voor de allocatie. Het wordt uitgedrukt in EUR/m2 en representeert de biedprijs die een boer bereid zou zijn te betalen voor die locatie. Een hogere geschiktheid betekent dat de locatie economisch aantrekkelijker is voor die klasse. De geschiktheid wordt opgebouwd uit drie componenten: de jaarlijkse netto opbrengst, een kapitalisatiefactor die de stroom van toekomstige opbrengsten verdisconteert naar een contante waarde, en de transitiekosten die bij omschakeling van het huidige landgebruik worden gemaakt.
 
-De NPV representeert de maximale prijs die een boer bereid zou zijn te betalen voor een stuk land zonder verlies te lopen — de biedprijs in het allocatieproces:
+### Netto contante waarde (NPV)
 
-$$NPV_{cj} = \left(\sum_{y=1}^n \frac{R_{cjy} - C_{cjy}}{(1+r)^y}\right) - I_{cj}$$
+Per gewas wordt op elke locatie de geschiktheid bepaald via de Netto Contante Waarde (Net Present Value), zoals beschreven door [Koomen, Diogo, Dekkers en Rietveld (2015)](https://www.sciencedirect.com/science/article/pii/S0198971514001112) en [Diogo, Koomen en Kuhlman (2015)](https://www.sciencedirect.com/science/article/pii/S0308521X15000797). De NPV-benadering is een standaardmethode uit de financiele economie om de verwachte netto economische opbrengsten van langetermijnprojecten te bepalen door verwachte cash flows over een periode te verdisconteren. Het achterliggende idee is dat een boerenbedrijf een langetermijninvestering is: als de prijs van een gewas tijdelijk daalt, zal een boer niet onmiddellijk overschakelen, afhankelijk van de investeringen die hij heeft gedaan ([Verburg et al. 2002](https://link.springer.com/article/10.1007/s101090200019)). De NPV representeert daarmee de maximale prijs die een boer bereid is om te betalen voor een stuk land zonder verlies te lopen, oftewel de biedprijs in het allocatieproces.
 
-Waarin:
+$NPV_{cj} = -I_{cj} + \sum_{y=1}^n \frac{R_{cjy} - C_{cjy}}{(1+r)^y}$
 
-- $NPV_{cj}$ netto contante waarde voor productiesysteem $j$ in cel $c$
-- $I_{cj}$ initiële investeringskosten (transitiekosten, zie hieronder)
-- $R_{cjy}$ jaarlijkse bruto opbrengsten
-- $C_{cjy}$ jaarlijkse totale kosten
-- $r$ disconteringsvoet
-- $n$ projectduur in jaren
+- $NPV_{cj}$ -- de netto contante waarde voor productiesysteem $j$ in cel $c$
+- $I_{cj}$ -- de initiele investeringskosten (transitiekosten) voor productiesysteem $j$ in cel $c$
+- $R_{cjy}$ -- de jaarlijkse bruto opbrengsten voor productiesysteem $j$ in cel $c$ in jaar $y$
+- $C_{cjy}$ -- de jaarlijkse totale kosten voor productiesysteem $j$ in cel $c$ in jaar $y$
+- $r$ -- de disconteringsvoet (momenteel ingesteld op 5,5% voor de rationele boer)
+- $n$ -- de levensduur van het project in jaren (momenteel ingesteld op 20 jaar)
 
-De bruto opbrengsten worden locatiespecifiek bepaald door de maximaal haalbare oogst te corrigeren voor lokale biofysische condities:
+De keuze van deze parameterwaarden volgt eerder onderzoek in de Nederlandse context ([Van der Hilst et al. 2010](https://www.sciencedirect.com/science/article/pii/S0308521X10000399); [Kuhlman, Diogo en Koomen, 2013](https://www.sciencedirect.com/science/article/pii/S0961953413001013)), waarin vergelijkbare afschrijvingsperiodes en disconteringsvoeten worden gehanteerd.
 
-$$R_{cjy} = \sum_{k=1}^{K} YM_k \cdot (1 - YR_{ck}) \cdot P_k$$
+### Bruto opbrengsten
 
-Waarin:
+De bruto opbrengst per gewas per cel wordt als volgt bepaald:
 
-- $k$ een product geproduceerd in productiesysteem $j$
-- $YM_k$ maximaal haalbare oogst van product $k$ onder optimale condities
-- $YR_{ck}$ opbrengstderving van product $k$ in cel $c$ (0–1)
-- $P_k$ marktprijs van product $k$
+$R_{cjy} = \sum_{k=1}^n YM_k \cdot (1 - YR_{ck}) \cdot Rot_{ck} \cdot P_k \cdot PM_j + S \cdot Rot_{ck}$
 
-In de code wordt dit berekend als (zie `Dairy_T`):
+- $YM_k$ -- de maximaal haalbare oogst van gewas $k$ onder optimale biofysische condities (in ton/ha)
+- $YR_{ck}$ -- de opbrengstderving van gewas $k$ in cel $c$ (ratio, 0-1)
+- $Rot_{ck}$ -- het rotatieaandeel van gewas $k$ in het bouwplan in cel $c$ (ratio, afhankelijk van bodemtype)
+- $P_k$ -- de basismarktprijs van gewas $k$ (in EUR/ton)
+- $PM_j$ -- de variant-afhankelijke prijsmultiplier voor de gewascategorie waartoe $k$ behoort (zie [Scenario-afhankelijke prijzen](#scenario-afhankelijke-prijzen))
+- $S$ -- de totale subsidie per hectare, opgebouwd uit GLB-basispremie, eco-regelingen en ANLb (zie [Landbouwbeleid en subsidies](#landbouwbeleid-en-subsidies-glb))
+
+De productiekosten zijn toegerekende kosten (zaaizaad, bemesting, gewasbescherming, energie, loonwerk), gedifferentieerd per bodemtype (klei/zand). Vaste bedrijfskosten (arbeid, machines, grond) zitten niet in de productiekosten maar worden via de transitiekosten en kapitalisatie verwerkt.
+
+In de code:
+
 ```
-Totaal = Net_revenues × Kapitalisatiefactor - Conversion_costs
+ActualYield     = MaxYield * (1 - YieldReduction) * Rotation
+GrossRevenue    = ActualYield * MarketPrice * PriceMultiplier + TotaalSubsidie * Rotation
+NetRevenue      = GrossRevenue - ProductionCosts
 ```
+
+Databronnen: opbrengsten en prijzen uit [BIJ12/KWIN-AGV actualisatie 2024](https://www.bij12.nl/wp-content/uploads/2024/09/Gewasprijzen-akkerbouw-2024.pdf) (5-jarig gemiddelde 2019-2023), productiekosten uit KWIN-AGV (of geschatte waarden als KWIN niet beschikbaar), gewasrotaties op basis van BRP 2007-2012 ([Diogo et al. 2015](https://www.sciencedirect.com/science/article/pii/S0308521X15000797), Table 3 en Appendix A).
 
 ### Kapitalisatie
 
-De kapitalisatiefactor verdisconteert de jaarlijkse netto-opbrengsten naar een huidige waarde. In het model wordt hiervoor een continue discontering gebruikt (template `Kapitalisatie_T`):
+In het model wordt de verdiscontering niet per jaar berekend maar via een kapitalisatiefactor die de oneindige of eindige stroom van toekomstige netto-opbrengsten omzet in een eenmalige contante waarde. Het template `Kapitalisatie_T` past continue discontering toe:
 
-$$\text{factor} = \sum_{y=1}^{n} e^{-d \cdot y}$$
+$F = \frac{1 - e^{-d \cdot n}}{d}$
 
-Waarbij de disconteringssnelheid $d = \ln(1 + r)$ en $r$ de rentevoet is. Dit is wiskundig equivalent aan de standaard NPV-sommatie maar numeriek stabieler.
+- $F$ -- de kapitalisatiefactor (in jaren)
+- $d$ -- de continue disconteringsparameter, berekend als $d = \ln(1 + r)$
+- $n$ -- de afschrijvingsperiode (momenteel ingesteld op 20 jaar)
 
-De kapitalisatiefactor wordt tweemaal berekend:
-1. Vanuit boerperspectief met de rentevoet van de boer (`RentevoetDezeBoer`) en de afschrijvingsperiode, resulterend in de geschiktheid voor allocatie.
-2. Vanuit maatschappelijk perspectief met een maatschappelijke disconteringsvoet en de periodeduur, resulterend in de NPV-indicator.
+De uiteindelijke geschiktheid wordt dan:
+
+$Suitability_c = NetRevenue_c \cdot F - ConversionCosts_c$
+
+Er worden twee kapitalisatieperspectieven gehanteerd: het boerperspectief (met de boervariant-specifieke rentevoet) wordt gebruikt voor de suitability die het allocatiealgoritme stuurt; het maatschappelijk perspectief (met de standaard rentevoet) wordt gebruikt voor de NPV-indicator die als output wordt gerapporteerd. Bij de standaard rentevoet van 5,5% en een afschrijvingsperiode van 20 jaar komt de kapitalisatiefactor op circa 12 uit.
+
+### Opbrengstderving
+
+Opbrengstderving is de afname van de maximaal haalbare opbrengst op een locatie als gevolg van bodem-fysische, hydrologische of klimatologische omstandigheden. Het wordt uitgedrukt als een ratio tussen 0 en 1, waarbij 0 betekent dat de volledige potentiele opbrengst haalbaar is en 1 dat er niets groeit. Bijvoorbeeld: aardappelen op goede kleigrond hebben een opbrengstderving van circa 0,05, terwijl dezelfde aardappelen op natte veengronden een derving van 0,80 of meer kunnen hebben.
+
+Er wordt gebruik gemaakt van twee bronnen:
+- [Water Wijzer Landbouw (WWL)](https://waterwijzerlandbouw.wur.nl/downloads/3.0/WWL_tabel_4.0.6.zip) voor gangbare gewassen. Dit is een model van WUR dat per gewas de opbrengstderving berekent op basis van combinaties van bodemtype en grondwaterstand
+- WUR kansenkaarten voor exotische gewassen (riet, lisdodde, cranberry, moerasbomen, rijst, yacon), die zijn opgesteld op basis van biofysische geschiktheidsmodellering door Deltares/WUR
+
+Welke bron per gewas wordt gebruikt, is vastgelegd in de classificatie `GewasSoortYR`.
+
+### Verzilting
+
+Verzilting is een speciale case van opbrengstderving die ruimtelijk en temporeel verschilt van de standaard hydrologische derving. De bron hiervoor is het Deltaprogramma Zoetwater (Schasfoort et al. 2024, in prep.), dat per deltascenario ruimtelijke kaarten heeft gemaakt met de verandering van verziltingsrisico tussen het huidige klimaat en 2050 (en voor twee scenario's ook 2100). Bij het aanmaken van deze kaart is rekening gehouden met twee verziltingsprocessen: brakke kwel die in de wortelzone komt, en verzilting van beregeningswater.
+
+De kaart onderscheidt vijf klassen: kleiner risico (0), nagenoeg gelijk risico (1), enig groter risico (2), matig groter risico (3), en aanzienlijk groter risico (4). Omdat het niet exact te duiden is welke klasse zoutschade oplevert (een kleine toename op al licht verzilte grond kan ernstig zijn, terwijl dezelfde toename elders onbeduidend is), zijn de klassen 2 tot en met 4 samengevoegd tot een klasse "verziltingsgevoelig".
+
+Binnen deze verziltingsgevoelige gebieden wordt een instelbaar percentage (de parameter `Verzilt_Areaal_Fractie`, momenteel op 0,40) van de cellen daadwerkelijk als aangetast beschouwd. De selectie van aangetaste cellen gebeurt door per cel een random getal te trekken, dit te vermenigvuldigen met de verziltingsgevoeligheidskaart en ruimtelijk te clusteren met een kernel van 1000 meter. Vervolgens wordt een zaaglijn bepaald om het gewenste percentage aangetaste cellen te selecteren.
+
+Welke gewassen verziltingsgevoelig zijn, is bepaald aan de hand van de Maas-Hoffman relaties. Daarbij is gekeken naar twee clusters: gewassen die beperkt verziltingsgevoelig zijn (in het model op "niet gevoelig" gezet) en gewassen die in meerdere mate gevoelig zijn (op "gevoelig" gezet). De Maas-Hoffman parameters zijn overgenomen uit [Mulder et al. (2018)](https://research.wur.nl/en/publications/waterwijzer-landbouw-instrumentarium-voor-kwantificeren-van-effec).
+
+### Akkerbouw: gewaskeuze binnen een klasse
+
+`Akkerbouw_T` itereert per landbouwklasse over de bijbehorende gewassen (via `GewasSoortYR/perLandbouwK_domain`). Per gewas wordt in het sub-template `PerGewas_T` de fysieke opbrengst, bruto opbrengst en netto opbrengst berekend. De landbouwklasse krijgt vervolgens de maximale netto opbrengst van zijn gewassen toegewezen via `max_elem`. Dit representeert dat een boer binnen zijn productiesysteem het best renderende gewas voor die cel kiest. Een `DominantGewas` attribuut registreert per cel welk gewas de hoogste opbrengst heeft, zodat na allocatie zichtbaar is welke onderliggende teelt dominant is.
+
+De Rotation geeft het aandeel van een gewas in het bouwplan, gedifferentieerd per bodemtype (klei/zand). Zo is de rotatie voor granen op kleigrond 0,49 (bijna de helft van het bouwplan) maar op zandgrond 0,29. Voor meerjarige teelten (boomgaard, rietteelt, moerasbomen) is de rotatie 1,0 (het gewas staat het hele jaar op het perceel).
+
+Alle gewasparameters staan in de container `ModelParameters/Landbouw/per_Gewas/<LandbouwKlasse>/<GewasSoort>`.
+
+### Melkvee
+
+De drie grondgebonden vee-klassen (extensief, standaard, intensief) gebruiken `Dairy_T`, dat een fundamenteel ander model bevat dan `Akkerbouw_T`. In een melkveebedrijf is het gewas (gras, snijmais) niet het eindproduct maar een tussenproduct dat via voederconversie wordt omgezet in melk. Het model simuleert deze keten in drie stappen: gewasproductie, voederbalans en melkopbrengst.
+
+In stap 1, gewasproductie, worden per cel de drooggewicht-opbrengsten van gras en snijmais berekend. De grasopbrengst is:
+
+$DM_{gras,c} = (YM_{gras} + DD_{c}) \cdot (1 - YR_{gras,c}) \cdot Rot_{gras,c}$
+
+- $YM_{gras}$ -- de maximaal haalbare grasopbrengst onder optimale condities (in ton drooggewicht per ha)
+- $DD_{c}$ -- de additionele grasopbrengst door deep drainage in cel $c$ (in ton/ha). Deep drainage is het actief verlagen van de grondwaterstand om grasgroei te bevorderen, wat additionele kosten met zich meebrengt (DD_costs, momenteel op 117 EUR/ha/jr)
+- $YR_{gras,c}$ -- de opbrengstderving van gras in cel $c$
+- $Rot_{gras,c}$ -- het aandeel gras in de gewasrotatie in cel $c$ (afhankelijk van bodemtype, typisch 0,89 op klei en 0,70 op zand)
+
+De snijmais-opbrengst volgt een vergelijkbare berekening, maar zonder deep drainage en met eigen DM_yield waarden per bodemtype.
+
+In stap 2, voederbalans, wordt de totale hoeveelheid voeder per cel bepaald. Er zijn twee modi: exogeen (TotalFeedExo = TRUE, de standaard) waarbij de totale voederbehoefte per cel een vaste waarde is afgeleid van de maximale grasopbrengst, en endogeen waarbij het voeder afhankelijk is van de werkelijke grasopbrengst. In beide gevallen wordt het voeder verdeeld over drie componenten: gras, snijmais en concentraat.
+
+$feed_c = \frac{YM_{gras}}{Perc_{FeedDM}}$
+
+- $feed_c$ -- de totale voederbehoefte in cel $c$ (in ton drooggewicht per ha)
+- $Perc_{FeedDM}$ -- het aandeel van het voeder dat uit eigen teelt komt (gras + mais), momenteel ingesteld op 0,75 voor extensief en hoger voor intensief
+
+De voedercompositie is momenteel ingesteld op 75% gras en 25% snijmais (concentraat op 0%). De concentraatcomponent kan worden geactiveerd door de parameter `feed_composition_share_concentrates` aan te passen.
+
+Als de maisopbrengst op een cel hoger is dan de voederbehoefte aan mais, wordt het surplus verkocht op de groothandelsmarkt; als de opbrengst lager is, wordt mais bijgekocht. Dit levert een Feed_surplus_deficit component op die positief of negatief kan zijn.
+
+In stap 3, melkopbrengst, wordt de totale melkproductie berekend:
+
+$melk_c = feed_c \cdot FCE$
+
+- $melk_c$ -- de melkproductie in cel $c$ (in ton per ha)
+- $FCE$ -- de feed conversion efficiency (momenteel ingesteld op 1,39 ton melk per ton voeder, afgeleid van [Van Duinkerken et al. 2007](https://library.wur.nl/WebQuery/wurpubs/357553))
+
+De bruto opbrengst van melkvee wordt dan:
+
+$R_c = melk_c \cdot (P_{melk} + P_{mest} - K_{houding})$
+
+- $P_{melk}$ -- de melkprijs (momenteel circa 400 EUR/ton), vermenigvuldigd met de variant-specifieke prijsmultiplier
+- $P_{mest}$ -- de mestopbrengst (momenteel circa -30 EUR/ton, dus een kostenpost vanwege mestafzetkosten)
+- $K_{houding}$ -- de vaste houderijkosten per ton melk (momenteel circa 157 EUR/ton)
+
+De totale kosten bestaan uit: voederkosten van gras (productiekosten + voederkosten per ton drooggewicht), voederkosten van mais (productiekosten - CAP subsidie - surplus/deficit + voederbereiding), voederkosten van concentraat (aankoop + voederbereiding), en de kosten van deep drainage.
+
+```
+net_revenues    := gross_revenues - total_costs
+gross_revenues  := milk_production * (MilkPrice + Manure_revenue - Holding_costs)
+total_costs     := gras/feed_costs + mais/feed_costs + concentraat/feed_costs + dd_costs
+milk_production := total_feed * FCE
+```
+
+De drie vee-intensiteitsklassen (extensief, standaard, intensief) hebben elk een eigen parameterisatie: de maximale grasopbrengst, het aandeel drooggewicht in het voeder, de FCE en een melkprijspremie verschillen per intensiteitsklasse. Extensieve veehouderij produceert minder melk per hectare maar tegen lagere kosten; intensieve veehouderij levert meer op per hectare maar met hogere kosten.
+
+Dairy-parameters staan in `ModelParameters/Landbouw/per_Gewas/Dairy` (gedeelde parameters) en `ModelParameters/Landbouw/per_ModelType/<klasse>` (klasse-specifieke parameters).
+
+### Scenario-afhankelijke prijzen
+
+De marktprijzen voor landbouwproducten zijn variant-afhankelijk. Per gewascategorie is in `VariantK` een prijsmultiplier gedefinieerd (`PriceMult_<klasse>`) waarmee de basisprijs uit `per_Gewas` wordt vermenigvuldigd. In BAU zijn alle multipliers 1,0 (huidige marktsituatie). In WBS en Transformeren wijken deze af op basis van verwachte marktontwikkelingen in het betreffende scenario.
+
+| Categorie | BAU | WBS | Transformeren |
+| --- | --- | --- | --- |
+| Melk | 1,00 | 0,95 | 0,80 |
+| Granen | 1,00 | 1,05 | 1,15 |
+| Aardappelen | 1,00 | 1,00 | 0,90 |
+| Bieten | 1,00 | 0,95 | 0,85 |
+| Boomgaard | 1,00 | 1,10 | 1,20 |
+| Rietteelt (paludi) | 1,00 | 1,20 | 1,80 |
+| Exoten | 1,00 | 1,10 | 1,40 |
+
+De multipliers voor Cranberry, Moerasbomen, Rijst en Yacon zijn gelijkgesteld aan PriceMult_Exoten. De sterke stijging van de Rietteelt-multiplier in Transformeren (1,80) weerspiegelt de verwachting dat paludicultuur-producten (isolatiemateriaal, biomassa, substraat) een grotere markt zullen vinden naarmate de transitie naar natte landbouw op veengronden vordert.
+
+### Landbouwbeleid en subsidies (GLB)
+
+Sinds de herziening van het Gemeenschappelijk Landbouwbeleid (GLB) in 2023 kent het EU-landbouwbeleid een gelaagde structuur van directe betalingen en gebiedsspecifieke vergoedingen. In het model is deze structuur vertaald naar drie subsidiecomponenten die per cel en per variant de `TotaalSubsidie` vormen.
+
+De GLB-basispremie (BIS, basisinkomenssteun) is de brede inkomenssteun die vrijwel alle boeren ontvangen, onder voorwaarde dat zij voldoen aan de zogenoemde GLMC's (goede landbouw- en milieuconditie). De GLMC's omvatten eisen aan bemesting, gewasbescherming, landschapselementen en vruchtwisseling. In de meeste varianten is de basispremie ingesteld op circa 260 EUR/ha. In de Transformeren-variant is deze op 0 gezet, wat een scenario representeert waarin directe inkomenssteun volledig is afgebouwd.
+
+De eco-regelingen zijn in 2023 geintroduceerd als vrijwillige jaarlijkse betalingen bovenop de basispremie. Boeren verzamelen punten door milieuvriendelijke activiteiten uit te voeren: rustgewassen telen, bufferstroken aanleggen, precisielandbouw toepassen, niet-kerende grondbewerking, groenbemesters inzetten, weidegang toestaan, enzovoort. Op basis van het aantal punten bereikt een boer een niveau: brons, zilver of goud. Elk niveau heeft een eigen vergoeding per hectare. In de praktijk (cijfers 2024) deed circa 75% van de Nederlandse boeren mee aan eco-regelingen, waarvan circa 20% het goud-niveau bereikte.
+
+In het model worden de eco-regelingen als volgt verwerkt: per variant is een fractie en een bedrag per niveau gedefinieerd. De verwachte bijdrage per hectare is het gewogen gemiddelde over de drie niveaus. Deze aanpak veronderstelt dat het eco-regelingbedrag "gratis geld" is voor de boer. In werkelijkheid brengen de vereiste activiteiten ook kosten met zich mee (lagere opbrengst door rustgewassen, investering in precisielandbouw), maar deze opportunity costs worden in de huidige implementatie niet expliciet gemodelleerd.
+
+Het ANLb (Agrarisch Natuur- en Landschapsbeheer) is een gebiedsspecifieke vergoeding die via agrarische collectieven wordt verstrekt, voornamelijk in veenweidegebieden. Het ANLb vergoedt boeren voor activiteiten als peilopzet, weidevogelbeheer en botanisch graslandbeheer. De vergoedingen zijn substantieel hoger dan eco-regelingen en kunnen oplopen tot meer dan 1000 EUR/ha in gebieden waar vergaande vernatting wordt doorgevoerd. In het model wordt ANLb alleen op veengrond toegepast en wordt de hoogte en het deelnamepercentage variant-afhankelijk ingesteld.
+
+| Parameter | BAU | WBS | Transformeren |
+| --- | --- | --- | --- |
+| GLB Basispremie (EUR/ha) | 260 | 260 | 0 |
+| Eco-regeling Goud (EUR/ha, fractie) | 200, 20% | 250, 40% | 400, 60% |
+| Eco-regeling Zilver (EUR/ha, fractie) | 100, 30% | 125, 35% | 200, 25% |
+| Eco-regeling Brons (EUR/ha, fractie) | 60, 25% | 75, 15% | 100, 10% |
+| ANLb veenweide (EUR/ha, fractie) | 300, 10% | 800, 40% | 1200, 80% |
+
+De ANLb-veenweide component is beleidsmatig een van de belangrijkste instrumenten in de WBS- en Transformeren-varianten: het vertegenwoordigt de financiele compensatie die boeren ontvangen als zij op veengrond peilopzet accepteren. Deze peilopzet vermindert de CO2-emissie uit veenoxidatie, maar leidt ook tot hogere opbrengstderving. Het samenspel van hogere subsidie en hogere derving bepaalt of een boer op veengrond overschakelt naar natte teelten (paludicultuur) of conventionele landbouw voortzet.
 
 ### Transitiekosten
 
-De transitiekosten ($I_{cj}$) vertegenwoordigen de eenmalige investering die nodig is om een cel van het huidige landgebruik om te zetten naar het nieuwe productiesysteem. Deze worden afgetrokken van de gekapitaliseerde netto-opbrengsten:
+Bij omschakeling van het ene productiesysteem naar het andere maakt een boer conversiekosten. Deze kosten representeren de investeringen in nieuw materieel, nieuwe faciliteiten, eventueel grondverwerving en de aanloopverliezen bij een nieuwe teelt. De kosten zijn afhankelijk van het huidige en het gewenste landgebruik, en zijn vastgelegd in een transitiekostenmatrix (`Transitiekosten_src`). Basiswaarden zijn afgeleid uit [Diogo et al. (2015)](https://www.sciencedirect.com/science/article/pii/S0308521X15000797), Table 5:
 
-```
-Totaal = Net_revenues × Kapitalisatiefactor - Conversion_costs
-```
+| Omschakeling naar | Investeringskosten (EUR/ha) |
+| --- | --- |
+| Akkerbouw | 7.257 |
+| Melkvee | 14.269 |
+| Fruitteelt | 35.858 |
+| Rietteelt / Moerasbomen | ~3.629 (50% van akkerbouw) |
+| Bloementeelt | 26.254 |
+| Boomkwekerij | 35.055 |
 
-De transitiekosten zijn afhankelijk van het huidige landgebruik in de cel (de vertrekconditie). Daarnaast is er een premie per boervariant (`ConversionCostPremium`): de intermediate boer ervaart hogere transitiekosten dan de rationele boer, wat transitie naar andere teelten ontmoedigt.
+Omschakeling vanuit een verwant systeem (bijv. van extensief naar intensief vee) is goedkoper dan omschakeling vanuit een heel ander systeem. De volledige matrix is opgenomen in `Transitiekosten_src` in `ModelParameters/Landbouw`.
+
+Bovenop de basiskosten wordt een premie opgelegd die afhankelijk is van de boervariant (zie hieronder). Een boer die niet wil veranderen, hoeft geen transitiekosten te betalen: de conversiekosten van een klasse naar zichzelf zijn 0.
 
 ### Boervarianten
 
-Het model kent drie boervarianten (`BoervariantK`), die elk een ander gedrag vertegenwoordigen:
+Er worden drie typen boergedrag onderscheiden, elk met een eigen disconteringsvoet en premie op de transitiekosten:
 
-| Boervariant | Gedrag | Allocatie | Exotische gewassen | Discontovoet | Transitiekosten |
-|---|---|---|---|---|---|
-| Rationele boer | Waardeert de toekomst, kijkt vooruit | Discrete allocatie op basis van NPV en claims | Ja | Standaard | Standaard |
-| Intermediate boer | Kijkt beperkt vooruit, meer weerstand tegen verandering | Discrete allocatie op basis van NPV en claims | Ja | Hoger | Hoger (premie) |
-| Conservatieve boer | Kijkt niet naar de toekomst, wil geen verandering | Geen herallocatie — huidig landgebruik blijft staan | Nee | n.v.t. | n.v.t. |
+| Boervariant | Disconteringsvoet | Transitiepremie | Interpretatie |
+| --- | --- | --- | --- |
+| RationeleBoer | 5,5% (instelbaar) | 0% | Waardeert toekomstige opbrengsten het hoogst, schakelt het makkelijkst over |
+| IntermediateBoer | 8,0% (instelbaar) | 20% | Midden-categorie |
+| ConservatieveBoer | 16,0% (instelbaar) | 100% | Zwaarst verdisconteerd, draagt dubbele transitiekosten |
 
-De rationele boer gedraagt zich als een winstmaximaliserende agent die alle beschikbare informatie meeneemt. De intermediate boer neemt dezelfde gewassen mee, maar heeft een hogere discontovoet (de toekomst weegt dus minder zwaar) en hogere transitiekosten (meer weerstand tegen verandering). De conservatieve boer verandert niets: zijn landgebruik wordt exogeen opgelegd op basis van de huidige situatie, ongeacht veranderingen in de NPV.
+Het verschil in disconteringsvoet heeft een groot effect op de kapitalisatiefactor. Bij 5,5% en 20 jaar is de kapitalisatiefactor circa 12; bij 16% en 20 jaar is deze circa 5,6. Dat betekent dat de ConservatieveBoer dezelfde stroom toekomstige opbrengsten bijna twee keer zo laag waardeert als de RationeleBoer. Gecombineerd met de dubbele transitiekosten leidt dit ertoe dat de ConservatieveBoer pas bij zeer grote geschiktheidsverschillen zal overstappen naar een ander gewas.
 
-In de code (`Iter_Landbouw_T`) wordt dit geïmplementeerd door het allocatieresultaat te overschrijven met `null` wanneer de boervariant op conservatief staat:
-
-```
-Alloc_Result := IsConversatieveBoer ? const(null, CompactedAdminDomain) : LandbouwK_rel[landuse]
-```
+In het iteratieproces wordt de ConservatieveBoer eerst gealloceerd. Daar waar deze niet overstapt (vanwege hoge transitiekosten en lage waardering van toekomstige opbrengsten), wordt het bestaande landgebruik als startstaat vastgezet voor de volgende iteratie. Zo wordt de traagheid van het landbouwsysteem gemodelleerd: het landgebruik verandert alleen waar het economisch sterk aantrekkelijk is, en blijft elders stabiel.
 
 ---
 
-## Melkvee (gg_vee)
+## Beschikbaarheid
 
-Het melkveemodel is de meest uitgewerkte component van het landbouwmodel. Het wijkt af van de andere landbouwklassen doordat het gewas (gras, maïs) niet het eindproduct is: het eindproduct is melk, geproduceerd via een voederconversieproces.
+Per cel wordt de beschikbaarheid voor landbouw bepaald op basis van vijf condities die allemaal moeten gelden:
 
-### Voedermodel
+1. De cel is deel van het landbouw-zoekgebied (bepaald door de startstaat en het BBG-bestand).
+2. Er is minimaal een instelbare hoeveelheid land beschikbaar na aftrek van stedelijk en natuur-gebruik. Deze drempel is instelbaar via `MinimalLandAvailability_Landbouw` in VariantK, en staat momenteel op 0,60 ha per 100m-cel.
+3. De cel valt niet in een restrictiegebied voor de betreffende klasse (bijv. Natura 2000-gebieden).
+4. Het grondgebruik in het basisjaar is niet "water".
+5. De cel is niet reeds toegewezen aan een hoger geprioriteerde sector (wonen, werken, etc.).
 
-De melkproductie wordt bepaald via de Feed Conversion Efficiency (FCE):
-
-$$\text{melk}_c = \text{FCE} \times \text{feed}_c$$
-
-Waarin $\text{melk}_c$ de melkproductie is (ton/ha), FCE de voederconversie-efficiëntie (ton melk / ton voeder), en $\text{feed}_c$ de totale hoeveelheid beschikbaar voeder in cel $c$. De FCE en de voedercompositie zijn afgeleid van [Van Duinkerken et al. (2007)](https://library.wur.nl/WebQuery/wurpubs/357553).
-
-De voedercompositie (in drooggewicht) bestaat uit drie componenten:
-- Gras (60%)
-- Snijmaïs (20%)
-- Concentraat (20%)
-
-De totale hoeveelheid beschikbaar voeder kan op twee manieren worden bepaald (instelbaar via parameter `TotalFeedExo`):
-- Exogeen: vast op basis van de maximale grasopbrengst gedeeld door het aandeel droge stof in het voeder.
-- Endogeen: afgeleid van de lokale grasopbrengst en het aandeel gras in de voedercompositie — hierdoor varieert de totale voederbeschikbaarheid ruimtelijk met de graskwaliteit.
-
-### Economische prestatie
-
-De netto opbrengsten voor melkvee worden als volgt berekend:
-
-```
-netto_opbrengsten = bruto_opbrengsten - totale_kosten
-```
-
-De bruto opbrengsten bestaan uit:
-```
-bruto_opbrengsten = melkproductie × (melkprijs + mestopbrengst - vaste bedrijfskosten)
-```
-
-De totale kosten bestaan uit de voederkosten van alle drie componenten:
-```
-totale_kosten = voederkosten_gras + voederkosten_maïs + voederkosten_concentraat + deep_drainage_kosten
-```
-
-De voederkosten voor gras zijn:
-```
-voederkosten_gras = (productiekosten × rotatie) + (droge_stof_opbrengst × voerkosten_per_ton)
-```
-
-De droge-stofopbrengst van gras is een functie van de maximale grasopbrengst, eventuele extra opbrengst door deep drainage, de lokale opbrengstderving, en het rotatie-aandeel:
-```
-droge_stof_gras = (MaxYieldGrass + DDGrassYield) × (1 - YieldReduction) × Rotatie
-```
-
-De voederkosten voor maïs bevatten naast productiekosten en rotatie ook een CAP-subsidiecomponent en een voederoverschot/-tekort:
-```
-voederkosten_maïs = productiekosten × rotatie - CAP_subsidie × rotatie - voederoverschot_deficit + voederbehoefte × voerkosten
-voederbehoefte_maïs = totaal_voeder - concentraat - droge_stof_gras
-voederoverschot_deficit = (droge_stof_maïs - voederbehoefte_maïs) × prijs_per_ton
-```
-
-### Pseudocode melkvee-berekening
-
-De volledige berekening in pseudocode (conform `Dairy_T`):
-
-```
-~ = modelparameter (niet ruimtelijk variërend)
-
-=== Geschiktheid ===
-suitability        := NPV_boer
-NPV_boer           := netto_opbrengsten × kapitalisatie_boer - transitiekosten
-NPV_maatschappij   := netto_opbrengsten × kapitalisatie_maatschappelijk - transitiekosten
-
-=== Opbrengsten en kosten ===
-netto_opbrengsten   := bruto_opbrengsten - totale_kosten
-bruto_opbrengsten   := melkproductie × (~melkprijs + ~mestopbrengst - ~vaste_kosten)
-totale_kosten       := gras/voederkosten + maïs/voederkosten + concentraat/voederkosten + dd_kosten
-
-=== Melkproductie ===
-melkproductie       := totaal_voeder × ~FCE
-totaal_voeder       := TotalFeedExo ? exogeen : endogeen
-  exogeen           := ~MaxYieldGrass / ~Perc_Feed_DM       (vast per cel)
-  endogeen          := gras/droge_stof / ~aandeel_gras_voer (variabel met yield reduction)
-
-=== Gras ===
-gras/droge_stof     := (~MaxYieldGrass + dd_extra_opbrengst) × (1 - yield_reduction) × ~rotatie
-gras/voederkosten   := (~productiekosten × ~rotatie) + (gras/droge_stof × ~voerkosten)
-
-=== Maïs ===
-maïs/droge_stof     := ~DM_yield × (1 - yield_reduction) × ~rotatie
-maïs/voederbehoefte := totaal_voeder - concentraat/behoefte - gras/droge_stof
-maïs/overschot      := (maïs/droge_stof - maïs/voederbehoefte) × ~prijs_per_ton
-maïs/voederkosten   := (~productiekosten × ~rotatie) - (~CAP_subsidie × ~rotatie) 
-                      - maïs/overschot + (maïs/voederbehoefte × ~voerkosten)
-
-=== Concentraat ===
-concentraat/behoefte    := totaal_voeder × (1 - ~Perc_Feed_DM)
-concentraat/voederkosten:= concentraat/behoefte × (~prijs + ~voerkosten)
-
-=== Deep drainage ===
-dd_extra_opbrengst  := ~DDGrassYield × DDPossible_kaart
-dd_kosten           := ~DD_costs × DDPossible_kaart
-```
-
----
-
-## Waterbeheer: drooglegging en deep drainage
-
-Het model bevat een waterbeheercomponent die relevant is voor de melkveehouderij op veengronden.
-
-Drooglegging wordt gespecificeerd via twee variantparameters:
-- `ZomerdroogleggingK_ref` — gewenste zomerdrooglegging t.o.v. maaiveld (bijv. -0,6 m of -0,2 m)
-- `WinterdroogleggingK_ref` — gewenste winterdrooglegging t.o.v. zomerdrooglegging (bijv. -0,1 m of -0,2 m)
-
-Deep drainage (ondiepe buisdrainage) is een investering die op veengronden kan worden toegepast om de grondwaterstand te verlagen en daarmee de grasopbrengst te verhogen. Het model kent twee opties:
-
-| Optie | Extra grasopbrengst (ton DS/ha/jr) | Kosten (€/ha/jr) |
-|---|---|---|
-| NoDD (geen deep drainage) | 0 | 0 |
-| DD (met deep drainage) | 0,25 | 117 |
-
-Deep drainage is alleen van toepassing in cellen waar dit technisch mogelijk is (`DDPossible`-kaart).
-
-De waterbeheeropties combineren twee dimensies:
-1. Peilstrategie: Indexation (peil mee laten bewegen met maaiveld) of Fixation (peil vastzetten)
-2. Deep drainage: wel of niet
-
-De combinatie Fixation + DD is uitgesloten, wat drie opties oplevert: `Indexation_NoDD`, `Indexation_DD` en `Fixation_NoDD`.
+Een meer gedetailleerde beschrijving van het restrictiesysteem is te vinden op de pagina [Beschikbaarheid](https://github.com/ObjectVision/RSopen/wiki/Beschikbaarheid).
 
 ---
 
 ## Regionale vraag (claims)
 
-De allocatie wordt aangestuurd door regionale claims: de minimale en maximale hoeveelheden areaal per landbouwklasse per allocatieregio. Het model kent twee claimvarianten (instelbaar per modelvariant):
+De allocatie-module vereist per landbouwklasse minimale en maximale regionale claims. De claimvariant wordt per variant ingesteld via `Claim_agrarisch_Variant` in VariantK. Er zijn twee claimvarianten ingebouwd.
 
-### Conservatieve variant (`claims_conservatief`)
+In de variant claims_ggvee_minfractie nemen de minimale claims van de drie grondgebonden vee-typen af met een instelbaar percentage (momenteel 10%). Deze afname wordt verdeeld over de exotische gewassen: rietteelt (35%), cranberry (10%), moerasbomen (35%), rijst (10%) en yacon (10%). Boomgaard houdt het huidige areaal aan als minimum. Aardappelen, bieten en granen nemen elk met 20% af ten opzichte van het huidige areaal om voldoende ruimte te garanderen voor de nieuwe klassen. De maximale claims zijn onbegrensd.
 
-Representeert een business-as-usual trend met beperkte veranderingen:
-- Minimum claims voor gg_vee-typen en akkerbouwklassen nemen met 5% af t.o.v. het huidige areaal.
-- Minimum claims voor overige typen zijn gelijk aan het huidige areaal.
-- Maximum claims zijn beperkt: rietteelt mag met 100% toenemen, akkerbouw met 5%, boomgaard blijft gelijk, en cranberry, moerasbomen, yacon en rijst zijn begrensd op het huidige rietteeltareaal.
-- gg_vee-typen zijn onbegrensd in hun maximum.
-
-### Exotische variant (`claims_ggvee_minfractie`)
-
-Representeert een transitie naar meer diverse en natte teelten:
-- Minimum claims voor de drie gg_vee-typen nemen af met een instelbaar percentage (standaard 10%).
-- De vrijgekomen ruimte wordt verdeeld als **minimum claims** voor de exotische gewassen: rietteelt (35%), cranberry (10%), moerasbomen (35%), rijst (10%) en yacon (10%).
-- Minimum claims voor akkerbouw nemen met 20% af om voldoende beschikbare ruimte te garanderen.
-- Boomgaard heeft als minimum de stand in 2020.
-- Maximum claims zijn voor alle klassen onbegrensd.
+In de variant claims_conservatief nemen de grondgebonden vee-typen met 5% af. Aardappelen, bieten en granen houden hun huidige areaal grotendeels vast. Maximale claims voor exotische gewassen zijn beperkt tot het huidige areaal van rietteelt.
 
 ---
 
-## Allocatieproces
+## Allocatie
 
-### Beschikbaarheid per cel
-
-Voordat een cel in aanmerking komt voor allocatie, moet aan meerdere voorwaarden worden voldaan (template `IterSubsector_T_Landbouw`):
-
-1. Geschikt verklaard in het zichtjaar — de cel moet door de zeefmodule als beschikbaar zijn aangemerkt voor de betreffende landbouwklasse.
-2. Nog niet eerder gealloceerd — cellen die al door een andere sector zijn ingenomen (wonen, werken, etc.) worden uitgesloten.
-3. Geen extra restrictie door windallocatie — indien er in een eerdere stap windturbines zijn gealloceerd, worden omliggende cellen restrictief.
-4. Geen huidige zonneweide — bestaande zonneweides worden beschermd.
-5. Minimale landbeschikbaarheid — de cel moet minimaal 0,60 ha beschikbaar land bevatten (instelbaar via `MinimalLandAvailability_Landbouw`).
-
-Alleen cellen die aan al deze voorwaarden voldoen, worden aan het allocatiealgoritme aangeboden.
-
-### Discrete allocatie
-
-In tegenstelling tot de stapsgewijze allocatie voor wonen en werken, gebruikt landbouw het [discrete allocatie-algoritme](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation) (`discrete_alloc_sp`). Dit algoritme optimaliseert de toewijzing van alle landbouwklassen simultaan, in plaats van ze één voor één te verwerken.
-
-Het algoritme krijgt als invoer:
-- Geschiktheidskaarten per landbouwklasse per cel (int32, geschaald × 100)
-- Minimum- en maximumclaims per landbouwklasse per allocatieregio
-- Een threshold (standaard -999999, d.w.z. effectief geen afkapgrens)
-
-Het algoritme maximaliseert de totale geschiktheid over alle regio's terwijl het de areaal totalen per regio binnen de gestelde grenzen houdt. Het houdt daarbij rekening met de opportuniteitskosten van elke toewijzing — een cel toewijzen aan klasse A gaat ten koste van de mogelijkheid om die cel aan klasse B toe te wijzen. Dit is een fundamenteel verschil met het greedy-algoritme dat voor de andere sectoren wordt gebruikt.
-
-Het resultaat is per cel een toewijzing aan precies één landbouwklasse (of NonLandbouw), of geen toewijzing indien de geschiktheid onvoldoende is. De `NonLandbouwK`-klasse is opgenomen in de allocatie-unit (`LandbouwK_alloc`) als vangnet voor cellen die voor geen enkele landbouwklasse voldoende geschikt zijn.
-
-> Boervariant: het allocatieresultaat wordt gefilterd op basis van de actieve boervariant. Bij de conservatieve boer vindt geen herallocatie plaats (zie [Boervarianten](#boervarianten)).
-
-### Verhouding tot de overige sectoren
-
-De landbouw-allocatie vindt plaats in een specifieke volgorde ten opzichte van de andere sectoren, bepaald door de `SectorAllocRegio`-structuur. Per zichtjaar wordt de state doorgegeven:
-
-1. Eerdere sectoren (bijv. wonen, werken, wind) alloceren hun claims.
-2. Het landbouwmodel ontvangt de state na eerdere allocaties als vertrekpunt.
-3. De landbouw-allocatie wijst de resterende beschikbare cellen toe aan landbouwklassen.
-4. De resulterende state wordt doorgegeven aan de volgende stap.
-
-De routing naar het landbouw-specifieke allocatiemechanisme vindt plaats in `SectorAllocRegio_T`, die op basis van de sectornaam (`Landbouw`) kiest voor `Iters_Landbouw` in plaats van de normale iteratiecyclus (`Iters_Normaal`).
+De invoer voor de allocatie-module bestaat uit geschiktheidskaarten per landbouwklasse (met beschikbaarheden er al in verwerkt) en minimale en maximale regionale claims. Het [discrete allocatiealgoritme](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation) maximaliseert de totale geschiktheid per regio door opportuniteitskosten mee te wegen: het algoritme houdt rekening met wat een stuk land zou opleveren voor een alternatief gewas. Dit contrasteert met de stapsgewijze allocatie die voor andere sectoren (wonen, werken) wordt gebruikt, waar een greedy-benadering geen rekening houdt met alternatief landgebruik.
 
 ---
 
-## Exogeen opleggen van landgebruik
+## Exogeen opleggen
 
-In bepaalde varianten (met name Intensiveren, Transformeren, Intransformeren) kan landgebruik exogeen worden opgelegd (`ExogeenOpleggen = TRUE`). Dit houdt in dat voor aangewezen gebieden (bijv. waterbergingsgebieden) het landgebruik vaststaat en niet beschikbaar is voor de reguliere allocatie. In cellen waar exogeen landgebruik is opgelegd, wordt de cel uitgesloten van de geschiktheidsberekening.
-
----
-
-## Variantspecifieke instellingen
-
-De belangrijkste landbouwparameters die per variant kunnen verschillen (zie `VariantK`):
-
-| Parameter | BAU | Intensiveren | Transformeren | Intransformeren |
-|---|---|---|---|---|
-| Restricties | Zacht | Zacht | Zacht | Zacht |
-| Stimuli | Zacht | Zacht | Zacht | Zacht |
-| Waterbeheeroptie | Indexation_NoDD | Fixation_NoDD | Fixation_NoDD | Fixation_NoDD |
-| Zomerdrooglegging | -0,6 m | -0,2 m | -0,2 m | -0,2 m |
-| Winterdrooglegging | -0,1 m | -0,2 m | -0,2 m | -0,2 m |
-| Claimvariant | Conservatief | gg_vee_minfractie | gg_vee_minfractie | gg_vee_minfractie |
-| Exogeen opleggen | Nee | Ja | Ja | Ja |
-| Min. landbeschikbaarheid | 0,60 ha | 0,60 ha | 0,60 ha | 0,60 ha |
-| RVF-beleidsscenario | BAU | WBS | WBS | WBS |
-
-Het verschil tussen BAU en de transformatievarianten is aanzienlijk: BAU handhaaft het huidige peilbeheer en de conservatieve claimopzet, terwijl de andere varianten de drooglegging verlagen (vernatting), deep drainage uitsluiten, en een transitie naar diverse teelten faciliteren.
+Bepaalde landbouwklassen kunnen per variant exogeen worden opgelegd. Een selectie van cellen wordt dan buiten het allocatieproces geplaatst en krijgt een vastgesteld landgebruik, ongeacht de uitkomst van de geschiktheidsberekening. Dit wordt gestuurd door de parameter `ExogeenOpleggen` in VariantK en wordt bijvoorbeeld gebruikt voor waterbergingsgebieden.
 
 ---
 
-## Berekening indicatoren
+## Indicatoren
 
-Op basis van de allocatieresultaten worden onder andere de volgende indicatoren berekend:
-
-- [Landgebruikskaart](https://github.com/ObjectVision/RSopen/wiki/Landgebruikskaart) — integratie van de landbouwresultaten in de totale landgebruikskaart.
-- [CO₂-uitstoot veengebieden](https://github.com/ObjectVision/RSopen/wiki/CO2-uitstoot-veengebieden) — de CO₂-emissies uit veengebieden zijn direct afhankelijk van het peilbeheer en landgebruik en worden als indicator uitgerekend.
-
----
+Na allocatie worden verschillende indicatoren berekend:
+- [Landgebruikskaart](https://github.com/ObjectVision/RSopen/wiki/Landgebruikskaart)
+- [CO2-uitstoot veengebieden](https://github.com/ObjectVision/RSopen/wiki/CO2-uitstoot-veengebieden)
+- [Peiloptimalisatie](https://github.com/ObjectVision/RSopen/wiki/Peiloptimalisatie) -- post-allocatie analyse die per peilgebied de optimale variant bepaalt door NPV grondgebruik af te wegen tegen CO2-emissiekosten
 
 ## Bronnen
 
