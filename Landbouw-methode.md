@@ -63,7 +63,7 @@ De geschiktheid (suitability) van een cel voor een landbouwklasse is het central
 
 Per gewas wordt op elke locatie de geschiktheid bepaald via de Netto Contante Waarde (Net Present Value), zoals beschreven door [Koomen, Diogo, Dekkers en Rietveld (2015)](https://www.sciencedirect.com/science/article/pii/S0198971514001112) en [Diogo, Koomen en Kuhlman (2015)](https://www.sciencedirect.com/science/article/pii/S0308521X15000797). De NPV-benadering is een standaardmethode uit de financiele economie om de verwachte netto economische opbrengsten van langetermijnprojecten te bepalen door verwachte cash flows over een periode te verdisconteren. Het achterliggende idee is dat een boerenbedrijf een langetermijninvestering is: als de prijs van een gewas tijdelijk daalt, zal een boer niet onmiddellijk overschakelen, afhankelijk van de investeringen die hij heeft gedaan ([Verburg et al. 2002](https://link.springer.com/article/10.1007/s101090200019)). De NPV representeert daarmee de maximale prijs die een boer bereid is om te betalen voor een stuk land zonder verlies te lopen, oftewel de biedprijs in het allocatieproces.
 
-$NPV_{cj} = -I_{cj} + \sum_{y=1}^n \frac{R_{cjy} - C_{cjy}}{(1+r)^y}$
+$$NPV_{cj} = -I_{cj} + \sum_{y=1}^n \frac{R_{cjy} - C_{cjy}}{(1+r)^y}$$
 
 - $NPV_{cj}$ -- de netto contante waarde voor productiesysteem $j$ in cel $c$
 - $I_{cj}$ -- de initiele investeringskosten (transitiekosten) voor productiesysteem $j$ in cel $c$
@@ -78,7 +78,7 @@ De keuze van deze parameterwaarden volgt eerder onderzoek in de Nederlandse cont
 
 De bruto opbrengst per gewas per cel wordt als volgt bepaald:
 
-$R_{cjy} = \sum_{k=1}^n YM_k \cdot (1 - YR_{ck}) \cdot Rot_{ck} \cdot P_k \cdot PM_j + S \cdot Rot_{ck}$
+$$R_{cjy} = \sum_{k=1}^n YM_k \cdot (1 - YR_{ck}) \cdot Rot_{ck} \cdot P_k \cdot PM_j + S \cdot Rot_{ck}$$
 
 - $YM_k$ -- de maximaal haalbare oogst van gewas $k$ onder optimale biofysische condities (in ton/ha)
 - $YR_{ck}$ -- de opbrengstderving van gewas $k$ in cel $c$ (ratio, 0-1)
@@ -103,7 +103,7 @@ Databronnen: opbrengsten en prijzen uit [BIJ12/KWIN-AGV actualisatie 2024](https
 
 In het model wordt de verdiscontering niet per jaar berekend maar via een kapitalisatiefactor die de oneindige of eindige stroom van toekomstige netto-opbrengsten omzet in een eenmalige contante waarde. Het template `Kapitalisatie_T` past continue discontering toe:
 
-$F = \frac{1 - e^{-d \cdot n}}{d}$
+$$F = \frac{1 - e^{-d \cdot n}}{d}$$
 
 - $F$ -- de kapitalisatiefactor (in jaren)
 - $d$ -- de continue disconteringsparameter, berekend als $d = \ln(1 + r)$
@@ -111,7 +111,7 @@ $F = \frac{1 - e^{-d \cdot n}}{d}$
 
 De uiteindelijke geschiktheid wordt dan:
 
-$Suitability_c = NetRevenue_c \cdot F - ConversionCosts_c$
+$$Suitability_c = NetRevenue_c \cdot F - ConversionCosts_c$$
 
 Er worden twee kapitalisatieperspectieven gehanteerd: het boerperspectief (met de boervariant-specifieke rentevoet) wordt gebruikt voor de suitability die het allocatiealgoritme stuurt; het maatschappelijk perspectief (met de standaard rentevoet) wordt gebruikt voor de NPV-indicator die als output wordt gerapporteerd. Bij de standaard rentevoet van 5,5% en een afschrijvingsperiode van 20 jaar komt de kapitalisatiefactor op circa 12 uit.
 
@@ -149,7 +149,7 @@ De drie grondgebonden vee-klassen (extensief, standaard, intensief) gebruiken `D
 
 In stap 1, gewasproductie, worden per cel de drooggewicht-opbrengsten van gras en snijmais berekend. De grasopbrengst is:
 
-$DM_{gras,c} = (YM_{gras} + DD_{c}) \cdot (1 - YR_{gras,c}) \cdot Rot_{gras,c}$
+$$DM_{gras,c} = (YM_{gras} + DD_{c}) \cdot (1 - YR_{gras,c}) \cdot Rot_{gras,c}$$
 
 - $YM_{gras}$ -- de maximaal haalbare grasopbrengst onder optimale condities (in ton drooggewicht per ha)
 - $DD_{c}$ -- de additionele grasopbrengst door deep drainage in cel $c$ (in ton/ha). Deep drainage is het actief verlagen van de grondwaterstand om grasgroei te bevorderen, wat additionele kosten met zich meebrengt (DD_costs, momenteel op 117 EUR/ha/jr)
@@ -160,7 +160,7 @@ De snijmais-opbrengst volgt een vergelijkbare berekening, maar zonder deep drain
 
 In stap 2, voederbalans, wordt de totale hoeveelheid voeder per cel bepaald. Er zijn twee modi: exogeen (TotalFeedExo = TRUE, de standaard) waarbij de totale voederbehoefte per cel een vaste waarde is afgeleid van de maximale grasopbrengst, en endogeen waarbij het voeder afhankelijk is van de werkelijke grasopbrengst. In beide gevallen wordt het voeder verdeeld over drie componenten: gras, snijmais en concentraat.
 
-$feed_c = \frac{YM_{gras}}{Perc_{FeedDM}}$
+$$feed_c = \frac{YM_{gras}}{Perc_{FeedDM}}$$
 
 - $feed_c$ -- de totale voederbehoefte in cel $c$ (in ton drooggewicht per ha)
 - $Perc_{FeedDM}$ -- het aandeel van het voeder dat uit eigen teelt komt (gras + mais), momenteel ingesteld op 0,75 voor extensief en hoger voor intensief
@@ -171,14 +171,14 @@ Als de maisopbrengst op een cel hoger is dan de voederbehoefte aan mais, wordt h
 
 In stap 3, melkopbrengst, wordt de totale melkproductie berekend:
 
-$melk_c = feed_c \cdot FCE$
+$$melk_c = feed_c \cdot FCE$$
 
 - $melk_c$ -- de melkproductie in cel $c$ (in ton per ha)
 - $FCE$ -- de feed conversion efficiency (momenteel ingesteld op 1,39 ton melk per ton voeder, afgeleid van [Van Duinkerken et al. 2007](https://library.wur.nl/WebQuery/wurpubs/357553))
 
 De bruto opbrengst van melkvee wordt dan:
 
-$R_c = melk_c \cdot (P_{melk} + P_{mest} - K_{houding})$
+$$R_c = melk_c \cdot (P_{melk} + P_{mest} - K_{houding})$$
 
 - $P_{melk}$ -- de melkprijs (momenteel circa 400 EUR/ton), vermenigvuldigd met de variant-specifieke prijsmultiplier
 - $P_{mest}$ -- de mestopbrengst (momenteel circa -30 EUR/ton, dus een kostenpost vanwege mestafzetkosten)
