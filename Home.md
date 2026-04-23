@@ -50,6 +50,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 - [[Scenario's en beleidsvarianten]] — De structuur van scenario's en varianten in het model
 - [[Toepassing: Ruimtelijke Verkenningen 2023|Toepassing ‐ Ruimtelijke Verkenningen 2023]]
 - [[Proeftoepassing: Ruimtelijke Verkenning Friesland 2024|Proeftoepassing ‐ Ruimtelijke Verkenning Friesland 2024]]
+- [[Overige toepassingen]]
 
 ## Deel IV — Overig
 
