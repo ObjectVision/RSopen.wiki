@@ -24,7 +24,7 @@
 * [Effectmodules en indicatoren](Effectmodules-en-indicatoren)
 
 **Deel III — Toepassingen**
-* [Scenario's en beleidsvarianten](Scenario's-en-beleidsvarianten)
+* [[Scenario's en beleidsvarianten]]
 * [Toepassing: RV 2023](Toepassing-‐-Ruimtelijke-Verkenningen-2023)
 * [Proeftoepassing: Friesland 2024](Proeftoepassing-‐-Ruimtelijke-Verkenning-Friesland-2024)
 
