@@ -1,10 +1,16 @@
-# CO2 uitstoot veengebieden
-
 Om $CO_2$ uitstoot van veengebieden te kunnen berekenen wordt het registratiesysteem SOMERS ([Subsurface Organic Matter Emission Registration System](https://www.nobveenweiden.nl/bevindingen-rekenregels/)) gebruikt. Dit is ontwikkeld om de landelijke CO2-uitstootreductie in het veenweidegebied jaarlijks bij te houden. Met SOMERS 2.0 zijn [rekenregels](https://www.nobveenweiden.nl/wp-content/uploads/2024/01/Rekenregels_excel_SOMERS_2.0-1.xlsx) opgesteld om de toekomstige uitstoot te bepalen onder gestandaardiseerde omstandigheden.
 
 ## Toepassing in RSopen
 
 De rekenregels worden toegepast op de huidige veenpercelen, die vergrid zijn naar het 25-meter grid van het model. Per perceel wordt een combinatie bepaald van weerregio, kwelsituatie, perceelsbreedte, bodemtype, infiltratiemaatregel, winterdrooglegging en zomerdrooglegging. Deze combinatie verwijst naar een regel in de SOMERS 2.0 datasheet, waar de bijbehorende jaarlijkse emissie per hectare staat.
+
+## Drooglegging per variant
+
+De zomer- en winterdrooglegging zijn medebepalend voor de emissie per perceel. De bron van deze drooglegging verschilt per variant en wordt geregeld via de variantparameters WinterdroogleggingK_ref en ZomerdroogleggingK_ref.
+
+In het NL2120-project komt in de variant BAU1 de drooglegging uit de door Deltares berekende peilvakken. Deze worden als shapefile ingelezen (Peilvakken_mv_drooglegging.shp) en geclassificeerd. De zomerdrooglegging volgt uit dlz_med ten opzichte van het maaiveld; de winterdrooglegging wordt uitgedrukt ten opzichte van de zomerdrooglegging (het verschil dlz_med minus dlw_med). De variantparameter staat in dit geval op 'shp', waarmee de schakelaar UseActualDroogleggingDataInThisVariant op waar komt te staan.
+
+In de overige varianten (zoals BAU2 en NbSMax) wordt geen perceelsspecifieke drooglegging gebruikt, maar een vaste klassewaarde uit de variantparameters, gelijk voor alle veenpercelen. De zomerdrooglegging staat dan bijvoorbeeld op _0_2 (0,2 m onder maaiveld) en de winterdrooglegging op min0_2 (0,2 m minder diep dan de zomerdrooglegging, dus natter in de winter).
 
 ## Bandbreedte van de emissieschatting
 
@@ -12,7 +18,7 @@ De SOMERS-rekenregels geven geen enkele waarde maar een bandbreedte per combinat
 
 ## Jaarlijkse emissie
 
-De jaarlijkse emissie per cel (Jaarlijks) is de emissie per hectare uit de datasheet, vermenigvuldigd met het aantal hectare per cel. De eenheid is kg CO2 per jaar per cel. Deze waarde is constant over de tijd voor een gegeven perceel: de drooglegging en de overige perceelskenmerken worden per variant vastgezet en veranderen niet tussen zichtjaren.
+De jaarlijkse emissie per cel (Jaarlijks) is de emissie per hectare uit de datasheet, vermenigvuldigd met het aantal hectare per cel. De eenheid is kg CO2 per jaar per cel. Deze waarde is binnen een variant constant over de tijd voor een gegeven perceel: de drooglegging (zie hierboven) en de overige perceelskenmerken worden per variant vastgezet en veranderen niet tussen zichtjaren.
 
 ## Effect van landgebruiksverandering
 
@@ -43,7 +49,7 @@ Een periode wordt steeds gewaardeerd tegen het landgebruik van het huidige zicht
 
 ## Aannames en beperkingen
 
-De huidige implementatie gaat uit van een constante jaarlijkse uitstoot per perceel en een oneindig dik veenpakket. Er wordt dus geen rekening gehouden met uitputting van de veenlaag of met een dalende emissie naarmate het veen verdwijnt. De grondwaterstanden (drooglegging) en infiltratiemaatregelen zijn per variant vastgezet en veranderen niet dynamisch over de tijd. Deze punten staan op de lijst voor verdere uitwerking.
+De huidige implementatie gaat uit van een constante jaarlijkse uitstoot per perceel en een oneindig dik veenpakket. Er wordt dus geen rekening gehouden met uitputting van de veenlaag of met een dalende emissie naarmate het veen verdwijnt. De drooglegging en infiltratiemaatregelen zijn per variant vastgezet (uit de Deltares-peilvakken in BAU1, anders een vaste klassewaarde) en veranderen niet dynamisch over de tijd. Deze punten staan op de lijst voor verdere uitwerking.
 
 ## Monetarisering
 
