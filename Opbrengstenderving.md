@@ -1,5 +1,3 @@
-# Opbrengstdervingskaarten (WWL) in RuimteScanner
-
 GeoDMS-locatie: `/SourceData/Landbouw/Yield_Reduction`
 GitHub-issue: [ObjectVision/RSopen #500](https://github.com/ObjectVision/RSopen/issues/500)
 
