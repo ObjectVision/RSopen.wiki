@@ -8,6 +8,9 @@
 **Deel II — Hoe werkt het model?**
 * [Tijdsdynamiek](Tijdsdynamiek)
 * [Startstaat (basisjaar)](Startstaat)
+  * [[BAG verwerking|BAG-verwerking]]
+    * [[VolledigeBAG]]
+    * [[BAG statussen en voorraad|BAG-statussen-en-voorraad]]
   * [[BAG nieuwbouw in details]]
 * [Beschikbaarheid](Beschikbaarheid)
   * [[Restrictie generatie]]

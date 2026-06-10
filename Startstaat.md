@@ -11,7 +11,7 @@ De woningstand wordt afgeleid uit de Basisregistratie Adressen en Gebouwen (BAG)
 - Aantal woningen per woningtype en eigendomsvorm (WP2 × VSSH: eengezins/meergezins × vrije sector/sociale huur)
 - Pandfootprint (m² op maaiveldniveau)
 
-De BAG wordt ingelezen per jaargang, zodat het model kan reconstrueren hoe de woningvoorraad er in een specifiek jaar uitzag. Het woningtype (eengezins/meergezins, en verfijnd naar rijtjes/twee-onder-een-kap/vrijstaand/appartement) wordt afgeleid uit BAG-pandkenmerken.
+De BAG wordt niet als losse jaarleveringen ingelezen, maar als één volledige tabel met alle historische statussen en geldigheidsperioden. Daaruit maakt het model on-the-fly een snapshot per 1 januari van elk jaar, zodat het kan reconstrueren hoe de woningvoorraad er in een specifiek jaar uitzag. Welke objecten daarbij tot de voorraad worden gerekend (de CBS-definitie) hangt af van de BAG-status. Zie [BAG verwerking](BAG-verwerking) voor de hele verwerkingsketen en [BAG statussen en voorraad](BAG-statussen-en-voorraad) voor de statusselecties. Het woningtype (eengezins/meergezins, en verfijnd naar rijtjes/twee-onder-een-kap/vrijstaand/appartement) wordt afgeleid uit BAG-pandkenmerken.
 
 ### Werken
 
@@ -57,7 +57,7 @@ Dit betreft:
 - Panden waarvoor een **bouwvergunning is verleend** of de **bouw is gestart** (status: "Bouw gestart", "Vergunning verleend")
 - Panden waarvoor een **sloopvergunning** is verleend
 
-Deze informatie wordt per zichtjaar verwerkt als aanpassing op de startstaat, vóórdat de eigenlijke allocatie begint. Zie [BAG nieuwbouw in details](BAG-nieuwbouw-in-details) voor de exacte procedure.
+Deze informatie wordt per zichtjaar verwerkt als aanpassing op de startstaat, vóórdat de eigenlijke allocatie begint. Zie [BAG nieuwbouw in details](BAG-nieuwbouw-in-details) voor de exacte procedure en [BAG statussen en voorraad](BAG-statussen-en-voorraad) voor de statusselecties waarop dit mechanisme is gebaseerd.
 
 ## Ontkoppeling
 

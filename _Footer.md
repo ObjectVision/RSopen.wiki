@@ -1,1 +1,0 @@
-Object Vision B.V.
