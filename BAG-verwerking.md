@@ -28,7 +28,7 @@ Het Kadaster levert de BAG als LVBAG-extract: een verzameling XML-bestanden met 
 
 ### Stap 2 — XML naar FSS: BAG-tools
 
-Met het script **XML2FSS** uit de BAG-tools (een aparte GeoDMS-configuratie van Object Vision) worden de XML-bestanden omgezet naar FSS-bestanden (het binaire opslagformaat van GeoDMS). Het resultaat staat in `%BAG_DataDir%/<BAG_file_date>/`, met per objecttype een bestand of — voor de grote objecttypen pand en vbo — een reeks deelbestanden ("filesets": `pand/fs_1.fss` t/m `pand/fs_N.fss`). Deze stap valt buiten de RSopen-configuratie.
+Met het script **XML2FSS** uit de [BAG-tools](https://github.com/ObjectVision/BAG-Tools) (een aparte GeoDMS-configuratie van Object Vision) worden de XML-bestanden omgezet naar FSS-bestanden (het binaire opslagformaat van GeoDMS). Het resultaat staat in `%BAG_DataDir%/<BAG_file_date>/`, met per objecttype een bestand of — voor de grote objecttypen pand en vbo — een reeks deelbestanden ("filesets": `pand/fs_1.fss` t/m `pand/fs_N.fss`). Deze stap valt buiten de RSopen-configuratie.
 
 ### Stap 3 — MaakVolledigeBAG: de VolledigeTabel genereren
 
