@@ -8,7 +8,7 @@ Het RIVM heeft een literatuuronderzoek gedaan naar de mogelijkheden om gezondhei
 
 Deze indicator maakt geen onderscheid naar type groen, kwaliteit, biodiversiteit, aantrekkelijkheid, veiligheid of toegankelijkheid. Het betreft een correlatie; een causaal verband is niet met zekerheid vastgesteld. Het is niettemin de enige indicator die een ruwe indicatie geeft van het effect van groen op gezondheid.
 
-Waterlichamen en watervegetatie worden buiten beschouwing gelaten: de NDVI is daar 0 of negatief, terwijl water waarschijnlijk geen groot mortaliteitseffect heeft. Het grootste effect is te verwachten wanneer bebouwd gebied of kale grond wordt omgezet in natuur.
+Waterlichamen en watervegetatie worden buiten beschouwing gelaten: de NDVI is daar 0 of negatief, terwijl water waarschijnlijk geen negatief  mortaliteitseffect heeft. Het grootste effect is te verwachten wanneer bebouwd gebied of kale grond wordt omgezet in natuur.
 
 **Bron:** RIVM, *Onderzoek naar mogelijkheden om de gezondheidsvoordelen van groen te kwantificeren — Inzichten vanuit het project GRIP: Integrale Gezondheidseffecten van Ruimtelijke Plannen* (rapport 2026-0008).
 
