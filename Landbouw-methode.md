@@ -1,5 +1,3 @@
-# Landbouw methode
-
 Deze pagina beschrijft de werking van het landbouwmodule in RSopen. Het landbouwmodel wijkt op een aantal punten af van de allocatie van andere sectoren (wonen, werken, etc.): het maakt gebruik van discrete allocatie in plaats van stapsgewijze allocatie, kent een eigen economisch model op basis van Netto Contante Waarde, en bevat een gedetailleerde uitwerking voor melkveehouderij met voedercompositie en melkproductie.
 
 ---
