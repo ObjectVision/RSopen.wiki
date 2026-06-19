@@ -17,7 +17,9 @@ Om de landgebruikskaart te maken in het basisjaar wordt voor het landelijk gebie
 ### Zichtjaar
 Voor de stedelijke sectoren wordt de methode van [Claassens, Koomen & Rijken (2023)](https://hdl.handle.net/1871.1/4c610809-d295-446a-8627-1b257acad3dd) gebruikt om dominantie per cel te bepalen. Hierna wordt voor het landelijk gebied alleen de cellen vervangen met het allocatie resultaat als daar is gealloceerd. Alle cellen die dan nog niet zijn ingevuld krijgen de waarden uit het basisjaar. 
 
+### Vertaaltabellen
 
+_Vertaal tabel Voedergewassen naar Modeltypen._
 | Voedergewassen | ModelType |
 | - | - | 
 | Extensief | Landbouw_gg_vee_extensief |
