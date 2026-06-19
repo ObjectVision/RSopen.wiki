@@ -1,4 +1,4 @@
-Terug naar [[Methode landbouw]]
+Terug naar [[Landbouw methode]]
 
 ------
 
