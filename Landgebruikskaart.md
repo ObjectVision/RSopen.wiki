@@ -18,14 +18,14 @@ Om de landgebruikskaart te maken in het basisjaar wordt voor het landelijk gebie
 Voor de stedelijke sectoren wordt de methode van [Claassens, Koomen & Rijken (2023)](https://hdl.handle.net/1871.1/4c610809-d295-446a-8627-1b257acad3dd) gebruikt om dominantie per cel te bepalen. Hierna wordt voor het landelijk gebied alleen de cellen vervangen met het allocatie resultaat als daar is gealloceerd. Alle cellen die dan nog niet zijn ingevuld krijgen de waarden uit het basisjaar. 
 
 
-| Voedergewassen |
-| - | 
-| Extensief |
-| Niet-melkvee grasland |
-| Intensief |
-| Standaard |
-| Andere boerderijen |
-| Geen data |
+| Voedergewassen | ModelType |
+| - | - | 
+| Extensief | Landbouw_gg_vee_extensief |
+| Niet-melkvee grasland |  - |
+| Intensief | Landbouw_gg_vee_intensief |
+| Standaard | Landbouw_gg_vee |
+| Andere boerderijen | - |
+| Geen data | - |
 
 _Vertaal tabel LGN naar Modeltypen. Alleen gebruikte klassen zijn getoond._
 | LGN-klasse | ModelType |
