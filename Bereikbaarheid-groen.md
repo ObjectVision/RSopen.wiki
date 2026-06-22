@@ -13,7 +13,7 @@ Het groen kan uit twee bronnen komen. Welke bron leidend is, wordt in de contain
 - BBG-variant (`obv_BBG`): groen volgens de CBS-aggregatie uit de [[landgebruikskaart]] (`GroenInZichtjaar`). Het groen is hier een klasse: een cel is wel of niet groen, en valt onder een bepaalde groenklasse (`GroenK`, de groen-aggregatie van `CBSKlasse`). Het is dus een grove, categorale maat op celniveau.
 - BGT-variant (`obv_BGT`): groen als oppervlak (m2 per cel) uit de Basisregistratie Grootschalige Topografie. Dit is een fijnmazige, continue maat: per cel een hoeveelheid groen in m2, afgeleid uit de BGT-objecten en hun verhardingsgraad. Wat precies als groen telt is hieronder uitgewerkt.
 
-De keuze tussen beide is wezenlijk: de BBG-variant zegt alleen of een cel groen is, de BGT-variant zegt hoeveel m2 van een cel daadwerkelijk groen is. De rest van de berekening (kwalificatie, afstandsklassen, indicatoren) is voor beide varianten gelijk.
+De keuze tussen beide is wezenlijk: de BBG-variant zegt alleen of een cel groen is, de BGT-variant zegt hoeveel m2 van een cel daadwerkelijk groen is. De varianten zijn ook twee aparte templates (`BereikbaarheidGroenBBG_T` en `BereikbaarheidGroenBGT_T`) met een verschillende uitkomststructuur: alleen de BBG-variant splitst de resultaten uit naar groen-aggregatieklassen. Zie [Uitkomststructuur per variant](#uitkomststructuur-per-variant). De afstandsklassen en de drie indicatoren zijn wel voor beide varianten hetzelfde.
 
 ## Wat telt als groen volgens de BGT
 
@@ -66,7 +66,7 @@ In een zichtjaar verandert het groen mee met het gealloceerde landgebruik:
 
 Niet al het groen telt mee. Een groencel kwalificeert alleen als (`Extent`):
 
-- de cel tot een groenklasse behoort;
+- de cel tot een groenklasse behoort (in de BBG-variant; in de BGT-variant gaat het om het groenoppervlak per cel);
 - de woningdichtheid niet hoger is dan `MaxWoningenInGroen` (5 woningen per ha), zodat dichtbebouwde cellen niet als openbaar groen meetellen;
 - de cel binnen de beschouwde regio ligt;
 - de cel deel uitmaakt van een aaneengesloten groengebied (bepaald met `district_8`, 8-connectiviteit) van minimaal `MinimumAaneengeslotenOppervlakte` (1 ha). Losse snippers groen vallen daarmee af.
@@ -86,17 +86,44 @@ Anders dan bij de bereikbaarheid-banen-indicator wordt hier geen afstandsverval 
 
 ## De drie indicatoren
 
-Per afstandsklasse en per groenklasse worden drie indicatoren berekend (`Indicator`):
+Per afstandsklasse worden drie indicatoren berekend (`Indicator`, namen exact zoals in de code):
 
-1. Groenaanbod: de totale oppervlakte groen (m2) binnen de straal rond cellen waar woningen aanwezig zijn.
-2. Groenaanbod per woning: de oppervlakte groen binnen de straal afgezet tegen het aantal woningen in de cel (m2 per woning).
-3. Drukte-gecorrigeerd groenaanbod per woning: de som van per-woning groenbijdragen binnen de straal, waarbij per groencel het aanwezige groen wordt gewogen naar het aantal omliggende woningen (m2 per woning). Hiermee wordt verdiscontering toegepast: groen dat door veel woningen wordt gedeeld telt per woning minder zwaar.
+1. `Groenaanbod` (m2): de totale oppervlakte groen binnen de straal rond cellen waar woningen aanwezig zijn (`Som_GroenInOmgeving_metWoning`).
+2. `Cumulatief_Groenaanbod_over_woningen` (m2): het groenaanbod maal het aantal woningen in de cel. Dit benadrukt dat nieuw groen in dichtbebouwd gebied veel mensen bereikt, maar verrekent nog niet dat zij dat groen moeten delen (`Som_GroenInOmgeving_metWoning * WoningenInThisStRegio_ge1`).
+3. `Drukte_gecorrigeerd_groenaanbod_per_woning` (m2 per woning): de som van per-woning groenbijdragen binnen de straal, waarbij per groencel het aanwezige groen wordt gewogen naar het aantal omliggende woningen (`Som_AanwezigGroenPerWoning`). Dit verrekent juist wel het delen: groen dat door veel woningen wordt gedeeld telt per woning minder zwaar.
 
-## Aggregatie en uitvoer
+In de BBG-variant worden deze drie indicatoren per groen-aggregatieklasse berekend; in de BGT-variant eenmaal voor het hele groenoppervlak (zie hieronder).
 
-De celresultaten worden geaggregeerd per regio. De regio-indeling is de provincie (`SourceData/RegioIndelingen/Provincie`); daarnaast is er een totaal over de hele studie (`Totaal`). Binnen de groenklassen zijn er aggregaties voor alle groen samen (`Totaal`) en voor groen exclusief overig agrarisch gebruik (`TotaalExAgrarisch`).
+## Uitkomststructuur per variant
 
-De resultaten staan per casus en zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/BereikbaarheidGroen`.
+De celresultaten worden uitgesplitst naar regio en afstandsklasse. Hier wijken de twee varianten af: de BBG-variant heeft een extra niveau met groen-aggregatieklassen, de BGT-variant niet.
+
+Gemeenschappelijke niveaus (beide varianten):
+
+- `PerRegios`: één container per provincie (`SourceData/RegioIndelingen/Provincie`), plus een `Totaal` over het hele studiegebied.
+- `Afstanden`: `Tot300m`, `Tot500m`, `Tot1000m`, plus `InDezeStudie` (een alias voor `Tot300m`, de afstand die in de studie wordt gebruikt).
+- `Indicatoren`: de drie indicatoren hierboven, met onder elke indicator het per-cel attribuut `Indicator` en de geaggregeerde parameter `Indicator_Aggregated`.
+
+Alleen in de BBG-variant zit tussen `Afstanden` en `Indicatoren` nog een niveau `AggrGroenKlassen`, met:
+
+- één container per groen-aggregatieklasse (`GroenK` = `CBSKlasse/Aggr/Groen`): `Begraafplaats`, `parken_en_plantsoenen`, `sportterreinen`, `volkstuinen`, `dagrecreatieve_terreinen`, `overige_agrarisch_gebruik` en `Natuur`;
+- `Totaal`: alle groenklassen samen;
+- `TotaalExAgrarisch`: alle groenklassen behalve `overige_agrarisch_gebruik`;
+- `InDezeStudie`: een alias voor `TotaalExAgrarisch`, dus de in de studie gebruikte groendefinitie is al het groen behalve overig agrarisch gebruik.
+
+De BGT-variant heeft dit niveau niet, omdat het groen daar al een enkele continue m2-grootheid per cel is en niet in klassen uiteenvalt. De resultaten gaan daar rechtstreeks van de afstandsklasse naar de indicatoren.
+
+Een volledig pad ziet er daardoor per variant anders uit. BBG (met groenklasse-niveau):
+
+```
+/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/BereikbaarheidGroen/obv_BBG/PerRegios/Totaal/Afstanden/Tot300m/AggrGroenKlassen/Totaal/Indicatoren/Drukte_gecorrigeerd_groenaanbod_per_woning/Indicator
+```
+
+BGT (zonder groenklasse-niveau):
+
+```
+/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/BereikbaarheidGroen/obv_BGT/PerRegios/Totaal/Afstanden/Tot300m/Indicatoren/Drukte_gecorrigeerd_groenaanbod_per_woning/Indicator
+```
 
 ## Verwante indicatoren
 
