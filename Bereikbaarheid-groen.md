@@ -21,7 +21,9 @@ De BGT kent geen kant-en-klaar veld groen. Het groenoppervlak wordt afgeleid uit
 
 ### Stap 1: onverhard deel per BGT-klasse
 
-Elk BGT-vlak heeft een type (`visualisatiecode`, bijvoorbeeld `begroeidterreindeel_loofbos` of `wegdeel_voetpad`). Per type is een gemiddelde verhardingsgraad bepaald (`Avg_Verharding`), empirisch afgeleid uit de imperviousness-kaart (per provincie, per BGT-type). Enkele typen krijgen een vaste waarde: open water heeft verhardingsgraad 0, en panden worden volledig verhard verondersteld omdat de pandpolygonen onbetrouwbaar uit de BGT komen. Het onverharde deel is dan `1 - Avg_Verharding`.
+Elk BGT-vlak heeft een type (`visualisatiecode`, bijvoorbeeld `begroeidterreindeel_loofbos` of `wegdeel_voetpad`). Per type is een gemiddelde verhardingsgraad bepaald (`Avg_Verharding`), empirisch afgeleid uit een imperviousness-kaart (per provincie, per BGT-type). Enkele typen krijgen een vaste waarde: open water heeft verhardingsgraad 0, en panden worden volledig verhard verondersteld omdat de pandpolygonen onbetrouwbaar uit de BGT komen. Het onverharde deel is dan `1 - Avg_Verharding`.
+
+De imperviousness-kaart komt uit de Copernicus Land Monitoring Service, de High Resolution Layer Imperviousness Density 2021 (`SourceData/Grondgebruik/Imperviousness_Map`). Dit is een Europese kaart op 10 m resolutie waarin elke cel de mate van bodemafdichting geeft als percentage afgedicht oppervlak (0 tot 100). Voor RSopen zijn de relevante tegels in QGIS samengevoegd, geprojecteerd naar het RD-raster (RDC), beperkt tot studiegebied Nederland en naar 5 m en 25 m geaggregeerd. Per BGT-type wordt dan het gemiddelde afdichtingspercentage bepaald over de vlakken van dat type (per provincie). Bron: [Copernicus HRL Imperviousness Density 2021](https://land.copernicus.eu/en/products/high-resolution-layer-imperviousness/imperviousness-density-2021).
 
 ### Stap 2: groen-aandeel van het onverharde deel
 
