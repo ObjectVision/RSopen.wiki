@@ -133,4 +133,4 @@ Groen rond woningen komt op meer plekken terug in het model:
 
 - [[Mortaliteit agv groenveranderingen]]: gezondheidseffect van groen via de NDVI binnen 500 m.
 - [[Woningwaarde agv groenveranderingen]]: effect van groen op de woningwaarde.
-- Bereikbaarheid banen: dezelfde modeluitvraag, maar dan voor de bereikbaarheid van banen per vervoerstype (met afstandsverval). Nog geen eigen wikipagina.
+- [[Bereikbaarheid banen]]: dezelfde modeluitvraag, maar dan voor de bereikbaarheid van banen per vervoerstype (met afstandsverval).
