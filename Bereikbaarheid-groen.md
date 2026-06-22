@@ -10,10 +10,57 @@ De indicator wordt op 25 m (AdminDomain) berekend en daarna geaggregeerd naar pr
 
 Het groen kan uit twee bronnen komen. Welke bron leidend is, wordt in de container ingesteld (`InDezeStudie`), standaard de BBG-variant.
 
-- BBG-variant (`obv_BBG`): groen volgens de CBS-aggregatie uit de [[landgebruikskaart]] (`GroenInZichtjaar`). Het groen is hier een klasse: een cel is wel of niet groen, en valt onder een bepaalde groenklasse (`GroenK`, de groen-aggregatie van `CBSKlasse`).
-- BGT-variant (`obv_BGT`): groen als oppervlak (m2 per cel) uit de BGT. Na allocatie wordt het groenoppervlak per cel afgeleid uit het terreingebruik van het gealloceerde ontwikkelpakket (wonen), of uit een groenfractie (werken, verblijfsrecreatie).
+- BBG-variant (`obv_BBG`): groen volgens de CBS-aggregatie uit de [[landgebruikskaart]] (`GroenInZichtjaar`). Het groen is hier een klasse: een cel is wel of niet groen, en valt onder een bepaalde groenklasse (`GroenK`, de groen-aggregatie van `CBSKlasse`). Het is dus een grove, categorale maat op celniveau.
+- BGT-variant (`obv_BGT`): groen als oppervlak (m2 per cel) uit de Basisregistratie Grootschalige Topografie. Dit is een fijnmazige, continue maat: per cel een hoeveelheid groen in m2, afgeleid uit de BGT-objecten en hun verhardingsgraad. Wat precies als groen telt is hieronder uitgewerkt.
 
-De rest van de berekening is voor beide varianten gelijk.
+De keuze tussen beide is wezenlijk: de BBG-variant zegt alleen of een cel groen is, de BGT-variant zegt hoeveel m2 van een cel daadwerkelijk groen is. De rest van de berekening (kwalificatie, afstandsklassen, indicatoren) is voor beide varianten gelijk.
+
+## Wat telt als groen volgens de BGT
+
+De BGT kent geen kant-en-klaar veld groen. Het groenoppervlak wordt afgeleid uit twee stappen: eerst bepalen hoeveel van een BGT-object onverhard is, en daarna welk deel van dat onverharde oppervlak groen is (in plaats van water of kale grond). De codering staat in `Classifications/Grondgebruik/BGT` met de groenfractietabel in `BGT/BGT_Fractiegroen.dms`; de vergridding in `SourceData/Grondgebruik/bgt.dms`.
+
+### Stap 1: onverhard deel per BGT-klasse
+
+Elk BGT-vlak heeft een type (`visualisatiecode`, bijvoorbeeld `begroeidterreindeel_loofbos` of `wegdeel_voetpad`). Per type is een gemiddelde verhardingsgraad bepaald (`Avg_Verharding`), empirisch afgeleid uit de imperviousness-kaart (per provincie, per BGT-type). Enkele typen krijgen een vaste waarde: open water heeft verhardingsgraad 0, en panden worden volledig verhard verondersteld omdat de pandpolygonen onbetrouwbaar uit de BGT komen. Het onverharde deel is dan `1 - Avg_Verharding`.
+
+### Stap 2: groen-aandeel van het onverharde deel
+
+Het onverharde deel wordt per BGT-type verdeeld over groen, water en kale grond (bruin), op basis van expert judgement van Deltares (23-11-2025). Het groenoppervlak per type is:
+
+```
+Fractie_Groen = (1 - Avg_Verharding) * Fractie_Onverhard_Groen
+```
+
+Het groen-aandeel van het onverharde deel verschilt sterk per type. Een greep uit de tabel:
+
+| BGT-type | Groen-aandeel van onverhard |
+| --- | --- |
+| Loof-, naald- en gemengd bos, grasland, groenvoorziening, heide, houtwal, struiken, haag | 1,00 |
+| Park | 0,90 |
+| Boomteelt, fruitteelt | 0,95 |
+| Volkstuin, landbouw, hondenuitlaatplaats | 0,90 |
+| Berm | 0,90 |
+| Sportterrein, recreatie, bungalowpark, camping, begraafplaats | 0,80 |
+| Bouwland | 0,70 |
+| Erf | 0,40 |
+| Onverhard / half-verhard terrein | 0,20 tot 0,30 |
+| Woonerf, verkeerseiland | 0,20 |
+| Voetpad, voetgangersgebied, benzinestation | 0,10 |
+| Gesloten verharding, rijbanen, spoorbaan, panden | 0,00 |
+
+Water-rijke typen (waterloop, watervlakte, zee, sloot) krijgen juist een hoog water-aandeel en een groen-aandeel rond 0. Daardoor telt open water niet als groen.
+
+### Stap 3: van object naar 25 m-cel
+
+De BGT-vlakken worden vergrid naar 2,5 m, waar per cel het groenoppervlak `Fractie_Groen * celoppervlak` is. Die worden gesommeerd naar het 25 m-AdminDomain, wat de kaart `GroenOpp_AdminDomain` oplevert: het aantal m2 groen per 25 m-cel. Dit is het basisjaar-groen voor de BGT-variant.
+
+### Groen na allocatie
+
+In een zichtjaar verandert het groen mee met het gealloceerde landgebruik:
+
+- Wonen: het groenoppervlak komt uit het terreingebruik van het gealloceerde ontwikkelpakket (`OP_Buurt/Terreinoppervlakte/Totaal/Groen`), zodat verschillende woonmilieus hun eigen groenaandeel meebrengen.
+- Werken en verblijfsrecreatie: een groenfractie `1 - verharding`, waarbij de verharding variant-afhankelijk is (`FractieGroenWerken`, `FractieGroenVerblijfsrecreatie`, geschaald met `VerhardingTovDefault` per variant).
+- Overige cellen behouden het BGT-basisjaargroen.
 
 ## Welke cellen tellen als groen
 
