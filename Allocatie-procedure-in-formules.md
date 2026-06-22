@@ -104,3 +104,47 @@ Bij allocatie is niet alleen de keuze welke subsector in welke land unit wordt o
 ## Iteraties
 Binnen elke sector-alloc-regio loopt het allocatieproces iteratief.  
 Bij elke iteratie worden opties met de hoogste ontwikkelwinst ($S_{ij}$) geselecteerd, totdat de regionale claims ($C_{jr}$) zijn ingevuld of geen geschikte opties meer beschikbaar zijn.
+
+---
+
+# Allocatiedomein: van AllocDomain naar AdminDomain
+
+In eerdere modelversies werd de allocatie zelf uitgevoerd op een grover AllocDomain (doorgaans 100 m), terwijl geschiktheid en beschikbaarheid op het fijnere AdminDomain (25 m) werden bepaald. Versnippering werd toen tegengegaan met een minimale-beschikbaarheidsdrempel per AllocDomain-cel (`MinimalLandAvailability`): een 100 m-cel die te weinig vrij oppervlak overhield werd restrictief verklaard.
+
+Voor de stedelijke sectoren is dit AllocDomain inmiddels grotendeels uitgefaseerd. De allocatie vindt nu rechtstreeks plaats op het 25 m-niveau, op het zogeheten CompactedAdminDomain. Dat is de verzameling AdminDomain-cellen die binnen het studiegebied vallen (`select_with_attr_by_org_rel(AdminDomain, AdminDomain/IsCompactedDomain)`). Het "compacten" houdt het domein klein en daarmee de allocatie snel. Welke 25 m-cellen meedoen wordt nog steeds op AllocDomain-niveau bepaald, zodat er geen losse 25 m-celletjes buiten de selectie vallen. Het AdminDomain- en AllocDomain-grid zijn instelbaar via `ModelParameters/Advanced/AdminDomain_ref` en `AllocDomain_ref`.
+
+Het wegvallen van de grove AllocDomain-drempel betekende dat versnippering (losse cellen, smalle linten) op een andere manier moest worden voorkomen. Daarvoor is geclusterd alloceren geïntroduceerd.
+
+> N.B. De AllocDomain-drempel is niet overal verdwenen. Voor landbouw geldt nog steeds een minimale-beschikbaarheidsdrempel (`MinimalLandAvailability_Landbouw`, standaard 0,60 ha per 100 m-cel), omdat landbouw via discrete allocatie op een ander spoor loopt.
+
+# Geclusterd alloceren
+
+Geclusterd alloceren vervangt de oude minimale-beschikbaarheid-per-AllocDomain-cel door een eis op de aaneengeslotenheid en omvang van het allocatieresultaat zelf. Het doel is "geen confetti": geen versnipperde, losliggende of lintvormige toewijzingen, maar samenhangende clusters van voldoende omvang (bijvoorbeeld woonmilieus, bedrijventerreinen of waterbergingsgebieden).
+
+De stappen binnen één iteratie (zie `Templates/Allocatie/Iter_T/Iter_Allocatie.dms`) zijn:
+
+1. Afkapgrens en arg_max (zie hierboven). Per subsector wordt met de [weighted nth element](https://github.com/ObjectVision/GeoDMS/wiki/Nth_element_weighted) de afkapgrens bepaald en met [arg_max](https://github.com/ObjectVision/GeoDMS/wiki/Argmax) per cel de winnende subsector gekozen. Dit levert een ruw allocatieresultaat op 25 m op.
+
+2. Morfologische opschoning (lintfilter). Smalle linten, bijvoorbeeld het volbouwen van een weg dwars door de stad, worden eruit gefilterd via een erosie-dilatie (opening):
+   - Erosie: een cel overleeft alleen als minimaal een instelbaar aantal van zijn acht buren ook is gealloceerd (`MorfologischeCleaning_Aantal_BuurCellenAllocOmTeOverleven`, standaard 6).
+   - Dilatie: een cel hoort weer bij het resultaat als minstens één buurcel de erosie overleefde.
+   - Het opgeschoonde resultaat is de oorspronkelijke allocatie binnen het gedilateerde gebied. Cellen die hierdoor afvallen krijgen `IsAfgewezen_dmv_Morfologie`.
+
+3. Clusteren met `district_8`. De opgeschoonde cellen worden met `district_8` gegroepeerd tot aaneengesloten districten (8-connectiviteit). Per district wordt het oppervlak bepaald (`pcount` maal ha per cel). Aaneengeslotenheid mag ontstaan door cellen van verschillende subsectoren binnen dezelfde sector; cellen van andere sectoren tellen niet mee.
+
+4. Toets op minimale clustergrootte. Een cluster wordt alleen behouden als het oppervlak boven de minimumdrempel ligt. De drempel verschilt binnenstedelijk versus buitenstedelijk, bepaald uit de BRT-woonkernkaart (`SourceData/Grondgebruik/BRT/IsWoonkern`):
+
+   | Sector | Binnenstedelijk (woonkern) | Buitenstedelijk |
+   | --- | --- | --- |
+   | Wonen | 0,4 ha | 2 ha |
+   | Werken | 0,4 ha | 2 ha |
+   | Verblijfsrecreatie | 0,4 ha | 2 ha |
+   | Waterberging | 2 ha (uniform) | 2 ha (uniform) |
+
+   De drempels staan in `ModelParameters` als `minimum_alloc_group_size_Binnenstedelijk_<sector>` en `minimum_alloc_group_size_Buitenstedelijk_<sector>`. Het grootste cluster in een regio (`IsNonGroup`) wordt altijd behouden, mits het minstens een halve hectare beslaat, zodat een claim nooit volledig op de clustertoets sneuvelt.
+
+5. Afgewezen cellen vallen terug in de volgende iteratie. Cellen in te kleine clusters (of weggefilterd door de morfologie) worden `IsAfgewezen`. Deze afwijzing wordt cumulatief over iteraties bijgehouden (`IsAfgewezen_Cumulatief`). Vanaf een instelbare iteratie (`ModelParameters/IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc`) worden afgewezen cellen uit de beschikbaarheid gehaald, zodat de weighted nth element in een volgende iteratie opnieuw zoekt en de overgebleven clusters kan laten aangroeien tot ze wel groot genoeg zijn. Zo convergeert het proces naar samenhangende clusters die de claim realiseren.
+
+Een minimale beukmaat (minimale breedte van een cluster) is als eis benoemd; in de huidige implementatie wordt de samenhang via de morfologische opening en de minimale clusteromvang afgedwongen.
+
+Geclusterd alloceren is generiek over de sectoren wonen, werken en verblijfsrecreatie, en wordt ook gebruikt door de nieuwe sector waterberging (met een eigen, uniforme drempel). Zie issue [ObjectVision/RSopen #508](https://github.com/ObjectVision/RSopen/issues/508).

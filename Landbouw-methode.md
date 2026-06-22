@@ -31,21 +31,22 @@ Er worden twaalf landbouwklassen onderscheiden die individueel worden gealloceer
 
 Onderliggend zijn deze klassen uitgesplitst in gewassen. Zo telt de klasse Rietteelt twee gewassen: Riet en Lisdodde. De meeste andere klassen bevatten momenteel een enkel gewas, maar de structuur (`GewasSoortYR/perLandbouwK_domain`) is zodanig dat elke klasse meerdere gewassen kan bevatten. Elk gewas heeft een specifieke opbrengstderving en kan wel of niet worden aangetast door verzilting.
 
-| Gewas | LandbouwKlasse | Opbrengstderving bron | Aantasting door verzilting |
+| Gewas | LandbouwKlasse | Opbrengstderving bron (`YR_bron`) | Aantasting door verzilting |
 | --- | --- | --- | --- |
 | Riet | Rietteelt | Exotisch | Ja |
 | Lisdodde | Rietteelt | Exotisch | Ja |
-| Aardappelen | Aardappelen | WWL | Ja |
-| Bieten | Bieten | WWL | Nee |
-| Granen | Granen | WWL | Nee |
+| Aardappelen | Aardappelen | WWL (dynamisch) | Ja |
+| Bieten | Bieten | WWL (dynamisch) | Nee |
+| Granen | Granen | WWL (dynamisch) | Nee |
 | Cranberry | Cranberry | Exotisch | Nee |
-| Boomgaard | Boomgaard | WWL | Ja |
+| Boomgaard | Boomgaard | WWL (dynamisch) | Ja |
 | Moerasbomen | Moerasbomen | Exotisch | Nee |
 | Rijst | Rijst | Exotisch | Nee |
 | Yacon | Yacon | Exotisch | Nee |
-| Gras beweiden | GG vee (extensief) | WWL | Nee |
-| Gras maai | GG vee | WWL | Nee |
-| Snijmais | GG vee (intensief) | WWL | Ja |
+| Gras | GG vee | WWL (dynamisch) | Nee |
+| Mais | GG vee | WWL (dynamisch) | Ja |
+
+De grondgebonden vee-klasse kent op gewasniveau twee gewassen, Gras en Mais; het onderscheid tussen de drie intensiteitsklassen (extensief, standaard, intensief) wordt niet op gewasniveau gemaakt maar via klasse-specifieke parameters in `Dairy_T` (zie [Melkvee](#melkvee)). De kolom `YR_bron` verwijst naar de classificatie `GewasSoortYR` in `Classifications/Landbouw.dms`, die per gewas bepaalt uit welke bron de opbrengstderving komt.
 
 De klasse Aardappelen is een samengesteld gewas (consumptie-, poot- en zetmeelaardappelen). De parameterwaarden zijn gewogen gemiddelden op basis van de areaalverhoudingen uit [BIJ12/KWIN-AGV 2024](https://www.bij12.nl/wp-content/uploads/2024/09/Gewasprijzen-akkerbouw-2024.pdf). In de code is de structuur voorbereid voor eventuele uitsplitsing naar afzonderlijke subtypes.
 
@@ -117,11 +118,14 @@ Er worden twee kapitalisatieperspectieven gehanteerd: het boerperspectief (met d
 
 Opbrengstderving is de afname van de maximaal haalbare opbrengst op een locatie als gevolg van bodem-fysische, hydrologische of klimatologische omstandigheden. Het wordt uitgedrukt als een ratio tussen 0 en 1, waarbij 0 betekent dat de volledige potentiele opbrengst haalbaar is en 1 dat er niets groeit. Bijvoorbeeld: aardappelen op goede kleigrond hebben een opbrengstderving van circa 0,05, terwijl dezelfde aardappelen op natte veengronden een derving van 0,80 of meer kunnen hebben.
 
-Er wordt gebruik gemaakt van twee bronnen:
-- [Water Wijzer Landbouw (WWL)](https://waterwijzerlandbouw.wur.nl/downloads/3.0/WWL_tabel_4.0.6.zip) voor gangbare gewassen. Dit is een model van WUR dat per gewas de opbrengstderving berekent op basis van combinaties van bodemtype en grondwaterstand
-- WUR kansenkaarten voor exotische gewassen (riet, lisdodde, cranberry, moerasbomen, rijst, yacon), die zijn opgesteld op basis van biofysische geschiktheidsmodellering door Deltares/WUR
+Welke bron per gewas wordt gebruikt, is vastgelegd in de classificatie `GewasSoortYR` (kolom `YR_bron`). Er zijn twee actieve bronnen:
 
-Welke bron per gewas wordt gebruikt, is vastgelegd in de classificatie `GewasSoortYR`.
+- WWL (dynamisch), `WWL_dyn`, voor de gangbare gewassen (aardappelen, bieten, granen, boomgaard, gras, mais). Dit is de [Water Wijzer Landbouw](https://waterwijzerlandbouw.wur.nl/downloads/3.0/WWL_tabel_4.0.6.zip) van WUR, die per gewas de opbrengstderving geeft op basis van bodemtype en grondwaterstand. De derving wordt per variant, zichtjaar en cel afgeleid uit de WWL-responssurface (met de GxG-kaart en het beregeningsregime per cel). Sinds enkele weken vervangt deze dynamische berekening de eerdere, statisch ingelezen `WWL2`-dervingskaarten per beregeningsscenario (issue [#539](https://github.com/ObjectVision/RSopen/issues/539)). De volledige uitwerking, met responssurface, sleutelopbouw en kaartproductie, staat op de pagina [[Opbrengstenderving]].
+- Exotisch, `Exotisch`, voor de exotische of natte gewassen (riet, lisdodde, cranberry, moerasbomen, rijst, yacon). Hier komt de derving uit de WUR-kansenkaarten (`1 - kansenkaartscore`), opgesteld op basis van biofysische geschiktheidsmodellering door Deltares/WUR.
+
+Bovenop de uit de bron afgeleide derving wordt per cel een verziltingsopslag opgeteld (alleen voor verziltingsgevoelige gewassen op aangetaste cellen), en het totaal wordt afgekapt op 1. Zie [Verzilting](#verzilting). In de code gebeurt dit in `Templates/Landbouw.dms`, container `YieldReduction/Result`.
+
+> Naast `WWL_dyn` en `Exotisch` bestaan in de classificatie nog niet-actieve bronnen (`WWL`, `WWL2`, `HELP`), restanten van eerdere implementaties die niet meer in de huidige gewasconfiguratie worden gebruikt.
 
 ### Verzilting
 
