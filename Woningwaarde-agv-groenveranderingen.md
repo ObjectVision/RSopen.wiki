@@ -28,8 +28,20 @@ De indicator levert drie resultaten:
 | Output | Betekenis |
 |---|---|
 | `dWaardeGroen_Bestaand`  | Waardeverandering van de **bestaande voorraad** (basisjaar-woningen) door de verandering in groen-nabij. Δ, kan negatief zijn. |
-| `dWaardeGroen_Nieuwbouw` | Groenwaarde van **nieuwbouwwoningen**: de in hun prijs ingebakken premie voor groen-nabij in het zichtjaar (`P_rest · (exp(d_groennabij) − 1)` per woning, alleen waar groen aanwezig is). Niveau, ≥ 0. |
+| `dWaardeGroen_Nieuwbouw` | Groenwaarde van de **cumulatieve nieuwbouw sinds het basisjaar**: de in hun prijs ingebakken premie voor groen-nabij in het zichtjaar (`P_rest · (exp(coeff_groennabij) − 1)` per woning, alleen waar groen aanwezig is). Het aantal telt álle nieuwbouw basisjaar → zichtjaar, niet enkel de bouw van het laatste decennium. Niveau, ≥ 0. |
 | `dWaardeGroen_Totaal`    | `Bestaand + Nieuwbouw`. Algebraïsch = totale groenpremie in de zichtjaar-voorraad − totale groenpremie in de basisjaar-voorraad, oftewel de **netto verandering** van de in woningwaarde ingebakken groenwaarde. |
+
+### Aantal nieuwbouwwoningen (cumulatief)
+
+Het aantal nieuwbouwwoningen per cel is het **cumulatieve verschil in de woningvoorraad** tussen zichtjaar en basisjaar:
+
+```
+n_nieuwbouw = max( voorraad_zichtjaar − voorraad_basisjaar , 0 )
+```
+
+Hiermee telt de nieuwbouwterm álle woningen die sinds het basisjaar zijn bijgekomen en in het zichtjaar nog staan — inclusief de waargenomen BAG-nieuwbouw van het eerste decennium (die wel in de zichtjaar-voorraad maar niet in de basisjaar-voorraad zit). Het netto-verschil verrekent sloop en herontwikkeling automatisch, zodat er geen dubbeltelling met de `Bestaand`-term ontstaat.
+
+> **Waarom cumulatief ([issue #558](https://github.com/ObjectVision/RSopen/issues/558))?** Een eerdere versie telde alleen de nieuwbouw van het *lopende decennium*. In runs waarin de woningvraag op een gegeven moment constant wordt gezet (geen nieuwbouw meer in de laatste decennia), gaf dat in het eindzichtjaar een nieuwbouwlaag van enkel nullen, waardoor `Totaal` gelijk werd aan `Bestaand`. De cumulatieve telling toont in het eindzichtjaar het volledige effect over de hele allocatieperiode.
 
 ### Parameters
 
@@ -64,8 +76,8 @@ De variabele `groen_nabij` is dezelfde regressor waarop `coeff_groennabij` is ge
 - **Prijsniveau-afhankelijk**: omdat het model semi-logaritmisch is, schaalt de euro-waarde van groen lineair mee met de volledige woningprijs. Fouten in het prijsniveau (bv. door VBO-oppervlakten) werken door in de euro's; de relatieve groenopslag (`exp(coeff_groennabij) − 1`) blijft correct.
 - **Binaire groendrempel**: groen-nabij is 0/1 (≥ 50 % binnen 100 m), zonder afstandsverval. Dit geeft scherpe bufferranden ("ringen") rond veranderend groen. De drempel mág niet aangepast worden zonder dat `coeff_groennabij` opnieuw geschat wordt, want de coëfficiënt is op exact deze definitie gekalibreerd.
 - **Groen-crosswalk zichtjaar**: het zichtjaar-groen wordt afgeleid uit `LU_ModelType` (natuur/landbouw). CBS-categorieën *stedelijk groen* en *volkstuin* zitten niet als aparte klasse in `LU_ModelType`; voor onveranderde cellen wordt teruggevallen op het basisjaar-groen.
-- **Bestaande voorraad = basisjaar-VBO's**: `dWaardeGroen_Bestaand` waardeert de basisjaar-woningvoorraad op hun locatie. Sloop/overleving tot het zichtjaar wordt niet meegewogen.
-- **Nieuwbouw wordt onderschat** *(bekende beperking, [issue #550](https://github.com/ObjectVision/RSopen/issues/550))*: de nieuwbouw-waardering leunt op `Stand/OP_rel` (het gealloceerde ontwikkelpakket). Nieuwbouw die via BAG-nieuwbouw binnenkomt heeft géén `OP_rel` (undefined) en valt daardoor weg uit `dWaardeGroen_Nieuwbouw`. De nieuwbouw-groenwaarden zijn hierdoor een onderschatting tot dit is opgelost.
+- **Bestaande voorraad = basisjaar-VBO's**: `dWaardeGroen_Bestaand` waardeert de volledige basisjaar-woningvoorraad op hun locatie; sloop/overleving tot het zichtjaar wordt niet apart meegewogen. Eventuele dubbeltelling met nieuwbouw wordt voorkomen doordat de nieuwbouwterm op het *netto* voorraadverschil rust (een gesloopte-en-herbouwde cel telt netto nul nieuwbouw).
+- **Cumulatieve nieuwbouw via voorraadverschil**: de nieuwbouw-telling is het netto verschil zichtjaar − basisjaar (zie *Aantal nieuwbouwwoningen*) en vangt zo ook de BAG-nieuwbouw die via [issue #550](https://github.com/ObjectVision/RSopen/issues/550) wordt meegenomen. De prijs en groen-coëfficiënt van die woningen komen nog steeds uit het gealloceerde ontwikkelpakket (`Stand/OP_rel`); voor BAG-cellen levert de OP-match (`StartState_metBAGnieuwbouw/OPMatch_BAGnieuwbouw`, issue #550) die `OP_rel`. Aanname: nieuwbouw zelf wordt nauwelijks weer gesloopt, anders onderschat het netto-verschil de nieuwbouw licht.
 - **Verschillende grootheden**: `Bestaand` is een verandering (Δ, kan negatief), `Nieuwbouw` is een niveau (≥ 0). `Totaal` is de netto verandering van de totale ingebakken groenwaarde over de groeiende voorraad.
 - **Hedonisch = correlationeel**: de betalingsbereidheid voor groen is geschat op historische NVM-transacties. De aanname is dat deze coëfficiënt overdraagbaar is naar de toekomstige (zichtjaar)situatie.
 
