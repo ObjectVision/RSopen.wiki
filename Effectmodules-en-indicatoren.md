@@ -7,6 +7,6 @@
 - [[Carbon Storage and Sequestration]]
 - [[Mortaliteit agv groenveranderingen]]
 - [[Woningwaarde agv groenveranderingen]]
-- [[Woningwaarde]]
+- [[Woningwaarde nieuwbouw]]
 - [[Uitkoop en sloopkosten nieuwe natuur|Uitkoop-en-sloopkosten-nieuwe-natuur]]
 - [[Vruchtbare landbouwgrond]]
