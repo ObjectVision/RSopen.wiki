@@ -1,4 +1,4 @@
-Deze indicator geeft de **marktwaarde van de in het model gebouwde nieuwbouwwoningen** per cel (AdminDomain), in euro's. De waarde komt rechtstreeks uit de **woningwaarde in de wonen-suitability**: bij de allocatie bepaalt het model per ontwikkelpakket (OP) een hedonische nieuwbouwprijs, en die prijs wordt hier per cel zichtbaar gemaakt als een aparte uitkomst ([issue #482](https://github.com/ObjectVision/RSopen/issues/482)).
+Deze indicator geeft de marktwaarde van de in het model gebouwde nieuwbouwwoningen per cel (AdminDomain), in euro's. De waarde komt rechtstreeks uit de **woningwaarde in de wonen-suitability**: bij de allocatie bepaalt het model per ontwikkelpakket (OP) een hedonische nieuwbouwprijs, en die prijs wordt hier per cel zichtbaar gemaakt als een aparte uitkomst ([issue #482](https://github.com/ObjectVision/RSopen/issues/482)).
 
 > Niet te verwarren met [[Woningwaarde agv groenveranderingen]]: díe indicator geeft de *verandering* in waarde door veranderend groen (een Δ). Deze indicator geeft het *waardeniveau* van de gerealiseerde nieuwbouw.
 
@@ -27,9 +27,9 @@ Het aantal nieuwbouwwoningen is het netto voorraadverschil zichtjaar − basisja
 
 ## Aannames en beperkingen
 
-- **Per gealloceerd OP**: de prijs hangt af van het ontwikkelpakket dat in de cel is gealloceerd; de waarde van de bestaande voorraad valt buiten deze indicator (die zit in de verwervingskosten / [[Woningwaarde agv groenveranderingen]]).
-- **Prijsniveau-afhankelijk**: als semi-logaritmisch hedonisch model schaalt de euro-waarde mee met de volledige woningprijs; fouten in het prijsniveau (bv. door VBO-oppervlakten) werken evenredig door.
-- **Cumulatief**: het waardeniveau betreft de volledige nieuwbouw sinds het basisjaar, niet enkel het laatste decennium.
+- Per gealloceerd OP: de prijs hangt af van het ontwikkelpakket dat in de cel is gealloceerd; de waarde van de bestaande voorraad valt buiten deze indicator (die zit in de verwervingskosten / [[Woningwaarde agv groenveranderingen]]).
+- Prijsniveau-afhankelijk: als semi-logaritmisch hedonisch model schaalt de euro-waarde mee met de volledige woningprijs; fouten in het prijsniveau (bv. door VBO-oppervlakten) werken evenredig door.
+- Cumulatief: het waardeniveau betreft de volledige nieuwbouw sinds het basisjaar, niet enkel het laatste decennium.
 
 ## Configuratie
 
