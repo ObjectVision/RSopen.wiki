@@ -54,7 +54,7 @@ De uitkomst is een fractie (0–1) per cel en wordt als tif weggeschreven (`Verh
 
 - Default- vs OP-verharding: gealloceerde nieuwbouw gebruikt de stedenbouwkundige verharding van het ontwikkelpakket; bestaande/BAG-voorraad gebruikt de werkelijke pandfootprint plus een grove default-fractie.
 - Variant-afhankelijk: de default-verhardingsfractie schaalt met `VerhardingTovDefault` per variant (bv. klimaatadaptieve varianten met minder verharding).
-- Halfverharding/wadi's (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[Uitwerking waterberging|waterbergingsmodule]] verrekend.
+- Halfverharding/wadi's (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[waterbergingsmodule|Uitwerking waterberging|]] verrekend.
 - Landgebruiksgemiddelden voor onbebouwde/onveranderde cellen zijn basisjaar-gemiddelden per provincie per landgebruikstype.
 
 ## Configuratie
