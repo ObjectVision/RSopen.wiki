@@ -1,4 +1,4 @@
-Deze indicator geeft de marktwaarde van de in het model gebouwde nieuwbouwwoningen per cel (AdminDomain), in euro's. De waarde komt rechtstreeks uit de **woningwaarde in de wonen-suitability**: bij de allocatie bepaalt het model per ontwikkelpakket (OP) een hedonische nieuwbouwprijs, en die prijs wordt hier per cel zichtbaar gemaakt als een aparte uitkomst ([issue #482](https://github.com/ObjectVision/RSopen/issues/482)).
+Deze indicator geeft de marktwaarde van de in het model gebouwde nieuwbouwwoningen per cel (AdminDomain), in euro's. De waarde komt rechtstreeks uit de woningwaarde in de wonen-suitability: bij de allocatie bepaalt het model per ontwikkelpakket (OP) een hedonische nieuwbouwprijs, en die prijs wordt hier per cel zichtbaar gemaakt als een aparte uitkomst ([issue #482](https://github.com/ObjectVision/RSopen/issues/482)).
 
 > Niet te verwarren met [[Woningwaarde agv groenveranderingen]]: díe indicator geeft de *verandering* in waarde door veranderend groen (een Δ). Deze indicator geeft het *waardeniveau* van de gerealiseerde nieuwbouw.
 
@@ -23,7 +23,7 @@ De nieuwbouwprijs per woning is het semi-logaritmische hedonische model uit de w
 
 ### Cumulatieve nieuwbouw
 
-Het aantal nieuwbouwwoningen is het netto voorraadverschil zichtjaar − basisjaar (≥ 0), net als bij de groenwaardering. Het telt álle nieuwbouw sinds het basisjaar die in het zichtjaar nog staat — inclusief de waargenomen BAG-nieuwbouw van het eerste decennium ([issue #550](https://github.com/ObjectVision/RSopen/issues/550)). Voor die BAG-cellen levert de OP-match (`StartState_metBAGnieuwbouw/OPMatch_BAGnieuwbouw`, zie [[BAG nieuwbouw in details]]) de `OP_rel` en daarmee de prijs.
+Het aantal nieuwbouwwoningen is het netto voorraadverschil zichtjaar − basisjaar (≥ 0), net als bij de groenwaardering. Het telt álle nieuwbouw sinds het basisjaar die in het zichtjaar nog staat, inclusief de waargenomen BAG-nieuwbouw van het eerste decennium ([issue #550](https://github.com/ObjectVision/RSopen/issues/550)). Voor die BAG-cellen levert de OP-match (`StartState_metBAGnieuwbouw/OPMatch_BAGnieuwbouw`, zie [[BAG nieuwbouw in details]]) de `OP_rel` en daarmee de prijs.
 
 ## Aannames en beperkingen
 

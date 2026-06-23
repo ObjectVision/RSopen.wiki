@@ -9,7 +9,7 @@ Overzicht van de effectmodules en indicatoren in RSopen, gegroepeerd per thema.
 ## Allocatie
 - [[Claimrealisatie]]
 
-## Wonen — waarde en kosten
+## Wonen, waarde en kosten
 - [[Woningwaarde nieuwbouw]]
 - [[Woningwaarde agv groenveranderingen]]
 - [[Uitkoop en sloopkosten nieuwe natuur|Uitkoop-en-sloopkosten-nieuwe-natuur]]

@@ -1,4 +1,4 @@
-Deze indicator geeft de **verhardingsgraad** per cel: de fractie van het celoppervlak die verhard is (gebouwen + bestrating/overig verhard), tussen 0 en 1. De verharding bepaalt mede hoeveel hemelwater niet kan infiltreren en is daarmee een belangrijke invoer voor o.a. [[waterberging|Uitwerking waterberging]] en hittestress.
+Deze indicator geeft de verhardingsgraad per cel: de fractie van het celoppervlak die verhard is (gebouwen + bestrating/overig verhard), tussen 0 en 1. De verharding bepaalt mede hoeveel hemelwater niet kan infiltreren en is daarmee een belangrijke invoer voor o.a. [[waterberging|Uitwerking waterberging]] en hittestress.
 
 ## Rekenwijze per sector
 
@@ -48,7 +48,7 @@ Result = switch(
 )
 ```
 
-De uitkomst is een fractie (0–1) per cel en wordt als tif weggeschreven (`Verharding_<jaar>_fractie_<studyarea>.tif`).
+De uitkomst is een fractie (0-1) per cel en wordt als tif weggeschreven (`Verharding_<jaar>_fractie_<studyarea>.tif`).
 
 ## Aannames en beperkingen
 
