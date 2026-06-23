@@ -115,6 +115,29 @@ Voor pandfootprint (zowel wonen als werken) geldt een aanvullende correctie: als
 
 In cellen waar BAG-nieuwbouw een mutatie heeft opgeleverd, wordt via `ArgMax` de dominante subsector bepaald. Dit is relevant voor de initiële subsectortoewijzing van de cel in het allocatieproces.
 
+### OP-toekenning aan BAG-nieuwbouw
+
+Cellen die via de reguliere allocatie worden ontwikkeld krijgen een verwijzing naar het gekozen **Ontwikkelpakket** (`OP_rel`). BAG-nieuwbouwcellen kregen die verwijzing niet en bleven `undefined`. Dat is hinderlijk voor indicatoren die kenmerken uit het OP aflezen — met name de groenwaarde- en woningprijsbepaling, die het OP gebruiken om groen te beprijzen. Daarom wordt in `OPMatch_BAGnieuwbouw` (binnen `StartState_metBAGnieuwbouw`) aan elke BAG-nieuwbouw-wooncel een representatief OP toegekend.
+
+De toekenning gebeurt op basis van **geobserveerde** kenmerken van de gerealiseerde/geplande woningen in de cel. Het object staat er immers al, dus de stedenbouwkundige suitability die bij reguliere allocatie wordt gebruikt is hier niet nodig — die zou bovendien een ongewenste afhankelijkheid van de suitability-berekening introduceren.
+
+| Kenmerk | Bron in de cel | Rol in de match |
+|---|---|---|
+| **WP4** (woningtype) | dominante WP4 uit de nieuwbouwtellingen (`ArgMax` over `count_..._WP4`) | **harde eis** — bepaalt o.a. de groen-coëfficiënt per WP4 |
+| **VSSH** (eigendomsvorm) | dominant via de gemeente-kans sociale huur (`P_SH_perCompactedAdminDomain`) | **voorkeur** (zware penalty bij mismatch) |
+| **Dichtheid** | aantal nieuwbouwwoningen / celoppervlak | nabijheid t.o.v. `OP/Dichtheid` |
+| **Woonoppervlakte per woning** | woon-gebruiksoppervlak / aantal woningen | nabijheid t.o.v. `OP/Woonoppervlakte_woning` |
+
+Het best passende OP is het OP met hetzelfde WP4 (verplicht) en bij voorkeur dezelfde VSSH, met de kleinste relatieve afstand in dichtheid én woonoppervlakte per woning. Cellen zonder nieuwbouw blijven `undefined` en worden later door de reguliere allocatie gevuld; de toegekende waarde wordt via `MakeDefined` in de allocatie-iteratie behouden.
+
+> **Belangrijk:** de OP-toekenning levert alléén kenmerken. De woning-*aantallen* blijven volledig uit de BAG-tellingen komen — het OP wordt dus niet gebruikt om aantallen of dichtheid te herrekenen, want dat zou de BAG-totalen verstoren.
+
+Voor deze match is in `Uitsmeren_T` het woon-gebruiksoppervlak per gridcel toegevoegd (`vbo_opp_Per_CompactedAdminDomain`), naast de bestaande woning- en footprinttellingen.
+
+#### Behoud van bestaande indicatoren
+
+Enkele indicatoren (verhardingsgraad en waterbergingsaanbod) gebruikten `IsNull(OP_rel)` om BAG-nieuwbouwcellen te herkennen en daar een op de werkelijke pandfootprint gebaseerde benadering toe te passen in plaats van de OP-typologie. Omdat BAG-cellen nu wél een `OP_rel` hebben, is die detectie losgekoppeld via een expliciete vlag `IsBAGnieuwbouwWonen`, zodat die indicatoren hun bestaande gedrag (footprint-fallback) behouden.
+
 ## Samenvatting van het dataproces
 
 ```
@@ -144,5 +167,5 @@ BAG (volledige registratie)
 | `CalcNieuwbouw_perDoel_T.dms` | Template: splits mutatiecategorieën per gebruiksdoel, initieert uitsmering |
 | `Uitsmeren_T.dms` | Template: vertaalt pandniveau-tellingen naar gridcellen via toedelingsmatrix |
 | `Uitsmeer_key.dms` | Genereert de toedelingsmatrix (pand → 5m → 25m grid) |
-| `StartState_metBAGnieuwbouw.dms` | Voegt nettomutaties toe aan de startstaat, inclusief correcties voor celgrootte |
+| `StartState_metBAGnieuwbouw.dms` | Voegt nettomutaties toe aan de startstaat, inclusief correcties voor celgrootte; kent via `OPMatch_BAGnieuwbouw` een representatief Ontwikkelpakket toe aan BAG-nieuwbouwcellen |
 | `BAG.dms` | BAG-inlezing en snapshotgeneratie per jaar (inclusief `PerJaar_T` template) |
