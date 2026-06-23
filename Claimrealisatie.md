@@ -1,4 +1,4 @@
-Deze indicator meet in hoeverre de **ruimtelijke claims** (de opgelegde vraag naar woningen, banen en verblijfsrecreatie) in de allocatie daadwerkelijk worden gerealiseerd, per allocatieregio. Het is vooral een **diagnose-/controle-indicator**: blijft de gerealiseerde stand achter bij de claim (onderrealisatie) of wordt de claim juist overschreden?
+Deze indicator meet in hoeverre de ruimtelijke claims (de opgelegde vraag naar woningen, banen en verblijfsrecreatie) in de allocatie daadwerkelijk worden gerealiseerd, per allocatieregio. Het is vooral een diagnose-/controle-indicator: blijft de gerealiseerde stand achter bij de claim (onderrealisatie) of wordt de claim juist overschreden?
 
 ## Rekenwijze
 
@@ -15,7 +15,7 @@ De ratio wordt bepaald voor wonen (per WP2×VSSH en totaal), werken (per Jobs6-s
 
 ## Reguliere, min- en max-claimrealisatie
 
-Het model kent **geen sloop**. Bij rekenen met tussenjaren en concaaf verlopende claims kan dat in het eindzichtjaar een schijnbare *overrealisatie* geven: alles wat in eerdere zichtjaren is neergezet blijft staan, terwijl de claim van het laatste zichtjaar lager kan zijn. Daarom zijn er drie varianten:
+Het model kent geen sloop. Bij rekenen met tussenjaren en concaaf verlopende claims kan dat in het eindzichtjaar een schijnbare overrealisatie geven: alles wat in eerdere zichtjaren is neergezet blijft staan, terwijl de claim van het laatste zichtjaar lager kan zijn. Daarom zijn er drie varianten:
 
 | Variant | Noemer | Wanneer informatief |
 |---|---|---|
@@ -40,9 +40,9 @@ voor zowel woningen als banen, per allocatieregio.
 
 ## Aannames en beperkingen
 
-- **Geen sloop in het model**: hierdoor is `MaxClaim_realisatie` doorgaans de meest betrouwbare maat; de reguliere claimrealisatie kan in eindzichtjaren misleidend hoog zijn.
-- **Regio-niveau**: de realisatie wordt per allocatieregio bepaald; binnen een regio kan de ruimtelijke verdeling alsnog afwijken.
-- **Diagnostisch**: de indicator stuurt de allocatie niet, maar maakt zichtbaar of de claims ruimtelijk inpasbaar waren.
+- Geen sloop in het model: hierdoor is `MaxClaim_realisatie` doorgaans de meest betrouwbare maat; de reguliere claimrealisatie kan in eindzichtjaren misleidend hoog zijn.
+- Regio-niveau: de realisatie wordt per allocatieregio bepaald; binnen een regio kan de ruimtelijke verdeling alsnog afwijken.
+- Diagnostisch: de indicator stuurt de allocatie niet, maar maakt zichtbaar of de claims ruimtelijk inpasbaar waren.
 
 ## Configuratie
 
