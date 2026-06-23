@@ -15,7 +15,7 @@ Woningwaarde_nieuwbouw = P_nieuwbouw · n_nieuwbouw
 | `P_nieuwbouw` (Eur/woning) | Hedonische nieuwbouwprijs van het in de cel gealloceerde ontwikkelpakket (via `Stand/OP_rel`). | `…/Suitability/src/Wonen/Impl/Woningwaarde_perOP/<OP>/Prijs_perWoning_zWeging` |
 | `n_nieuwbouw` (woningen) | Cumulatieve nieuwbouw t.o.v. het basisjaar: `max(voorraad_zichtjaar − voorraad_basisjaar, 0)`. | `Stand/Aantal_Woningen_Totaal − StandBasisjaar/...` |
 
-Beide termen worden hergebruikt uit de container `WaardeNabijheidGroen/Nieuwbouw`, zodat prijs en aantal consistent zijn met de [[Woningwaarde agv groenveranderingen|groenwaardering]].
+Beide termen worden hergebruikt uit de container `WaardeNabijheidGroen/Nieuwbouw`, zodat prijs en aantal consistent zijn met de [[groenwaardering|Woningwaarde agv groenveranderingen]].
 
 ### Hedonische prijs
 
