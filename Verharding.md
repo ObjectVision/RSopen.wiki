@@ -1,4 +1,4 @@
-Deze indicator geeft de **verhardingsgraad** per cel: de fractie van het celoppervlak die verhard is (gebouwen + bestrating/overig verhard), tussen 0 en 1. De verharding bepaalt mede hoeveel hemelwater niet kan infiltreren en is daarmee een belangrijke invoer voor o.a. [[Uitwerking waterberging|waterberging]] en hittestress.
+Deze indicator geeft de **verhardingsgraad** per cel: de fractie van het celoppervlak die verhard is (gebouwen + bestrating/overig verhard), tussen 0 en 1. De verharding bepaalt mede hoeveel hemelwater niet kan infiltreren en is daarmee een belangrijke invoer voor o.a. [[waterberging|Uitwerking waterberging]] en hittestress.
 
 ## Rekenwijze per sector
 
@@ -8,11 +8,11 @@ De verharding wordt bepaald op het 25 m-grid en verschilt per sector waar (her)o
 
 Twee gevallen, afhankelijk van of de woningen via een ontwikkelpakket (OP) zijn gealloceerd of als waargenomen BAG-/bestaande voorraad in de cel staan:
 
-- **Gealloceerde nieuwbouw (OP bekend):** verharding = gebouwvoetafdruk + verhard buitenterrein van het ontwikkelpakket:
+- Gealloceerde nieuwbouw (OP bekend): verharding = gebouwvoetafdruk + verhard buitenterrein van het ontwikkelpakket:
   ```
   Verhard_NB = OP_Buurt/Terreinoppervlakte/Totaal/GebouwVoetafdrukPlusVerhard[OP_rel] · NrHaPerCell
   ```
-- **BAG-nieuwbouw / bestaande voorraad (geen OP-typologie):** verharding op basis van de werkelijke pandfootprint plus een default-verhardingsfractie van de rest van de cel:
+- BAG-nieuwbouw / bestaande voorraad (geen OP-typologie): verharding op basis van de werkelijke pandfootprint plus een default-verhardingsfractie van de rest van de cel:
   ```
   Verhard = pandfootprint + (celoppervlak − pandfootprint) · FractieVerhard
   ```
@@ -33,7 +33,7 @@ begrensd op het celoppervlak. De fracties komen uit `VariantParameters/FractiesG
 
 ### Niet-(her)ontwikkelde cellen
 
-Waar in het zichtjaar geen wonen/werken/verblijfsrecreatie is gealloceerd, volgt de verharding uit het **landgebruik**: per `LU_ModelType` wordt een regionaal gemiddelde verhardingsgraad uit het basisjaar gebruikt (`Verharding_PerModelType`, `Mean_PerRegion_Basisjaar`). Veranderde cellen krijgen de verharding die bij hun nieuwe landgebruikstype hoort.
+Waar in het zichtjaar geen wonen/werken/verblijfsrecreatie is gealloceerd, volgt de verharding uit het landgebruik: per `LU_ModelType` wordt een regionaal gemiddelde verhardingsgraad uit het basisjaar gebruikt (`Verharding_PerModelType`, `Mean_PerRegion_Basisjaar`). Veranderde cellen krijgen de verharding die bij hun nieuwe landgebruikstype hoort.
 
 ## Samenstelling van het eindresultaat
 
@@ -52,10 +52,10 @@ De uitkomst is een fractie (0–1) per cel en wordt als tif weggeschreven (`Verh
 
 ## Aannames en beperkingen
 
-- **Default- vs OP-verharding:** gealloceerde nieuwbouw gebruikt de stedenbouwkundige verharding van het ontwikkelpakket; bestaande/BAG-voorraad gebruikt de werkelijke pandfootprint plus een grove default-fractie.
-- **Variant-afhankelijk:** de default-verhardingsfractie schaalt met `VerhardingTovDefault` per variant (bv. klimaatadaptieve varianten met minder verharding).
-- **Halfverharding/wadi's** (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[Uitwerking waterberging|waterbergingsmodule]] verrekend.
-- **Landgebruiksgemiddelden** voor onbebouwde/onveranderde cellen zijn basisjaar-gemiddelden per provincie per landgebruikstype.
+- Default- vs OP-verharding: gealloceerde nieuwbouw gebruikt de stedenbouwkundige verharding van het ontwikkelpakket; bestaande/BAG-voorraad gebruikt de werkelijke pandfootprint plus een grove default-fractie.
+- Variant-afhankelijk: de default-verhardingsfractie schaalt met `VerhardingTovDefault` per variant (bv. klimaatadaptieve varianten met minder verharding).
+- Halfverharding/wadi's (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[Uitwerking waterberging|waterbergingsmodule]] verrekend.
+- Landgebruiksgemiddelden voor onbebouwde/onveranderde cellen zijn basisjaar-gemiddelden per provincie per landgebruikstype.
 
 ## Configuratie
 
