@@ -186,19 +186,31 @@ attribute<ton_ha> Cstock_Zichtjaar (AdminDomain) :=
           : min_elem((build_on_inherited ? Cstock_Prev : 0[ton_ha]) + Periode * Cseq_Zichtjaar, Cmax_Zichtjaar);
 ```
 
-De eerste tak is het geval zonder verandering, de tweede is een overgang naar een lager maximum (verlies), en de derde is een overgang naar een hoger maximum (winst). De vastlegging over de periode is het verschil tussen de huidige en de vorige voorraad:
+De eerste tak is het geval zonder verandering, de tweede is een overgang naar een lager maximum (verlies), en de derde is een overgang naar een hoger maximum (winst).
+
+De indicator levert twee grootheden naast elkaar. De **vastlegging** (seq) is het verschil tussen de huidige en de vorige voorraad over de periode; de **opslag** (stock) is de staande voorraad zelf in het zichtjaar. Beide worden met 44/12 naar CO2 omgerekend en met het celoppervlak (AdminDomain/NrHaPerCell) naar een absolute hoeveelheid per cel:
 
 ```geodms
-attribute<ton_ha> Cseq_ThisPeriod_ha   (AdminDomain) := Cstock_Zichtjaar - Cstock_Prev;
-attribute<ton_ha> CO2seq_ThisPeriod_ha (AdminDomain) := Cseq_ThisPeriod_ha * C_to_CO2;
-attribute<ton>    CO2seq_ThisPeriod     (AdminDomain) := CO2seq_ThisPeriod_ha * cell_area_ha;
-```
+// Vastlegging (flow over de periode) -- kan negatief (uitstoot) of positief (opname) zijn
+attribute<ton_ha> Cseq_ThisPeriod_ha     (AdminDomain) := Cstock_Zichtjaar - Cstock_Prev;
+attribute<ton_ha> CO2seq_ThisPeriod_ha   (AdminDomain) := Cseq_ThisPeriod_ha * C_to_CO2;
+attribute<ton>    CO2seq_ThisPeriod      (AdminDomain) := CO2seq_ThisPeriod_ha * AdminDomain/NrHaPerCell;
 
-De waarde per hectare wordt met de factor 44/12 naar CO2 omgerekend en met het celoppervlak (AdminDomain/NrHaPerCell) naar een absolute hoeveelheid per cel.
+// Opslag (staande voorraad in het zichtjaar) -- niveau, >= 0
+attribute<ton_ha> CO2stock_ThisPeriod_ha (AdminDomain) := Cstock_Zichtjaar * C_to_CO2;
+attribute<ton>    CO2stock_ThisPeriod    (AdminDomain) := CO2stock_ThisPeriod_ha * AdminDomain/NrHaPerCell;
+```
 
 ## Uitvoer
 
-Voor elk zichtjaar schrijft de indicator een GeoTIFF van de CO2-vastlegging over de periode weg, gemaskeerd tot het studiegebied, met de naam CarbanStorageSequestration_{Zichtjaar}_tonCO2_{StudyArea}.tif. Het basisjaar schrijft naar de basisjaarmap en latere jaren naar de casusmap.
+Voor elk zichtjaar schrijft de indicator twee gemaskeerde GeoTIFFs weg (beperkt tot het studiegebied):
+
+- `CarbanStorageSequestration_seq_{Zichtjaar}_tonCO2_{StudyArea}.tif` -- de **vastlegging** (flow) over de periode: netto CO2-opname (positief) of -uitstoot (negatief) sinds het vorige zichtjaar.
+- `CarbanStorageSequestration_stock_{Zichtjaar}_tonCO2_{StudyArea}.tif` -- de **opslag** (stock): de staande CO2-voorraad in het zichtjaar zelf.
+
+Het basisjaar schrijft naar de basisjaarmap, latere jaren naar de casusmap.
+
+**Let op het verschil tussen flow en stock.** De vastlegging is een verschil over een enkele periode en is dus 0 in een zichtjaar waarin het landgebruik (en daarmee de voorraad) niet verandert -- bijvoorbeeld in 2120 wanneer de allocatie tot stilstand is gekomen. De opslag toont dan nog steeds de volledige staande voorraad. Voor een eindjaar-vergelijking is daarom de stock-laag het meest informatief; de seq-laag toont enkel de mutatie van dat decennium. (De seq- en stock-uitvoer zijn om deze reden gesplitst.)
 
 ## Veen en de relatie met SOMERS
 
