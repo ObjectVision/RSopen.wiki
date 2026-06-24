@@ -19,6 +19,7 @@ Overzicht van de effectmodules en indicatoren in RSopen, gegroepeerd per thema.
 - [[CO2 uitstoot veengebieden (mbv SOMERS)|CO2 uitstoot veengebieden]]
 - [[Carbon Storage and Sequestration]]
 - [[Overstromingsschade (mbv HIS-SSM)|Overstromingsschade]]
+- [[Waterberging]]
 
 ## Groen, bereikbaarheid en gezondheid
 - [[Bereikbaarheid groen]]
