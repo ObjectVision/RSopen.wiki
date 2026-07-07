@@ -4,6 +4,7 @@
 * [Introductie](Introductie)
 * [Modelstructuur op hoofdlijnen](Modelstructuur-op-hoofdlijnen)
 * [Toepassinggebied](Toepassinggebied)
+* [Waarom GeoDMS](Waarom-GeoDMS)
 
 **Deel II — Hoe werkt het model?**
 * [Tijdsdynamiek](Tijdsdynamiek)

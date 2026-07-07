@@ -9,6 +9,7 @@ Deze wiki is het technische naslagwerk van RSopen, de open-sourceversie van het 
 - [[Introductie]] — Geschiedenis, doel en positionering van RuimteScanner
 - [[Modelstructuur op hoofdlijnen]] — Het drielagenmodel, hybride allocatie, synthese
 - [[Toepassinggebied]] — Wat kun je wel en niet met het model?
+- [[Waarom GeoDMS]] — Wat het GeoDMS-platform het model oplevert
 
 ## Deel II — Hoe werkt het model?
 
