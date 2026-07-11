@@ -69,14 +69,124 @@ De ontwikkelpakketten beschrijven ook de uiteindelijke dichtheid waarin woningen
 #### Lokaal exploitatiesaldo voor woningbouw
 
 Een belangrijk aspect in de bepaling van lokale geschiktheid voor de verschillende woningbouw ontwikkelpakketten zijn de lokale exploitatiesaldi. Deze zijn opgebouwd uit een locatie-specifieke reconstructie van de belangrijkste kosten en baten. Hierbij wordt gekeken naar:
-1. Verwervingskosten van eventueel bestaand vastgoed (uit de BAG) op de locaties. Deze kosten zijn opgebouwd uit een hedonische prijsanalyse waarbij waargenomen transactieprijzen worden verklaard uit de (locatie) kenmerken van betreffend vastgoed, zie [Claassens and Koomen (2017)](https://research.vu.nl/en/publications/constructing-high-resolution-housing-price-indices-for-the-nether). Deze kostenpost is constant over alle ontwikkelpakketten, het bevat immers enkel huidig vastgoed. De invulling van de bestaande woningvoorraad gebeurt op basis van de Basisadministratie Adressen en Gebouwen (BAG), [Kadaster (2023a)](https://www.kadaster.nl/zakelijk/registraties/basisregistraties/bag/over-bag) die verder verrijkt wordt met een eigendomsdataset [(van der Molen et al., 2023, pp. 49-51)](https://www.pbl.nl/publicaties/functioneel-ontwerp-hestia-10).
+1. Verwervingskosten van eventueel bestaand vastgoed (uit de BAG) op de locaties. Deze kosten zijn opgebouwd uit een hedonische prijsanalyse waarbij waargenomen transactieprijzen worden verklaard uit de (locatie) kenmerken van betreffend vastgoed, zie [Claassens and Koomen (2017)](https://research.vu.nl/en/publications/constructing-high-resolution-housing-price-indices-for-the-nether) en [de hedonische prijsfunctie in detail](#de-hedonische-prijsfunctie-in-detail). Deze kostenpost is constant over alle ontwikkelpakketten, het bevat immers enkel huidig vastgoed. De invulling van de bestaande woningvoorraad gebeurt op basis van de Basisadministratie Adressen en Gebouwen (BAG), [Kadaster (2023a)](https://www.kadaster.nl/zakelijk/registraties/basisregistraties/bag/over-bag) die verder verrijkt wordt met een eigendomsdataset [(van der Molen et al., 2023, pp. 49-51)](https://www.pbl.nl/publicaties/functioneel-ontwerp-hestia-10).
 2. Sloopkosten van dit vastgoed, gebaseerd op kentallen van Bouwkompas (2020). Deze zijn eveneens constant over alle ontwikkelpakketten.
 3. Kosten bouw- en woonrijp maken, bovenwijkse kosten, en planproceskosten. Deze kosten zijn opgebouwd uit een statistische analyse waarbij de posten op grondexploitaties worden verklaard uit locatiekenmerken, zoals omvang plangebied, kaveldichtheid, bodemtype. Een belangrijke bron hiervoor zijn de gegevens van Fakton (2019).
 4. Bouwkosten die worden gebaseerd op kentallen van Bouwkompas (2020). Deze post is afhankelijk van het ontwikkelpakket.
-5. Opbrengsten uit de verkoop van de nieuwbouw per ontwikkelpakket. Dit wordt berekend met resultaten uit de bovengenoemde hedonische prijsanalyse samen met de kenmerken die gedefinieerd zijn in een ontwikkelpakket.
+5. Opbrengsten uit de verkoop van de nieuwbouw per ontwikkelpakket. Dit wordt berekend met resultaten uit de bovengenoemde hedonische prijsanalyse samen met de kenmerken die gedefinieerd zijn in een ontwikkelpakket, zie [de hedonische prijsfunctie in detail](#de-hedonische-prijsfunctie-in-detail).
 
 
 -----
-#### Aanvulling op de hedonische prijsanalyse uit [Claassens and Koomen (2017)](https://research.vu.nl/en/publications/constructing-high-resolution-housing-price-indices-for-the-nether) voor huidige toepassing.
+### De hedonische prijsfunctie in detail
 
-In het rapport worden iets andere locatiefactoren gebruikt. Daar ging het aanvankelijk meer om huidige prijzen te verklaren. Echter, als wanneer toekomstige allocatie beprijst moet worden, kunnen we niet alle attributen daarvan gebruiken. Dus is de analyse opnieuw uitgevoerd met factoren die wel bekend zijn in de toekomst of constant veronderstelt worden. Oftewel die share of agricultural en residential area in de municipality na allocatie is niet vooraf te bepalen, die viel af. Evenals het gemiddeld inkomen. Voor de Ruimtescanner implementatie is teruggevallen op de set van variabelen uit [Broitman & Koomen (2015)](https://doi.org/10.1016/j.compenvurbsys.2015.05.006). Met het idee dat de UAI variantie verklaard op zeer lokaal niveau, reistijd tot treinstation op een meer regionale schaal en de reistijd tot 500k inwoners op een meer landsdeel niveau (randstad vs niet-randstad). Er is gekozen voor de 500k ipv 100k variant omdat dat meer die laatste schaal gaf en de 100k meer overlap (collineariteit) met de treinstations. De nabijheid groen is zeer lokaal, groen binnen 100m. 
+Twee posten in het exploitatiesaldo komen rechtstreeks uit een hedonische prijsanalyse: de verwervingskosten van bestaande woningen (post 1) en de potentiële verkoopopbrengsten van nieuwbouw (post 5). Deze paragraaf beschrijft de specificatie van die analyse, de gebruikte variabelen, de manier waarop de coëfficiënten het model in komen en de aannames bij beide toepassingen. De methodische basis is beschreven in [Claassens and Koomen (2017)](https://research.vu.nl/en/publications/constructing-high-resolution-housing-price-indices-for-the-nether); de in het model gebruikte schatting is een actualisatie daarvan op transacties tot en met 2023, met een variabelenset die geschikt is voor toepassing op toekomstige situaties. De schattingscode is beschikbaar via [PriceIndices](https://github.com/jipclaassens/PriceIndices).
+
+#### Specificatie en schatting
+
+De prijsfunctie is een semi-logaritmisch regressiemodel (OLS) waarin de natuurlijke logaritme van de transactieprijs wordt verklaard uit woningkenmerken, locatiekenmerken en het transactiejaar:
+
+```
+ln(prijs) = constante
+          + woningkenmerken   (woonoppervlak, perceel, kamers, onderhoud, hoogbouw, bouwperiode)
+          + locatiekenmerken  (voorzieningen, reistijden, groen nabij)
+          + transactiejaar-dummy's
+          + storingsterm
+```
+
+Het model is apart geschat per woningtype (WP4): vrijstaand, twee onder een kap, rijtjeswoning en appartement. Alle coëfficiënten, ook die van de locatievariabelen, verschillen dus per woningtype. Databron zijn de koopwoningtransacties van de NVM (brainbay) over de periode 2000 tot en met 2023: circa 0,6 miljoen transacties voor vrijstaande woningen, 0,6 miljoen voor twee-onder-een-kapwoningen, 1,6 miljoen voor rijtjeswoningen en 1,1 miljoen voor appartementen.
+
+Door de semi-logaritmische vorm werkt elke term multiplicatief door in de prijs: een coëfficiënt b bij een dummyvariabele geeft een prijseffect van exp(b)-1, en de coëfficiënt bij een gelogaritmeerde variabele is een elasticiteit. Dit betekent ook dat een prijseffect (zoals de aan- of afwezigheid van groen) in euro's meeschaalt met de volledige woningprijs.
+
+#### Variabelen
+
+| Variabele | Omschrijving | Toelichting |
+|---|---|---|
+| `lnsize` | log woonoppervlak (m2) | |
+| `lnlotsize` | log perceeloppervlak (m2) | alleen bij de eengezinstypen |
+| `nrooms` | aantal kamers | |
+| `d_maintgood` | onderhoudsstaat goed (dummy) | |
+| `d_highrise` | hoogbouw (dummy) | alleen bij appartementen |
+| `construction_period` | bouwperiode, 8 klassen (dummy's) | referentie: bouwjaar na 2001 |
+| `trans_year` | transactiejaar (dummy's 2001 t/m 2023) | referentie: 2000; vormt de prijsindex |
+| `uai_2021` | stedelijke attractiviteitsindex (UAI) | potentiaal van winkels, horeca/bijeenkomst en monumenten; zeer lokaal niveau |
+| `lntt_500k_inw` | log reistijd per auto (minuten) tot 500.000 inwoners | landsdeelniveau, Randstad versus daarbuiten |
+| `lntt_stations` | log reistijd per auto (minuten) tot dichtstbijzijnde treinstation | regionaal niveau |
+| `d_groennabij` | groen nabij (dummy) | meer dan 50% groen volgens het BBG binnen een buffer van 100 m; zeer lokaal niveau |
+
+#### Keuze van de locatievariabelen
+
+In Claassens en Koomen (2017) lag de nadruk op het verklaren van waargenomen prijzen en zijn deels andere locatiefactoren gebruikt. Voor het beprijzen van toekomstige allocatie zijn alleen variabelen bruikbaar die ook in een zichtjaar bekend zijn of redelijkerwijs constant verondersteld kunnen worden. Variabelen als het aandeel landbouw- of woongebied in de gemeente (verandert juist door de allocatie) en het gemiddeld inkomen vielen daardoor af. De analyse is daarom opnieuw uitgevoerd met de variabelenset van [Broitman & Koomen (2015)](https://doi.org/10.1016/j.compenvurbsys.2015.05.006).
+
+De vier locatievariabelen zijn gekozen omdat ze prijsvariatie op verschillende schaalniveaus verklaren: de UAI op zeer lokaal niveau (voorzieningen in de directe omgeving), de reistijd tot een treinstation op regionaal niveau, en de reistijd tot 500.000 inwoners op landsdeelniveau (Randstad versus de rest van Nederland). Voor die laatste is de 500k-variant verkozen boven de 100k-variant: de 100k-variant overlapt (collineariteit) met de reistijd tot treinstations en onderscheidt het landsdeelniveau minder goed. De nabijheid van groen (groen binnen 100 m) is opnieuw zeer lokaal. Deze vier variabelen corresponderen een op een met de vier wegingsfactoren in de ontwikkelpakketten (Tabel 7).
+
+#### Waarom geen fixed effects
+
+In hedonische analyses worden vaak gebiedsgebonden fixed effects (gemeente, wijk of postcodegebied) opgenomen om niet-waargenomen locatiekwaliteit af te vangen. Daar is hier bewust van afgezien, om drie redenen:
+
+1. Het doel is prijzen voorspellen op plekken waar nu geen of andere woningen staan. Voor onbebouwde locaties bestaat geen geschatte fixed effect, en het overnemen van het effect van een omliggend gebied zou een precisie suggereren die er niet is.
+2. Gebiedsgebonden fixed effects zouden een groot deel van de ruimtelijke prijsvariatie absorberen die het model juist nodig heeft om te sturen. De geschiktheid moet verschillen tussen locaties herleiden tot interpreteerbare, in het model bekende factoren (bereikbaarheid, voorzieningen, groen); met fixed effects zou dat ruimtelijke patroon in niet-interpreteerbare constanten per gebied zitten.
+3. Sommige locatiekenmerken veranderen tijdens de simulatie, zoals het voorzieningenniveau (UAI) en groen nabij. Hun prijseffect moet expliciet geschat zijn om scenario-effecten te kunnen doorrekenen, bijvoorbeeld de waardering van nieuw groen in de indicator [[Woningwaarde agv groenveranderingen]].
+
+Fixed effects voor de tijd zitten wel in het model: de transactiejaar-dummy's vangen de landelijke prijsontwikkeling af en vormen per woningtype de prijsindex. De overige coëfficiënten zijn daardoor geschoond voor het prijspeil van het transactiejaar. De keerzijde van het weglaten van gebiedsgebonden fixed effects is dat de locatiecoëfficiënten mede niet-waargenomen omgevingskwaliteit kunnen oppikken die met de opgenomen variabelen samenhangt; de coëfficiënten zijn dus associaties en geen causale effecten.
+
+#### Inlezen van de coëfficiënten
+
+De schattingsuitvoer wordt per woningtype als csv-bestand aangeleverd (`Estimates_<datum>_<type>.csv`, met per variabele de coëfficiënt, standaardfout, t- en p-waarde en het 95%-betrouwbaarheidsinterval). Het inlezen gebeurt in `BaseData/Suitabilities/Wonen/PrijsIndex` (`cfg/main/BaseData/Suitabilities/PrijsIndex.dms`):
+
+- `ModelParameters/NVM_filedate` (momenteel `20251024`) bepaalt welke bestandsdatum van de coëfficiënten wordt gebruikt.
+- De Stata-namen worden hernoemd naar modelnamen, bijvoorbeeld `8b.construction_period` naar `d_constrgt2001` en `2023.trans_year` naar `Y2023`.
+- `ModelParameters/NVM_coeff_Year` (momenteel `2023`) bepaalt welke jaardummy als prijspeil wordt gehanteerd.
+
+Naast de coëfficiënten leest het model uit dezelfde NVM-data afgeleide gemiddelde woningkenmerken per woningtype in (`RegionalAvgCharacteristics`): gemiddeld perceeloppervlak, aantal kamers, aandeel goed onderhouden en aandeel hoogbouw, landelijk en regionaal. Deze gemiddelden worden gebruikt waar kenmerken van individuele woningen niet bekend zijn (zie de verwervingskosten hieronder).
+
+#### Toepassing 1: potentiële opbrengsten van nieuwbouw
+
+Het template `Woningwaarde_OP_T` (`cfg/main/Templates/Suitabilities/Woningwaarde.dms`) berekent per ontwikkelpakket (OP) en per cel een nieuwbouwprijs per woning door de prijsfunctie in te vullen met de kenmerken van het pakket en van de locatie:
+
+```
+prijs per woning = exp( constante
+    + hoogbouw(OP)              x b_hoogbouw
+    + ln(woonoppervlak(OP))     x b_lnsize
+    + ln(tuinoppervlak(OP))     x b_lnlotsize
+    + kamers(OP)                x b_kamers
+    + 1                         x b_onderhoud_goed
+    + 1                         x b_bouwjaar_na_2001
+    + 1                         x b_prijspeiljaar
+    + w_voorz(OP)  x UAI(cel)             x b_uai
+    + w_natniv(OP) x ln(reistijd_500k)    x b_500k
+    + w_natov(OP)  x ln(reistijd_station) x b_station
+    + w_groen(OP)  x groen_nabij(cel)     x b_groen
+    - correctie gemiddeld wegingseffect )
+```
+
+De invulling en aannames:
+
+- Het woningtype (WP4) is een ingesteld kenmerk van het ontwikkelpakket (Woonpand type in Tabel 7) en bepaalt welke coëfficiëntenset wordt gebruikt.
+- De woningkenmerken komen uit het ontwikkelpakket: woonoppervlak, aantal kamers en de hoogbouw-indicator. Het tuinoppervlak per woning wordt afgeleid als de uitgeefbare buitenruimte van het pakket gedeeld door het aantal woningen.
+- Voor nieuwbouw wordt aangenomen dat de onderhoudsstaat goed is en de bouwperiode na 2001 valt (beide dummy's op 1). Het prijspeil is het jaar `NVM_coeff_Year` via de bijbehorende jaardummy.
+- De vier wegingsfactoren uit het ontwikkelpakket (Tabel 7) schalen de bijdrage van de vier locatievariabelen: een weging groter dan 1 laat een pakket sterker reageren op die factor, zodat bijvoorbeeld zeer stedelijke pakketten vooral op locaties met veel voorzieningen renderen. Om te voorkomen dat een weging ongelijk aan 1 ook het nationale prijsniveau van het pakket opdrijft, wordt per gewogen term het gemiddelde extra effect over de beschikbare cellen weer afgetrokken (de correctieterm in de formule). De weging verschuift zo alleen de relatieve aantrekkelijkheid tussen locaties.
+- De UAI-coëfficiënt is geschat op het UAI-raster van 2021; in het model wordt een op de BAG gebaseerde, zelf berekende UAI ingevuld (potentiaal van winkels, bijeenkomst- en logiesfuncties en monumentale panden binnen 5 km), zodat dezelfde maat binnen het model beschikbaar is.
+- Cellen zonder locatiegegevens krijgen de gemiddelde prijs per woning van dat pakket over Nederland ([issue #595](https://github.com/ObjectVision/RSopen/issues/595)).
+- De uitkomst staat op het prijspeil van `NVM_coeff_Year` en wordt met een landelijke factor (`WoningPrijsVerandering_...`, op basis van de gemiddelde verkoopprijs van bestaande koopwoningen, CBS) geschaald naar het startjaar van het model.
+
+De opbrengst per cel is vervolgens de prijs per woning maal de dichtheid van het pakket (woningen per hectare) maal het aantal hectare per cel. Deze opbrengsten worden eenmalig per variant berekend, op basis van de startsituatie, en als tif weggeschreven (`VariantData/Vastgoed/Opbrengsten_perOP/`). In de geschiktheid per zichtjaar verandert daarna alleen het beschikbaarheidsmasker. Naast de gewogen prijs berekent het template ook een variant zonder wegingsfactoren (`Prijs_perWoning_zWeging`); die wordt gebruikt in indicatoren zoals [[Woningwaarde nieuwbouw]] en [[Woningwaarde agv groenveranderingen]].
+
+#### Toepassing 2: verwervingskosten van bestaande woningen
+
+Voor de verwervingskosten wordt dezelfde prijsfunctie toegepast op de bestaande voorraad (`Woningwaarde_perWoningType_T` en `BaseData/Suitabilities/Wonen/Verwervingskosten`):
+
+- Per woningtype en per cel wordt de prijsfunctie ingevuld met het gemiddelde woonoppervlak van de woon-verblijfsobjecten van dat type in die cel, uit de BAG. Deze oppervlakten worden afgekapt op 10 tot 500 m2 om de invloed van registratiefouten te beperken.
+- Voor kenmerken die niet in de BAG staan (perceeloppervlak, aantal kamers, onderhoudsstaat, hoogbouw) worden de regionale gemiddelden per woningtype uit de NVM-data ingevuld. De onderhoudsstaat is dus het regionale aandeel goed onderhouden woningen, niet een aanname van 100% zoals bij nieuwbouw.
+- De bouwperiode-dummy's worden niet ingevuld, waarmee impliciet de referentieklasse (bouwjaar na 2001) geldt. Omdat de bouwperiode-coëfficiënten voor oudere klassen overwegend negatief zijn, benadert dit de waarde van de oude voorraad eerder aan de hoge kant; voor een uitkoopkostenpost is dat een voorzichtige keuze.
+- Elk woon-verblijfsobject krijgt de prijs van zijn woningtype in zijn cel; sommatie over de verblijfsobjecten geeft de totale verwervingskosten voor woningen per cel. Deze post is gelijk voor alle ontwikkelpakketten.
+- Voor niet-woningen is een hedonische schatting niet goed mogelijk vanwege de heterogeniteit van commercieel vastgoed. Daar wordt per cel het maximum genomen van de totale WOZ-waarde (2017) en een kental van 10.000 euro per m2 (geïndexeerd met de bouwkostenindex).
+
+In het exploitatiesaldo wordt op de verwervingskosten van woningen eventueel nog een waardevermindering door funderingsschade in mindering gebracht, afhankelijk van de variantinstellingen. Dezelfde verwervingskostenkaart wordt ook hergebruikt in de indicator [[Uitkoop en sloopkosten nieuwe natuur]].
+
+#### Aannames en beperkingen
+
+- De functie is geschat op transacties van koopwoningen. Ook sociale-huurpakketten worden met deze functie gewaardeerd; er is geen aparte huur- of beleggingswaardefunctie. De opbrengst van een sociale-huurpakket is dus een koopwaarde-proxy.
+- Binnen een woningtype zijn de coëfficiënten constant over heel Nederland; ruimtelijke prijsverschillen lopen volledig via de vier locatievariabelen. Zonder gebiedsgebonden fixed effects kunnen die coëfficiënten mede samenhangende, niet-waargenomen omgevingskwaliteit weerspiegelen.
+- De reistijdvariabelen zijn statisch: de reistijd tot treinstations is gebaseerd op de stations van 2006, de reistijd tot 500.000 inwoners op het OpenStreetMap-autonetwerk (2025) en de CBS-bevolkingsvierkanten van 2024. De UAI en groen nabij worden binnen het model berekend, maar de opbrengsten worden eenmalig per variant op de startsituatie bepaald en veranderen niet per zichtjaar.
+- Alle prijzen staan op het prijspeil van `NVM_coeff_Year` en worden met een landelijke factor naar het startjaar gebracht; regionale verschillen in prijsontwikkeling na dat jaar blijven buiten beeld. Toekomstige zichtjaren rekenen in het prijspeil van het startjaar, er wordt geen reële prijsstijging verondersteld.
+- De verwervingskosten gebruiken celgemiddelden en regionale gemiddelde kenmerken in plaats van individuele woningkenmerken; binnen een cel wordt de heterogeniteit van de voorraad dus afgevlakt.
