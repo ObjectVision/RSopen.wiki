@@ -108,16 +108,17 @@ Door de semi-logaritmische vorm werkt elke term multiplicatief door in de prijs:
 | `d_highrise` | hoogbouw (dummy) | alleen bij appartementen |
 | `construction_period` | bouwperiode, 8 klassen (dummy's) | referentie: bouwjaar na 2001 |
 | `trans_year` | transactiejaar (dummy's 2001 t/m 2023) | referentie: 2000; vormt de prijsindex |
-| `uai_2021` | stedelijke attractiviteitsindex (UAI) | potentiaal van winkels, horeca/bijeenkomst en monumenten; zeer lokaal niveau |
-| `lntt_500k_inw` | log reistijd per auto (minuten) tot 500.000 inwoners | landsdeelniveau, Randstad versus daarbuiten |
-| `lntt_stations` | log reistijd per auto (minuten) tot dichtstbijzijnde treinstation | regionaal niveau |
-| `d_groennabij` | groen nabij (dummy) | meer dan 50% groen volgens het BBG binnen een buffer van 100 m; zeer lokaal niveau |
+| `uai_2012` | stedelijke attractiviteitsindex (UAI, netwerkgebaseerd) | potentiaal van winkels, horeca/bijeenkomst en monumenten over netwerkafstand; zeer lokaal niveau |
+| `lntt_500k_2024` | log reistijd per auto (minuten) tot 500.000 inwoners | landsdeelniveau, Randstad versus daarbuiten; raster 2024 |
+| `lntt_ovknoop` | log reistijd per auto (minuten) tot dichtstbijzijnde OV-knooppunt | regionaal niveau; knooppunten 2026 |
+| `fr_natuur_tot2500m` | aandeel natuur (0–1) binnen 2,5 km | LGN2024, hedonische natuurdefinitie (bos/duin/heide/moeras/natuurgras; excl. stadsgroen en landbouw); zie [[Woningwaarde agv groenveranderingen]] |
+| `fr_water_500m` | aandeel water (0–1) binnen 500 m | LGN2024, zoet + zout water |
 
 #### Keuze van de locatievariabelen
 
 In Claassens en Koomen (2017) lag de nadruk op het verklaren van waargenomen prijzen en zijn deels andere locatiefactoren gebruikt. Voor het beprijzen van toekomstige allocatie zijn alleen variabelen bruikbaar die ook in een zichtjaar bekend zijn of redelijkerwijs constant verondersteld kunnen worden. Variabelen als het aandeel landbouw- of woongebied in de gemeente (verandert juist door de allocatie) en het gemiddeld inkomen vielen daardoor af. De analyse is daarom opnieuw uitgevoerd met de variabelenset van [Broitman & Koomen (2015)](https://doi.org/10.1016/j.compenvurbsys.2015.05.006).
 
-De vier locatievariabelen zijn gekozen omdat ze prijsvariatie op verschillende schaalniveaus verklaren: de UAI op zeer lokaal niveau (voorzieningen in de directe omgeving), de reistijd tot een treinstation op regionaal niveau, en de reistijd tot 500.000 inwoners op landsdeelniveau (Randstad versus de rest van Nederland). Voor die laatste is de 500k-variant verkozen boven de 100k-variant: de 100k-variant overlapt (collineariteit) met de reistijd tot treinstations en onderscheidt het landsdeelniveau minder goed. De nabijheid van groen (groen binnen 100 m) is opnieuw zeer lokaal. Deze vier variabelen corresponderen een op een met de vier wegingsfactoren in de ontwikkelpakketten (Tabel 7).
+De locatievariabelen zijn gekozen omdat ze prijsvariatie op verschillende schaalniveaus verklaren: de UAI op zeer lokaal niveau (voorzieningen in de directe omgeving), de reistijd tot een OV-knooppunt op regionaal niveau, en de reistijd tot 500.000 inwoners op landsdeelniveau (Randstad versus de rest van Nederland). De natuur- en waterfracties ([issue #566](https://github.com/ObjectVision/RSopen/issues/566), spec `rs_groen`) waarderen de groenblauwe omgeving: natuur op wandel-/fietsafstand (schijf 0–2,5 km, naar Daams et al. 2016) en water in de directe omgeving (0–500 m). Fracties van stadsgroen, landbouw en bermgroen binnen 500 m zijn getest maar bewust weggelaten: hun coëfficiënten bleken buurtopbouw te meten in plaats van groenwaardering (negatieve tekens bij stedelijke woningtypen). De drie bereikbaarheids-/voorzieningenvariabelen corresponderen een op een met wegingsfactoren in de ontwikkelpakketten (Tabel 7); de natuur- en waterterm hebben geen ontwikkelpakket-weging.
 
 #### Waarom geen fixed effects
 
@@ -133,8 +134,8 @@ Fixed effects voor de tijd zitten wel in het model: de transactiejaar-dummy's va
 
 De schattingsuitvoer wordt per woningtype als csv-bestand aangeleverd (`Estimates_<datum>_<type>.csv`, met per variabele de coëfficiënt, standaardfout, t- en p-waarde en het 95%-betrouwbaarheidsinterval). Het inlezen gebeurt in `BaseData/Suitabilities/Wonen/PrijsIndex` (`cfg/main/BaseData/Suitabilities/PrijsIndex.dms`):
 
-- `ModelParameters/NVM_filedate` (momenteel `20251024`) bepaalt welke bestandsdatum van de coëfficiënten wordt gebruikt.
-- De Stata-namen worden hernoemd naar modelnamen, bijvoorbeeld `8b.construction_period` naar `d_constrgt2001` en `2023.trans_year` naar `Y2023`.
+- `ModelParameters/NVM_filedate` (momenteel `20260711`; sinds juli 2026 de `rs_groen`-set met natuur/water-fracties) bepaalt welke bestandsdatum van de coëfficiënten wordt gebruikt.
+- De R-pipeline levert schone termnamen; alleen de bouwperiode- en transactiejaar-dummies worden hernoemd naar modelnamen (`bouwperiode_va2002` → `d_constrgt2001`, `trans_year_2023` → `Y2023`). Overige termen matchen 1-op-1 met de whitelist `Classifications/Vastgoed/HouseCharacteristics_src`.
 - `ModelParameters/NVM_coeff_Year` (momenteel `2023`) bepaalt welke jaardummy als prijspeil wordt gehanteerd.
 
 Naast de coëfficiënten leest het model uit dezelfde NVM-data afgeleide gemiddelde woningkenmerken per woningtype in (`RegionalAvgCharacteristics`): gemiddeld perceeloppervlak, aantal kamers, aandeel goed onderhouden en aandeel hoogbouw, landelijk en regionaal. Deze gemiddelden worden gebruikt waar kenmerken van individuele woningen niet bekend zijn (zie de verwervingskosten hieronder).
@@ -152,10 +153,11 @@ prijs per woning = exp( constante
     + 1                         x b_onderhoud_goed
     + 1                         x b_bouwjaar_na_2001
     + 1                         x b_prijspeiljaar
-    + w_voorz(OP)  x UAI(cel)             x b_uai
-    + w_natniv(OP) x ln(reistijd_500k)    x b_500k
-    + w_natov(OP)  x ln(reistijd_station) x b_station
-    + w_groen(OP)  x groen_nabij(cel)     x b_groen
+    + w_voorz(OP)  x UAI(cel)              x b_uai
+    + w_natniv(OP) x ln(reistijd_500k)     x b_500k
+    + w_natov(OP)  x ln(reistijd_ovknoop)  x b_ovknoop
+    + fr_natuur_2500m(cel, basisjaar)      x b_natuur
+    + fr_water_500m(cel, basisjaar)        x b_water
     - correctie gemiddeld wegingseffect )
 ```
 
@@ -164,7 +166,8 @@ De invulling en aannames:
 - Het woningtype (WP4) is een ingesteld kenmerk van het ontwikkelpakket (Woonpand type in Tabel 7) en bepaalt welke coëfficiëntenset wordt gebruikt.
 - De woningkenmerken komen uit het ontwikkelpakket: woonoppervlak, aantal kamers en de hoogbouw-indicator. Het tuinoppervlak per woning wordt afgeleid als de uitgeefbare buitenruimte van het pakket gedeeld door het aantal woningen.
 - Voor nieuwbouw wordt aangenomen dat de onderhoudsstaat goed is en de bouwperiode na 2001 valt (beide dummy's op 1). Het prijspeil is het jaar `NVM_coeff_Year` via de bijbehorende jaardummy.
-- De vier wegingsfactoren uit het ontwikkelpakket (Tabel 7) schalen de bijdrage van de vier locatievariabelen: een weging groter dan 1 laat een pakket sterker reageren op die factor, zodat bijvoorbeeld zeer stedelijke pakketten vooral op locaties met veel voorzieningen renderen. Om te voorkomen dat een weging ongelijk aan 1 ook het nationale prijsniveau van het pakket opdrijft, wordt per gewogen term het gemiddelde extra effect over de beschikbare cellen weer afgetrokken (de correctieterm in de formule). De weging verschuift zo alleen de relatieve aantrekkelijkheid tussen locaties.
+- De wegingsfactoren uit het ontwikkelpakket (Tabel 7) schalen de bijdrage van de drie bereikbaarheids-/voorzieningenvariabelen: een weging groter dan 1 laat een pakket sterker reageren op die factor, zodat bijvoorbeeld zeer stedelijke pakketten vooral op locaties met veel voorzieningen renderen. Om te voorkomen dat een weging ongelijk aan 1 ook het nationale prijsniveau van het pakket opdrijft, wordt per gewogen term het gemiddelde extra effect over de beschikbare cellen weer afgetrokken (de correctieterm in de formule). De weging verschuift zo alleen de relatieve aantrekkelijkheid tussen locaties.
+- De natuur- en waterfracties hebben geen ontwikkelpakket-weging en worden **bevroren op het basisjaar** ingevuld: locaties bij bestaande natuur of bestaand water krijgen een reëel hogere verwachte opbrengst, maar de termen bewegen niet mee met de allocatie zelf (endogeniteit). De waardering van de *verandering* gebeurt achteraf in [[Woningwaarde agv groenveranderingen]].
 - De UAI-coëfficiënt is geschat op het UAI-raster van 2021; in het model wordt een op de BAG gebaseerde, zelf berekende UAI ingevuld (potentiaal van winkels, bijeenkomst- en logiesfuncties en monumentale panden binnen 5 km), zodat dezelfde maat binnen het model beschikbaar is.
 - Cellen zonder locatiegegevens krijgen de gemiddelde prijs per woning van dat pakket over Nederland ([issue #595](https://github.com/ObjectVision/RSopen/issues/595)).
 - De uitkomst staat op het prijspeil van `NVM_coeff_Year` en wordt met een landelijke factor (`WoningPrijsVerandering_...`, op basis van de gemiddelde verkoopprijs van bestaande koopwoningen, CBS) geschaald naar het startjaar van het model.
@@ -187,6 +190,6 @@ In het exploitatiesaldo wordt op de verwervingskosten van woningen eventueel nog
 
 - De functie is geschat op transacties van koopwoningen. Ook sociale-huurpakketten worden met deze functie gewaardeerd; er is geen aparte huur- of beleggingswaardefunctie. De opbrengst van een sociale-huurpakket is dus een koopwaarde-proxy.
 - Binnen een woningtype zijn de coëfficiënten constant over heel Nederland; ruimtelijke prijsverschillen lopen volledig via de vier locatievariabelen. Zonder gebiedsgebonden fixed effects kunnen die coëfficiënten mede samenhangende, niet-waargenomen omgevingskwaliteit weerspiegelen.
-- De reistijdvariabelen zijn statisch: de reistijd tot treinstations is gebaseerd op de stations van 2006, de reistijd tot 500.000 inwoners op het OpenStreetMap-autonetwerk (2025) en de CBS-bevolkingsvierkanten van 2024. De UAI en groen nabij worden binnen het model berekend, maar de opbrengsten worden eenmalig per variant op de startsituatie bepaald en veranderen niet per zichtjaar.
+- De locatievariabelen zijn statisch: de reistijd tot OV-knooppunten is gebaseerd op de knooppunten van 2026, de reistijd tot 500.000 inwoners op het autonetwerk en de CBS-bevolkingsvierkanten van 2024, en de natuur- en waterfracties op LGN2024. De opbrengsten worden eenmalig per variant op de startsituatie bepaald en veranderen niet per zichtjaar.
 - Alle prijzen staan op het prijspeil van `NVM_coeff_Year` en worden met een landelijke factor naar het startjaar gebracht; regionale verschillen in prijsontwikkeling na dat jaar blijven buiten beeld. Toekomstige zichtjaren rekenen in het prijspeil van het startjaar, er wordt geen reële prijsstijging verondersteld.
 - De verwervingskosten gebruiken celgemiddelden en regionale gemiddelde kenmerken in plaats van individuele woningkenmerken; binnen een cel wordt de heterogeniteit van de voorraad dus afgevlakt.
