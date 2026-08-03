@@ -14,7 +14,7 @@ Er is een openbare versie op buurtniveau (`funderingskosten_buurten2020.csv`, bu
 
 ## Methode: van private kalibratie naar publieke toerekening
 
-De verwerking volgt een vijfstaps-aanpak, ontworpen binnen dit project ([issue #408](https://github.com/ObjectVision/RSopen/issues/408)) en in februari 2026 met Deltares gedeeld. De private pandkaart wordt uitsluitend gebruikt om geaggregeerde kentallen te schatten; de feitelijke toerekening gebruikt alleen publieke inputs.
+De verwerking volgt een vijfstaps-aanpak, ontworpen binnen dit project ([issue #408](https://github.com/ObjectVision/RSopen/issues/408)). De private pandkaart wordt uitsluitend gebruikt om geaggregeerde kentallen te schatten; de feitelijke toerekening gebruikt alleen publieke inputs.
 
 1. Doelvariabele per pand, op de private set. De verwachte schade per pand, per funderingscomponent:
 
@@ -64,7 +64,7 @@ De toerekening is gevalideerd tegen zowel de openbare buurttotalen als (eenmalig
 
 De niet-openbare pandkaart wordt alleen gebruikt in stap 1 en 2, voor het schatten van geaggregeerde kentallen: 24 klassekentallen per component (2 x 24) plus de percentielen en het gemiddelde van de schade per woning. Deze zijn als ontkoppeld bestand opgeslagen (`funderingskosten_kentallen.mmd`) en worden door het model teruggelezen zonder de private bron aan te raken.
 
-Een reproduceerbare, publieke RS-run heeft daarmee genoeg aan: de openbare buurtkaart, de BAG en deze kentallen. De pandbedragen `k_i` zijn niet te herleiden tot de private brongegevens; ze volgen volledig uit publieke buurttotalen en publieke BAG-kenmerken. Dit adresseert de reverse-engineering-zorg die bij de aanlevering van de kaarten is besproken. Publicatie van de kentallen behoeft akkoord van Deltares.
+Een reproduceerbare, publieke RS-run heeft daarmee genoeg aan: de openbare buurtkaart, de BAG en deze kentallen. De pandbedragen `k_i` zijn niet te herleiden tot de private brongegevens; ze volgen volledig uit publieke buurttotalen en publieke BAG-kenmerken. Dit adresseert de reverse-engineering-zorg die bij de aanlevering van de kaarten is besproken. 
 
 ## Twee scenario's: herstellen of laten
 
