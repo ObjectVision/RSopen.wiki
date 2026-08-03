@@ -2,7 +2,7 @@ Deze indicator geeft de geschatte funderingsschade van de bestaande woningvoorra
 
 ## Achtergrond en bron
 
-De funderingsrisicokaart is aangeleverd door Deltares (Mandy Korff, d.d. 15-12-2025). Kenmerken (zie [issue #408](https://github.com/ObjectVision/RSopen/issues/408)):
+De funderingsrisicokaart is aangeleverd door Deltares (MK, d.d. 15-12-2025). Kenmerken (zie [issue #408](https://github.com/ObjectVision/RSopen/issues/408)):
 
 - Risico per buurt in heel NL, voor bestaande panden met ten minste één verblijfsobject met woonfunctie, in euro.
 - Funderingsrisico zit op dit moment nog maar (zeer) beperkt in de woningprijzen.
