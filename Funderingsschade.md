@@ -8,7 +8,7 @@ De funderingsrisicokaarten zijn aangeleverd door Deltares (MK, d.d. 15-12-2025).
 - Funderingsrisico zit op dit moment nog maar (zeer) beperkt in de woningprijzen.
 - De schade is niet of nauwelijks vermijdbaar, behalve via sloop/nieuwbouw; de gangbare strategie is uitstellen.
 - Herstel of sloop/nieuwbouw moet per rij/bouwblok gebeuren (rijtjeswoningen), niet per los pand.
-- Voor nieuwbouw verwijst Deltares naar de kaarten van Otto Levelt ([issue #342](https://github.com/ObjectVision/RSopen/issues/342)).
+- Voor nieuwbouw verwijst Deltares naar de kaarten van OL ([issue #342](https://github.com/ObjectVision/RSopen/issues/342)).
 
 Er is een openbare versie op buurtniveau (`funderingskosten_buurten2020.csv`, buurtindeling CBS 2020, met aparte kostencomponenten voor houten palen en op staal) en een niet-openbare versie op pandniveau (`buildings_pts_with_timber_shallow_costs.gpkg`, scenario strong climate change).
 
