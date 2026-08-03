@@ -14,7 +14,7 @@ Er is een openbare versie op buurtniveau (`funderingskosten_buurten2020.csv`, bu
 
 ## Methode: van private kalibratie naar publieke toerekening
 
-De verwerking volgt de vijf stappen zoals afgestemd met Deltares (februari 2026). De private pandkaart wordt uitsluitend gebruikt om geaggregeerde multipliers te schatten; de feitelijke toerekening gebruikt alleen publieke inputs.
+De verwerking volgt een vijfstaps-aanpak, ontworpen binnen dit project ([issue #408](https://github.com/ObjectVision/RSopen/issues/408)) en in februari 2026 met Deltares gedeeld. De private pandkaart wordt uitsluitend gebruikt om geaggregeerde multipliers te schatten; de feitelijke toerekening gebruikt alleen publieke inputs.
 
 1. Doelvariabele per pand, op de private set. De verwachte schade per pand volgt uit de kansen op funderingstype en de bijbehorende herstelkosten:
 
