@@ -17,7 +17,7 @@ Beide kostenindicatoren maskeren een bestaande per-cel kostenkaart uit de wonen-
 
 ### Uitkoopkosten = vastgoedwaarde
 
-De uitkoopkosten zijn de vastgoedwaarde van de gesloopte woningen, gelijkgesteld aan de verwervingskosten uit de suitability. Die verwervingskosten zijn per cel bepaald via het hedonische woningprijsmodel per woningtype (WP4) op de bestaande BAG-voorraad. Het is dus de waarde die nodig is om de bestaande woningen in de cel op te kopen.
+De uitkoopkosten zijn de vastgoedwaarde van de gesloopte woningen, gelijkgesteld aan de verwervingskosten uit de suitability. Die verwervingskosten zijn per cel bepaald via het [[hedonische woningprijsmodel|Hedonisch woningprijsmodel]] per woningtype (WP4) op de bestaande BAG-voorraad. Het is dus de waarde die nodig is om de bestaande woningen in de cel op te kopen.
 
 ### Sloopkosten
 

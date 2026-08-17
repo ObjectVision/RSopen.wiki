@@ -27,6 +27,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
   - [[Restrictie generatie]]
   - [[Plancapaciteit]]
 - [[Geschiktheid]] — Empirische component, ontwerpcomponent en het tredeconcept
+  - [[Hedonisch woningprijsmodel]] — De prijsfunctie achter verwervingskosten, nieuwbouwopbrengsten en woningwaarde-indicatoren
 - [[Dichtheid]] — Woningdichtheid, werkdichtheid, energiedichtheid en dichtheidsfactoren
 
 ### Allocatie

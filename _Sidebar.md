@@ -17,6 +17,7 @@
   * [[Restrictie generatie]]
   * [Plancapaciteit](Plancapaciteit)
 * [Geschiktheid](Geschiktheid)
+  * [[Hedonisch woningprijsmodel]]
 * [Dichtheid](Dichtheid)
 * [Allocatie procedure in formules](Allocatie-procedure-in-formules)
   * [Overflow](overflow)

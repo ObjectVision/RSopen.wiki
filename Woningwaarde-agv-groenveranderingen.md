@@ -4,7 +4,7 @@ Deze indicator schat de **verandering in woningwaarde** die optreedt doordat de 
 
 ## Achtergrond en bron
 
-De woningprijs wordt in RuimteScanner bepaald met een **semi-logaritmisch hedonisch model** op basis van NVM-transactiedata (2000–2023, ~3,4 mln transacties; PriceIndices-pipeline, spec `rs_groen`). De prijs per woning is:
+De woningprijs wordt in RuimteScanner bepaald met een **semi-logaritmisch hedonisch model** op basis van NVM-transactiedata (2000–2023, ~3,4 mln transacties; [PriceIndices-pipeline](https://github.com/jipclaassens/PriceIndices/wiki), spec `rs_groen`). De volledige prijsfunctie staat op [[Hedonisch woningprijsmodel]]; hieronder alleen de twee groenblauwtermen. De prijs per woning is:
 
 > prijs = exp( constante + woningkenmerken + locatiekenmerken + β_natuur · fr_natuur + β_water · fr_water )
 
@@ -119,5 +119,5 @@ De per-woning bedragen worden per cel gesommeerd tot een euro-bedrag per cel.
 - Indicator: `/Indicatoren/<casus>/Zichtjaren/<jaar>/WaardeNabijheidGroen` (`cfg/main/Templates/Indicatoren.dms`).
 - Fracties basisjaar: `cfg/main/SourceData/Grondgebruik/LGN.dms` (`Groenfracties`); natuurdefinitie in `cfg/main/Classifications/Grondgebruik.dms` (`IsNatuur_hedonisch`/`IsWater_hedonisch`).
 - Prijs zonder natuur/water: `cfg/main/Templates/Suitabilities/Woningwaarde_perWoningType_zonderGroen.dms`.
-- Coëfficiënten: `BaseData/Suitabilities/Wonen/PrijsIndex/ReadCoefficients_WP4/<WP4>/Result/{fr_natuur_tot2500m, fr_water_500m}`; schatting in de PriceIndices-repo (spec `rs_groen`, zie `R/README.md` aldaar).
+- Coëfficiënten: `BaseData/Suitabilities/Wonen/PrijsIndex/ReadCoefficients_WP4/<WP4>/Result/{fr_natuur_tot2500m, fr_water_500m}`; schatting in de PriceIndices-repo (spec `rs_groen`, zie [R-pipeline](https://github.com/jipclaassens/PriceIndices/wiki/R-pipeline) en [Spatial variabelen](https://github.com/jipclaassens/PriceIndices/wiki/Spatial-variabelen) aldaar).
 - Export-tifs: `WaardeVeranderingDoorGroenVerandering_{BestaandeWoningen,Woningen}_…` en `WaardeDoorGroenNabij_NieuwbouwWoningen_…`.

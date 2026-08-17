@@ -19,7 +19,7 @@ Beide termen worden hergebruikt uit de container `WaardeNabijheidGroen/Nieuwbouw
 
 ### Hedonische prijs
 
-De nieuwbouwprijs per woning is het semi-logaritmische hedonische model uit de woningprijsmodule (NVM-transactiedata, rs_groen-set), toegepast op de kenmerken van het gealloceerde ontwikkelpakket (woningtype WP4, grootte, dichtheid, locatiewegingen voor centraliteit/OV/voorzieningen). Sinds [issue #566](https://github.com/ObjectVision/RSopen/issues/566) bevat de prijs ook de basisjaar-bevroren natuur- en waterfracties (`fr_natuur_tot2500m`, `fr_water_500m`; zie [[Woningwaarde agv groenveranderingen]]). Zie de prijsindexmodule en `Templates/Suitabilities/Woningwaarde_OP_T`.
+De nieuwbouwprijs per woning is het semi-logaritmische hedonische model uit de woningprijsmodule (NVM-transactiedata, rs_groen-set), toegepast op de kenmerken van het gealloceerde ontwikkelpakket (woningtype WP4, grootte, dichtheid, locatiewegingen voor centraliteit/OV/voorzieningen). Sinds [issue #566](https://github.com/ObjectVision/RSopen/issues/566) bevat de prijs ook de basisjaar-bevroren natuur- en waterfracties (`fr_natuur_tot2500m`, `fr_water_500m`; zie [[Woningwaarde agv groenveranderingen]]). Zie [[Hedonisch woningprijsmodel]] en `Templates/Suitabilities/Woningwaarde_OP_T`.
 
 ### Cumulatieve nieuwbouw
 
