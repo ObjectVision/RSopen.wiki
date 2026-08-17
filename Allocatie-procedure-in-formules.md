@@ -16,7 +16,7 @@ Het model van landallocatie en -ontwikkeling schematiseert hoe eigenaren van lan
 - $K^v_{ij}$: verwervingskosten van de huidige objecten op land unit $i$ per object van subsector $j$  
 - $K^w_i$: kosten voor woon-/bouwrijp maken van land unit $i$  
 - $K^p_i$: plan- en proceskosten voor land unit $i$  
-- $K^g_i$: bovengrondse kosten voor land unit $i$  
+- $K^g_i$: bovenwijkse kosten voor land unit $i$  
 * $R_{ir}\in \\{0,1\\}$: regio assignment matrix, de mate waarin land unit $i$  in regio $r$ ligt, i.e. 
 $$\forall i: \sum_{r} R_{ir} = 1$$
 - $C_{jr}$: claim (regionale vraag) van subsector $j$ in regio $r$
