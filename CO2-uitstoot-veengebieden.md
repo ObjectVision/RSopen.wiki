@@ -2,13 +2,19 @@ Om $CO_2$ uitstoot van veengebieden te kunnen berekenen wordt het registratiesys
 
 ## Toepassing in RSopen
 
-De rekenregels worden toegepast op de huidige veenpercelen, die vergrid zijn naar het 25-meter grid van het model. Per perceel wordt een combinatie bepaald van weerregio, kwelsituatie, perceelsbreedte, bodemtype, infiltratiemaatregel, winterdrooglegging en zomerdrooglegging. Deze combinatie verwijst naar een regel in de SOMERS 2.0 datasheet, waar de bijbehorende jaarlijkse emissie per hectare staat.
+De rekenregels worden toegepast op de huidige veenpercelen, die vergrid zijn naar het 25-meter grid van het model. Elk perceel draagt in de brondata een basiscombinatie (kolom Basiscomb), die staat voor een combinatie van bodemtype, perceelsbreedte, kwelsituatie en weerregio. De SOMERS 2.0 datasheet kent 290 van zulke basiscombinaties.
+
+Die 290 dekken 95 procent van het areaal. Voor de overige 5 procent was te weinig meetdata om een eigen rekenregel op te stellen, en heeft Deltares het perceel toegewezen aan een van de 290. Die toewijzing gaat in volgorde van de minst invloedrijke parameter (weerregio) naar de meest invloedrijke (perceelsbreedte). De kolom Koppeling laat zien of een perceel zijn eigen combinatie heeft (direct) of een toegewezen combinatie (indirect).
+
+RSopen koppelt op die basiscombinatie en leidt hem dus niet zelf af uit de vier kenmerken. Samen met de infiltratiemaatregel, de winterdrooglegging en de zomerdrooglegging verwijst de basiscombinatie naar een regel in de datasheet, waar de bijbehorende jaarlijkse emissie per hectare staat.
 
 ## Drooglegging per variant
 
 De zomer- en winterdrooglegging zijn medebepalend voor de emissie per perceel. De bron van deze drooglegging verschilt per variant en wordt geregeld via de variantparameters WinterdroogleggingK_ref en ZomerdroogleggingK_ref.
 
 In het NL2120-project komt in de variant BAU1 de drooglegging uit de door Deltares berekende peilvakken. Deze worden als shapefile ingelezen (Peilvakken_mv_drooglegging.shp) en geclassificeerd. De zomerdrooglegging volgt uit dlz_med ten opzichte van het maaiveld; de winterdrooglegging wordt uitgedrukt ten opzichte van de zomerdrooglegging (het verschil dlz_med minus dlw_med). De variantparameter staat in dit geval op 'shp', waarmee de schakelaar UseActualDroogleggingDataInThisVariant op waar komt te staan.
+
+Niet elk perceel heeft bruikbare peilvakdata. Percelen waarvan het zwaartepunt buiten elk peilvak valt, en peilvakken zonder mediane drooglegging, krijgen een terugvalwaarde uit de variantparameters ZomerdroogleggingK_fallback_ref en WinterdroogleggingK_fallback_ref. Daarnaast valt een deel van de gemeten peilvakken buiten het bereik van de rekenregels, doordat ze natter zijn dan de natste rekenregel. Die worden begrensd op de laagste klassegrens uit de datasheet en krijgen dus de natste rekenregel. Beide ingrepen spelen alleen in varianten die de gemeten drooglegging gebruiken, in het NL2120-project dus alleen in BAU1.
 
 In de overige varianten (zoals BAU2 en NbSMax) wordt geen perceelsspecifieke drooglegging gebruikt, maar een vaste klassewaarde uit de variantparameters, gelijk voor alle veenpercelen. De zomerdrooglegging staat dan bijvoorbeeld op _0_2 (0,2 m onder maaiveld) en de winterdrooglegging op min0_2 (0,2 m minder diep dan de zomerdrooglegging, dus natter in de winter).
 
@@ -50,6 +56,16 @@ Een periode wordt steeds gewaardeerd tegen het landgebruik van het huidige zicht
 ## Aannames en beperkingen
 
 De huidige implementatie gaat uit van een constante jaarlijkse uitstoot per perceel en een oneindig dik veenpakket. Er wordt dus geen rekening gehouden met uitputting van de veenlaag of met een dalende emissie naarmate het veen verdwijnt. De drooglegging en infiltratiemaatregelen zijn per variant vastgezet (uit de Deltares-peilvakken in BAU1, anders een vaste klassewaarde) en veranderen niet dynamisch over de tijd. Deze punten staan op de lijst voor verdere uitwerking.
+
+### Niet elke basiscombinatie kent een AWIS-rekenregel
+
+Voor 86 van de 290 basiscombinaties bevat de datasheet geen rekenregel met AWIS. Het gaat vooral om moerige gronden en waardgronden. In varianten die AWIS voorschrijven gebruikt RSopen voor die percelen de rekenregel zonder infiltratiemaatregel, bij dezelfde drooglegging. De vernatting zelf wordt dus wel gesimuleerd, alleen de maatregel valt weg. De aanname is per variant uit te zetten met de variantparameter InfiltratieMaatregelK_terugval.
+
+Deze keuze is niet neutraal voor de uitkomst. Bij gelijke drooglegging geeft de rekenregel zonder maatregel een mediaan 1,37 keer hogere uitstoot dan die met AWIS, met een 10e tot 90e percentiel van 1,03 tot 2,05. In het NL2120-project raakt dit 28.242 van de 128.165 veenpercelen. PWIS is geen alternatief, want dat bestaat voor precies dezelfde 204 basiscombinaties als AWIS en mist dus dezelfde gronden. Bevestiging van deze aanname door Deltares staat nog open, zie [issue 619](https://github.com/ObjectVision/RSopen/issues/619).
+
+### Historie
+
+Tot augustus 2026 leidde RSopen de basiscombinatie zelf af uit bodemtype, perceelsbreedte, kwel en weerregio, in plaats van de kolom Basiscomb te gebruiken. Percelen waarvan die zelf afgeleide combinatie niet in de datasheet voorkwam, kregen geen rekenregel en verschenen als lege cel op de emissiekaart, niet als lage uitstoot. Omdat dat per variant anders uitpakte, hadden varianten een verschillend areaal met uitstoot en waren hun emissietotalen niet onderling vergelijkbaar. De analyse en de oplossing staan in [issue 619](https://github.com/ObjectVision/RSopen/issues/619).
 
 ## Monetarisering
 
