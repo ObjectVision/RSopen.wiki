@@ -26,6 +26,7 @@
 * [Uitwerking overige sectoren](Uitwerking-overige-sectoren)
 * [Uitwerking waterberging](Uitwerking-waterberging)
 * [[Uitwerking landbouw|Landbouw methode]]
+  * [[Droogteschade en natschade|Droogteschade-en-natschade]]
   * [[Verzilting en zoutschade|Verzilting-en-zoutschade]]
 * [Landgebruikskaart](Landgebruikskaart)
 * [Effectmodules en indicatoren](Effectmodules-en-indicatoren)

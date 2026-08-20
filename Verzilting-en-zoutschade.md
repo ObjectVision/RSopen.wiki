@@ -14,7 +14,7 @@ Bron: [waterwijzerlandbouw.wur.nl](https://waterwijzerlandbouw.wur.nl/)
 
 De huidige aanpak geeft een indicatie van zoutschade als gevolg van verzilt beregeningswater. Daarbij gelden enkele belangrijke beperkingen:
 
-- Verzilting is alleen beschikbaar in WWL versie 1.0.0 en is niet meer opgenomen in versie 2.0.0. Daarom staat deze dataset los van de dataset voor droogte- en natschade, want daarvoor wordt wel WWL versie 2.0.0 gebruikt.
+- Verzilting is alleen beschikbaar in WWL versie 1.0.0 en is niet meer opgenomen in versie 2.0.0. Daarom staat deze dataset los van de dataset voor droogte- en natschade, want daarvoor wordt wel WWL versie 2.0.0 gebruikt, zie [[Droogteschade en natschade|Droogteschade-en-natschade]].
 - Alleen zoutschade via beregeningswater wordt meegenomen. Zoutschade via brakke of zoute kwel blijft buiten beschouwing. Hierdoor kan de zoutschade worden onderschat, met name in gebieden zoals Zeeland.
 - Verschillen in zoutgevoeligheid tussen groeistadia worden niet meegenomen, terwijl gewassen vaak het meest gevoelig zijn tijdens kieming en vroege groei.
 

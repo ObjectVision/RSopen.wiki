@@ -6,6 +6,8 @@ GitHub-issue: [ObjectVision/RSopen #500](https://github.com/ObjectVision/RSopen/
 
 Landsdekkende kaarten van de relatieve opbrengstderving in de landbouw als gevolg van de grondwatersituatie, op basis van de Waterwijzer Landbouw (WWL). Per cel een fractie tussen 0 en 1, afgeleid uit de huidige bodem, het gewas (waarvoor de kaart wordt gemaakt), het beregeningsregime per cel en de grondwaterstand (GxG) van een gekozen variant en zichtjaar.
 
+Deze pagina beschrijft de technische uitwerking. Wat droogteschade en natschade zijn, uit welke bron de relaties komen en welke beperkingen van de Waterwijzer Landbouw daarbij gelden, staat op [[Droogteschade en natschade|Droogteschade-en-natschade]].
+
 > Deze derving wordt dynamisch per variant, zichtjaar en gewas uitgerekend en gaat als opbrengstderving rechtstreeks de landbouw-suitability in (zie [Landbouw methode, sectie Opbrengstderving](https://github.com/ObjectVision/RSopen/wiki/Landbouw-methode#opbrengstderving)). Dit verving de eerdere, statisch ingelezen `WWL2`-dervingskaarten per beregeningsscenario (issue [#539](https://github.com/ObjectVision/RSopen/issues/539)). De opzet is uitgewerkt in issue [#500](https://github.com/ObjectVision/RSopen/issues/500).
 
 ## Invoer
