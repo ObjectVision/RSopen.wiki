@@ -129,6 +129,8 @@ Bovenop de uit de bron afgeleide derving wordt per cel een verziltingsopslag opg
 
 ### Verzilting
 
+> De aanpak hieronder is wat op dit moment in het model draait. Voor zoutschade is inmiddels een andere bron gekozen, de tabel van de Waterwijzer Landbouw versie 1.0.0, waarvan de dataset nog gemaakt wordt. Zie [[Verzilting en zoutschade|Verzilting-en-zoutschade]] en issue [#616](https://github.com/ObjectVision/RSopen/issues/616).
+
 Verzilting is een speciale case van opbrengstderving die ruimtelijk en temporeel verschilt van de standaard hydrologische derving. De bron hiervoor is het Deltaprogramma Zoetwater (Schasfoort et al. 2024, in prep.), dat per deltascenario ruimtelijke kaarten heeft gemaakt met de verandering van verziltingsrisico tussen het huidige klimaat en 2050 (en voor twee scenario's ook 2100). Bij het aanmaken van deze kaart is rekening gehouden met twee verziltingsprocessen: brakke kwel die in de wortelzone komt, en verzilting van beregeningswater.
 
 De kaart onderscheidt vijf klassen: kleiner risico (0), nagenoeg gelijk risico (1), enig groter risico (2), matig groter risico (3), en aanzienlijk groter risico (4). Omdat het niet exact te duiden is welke klasse zoutschade oplevert (een kleine toename op al licht verzilte grond kan ernstig zijn, terwijl dezelfde toename elders onbeduidend is), zijn de klassen 2 tot en met 4 samengevoegd tot een klasse "verziltingsgevoelig".
