@@ -29,7 +29,7 @@ De positieve gewichten tellen bij voorkeur op tot 1,0; wegzijging wordt als nega
 
 Een paar keuzes zitten in de criteria zelf:
 
-- Minimale waterschijf. Cellen met een waterdiepte onder `ModelParameters/Waterberging/Minimum_Waterschijf` (standaard 1 m) krijgen geschiktheid 0 (`IsDiepGenoeg`). Let op wat geschiktheid 0 wel en niet doet: de allocatie zet een geschiktheid van 0 om in undefined, en undefined sorteert vooraan in `index()`. Zulke cellen komen daarmee onderaan de rangorde, maar ze zijn niet uitgesloten en worden alsnog gealloceerd zodra de zaaglijn ver genoeg zakt. Wil je ze echt uitsluiten, dan zet je `ModelParameters/Waterberging/AlleenDiepGenoeg` aan; die haalt ze uit de zeef. In 2030 maakt dat geen verschil, omdat de opgave klein is ten opzichte van het aanbod en de rangorde het model vanzelf in diep genoeg gebied houdt.
+- Minimale waterschijf. Cellen met een waterdiepte onder `ModelParameters/Waterberging/Minimum_Waterschijf` (standaard 1 m) zijn niet beschikbaar voor waterberging: ze worden in de zeef uitgesloten (`Zeef_T/Impl/TeOndiepVoorWaterberging`). Ze krijgen daarnaast geschiktheid 0 (`IsDiepGenoeg`), maar dat volstaat op zichzelf niet. De allocatie zet een geschiktheid van 0 om in undefined, en undefined sorteert vooraan in `index()`, dus zulke cellen komen onderaan de rangorde maar zijn daarmee niet uitgesloten. Voor 2030 verandert de zeefeis niets, omdat de opgave klein is ten opzichte van het aanbod en de rangorde het model vanzelf in diep genoeg gebied houdt.
 - Veen-nabijheid telt alleen náást het veen, niet erop: veencellen zelf en bestaande meren worden bij dit criterium op 0 gezet.
 - Bestaand binnenwater (spaarbekken, vloei- en slibveld, overig binnenwater, exclusief grote wateren als IJsselmeer en Markermeer) wordt uitgesloten van allocatie, zodat bestaand water niet de landgebruiksklasse waterberging krijgt, maar telt wel mee als nabijheidscriterium.
 - Kwel en wegzijging worden afgekapt op voorlopige grenzen (`Kwel_AfkapBoven`, `Wegzijging_AfkapOnder`, beide in mm/d) en daarna lineair geschaald.
@@ -54,7 +54,13 @@ Het eerste punt zit in de vormtoetsen. De erosiestap eist dat een cel minstens z
 
 Het tweede punt zit in de rangorde. De zaaglijn rangschikt op de geschiktheid van de losse cel. Omdat de opgave klein is ten opzichte van het aanbod snijdt hij een dunne schil van de top af, en de top van een golvend geschiktheidsoppervlak bestaat uit losse toppen en niet uit aaneengesloten gebieden. `ModelParameters/Waterberging/GeschiktheidGeclusterd` rangschikt daarom op de gemiddelde geschiktheid over een schijf met straal `ClusterPotentiaal` (standaard 100 m, dus 3,1 ha, ruim boven de minimale clustergrootte). Deze schakelaar raakt alleen waterberging.
 
-Met beide schakelaars aan komt de claimrealisatie voor 2030 op 99,99 procent in plaats van 89,0 procent, daalt het aantal afgewezen cellen van 23.689 naar 2.929, en convergeert de allocatie ook echt: de laatste twee iteraties geven een identieke uitkomst. De eis van minimaal 2 ha blijft daarbij ongewijzigd. Beide schakelaars staan standaard uit, omdat `ClusterToetsCumulatief` ook de uitkomst van wonen en werken verandert en dat eerst gemeten moet worden.
+Met beide schakelaars aan komt de claimrealisatie voor 2030 op 99,99 procent in plaats van 89,0 procent, daalt het aantal afgewezen cellen van 23.689 naar 2.917, en convergeert de allocatie ook echt: op iteratie 13 wordt nog een cel gealloceerd, op iteratie 14 geen enkele meer. De eis van minimaal 2 ha blijft daarbij ongewijzigd. Beide schakelaars staan standaard aan. Let op dat `ClusterToetsCumulatief` op alle sectoren werkt en dus ook de uitkomst van wonen en werken verandert.
+
+### Waarom de uitsluiting van afgewezen cellen nodig blijft
+
+Het ligt voor de hand te denken dat `IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc` de rem is. Het omgekeerde is waar: het is de motor. In iteratie 1 tot en met 4 kiest de allocatie steeds dezelfde 1.992 cellen en wijst ze steeds weer af, zonder er ook maar een te alloceren. Dat zijn de losliggende toppen uit iteratie 0. Die hebben geen gealloceerde buren, dus ze halen de erosie-eis nooit, ook niet met de cumulatieve vormtoets. Pas als ze blijvend worden uitgesloten kan de allocatie verder, en dan gaat het snel: iteratie 5 levert 1.336 cellen op, iteratie 6 nog 327, en daarna dooft het uit tot nul.
+
+De parameter staat op 5. Dat kost vier lege iteraties, maar het eindresultaat wordt binnen de vijftien beschikbare iteraties gehaald. Op 1 zetten geeft exact dezelfde eindstand, alleen al op iteratie 9.
 
 ## Vraag en aanbod
 

@@ -155,7 +155,9 @@ Zolang afgewezen cellen nog niet blijvend worden uitgesloten, staat het proces s
 
 `ModelParameters/ClusterToetsCumulatief` schakelt dit om. Staat die aan, dan bepalen de erosie, de dilatie en de districtenbepaling zich op alles wat deze sector in deze sequentie al heeft gealloceerd, plus de cellen van de lopende iteratie. Een cluster kan dan wel aangroeien. Alleen cellen van de lopende iteratie kunnen nog worden afgewezen; wat al ligt blijft liggen. Bij waterberging bracht dat de claimrealisatie van 89,0 naar 99,2 procent, en samen met een geclusterde rangorde naar 99,99 procent, met een achtmaal kleiner aantal afgewezen cellen. Zie [ObjectVision/RSopen #575](https://github.com/ObjectVision/RSopen/issues/575) en [[Uitwerking waterberging]].
 
-De schakelaar staat standaard uit, omdat hij op alle sectoren werkt en dus ook de uitkomst van wonen en werken verandert.
+De schakelaar staat standaard aan. Hij werkt op alle sectoren, dus ook wonen, werken en verblijfsrecreatie krijgen er clusters mee die over iteraties heen kunnen aangroeien. Wat dat voor die sectoren betekent is nog niet apart gemeten.
+
+Let daarbij op de rol van `IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc`. Dat mechanisme lijkt een rem maar is een motor. Cellen die losliggend boven de zaaglijn uitkomen hebben geen gealloceerde buren en halen de erosie-eis nooit, ook niet met de cumulatieve toets. Zolang ze beschikbaar blijven kiest de allocatie ze elke iteratie opnieuw en wijst ze elke iteratie opnieuw af, zonder dat er iets gealloceerd wordt. Pas na blijvende uitsluiting komt de allocatie verder. Bij waterberging stond het proces daardoor in iteratie 1 tot en met 4 volledig stil.
 
 Een minimale beukmaat (minimale breedte van een cluster) is als eis benoemd; in de huidige implementatie wordt de samenhang via de morfologische opening en de minimale clusteromvang afgedwongen.
 

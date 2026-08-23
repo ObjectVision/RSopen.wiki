@@ -29,7 +29,7 @@ In de ABCD-systematiek staat klasse A voor de grond die het meest geschikt en wa
 
 ## Wat is vruchtbare landbouwgrond in het model
 
-In RSopen wordt vruchtbare landbouwgrond gelijkgesteld aan ABCD-klasse A. Dat is dus de hoogst gewaardeerde landbouwgrond uit de WUR-kaart, niet de optelsom van alle landbouw. Dezelfde definitie wordt gebruikt in de verwante indicator `VerstedelijkingOpVruchtbareLandbouwgronden`, die de verstedelijking op klasse-A-grond meet.
+In RSopen wordt vruchtbare landbouwgrond gelijkgesteld aan ABCD-klasse A. Dat is dus de hoogst gewaardeerde landbouwgrond uit de WUR-kaart, niet de optelsom van alle landbouw.
 
 ## De indicator VerdwenenVruchtbareLandbouw
 
@@ -49,8 +49,23 @@ VerdwenenVruchtbareLandbouw = VerdwenenLandbouw AND (ABCD-klasse == A)
 
 Het resultaat is een kaart op 25 m (AdminDomain) die per cel aangeeft of daar vruchtbare landbouwgrond is verdwenen, en wordt als GeoTIFF weggeschreven.
 
+## Waar de verdwenen grond naartoe gaat
+
+Naast de verlieskant zijn er drie indicatoren voor de bestemmingskant: hoeveel van de verdwenen vruchtbare landbouwgrond wordt verstedelijking, hoeveel wordt nieuwe natuur, en hoeveel wordt waterberging in het veen. Alle drie eisen dezelfde twee voorwaarden als `VerdwenenVruchtbareLandbouw`, plus de nieuwe bestemming:
+
+```
+VerstedelijkingOpVruchtbareLandbouwgronden = VerdwenenVruchtbareLandbouw AND verstedelijkt
+NieuweNatuurOpVruchtbareLandbouwgronden    = VerdwenenVruchtbareLandbouw AND nieuwe natuur
+WaterbergingVeenOpVruchtbareLandbouwgronden = VerdwenenVruchtbareLandbouw AND waterberging
+```
+
+Die eis op `VerdwenenVruchtbareLandbouw` is er sinds [ObjectVision/RSopen #634](https://github.com/ObjectVision/RSopen/issues/634) en is wezenlijk. Daarvoor maskeerden de drie alleen op ABCD-klasse A, zonder de eis dat de cel ook echt landbouw was en die functie verliest. Een dorp of een bos op klasse A telde dan mee. Voor zichtjaar 2030 van WLO_hoog_NbSGenuanceerd telden de drie daardoor op tot 152.364 hectare, terwijl er maar 133.888 hectare vruchtbare landbouw verdween.
+
+Met de eis erbij komen de drie uit op 13.335 plus 120.238 plus 415 is 133.988 hectare. Daar gaat 144 hectare vanaf die zowel als verstedelijking als als nieuwe natuur telt, zodat er 133.844 hectare overblijft tegen 133.888 hectare verlies. Die dubbeltelling komt doordat de verstedelijkingsindicator de allocatie leest via `Sector_rel` en de natuurindicator de landgebruikskaart; een cel kan in beide bronnen anders staan.
+
+De drie zijn dus bedoeld om samen op te tellen tot ten hoogste het totale verlies. Wie wil weten hoeveel er op klasse A gebeurt ongeacht het vorige gebruik, moet dat apart uitrekenen; die variant zit niet in de configuratie.
+
 ## Verwante indicatoren
 
 - `VerdwenenLandbouw`: alle verdwenen landbouwgrond, ongeacht ABCD-klasse.
-- `VerstedelijkingOpVruchtbareLandbouwgronden`: nieuwe verstedelijking specifiek op ABCD-klasse A.
-- `VerstedelijkingInABCD`: per cel in welke ABCD-subklasse de nieuwe verstedelijking valt.
+- `VerstedelijkingInABCD`, `NieuweNatuurInABCD`, `WaterbergingVeenInABCD`: per cel in welke ABCD-subklasse de nieuwe bestemming valt.
