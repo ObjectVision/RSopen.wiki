@@ -130,6 +130,12 @@ De stappen binnen één iteratie (zie `Templates/Allocatie/Iter_T/Iter_Allocatie
    - Dilatie: een cel hoort weer bij het resultaat als minstens één buurcel de erosie overleefde.
    - Het opgeschoonde resultaat is de oorspronkelijke allocatie binnen het gedilateerde gebied. Cellen die hierdoor afvallen krijgen `IsAfgewezen_dmv_Morfologie`.
 
+![De vier stappen van geclusterd alloceren op een voorbeeldpatroon](geclusterd-alloceren-erosie-dilatie.png)
+
+De figuur laat de vier stappen zien, met het echte algoritme toegepast op een voorbeeldpatroon van 34 bij 22 cellen. Blauw is wat er na die stap overblijft, lichtgrijs is wat de ruwe allocatie had en onderweg is afgevallen. De drempel staat hier op 6 buren en de minimale clusteromvang op 16 cellen, dus 1 hectare.
+
+Van boven naar beneden. De ruwe allocatie bevat een compact blok van 8 bij 8, een strook van 3 cellen breed, een strook van 2 cellen breed, een lint van 1 cel breed, een blokje van 3 bij 3 en een handvol losse cellen. Na de erosie blijven alleen de binnenkant van het blok, de middelste rij van de strook van 3 en het hart van het blokje over; de strook van 2, het lint en de losse cellen halen de eis van 7 van de 9 niet en verdwijnen. De dilatie zet daar weer een rand omheen en de doorsnede met de oorspronkelijke allocatie herstelt het blok en de strook van 3 precies. De toets op clusteromvang gooit tenslotte het blokje van 9 cellen eruit, want dat haalt de hectare niet. Van de 156 gealloceerde cellen blijven er 100 over.
+
 3. Clusteren met `district_8`. De opgeschoonde cellen worden met `district_8` gegroepeerd tot aaneengesloten districten (8-connectiviteit). Per district wordt het oppervlak bepaald (`pcount` maal ha per cel). Aaneengeslotenheid mag ontstaan door cellen van verschillende subsectoren binnen dezelfde sector; cellen van andere sectoren tellen niet mee.
 
 4. Toets op minimale clustergrootte. Een cluster wordt alleen behouden als het oppervlak boven de minimumdrempel ligt. De drempel verschilt binnenstedelijk versus buitenstedelijk, bepaald uit de BRT-woonkernkaart (`SourceData/Grondgebruik/BRT/IsWoonkern`):
