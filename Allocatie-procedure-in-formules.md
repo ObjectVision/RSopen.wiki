@@ -153,7 +153,19 @@ Een bestaand cluster kan niet aangroeien. Een cel die tegen een eerder geallocee
 
 Zolang afgewezen cellen nog niet blijvend worden uitgesloten, staat het proces stil. In de iteraties voor `IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc` kiest de allocatie steeds dezelfde randcellen, die steeds weer afvallen. Bij waterberging in zichtjaar 2030 gaven iteratie 0 tot en met 4 daardoor een tot op de cel identieke uitkomst: vier van de vijftien iteraties deden niets.
 
-`ModelParameters/ClusterToetsCumulatief` schakelt dit om. Staat die aan, dan bepalen de erosie, de dilatie en de districtenbepaling zich op alles wat deze sector in deze sequentie al heeft gealloceerd, plus de cellen van de lopende iteratie. Een cluster kan dan wel aangroeien. Alleen cellen van de lopende iteratie kunnen nog worden afgewezen; wat al ligt blijft liggen. Bij waterberging bracht dat de claimrealisatie van 89,0 naar 99,2 procent, en samen met een geclusterde rangorde naar 99,99 procent, met een achtmaal kleiner aantal afgewezen cellen. Zie [ObjectVision/RSopen #575](https://github.com/ObjectVision/RSopen/issues/575) en [[Uitwerking waterberging]].
+`ModelParameters/ClusterToetsCumulatief` schakelt dit om. Staat die aan, dan bepalen de erosie, de dilatie en de districtenbepaling zich op alles wat er dit zichtjaar al gealloceerd is, plus de cellen van de lopende iteratie. Een cluster kan dan wel aangroeien. Alleen cellen van de lopende iteratie kunnen nog worden afgewezen; wat al ligt blijft liggen. Bij waterberging bracht dat de claimrealisatie van 89,0 naar 99,2 procent, en samen met een geclusterde rangorde naar 99,99 procent, met een achtmaal kleiner aantal afgewezen cellen. Bij wonen daalt het aantal afgewezen cellen met 27 procent en stijgt het aandeel dat binnen een woonkern landt van 16,9 naar 20,2 procent. Zie [ObjectVision/RSopen #575](https://github.com/ObjectVision/RSopen/issues/575), [#643](https://github.com/ObjectVision/RSopen/issues/643) en [[Uitwerking waterberging]].
+
+### Hoe ver de aangroei reikt
+
+Waar de aangroei begint en ophoudt is een bewuste afbakening, want de lopende stand `SubSector_rel` stapelt van nature veel breder op dan bedoeld.
+
+Wat wel meetelt: alle iteraties, sector-allocregios en sequenties binnen hetzelfde zichtjaar. Wonen op COROP bouwt dus voort op wat wonen op NVM heeft neergezet.
+
+Wat ook meetelt, behalve voor waterberging: cellen van andere sectoren. Een woning die tegen een nieuw bedrijventerrein aan ligt is geen versnipperde ontwikkeling, dus die mag aanhechten. Bij waterberging is de minimale clusteromvang een functionele eis, want een bergingsgebied moet zelf groot genoeg zijn om water vast te houden, en dat wordt niet anders van woningen ernaast. Daar tellen alleen eigen cellen.
+
+Wat niet meetelt: wat er in eerdere zichtjaren is gealloceerd. Zonder die grens werkt het model zich over een reeks zichtjaren cel voor cel het landschap in.
+
+Wat ook niet meetelt: de bestaande bebouwing uit het basisjaar. Dat is de eigenschap die versnippering tegenhoudt. Zou een cel naast een bestaand dorp de toets al halen omdat dat dorp er staat, dan is de minimale clusteromvang betekenisloos en krijg je precies de losse spikkels die het mechanisme moet voorkomen. Nu geldt: het eerste cluster van een zichtjaar moet op eigen kracht aan de drempel voldoen, en pas daarna mag eraan gegroeid worden.
 
 De schakelaar staat standaard aan. Hij werkt op alle sectoren, dus ook wonen, werken en verblijfsrecreatie krijgen er clusters mee die over iteraties heen kunnen aangroeien. Wat dat voor die sectoren betekent is nog niet apart gemeten.
 
