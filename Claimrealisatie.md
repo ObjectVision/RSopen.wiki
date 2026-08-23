@@ -38,9 +38,33 @@ voor zowel woningen als banen, per allocatieregio.
 
 `CheckNL` aggregeert de werken-claimrealisatie per Jobs6-sector over alle zichtjaren tot één nationale reeks, handig om in één oogopslag te zien of de werkgelegenheidsclaims landelijk gehaald worden.
 
+## Het basisjaar van de claims
+
+Een realisatiegraad boven 1 betekent niet zonder meer dat het model te veel bouwt. De claims hebben een eigen basisjaar, en dat is inmiddels ouder dan de waargenomen voorraad. De TIGRIS-claims voor wonen en werken zijn opgesteld op een peildatum die achterloopt op de BAG en op LISA. Voor een deel van de regio's ligt de voorraad in het startjaar daardoor al voorbij het claimdoel, en zeker na optelling van de BAG-nieuwbouw die in dezelfde periode is opgeleverd.
+
+In zulke regio's kan de realisatiegraad niet anders dan boven 1 uitkomen, ongeacht wat de allocatie doet, want de allocatie kan de stand alleen laten stijgen. Ze zeggen dus niets over de kwaliteit van de allocatie en horen bij de beoordeling apart gezet te worden. Dat gebeurt in `ClaimRealisatie_Toets` en `ClaimRealisatie_Toets_Werken` in `Templates/Indicatoren.dms`, die per regio kijken of de restclaim voor de allocatie al negatief was.
+
+Hoe groot dat effect is, blijkt uit zichtjaar 2030 van WLO_hoog_NbSGenuanceerd. Bij wonen hadden 20 van de 76 NVM-regio's hun claim al gehaald voordat de allocatie begon. Van de overige 56 zit 36 tussen 0,98 en 1,02, dertien eronder en zeven erboven. Het tekort van 131.974 woningen in de tekortkomende regio's komt terug als 50.157 bij regio's boven de norm en 77.539 bij regio's die al gehaald waren; het saldo over alle regio's is plus 9.785 op een restclaim van 599.692. De doorstroom naar hogere allocatieniveaus is dus behoudend.
+
+Bij werken is het effect groter en goed zichtbaar per subsector. De landelijke realisatiegraad loopt exact mee met het aantal regio's dat de claim al gehaald had:
+
+| Subsector | Realisatiegraad | Regio's die de claim al gehaald hadden |
+| --- | --- | --- |
+| Zakelijke dienstverlening | 1,126 | 64 van 76 |
+| Nijverheid | 1,050 | 56 van 76 |
+| Overige consumentendiensten | 0,993 | 31 van 76 |
+| Logistiek | 0,990 | 12 van 76 |
+| Overheid en kwartaire diensten | 0,999 | 6 van 76 |
+| Detailhandel | 0,993 | 3 van 76 |
+
+Bij de regio's die wel meetellen is het saldo bij alle zes subsectoren negatief, samen ruim 131.000 banen. De overschrijding komt dus volledig uit de regio's waar de claim al gehaald was, en niet uit een systematische overallocatie.
+
+De peiljaren verschillen ook tussen de bronnen. LISA levert de banen op een recenter peiljaar dan waarop de TIGRIS-claims zijn gebouwd. Bij het vergelijken van sectoren onderling is dat een factor om in het achterhoofd te houden.
+
 ## Aannames en beperkingen
 
-- Geen sloop in het model: hierdoor is `MaxClaim_realisatie` doorgaans de meest betrouwbare maat; de reguliere claimrealisatie kan in eindzichtjaren misleidend hoog zijn.
+- Geen sloop die uit de allocatie zelf volgt: hierdoor is `MaxClaim_realisatie` doorgaans de meest betrouwbare maat; de reguliere claimrealisatie kan in eindzichtjaren misleidend hoog zijn. Exogeen opgelegde ontwikkeling sloopt wel, zie [[Uitkoop en sloopkosten nieuwe natuur]]; die sloop komt als restclaim terug en wordt elders herbouwd.
+- Het basisjaar van de claims, zie de paragraaf hierboven. Zet regio's waar de claim voor de allocatie al gehaald was apart voordat je de indicator leest.
 - Regio-niveau: de realisatie wordt per allocatieregio bepaald; binnen een regio kan de ruimtelijke verdeling alsnog afwijken.
 - Diagnostisch: de indicator stuurt de allocatie niet, maar maakt zichtbaar of de claims ruimtelijk inpasbaar waren.
 

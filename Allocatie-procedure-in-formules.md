@@ -141,9 +141,21 @@ De stappen binnen één iteratie (zie `Templates/Allocatie/Iter_T/Iter_Allocatie
    | Verblijfsrecreatie | 0,4 ha | 2 ha |
    | Waterberging | 2 ha (uniform) | 2 ha (uniform) |
 
-   De drempels staan in `ModelParameters` als `minimum_alloc_group_size_Binnenstedelijk_<sector>` en `minimum_alloc_group_size_Buitenstedelijk_<sector>`. Het grootste cluster in een regio (`IsNonGroup`) wordt altijd behouden, mits het minstens een halve hectare beslaat, zodat een claim nooit volledig op de clustertoets sneuvelt.
+   De drempels staan in `ModelParameters` als `minimum_alloc_group_size_Binnenstedelijk_<sector>` en `minimum_alloc_group_size_Buitenstedelijk_<sector>`. Waterberging valt daarbuiten: die heeft een enkele drempel `Minimum_alloc_group_size_Waterberging`, zonder het binnen- versus buitenstedelijke onderscheid. Het grootste cluster in een regio (`IsNonGroup`) wordt altijd behouden, mits het minstens een halve hectare beslaat, zodat een claim nooit volledig op de clustertoets sneuvelt.
 
-5. Afgewezen cellen vallen terug in de volgende iteratie. Cellen in te kleine clusters (of weggefilterd door de morfologie) worden `IsAfgewezen`. Deze afwijzing wordt cumulatief over iteraties bijgehouden (`IsAfgewezen_Cumulatief`). Vanaf een instelbare iteratie (`ModelParameters/IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc`) worden afgewezen cellen uit de beschikbaarheid gehaald, zodat de weighted nth element in een volgende iteratie opnieuw zoekt en de overgebleven clusters kan laten aangroeien tot ze wel groot genoeg zijn. Zo convergeert het proces naar samenhangende clusters die de claim realiseren.
+5. Afgewezen cellen vallen terug in de volgende iteratie. Cellen in te kleine clusters (of weggefilterd door de morfologie) worden `IsAfgewezen`. Deze afwijzing wordt cumulatief over iteraties bijgehouden (`IsAfgewezen_Cumulatief`). Vanaf een instelbare iteratie (`ModelParameters/IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc`, standaard 5) worden afgewezen cellen uit de beschikbaarheid gehaald, zodat de weighted nth element in een volgende iteratie elders zoekt.
+
+## Waar de stappen 2 tot en met 5 alleen naar de lopende iteratie kijken
+
+De stappen 2 en 3 hierboven werken op `per_SectorxSubsector_recoll`, dus op de cellen die in de lopende iteratie zijn gekozen. Cellen die deze sector in een eerdere iteratie al heeft gealloceerd tellen niet mee in de erosie en niet in de districtenbepaling. Dat heeft twee gevolgen die lang onopgemerkt zijn gebleven.
+
+Een bestaand cluster kan niet aangroeien. Een cel die tegen een eerder gealloceerd gebied aan ligt, ziet in de erosiestap alleen zijn niet-gealloceerde buren en haalt de eis van zes van de acht buren niet. Hij wordt afgewezen en vanaf iteratie 5 blijvend uitgesloten. Elke iteratie moet daardoor op eigen kracht een compleet nieuw cluster van voldoende omvang vormen, en verliest daarbij opnieuw zijn eigen rand.
+
+Zolang afgewezen cellen nog niet blijvend worden uitgesloten, staat het proces stil. In de iteraties voor `IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc` kiest de allocatie steeds dezelfde randcellen, die steeds weer afvallen. Bij waterberging in zichtjaar 2030 gaven iteratie 0 tot en met 4 daardoor een tot op de cel identieke uitkomst: vier van de vijftien iteraties deden niets.
+
+`ModelParameters/ClusterToetsCumulatief` schakelt dit om. Staat die aan, dan bepalen de erosie, de dilatie en de districtenbepaling zich op alles wat deze sector in deze sequentie al heeft gealloceerd, plus de cellen van de lopende iteratie. Een cluster kan dan wel aangroeien. Alleen cellen van de lopende iteratie kunnen nog worden afgewezen; wat al ligt blijft liggen. Bij waterberging bracht dat de claimrealisatie van 89,0 naar 99,2 procent, en samen met een geclusterde rangorde naar 99,99 procent, met een achtmaal kleiner aantal afgewezen cellen. Zie [ObjectVision/RSopen #575](https://github.com/ObjectVision/RSopen/issues/575) en [[Uitwerking waterberging]].
+
+De schakelaar staat standaard uit, omdat hij op alle sectoren werkt en dus ook de uitkomst van wonen en werken verandert.
 
 Een minimale beukmaat (minimale breedte van een cluster) is als eis benoemd; in de huidige implementatie wordt de samenhang via de morfologische opening en de minimale clusteromvang afgedwongen.
 
