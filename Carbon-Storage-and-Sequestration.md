@@ -1,20 +1,49 @@
-Deze indicator schat de hoeveelheid koolstof die in het landschap ligt opgeslagen (opslag) en de verandering daarvan tussen zichtjaren (vastlegging). De indicator is toegevoegd voor het NL2120-werk (Team Veen, issue #483) en wordt gevoed door een koolstoftabel die door Deltares is aangeleverd.
+Terug naar [[Effectmodules en indicatoren]]
+
+------
+
+Deze indicator schat de hoeveelheid koolstof die in het landschap ligt opgeslagen (opslag) en de verandering daarvan tussen zichtjaren (vastlegging). De indicator is toegevoegd voor het NL2120-werk (Team Veen, [issue #483](https://github.com/ObjectVision/RSopen/issues/483)) en wordt gevoed door een koolstoftabel die door Deltares is aangeleverd. Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/CarbonStorageSequestration`, met de berekening in `Templates/Indicatoren/CarbonStorageSequestration_T.dms`.
 
 Opslag is de staande koolstofvoorraad van een cel in een bepaald jaar, uitgedrukt in ton koolstof per hectare. Vastlegging is het verschil in opslag tussen twee opeenvolgende zichtjaren, waarbij een positieve waarde netto opname is en een negatieve waarde netto uitstoot. De resultaten worden gerapporteerd als CO2 door koolstof te vermenigvuldigen met 44/12.
 
 ## Concept en rekenregels
 
-Elke landgebruiksklasse heeft een jaarlijkse opbouwsnelheid van koolstof (Cseq, ton C per hectare per jaar) en een maximale voorraad die de klasse kan vasthouden (Cmax, ton C per hectare). De voorraad van een cel ontwikkelt zich in de tijd op basis van het landgebruik en de verstreken periode, begrensd door het maximum. De regels van Deltares zijn veralgemeniseerd tot een stapsgewijze recursie over de zichtjaren.
+Elke landgebruiksklasse heeft een jaarlijkse opbouwsnelheid van koolstof (Cseq, ton C per hectare per jaar) en een maximale voorraad die de klasse kan vasthouden (Cmax, ton C per hectare). De voorraad van een cel ontwikkelt zich in de tijd op basis van het landgebruik en de verstreken periode, begrensd door dat maximum.
 
-In het basisjaar wordt aangenomen dat elke cel op het maximum van zijn landgebruiksklasse zit, wat een evenwichtssituatie als startpunt voorstelt. Voor elke volgende stap volgt de nieuwe voorraad uit de vorige voorraad als volgt. Als het landgebruik niet verandert, groeit de voorraad met de opbouwsnelheid over de verstreken periode, begrensd door het maximum. Als het landgebruik verandert naar een klasse met een lager maximum dan de huidige voorraad, bijvoorbeeld van natuur naar landbouw of naar een verhard stedelijk oppervlak, valt de voorraad direct terug naar dat nieuwe, lagere maximum. Als het landgebruik verandert naar een klasse met een hoger maximum, bijvoorbeeld van landbouw naar natuur, groeit de voorraad vanaf het moment van verandering met de nieuwe opbouwsnelheid, begrensd door het nieuwe maximum.
+### De startvoorraad in het basisjaar
 
-Of de reeds aanwezige bodemkoolstof wordt meegenomen bij een opbouwende overgang, wordt geregeld door een parameter (build_on_inherited). De standaard volgt de letterlijke regel van Deltares, die de opbouw bij de overgang op nul reset in plaats van bij de vorige voorraad op te tellen. Het meenemen van de aanwezige voorraad is fysisch mogelijk beter verdedigbaar (To be discussed).
+De voorraad in het basisjaar komt uit de bodemkoolstofkaart van de Atlas Natuurlijk Kapitaal (`SourceData/Bodem/BodemKoolstofvoorraad`, bronhouder Alterra/WUR, aangeleverd vanuit Deltares in #483). Die kaart geeft de koolstofvoorraad in de bovenste 30 centimeter bodem in ton C per hectare, gemaakt door de Basiskaart Natuur 2004 te combineren met de bodemkaart 1:50.000 en per combinatie van hoofdbodemgroep en landgebruikstype een gemiddelde uit de Landelijke Steekproef Kaarteenheden te bepalen. De kaart ligt op 100 meter en wordt per cel opgezocht; waar de bron geen waarde heeft, wordt nul aangehouden. De hoogste voorraden liggen in de veengebieden, de laagste op zand.
 
+Twee schakelaars in `ModelParameters/Advanced` bepalen wat er met die startvoorraad gebeurt:
+
+| Schakelaar | Standaard | Betekenis |
+|---|---|---|
+| `Koolstof_BasisvoorraadUitKaart` | TRUE | Startvoorraad uit de bodemkoolstofkaart. Op FALSE begint elke cel op nul, zoals in de eerste versie van de indicator; de vastlegging is dan een bovengrens, want in werkelijkheid zit er al koolstof in bodem en begroeiing. |
+| `Koolstof_BasisvoorraadBegrenzen` | FALSE | Begrens de startvoorraad op het klassemaximum van het basisjaar. De kaart ligt op ongeveer tweederde van het areaal boven dat maximum, omdat de kaart de bodemvoorraad meet en het maximum uit de kengetallentabel komt. |
+
+De eerdere aanname dat elke cel in het basisjaar op het maximum van zijn landgebruiksklasse zit, wordt dus niet meer gebruikt.
+
+### De ontwikkeling per zichtjaar
+
+Voor elk volgend zichtjaar volgt de nieuwe voorraad uit de vorige, de opbouwsnelheid en de lengte van de periode:
+
+```
+Groei      = min(voorraad_vorig + Cseq * periode, Cmax)
+RuimteNeemtAf = Cmax < voorraad_vorig   (en, met de schakelaar aan, alleen als Cmax ook lager is dan het vorige Cmax)
+Voorraad   = RuimteNeemtAf ? Cmax : max(Groei, voorraad_vorig)
+Vastlegging = Voorraad - voorraad_vorig
+```
+
+De laatste regel, `max(Groei, voorraad_vorig)`, zorgt ervoor dat de voorraad zonder afboeking niet kan dalen. Waar de startvoorraad boven het maximum van de klasse ligt en het landgebruik gelijk blijft, blijft de voorraad staan en is de vastlegging nul.
+
+Afboeken gebeurt waar de ruimte in de klasse afneemt, dus bij een overgang naar een klasse met een lager maximum, bijvoorbeeld van natuur naar landbouw of naar verhard stedelijk oppervlak. De schakelaar `Koolstof_AfboekenAlleenBijLagerMaximum` (standaard TRUE) beperkt dat tot echte landgebruiksveranderingen. Staat hij uit, dan wordt ook afgeboekt waar de voorraad al boven het maximum van de eigen klasse lag; in combinatie met een startvoorraad uit de kaart geeft dat in het eerste zichtjaar een eenmalige afboeking van ruim 500 Mton CO2.
+
+In het basisjaar is de periode nul: daar staat alleen de startvoorraad en is er nog geen tijd verstreken.
 ## Koolstofwaarden per landgebruiksklasse
 
 De carbonklassen en hun waarden volgen de Deltares-tabel (Carbon_stock_RuimtescannerFIN.xlsx). Cmax gebruikt kolom E (Naturescot en WUR). De InVEST-waarde (kolom D) is behouden omdat die sterk afwijkt voor veen (hoogveen 200 tegen 930) en bepalend is voor een veenbalans. De laatste kolom geeft de LGN-klasse waarmee elke carbonklasse correspondeert, en vormt de basis voor de vertaling in het basisjaar.
 
-| CC | Carbonklasse (Femke) | Cseq C/ha/jr | Cmax E ton C/ha | InVEST D ton C/ha | LGN-code | LGN-klasse |
+| CC | Carbonklasse (Deltares) | Cseq C/ha/jr | Cmax E ton C/ha | InVEST D ton C/ha | LGN-code | LGN-klasse |
 |---|---|---|---|---|---|---|
 | 1 | Primaire wegen & spoorwegen | 0 | 0 | 3 | 251 | hoofdinfrastructuur en Spoorbaanlichamen |
 | 2 | Secundaire wegen | 0 | 0 | 4 | 252 | halfverharde wegen / langzaam verkeer |
@@ -70,14 +99,31 @@ De carbonklassen en hun waarden volgen de Deltares-tabel (Carbon_stock_Ruimtesca
 
 ## Landgebruik in een zichtjaar
 
-Het landgebruik van elke cel in een zichtjaar, en daarmee de carbonklasse, komt uit drie bronnen met een vaste volgorde.
+De carbonklasse van een cel in een zichtjaar komt uit drie bronnen met een vaste volgorde.
 
-Gealloceerde cellen gaan voor. In de huidige NL2120-runs alloceert het model alleen nieuwe stedelijke functies. Overal waar de allocatie een functie heeft geplaatst (Stand/Subsector_rel is gedefinieerd) krijgt de cel de carbonklasse Dichtbebouwde stedelijke gebieden. Omdat die klasse een opbouwsnelheid en een maximum van nul heeft, verliest een gealloceerde cel zijn staande koolstof, wat verharding voorstelt. Een overgang van landbouw naar stedelijk levert dus nul op zonder verdere boekhouding.
+Gealloceerde cellen gaan voor. Overal waar de allocatie een stedelijke functie heeft geplaatst (`Stand/Subsector_rel` is gedefinieerd) krijgt de cel de carbonklasse Dichtbebouwde stedelijke gebieden, met een opbouwsnelheid en een maximum van nul.
 
-Nieuwe natuur wordt exogeen opgelegd in plaats van gealloceerd. In het eerste allocatiejaar krijgt de opgelegde natuur zijn carbonklasse uit het beheertypenraster via INL_Beheertype. Het opleggen van natuur en water gebruikt een masker op NatuurType-niveau (NatuurType/IsExogeenOpTeLeggen), terwijl de koolstofwaarde op beheertype-niveau wordt gelezen, wat het veendetail behoudt (zie de volgende paragraaf).
+Nieuwe natuur wordt exogeen opgelegd in plaats van gealloceerd. Die cellen krijgen hun carbonklasse uit het beheertypenraster via `INL_Beheertype`. Het opleggen van natuur en water gebruikt een masker op NatuurType-niveau, terwijl de koolstofwaarde op beheertype-niveau wordt gelezen, wat het veendetail behoudt (zie de paragraaf hieronder).
 
-Alle overige cellen houden hun basisjaar-carbonklasse, die uit het LGN-raster volgt via de LGN-relatie in de carbonklassentabel. De vorige voorraad voor de recursie is de basisjaarwaarde in het startjaar, en het resultaat van de voorgaande stap in latere jaren.
+Alle overige cellen houden de carbonklasse van het vorige jaar, die in het basisjaar uit het LGN-raster volgt via de LGN-relatie in de carbonklassentabel.
 
+### Nieuwbouw met een ontwikkelpakket
+
+De regel hierboven zou van elke nieuwbouwcel een volledig verharde cel maken. Dat klopt niet voor de ontwikkelpakketten die het model alloceert: die hebben een bekende inrichting met gras, bomen, struiken en water. Waar een cel een gealloceerd ontwikkelpakket heeft (`Stand/OP_rel`), komen het maximum en de opbouwsnelheid daarom niet uit één klasse maar uit de naar oppervlakte gewogen samenstelling van het pakket. De zeven subklassen van de pakketinrichting hebben elk een eigen carbonklasse:
+
+| OP-subklasse | Carbonklasse in een regulier pakket | Carbonklasse in een NbS-pakket |
+|---|---|---|
+| Gebouwvoetafdruk | Primaire wegen en spoorwegen (0) | idem |
+| Verhard | Primaire wegen en spoorwegen (0) | idem |
+| Water | Kleine zoetwater, sloten en poelen (0) | Riet en watervegetatie (50) |
+| Bruin | Kale grond in bebouwd gebied (0) | idem |
+| Gras | Gras in primair bebouwd gebied (75) | idem |
+| Boom | Bos in primair bebouwd gebied, loofbos of naaldbos (200) | idem |
+| Struik | Struikgewas en kreupelhout (87) | idem |
+
+Tussen haakjes staat Cmax in ton C per hectare. De boomklasse hangt af van de ligging: op de hoge gronden (`NbSOPToepassingsgebied/Hoog_NL`, de niet-overstromingsgevoelige delen) telt loofbos, in laag Nederland naaldbos. Het verschil zit vooral in de opbouwsnelheid, 1,8 tegen 0,5 ton C per hectare per jaar. Bij een NbS-pakket telt het water als riet- en watervegetatie in plaats van als open water, omdat dat water als wadi met begroeide oevers is ingericht.
+
+De pakketinrichting bepaalt dus zowel het maximum als de opbouwsnelheid van een nieuwbouwcel. Een NbS-wijk met veel bomen en wadi's bouwt daardoor koolstof op waar een gewone wijk op nul blijft staan.
 ## Nieuwe natuur vertalen naar carbonklassen
 
 Nieuwe natuur wordt aangeleverd als beheertypen (INL Index Natuur en Landschap). De vertaling naar carbonklassen gebeurt op beheertype-niveau. De mapping volgt waar mogelijk het LHM-landgebruikstype: loofbos naar Loofbos (44), naaldbos naar Naaldbos (45), expliciete gemengd-bos subtypes naar Gemengd bos (46), open water en vennen naar de zoetwaterklasse (16), kaal zand en strand naar Kale grond in natuurgebied (50), en natuurlijke graslanden en schraallanden (N10 tot en met N13) naar Overig open begroeid natuurgebied (51). De veentypen zijn bewust op de hoge veenwaarden gehouden. Een paar toewijzingen zijn een keuze die in de classificatie kan worden aangepast: vochtige heide (N06.04) is op Droge heide (47) gezet omdat de tabel geen natte-heideklasse heeft, vennen (N06.05 en N06.06) op de zoetwaterklasse omdat hun staande voorraad vrijwel nul is en de veenbodem door SOMERS wordt afgehandeld, wilgengriend (N17.05) op Struikgewas (48), en de omvormingstypen (N00.01 en N00.02) op Kale grond (50) als placeholder omdat die cellen nog geen staande natuurvoorraad zijn.
@@ -173,50 +219,35 @@ De volledige vertaaltabel staat hieronder. De koolstofwaarden per doelklasse sta
 
 ## Berekening van opslag en vastlegging
 
-De berekening is geimplementeerd in de template CarbanStorageSequestration_T, die per zichtjaar wordt geinstantieerd. De lengte van de periode komt uit de Zichtjaar-classificatie. De carbonklasse per cel voor het huidige jaar (LU_CC_rel) en het vorige jaar (prevLU_CC_rel) bepalen een opbouwsnelheid (Cseq_Zichtjaar) en een maximum (Cmax_Zichtjaar) die uit de carbonklassentabel worden gelezen.
+De berekening staat in het sjabloon `CarbonStorageSequestration_T`, dat per zichtjaar wordt geïnstantieerd. De lengte van de periode komt uit de Zichtjaar-classificatie. Per cel worden een maximum (`Carbon/Stock/Max_ha`) en een opbouwsnelheid (`Carbon/Max/Totaal/Flow_ha_jaar`) bepaald, uit de carbonklasse of, bij een ontwikkelpakket, uit de samenstelling van dat pakket. Daarna volgt de recursie uit de paragraaf Concept en rekenregels.
 
-De voorraadrecursie is:
+De vorige voorraad komt uit `PrevZichtjaar`. Dat is het basisjaar in het eerste allocatiejaar, en anders het resultaat van het vorige zichtjaar. De keten loopt dus over de zichtjaren heen; wie alleen het eindjaar doorrekent, krijgt een andere uitkomst dan wie alle zichtjaren doorrekent.
 
-```geodms
-attribute<ton_ha> Cstock_Zichtjaar (AdminDomain) :=
-      !IsLUchanged
-      ? min_elem(Cstock_Prev + Periode * Cseq_Zichtjaar, Cmax_Zichtjaar)
-      : (Cmax_Zichtjaar <= Cstock_Prev)
-          ? Cmax_Zichtjaar
-          : min_elem((build_on_inherited ? Cstock_Prev : 0[ton_ha]) + Periode * Cseq_Zichtjaar, Cmax_Zichtjaar);
-```
-
-De eerste tak is het geval zonder verandering, de tweede is een overgang naar een lager maximum (verlies), en de derde is een overgang naar een hoger maximum (winst).
-
-De indicator levert twee grootheden naast elkaar. De **vastlegging** (seq) is het verschil tussen de huidige en de vorige voorraad over de periode; de **opslag** (stock) is de staande voorraad zelf in het zichtjaar. Beide worden met 44/12 naar CO2 omgerekend en met het celoppervlak (AdminDomain/NrHaPerCell) naar een absolute hoeveelheid per cel:
-
-```geodms
-// Vastlegging (flow over de periode) -- kan negatief (uitstoot) of positief (opname) zijn
-attribute<ton_ha> Cseq_ThisPeriod_ha     (AdminDomain) := Cstock_Zichtjaar - Cstock_Prev;
-attribute<ton_ha> CO2seq_ThisPeriod_ha   (AdminDomain) := Cseq_ThisPeriod_ha * C_to_CO2;
-attribute<ton>    CO2seq_ThisPeriod      (AdminDomain) := CO2seq_ThisPeriod_ha * AdminDomain/NrHaPerCell;
-
-// Opslag (staande voorraad in het zichtjaar) -- niveau, >= 0
-attribute<ton_ha> CO2stock_ThisPeriod_ha (AdminDomain) := Cstock_Zichtjaar * C_to_CO2;
-attribute<ton>    CO2stock_ThisPeriod    (AdminDomain) := CO2stock_ThisPeriod_ha * AdminDomain/NrHaPerCell;
-```
+De indicator levert twee grootheden naast elkaar. De vastlegging (`Carbon/Flow`) is het verschil tussen de huidige en de vorige voorraad over de periode; de opslag (`Carbon/Stock`) is de staande voorraad zelf in het zichtjaar. Beide worden met 44/12 naar CO2 omgerekend en met het celoppervlak (`AdminDomain/NrHaPerCell`) naar een absolute hoeveelheid per cel. Daarnaast staat het verschil in staande voorraad ten opzichte van het basisjaar apart (`CO2FlowTovBasisjaar`).
 
 ## Uitvoer
 
-Voor elk zichtjaar schrijft de indicator twee gemaskeerde GeoTIFFs weg (beperkt tot het studiegebied):
+Voor elk zichtjaar schrijft de indicator drie gemaskeerde GeoTIFFs weg, beperkt tot het studiegebied:
 
-- `CarbanStorageSequestration_seq_{Zichtjaar}_tonCO2_{StudyArea}.tif` -- de **vastlegging** (flow) over de periode: netto CO2-opname (positief) of -uitstoot (negatief) sinds het vorige zichtjaar.
-- `CarbanStorageSequestration_stock_{Zichtjaar}_tonCO2_{StudyArea}.tif` -- de **opslag** (stock): de staande CO2-voorraad in het zichtjaar zelf.
+| Bestand | Inhoud |
+|---|---|
+| `CarbonStorageSequestration_stock_<jaar>_tonCO2_<studiegebied>.tif` | De opslag: de staande CO2-voorraad in het zichtjaar zelf |
+| `CarbonStorageSequestration_seq_ThisPeriod_<jaar>_tonCO2_<studiegebied>.tif` | De vastlegging over de periode sinds het vorige zichtjaar, positief bij opname en negatief bij uitstoot |
+| `CarbonStorageSequestration_stock_FromBaseYear_<jaar>_tonCO2_<studiegebied>.tif` | Het verschil in staande voorraad ten opzichte van het basisjaar |
 
 Het basisjaar schrijft naar de basisjaarmap, latere jaren naar de casusmap.
 
-**Let op het verschil tussen flow en stock.** De vastlegging is een verschil over een enkele periode en is dus 0 in een zichtjaar waarin het landgebruik (en daarmee de voorraad) niet verandert -- bijvoorbeeld in 2120 wanneer de allocatie tot stilstand is gekomen. De opslag toont dan nog steeds de volledige staande voorraad. Voor een eindjaar-vergelijking is daarom de stock-laag het meest informatief; de seq-laag toont enkel de mutatie van dat decennium. (De seq- en stock-uitvoer zijn om deze reden gesplitst.)
+Let op het verschil tussen vastlegging en opslag. De vastlegging is een verschil over een enkele periode en is dus nul in een zichtjaar waarin de voorraad niet verandert, bijvoorbeeld in 2120 wanneer de allocatie tot stilstand is gekomen. De opslag toont dan nog steeds de volledige staande voorraad. Voor een vergelijking tussen varianten in het eindjaar is de derde kaart, het verschil met het basisjaar, meestal het meest bruikbaar: die telt de hele reeks perioden op zonder afhankelijk te zijn van wat er toevallig in het laatste decennium gebeurde.
 
 ## Veen en de relatie met SOMERS
 
-Deze indicator beschrijft de staande koolstofvoorraad, dat wil zeggen biomassa en de ondiepe bodempool. De diepe veenoxidatieflux door ontwatering wordt apart gemodelleerd in SOMERS. De twee mogen niet zonder controle van de afbakening bij elkaar worden opgeteld, omdat beide veen raken. De keuze voor kolom E begrenst hoogveen op 200 ton C per hectare, wat past bij een vegetatie- en topsoilpool en niet bij de volledige veenkolom (kolom D geeft 930). Het behouden van het beheertype-detail zorgt ervoor dat nieuwe veennatuur de hoogveenwaarde meekrijgt in plaats van een verdund natuurgemiddelde.
+Deze indicator beschrijft de staande koolstofvoorraad, dat wil zeggen biomassa en de ondiepe bodempool. De diepe veenoxidatieflux door ontwatering wordt apart gemodelleerd in SOMERS, zie [[CO2 uitstoot veengebieden]]. De twee mogen niet zonder controle van de afbakening bij elkaar worden opgeteld, omdat beide veen raken. De keuze voor kolom E begrenst hoogveen op 200 ton C per hectare, wat past bij een vegetatie- en topsoilpool en niet bij de volledige veenkolom (kolom D geeft 930). Het behouden van het beheertype-detail zorgt ervoor dat nieuwe veennatuur de hoogveenwaarde meekrijgt in plaats van een verdund natuurgemiddelde.
 
 ## Aannames en te bevestigen punten
 
-De basisjaarvoorraad is gelijkgesteld aan het maximum van elke cel, wat evenwicht veronderstelt. De opbouwende overgang reset de opbouw (build_on_inherited is False), volgens de letterlijke Deltares-regel; het meenemen van de aanwezige bodemkoolstof is het alternatief. De koolstoftabel is in ton koolstof en CO2 volgt uit 44/12. Omdat meerdere carbonklassen dezelfde LGN-code kunnen delen, geeft de basisjaarvertaling vanuit LGN een enkele representatieve carbonklasse per LGN-klasse terug. De persistentie van exogeen opgelegde natuur over meerdere zichtjaren moet worden geverifieerd voor runs met meer dan een allocatiejaar. Diverse hierboven genoemde beheertype-toewijzingen zijn keuzes die in de classificatie kunnen worden herzien.
-
+- De startvoorraad uit de bodemkoolstofkaart meet de bovenste 30 centimeter bodem, terwijl Cmax uit de kengetallentabel ook de begroeiing omvat. Die twee zijn niet dezelfde grootheid; op ongeveer tweederde van het areaal ligt de kaartwaarde boven het klassemaximum. Daarom staat het begrenzen van de startvoorraad standaard uit en boekt het model alleen af bij een echte landgebruiksverandering.
+- De koolstoftabel is in ton koolstof; CO2 volgt uit 44/12.
+- Omdat meerdere carbonklassen dezelfde LGN-code kunnen delen, geeft de basisjaarvertaling vanuit LGN één representatieve carbonklasse per LGN-klasse terug.
+- De carbonklassen van de OP-subklassen zijn een best passende toekenning uit dezelfde Deltares-tabel; ze staan in `Classifications/Grondgebruik/OPSubklasseK` en zijn per regel aanpasbaar.
+- Diverse beheertype-toewijzingen zijn keuzes die in de classificatie kunnen worden herzien; de paragraaf Nieuwe natuur vertalen naar carbonklassen noemt ze bij naam.
+- De indicator kent geen verlies buiten de afboeking bij landgebruiksverandering. Achteruitgang van bestaande natuur of bodemdaling zonder functieverandering leidt hier niet tot een lagere voorraad.
