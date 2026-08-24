@@ -67,5 +67,6 @@ De drie zijn dus bedoeld om samen op te tellen tot ten hoogste het totale verlie
 
 ## Verwante indicatoren
 
+- [[Grondgebruiksverandering]]: de bestemmingskant zelf, dus verstedelijking, nieuwe natuur en waterberging in het veen, met hun definities en bronnen.
 - `VerdwenenLandbouw`: alle verdwenen landbouwgrond, ongeacht ABCD-klasse.
 - `VerstedelijkingInABCD`, `NieuweNatuurInABCD`, `WaterbergingVeenInABCD`: per cel in welke ABCD-subklasse de nieuwe bestemming valt.

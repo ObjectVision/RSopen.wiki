@@ -1,48 +1,78 @@
-Deze twee indicatoren begroten de kosten die verbonden zijn aan het slopen van woningen als gevolg van exogeen opgelegde nieuwe natuur. Wanneer in een variant nieuwe natuur (bijvoorbeeld natuur in/langs de rivieren) exogeen wordt opgelegd, worden de betreffende cellen leeggemaakt vóór de allocatie, de daar aanwezige woningen worden gesloopt (zie [issue #519](https://github.com/ObjectVision/RSopen/issues/519)). Voor diezelfde woningen worden hier de uitkoopkosten ([issue #520](https://github.com/ObjectVision/RSopen/issues/520)) en de sloopkosten ([issue #549](https://github.com/ObjectVision/RSopen/issues/549)) bepaald, in euro's per cel (AdminDomain).
+Terug naar [[Effectmodules en indicatoren]]
 
-## Mechanisme
+------
 
-De cellen die door de exogene oplegging worden leeggemaakt zijn al bekend uit de indicator `SloopAlsGevolgVanExogeneOplegging` (#519):
+Deze pagina beschrijft de indicatoren voor woningen die moeten wijken voor een andere functie, en de kosten daarvan: het aantal gesloopte woningen, de uitkoopkosten en de sloopkosten, per cel (AdminDomain).
 
-```
-IsExogeneSloopCel = NeedsToBeEmptiedDueToExogenousDevelopments   (= er is exogene nieuwe natuur opgelegd in deze cel)
-```
+Er zijn twee aanleidingen, met dezelfde rekenwijze maar een ander masker:
 
-Beide kostenindicatoren maskeren een bestaande per-cel kostenkaart uit de wonen-suitability met dit masker: in leeggemaakte cellen telt de volledige kostenkaart mee, elders nul.
-
-| Indicator | Formule | Bron van de kostenkaart |
+| Aanleiding | Indicator | Issues |
 |---|---|---|
-| Uitkoopkosten (#520) | `IsExogeneSloopCel ? Verwervingskosten_woningen : 0` | `BaseData/Suitabilities/Wonen/Verwervingskosten/Woningen/Totaal` |
-| Sloopkosten (#549) | `IsExogeneSloopCel ? Sloopkosten_woningen : 0` | `BaseData/Suitabilities/Wonen/Sloopkosten/Totaal` |
+| Exogeen opgelegde nieuwe natuur, bijvoorbeeld natuur langs de rivieren | `UitkoopEnSloopkostenNieuweNatuur` | [#519](https://github.com/ObjectVision/RSopen/issues/519), [#520](https://github.com/ObjectVision/RSopen/issues/520), [#549](https://github.com/ObjectVision/RSopen/issues/549) |
+| Gealloceerde waterberging in het veenweidegebied | `UitkoopEnSloopkostenWaterbergingVeen` | [#575](https://github.com/ObjectVision/RSopen/issues/575), [#636](https://github.com/ObjectVision/RSopen/issues/636) |
 
-### Uitkoopkosten = vastgoedwaarde
+Beide staan onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/` en leveren elk drie attributen: `GesloopteWoningen`, `Uitkoopkosten` en `Sloopkosten`, met daarnaast het landelijk totaal `GesloopteWoningen_Per_NL`.
 
-De uitkoopkosten zijn de vastgoedwaarde van de gesloopte woningen, gelijkgesteld aan de verwervingskosten uit de suitability. Die verwervingskosten zijn per cel bepaald via het [[hedonische woningprijsmodel|Hedonisch woningprijsmodel]] per woningtype (WP4) op de bestaande BAG-voorraad. Het is dus de waarde die nodig is om de bestaande woningen in de cel op te kopen.
+## Het masker: welke cellen worden leeggemaakt
+
+De twee aanleidingen verschillen alleen in de vraag welke cellen leeg moeten.
+
+Nieuwe natuur wordt exogeen opgelegd. De betreffende cellen worden voor de allocatie leeggemaakt en met de zeef vrijgehouden. Het masker komt daarom rechtstreeks uit de exogene oplegging van de variant:
+
+```
+IsExogeneSloopCel = IsDefined(VariantData/<variant>/ExogeenOpleggen/Totaal)
+```
+
+Waterberging wordt niet opgelegd maar gealloceerd. Het masker komt daarom uit de allocatie zelf, plus de begrenzing tot de acht veen-deelgebieden waarvoor Deltares een waterbergingsopgave levert:
+
+```
+IsSloopCel = (Stand/Sector_rel == Waterberging) AND (cel ligt in een veen-deelgebied)
+```
+
+`Stand/Sector_rel` houdt de toewijzing van eerdere perioden vast, dus dit masker is cumulatief ten opzichte van het basisjaar. Buiten de deelgebieden is de waterbergingsclaim nul, dus de tweede voorwaarde hoort niets af te snijden; hij staat er om de indicator te begrenzen tot waar hij over gaat. De deelgebieden komen uit de allocregio `Waterbergingsregio`, waarvan de restregio het gebied buiten het veen is.
+
+## De drie indicatoren
+
+| Indicator | Formule | Bron |
+|---|---|---|
+| Gesloopte woningen | `masker ? woningen_basisjaar : 0` | `StandBasisjaar/Aantal_Woningen_Totaal` |
+| Uitkoopkosten | `masker ? verwervingskosten_woningen : 0` | `BaseData/Suitabilities/Wonen/Verwervingskosten/Woningen/Totaal` |
+| Sloopkosten | `masker ? sloopkosten_woningen : 0` | `BaseData/Suitabilities/Wonen/Sloopkosten/Totaal` |
+
+Er is dus geen nieuwe rekenregel en geen nieuwe parameter nodig: beide kostenkaarten bestonden al voor het exploitatiesaldo in de wonen-suitability en worden hier hergebruikt, gemaskeerd met de cellen die leeg moeten.
+
+Conform [#568](https://github.com/ObjectVision/RSopen/issues/568) tellen alleen kosten mee waar het ruimtegebruik verandert ten opzichte van het basisjaar. Dat volgt vanzelf uit de twee maskers: de exogene oplegging en `Stand/Sector_rel` zijn alleen gevuld waar er sinds het basisjaar iets is gebeurd, en de kostenkaarten staan op nul waar in het basisjaar geen woningen stonden.
+
+### Uitkoopkosten zijn de vastgoedwaarde
+
+De uitkoopkosten zijn de vastgoedwaarde van de gesloopte woningen, gelijkgesteld aan de verwervingskosten uit de suitability. Die verwervingskosten zijn per cel bepaald met het [[hedonische woningprijsmodel|Hedonisch woningprijsmodel]] per woningtype (WP4) op de bestaande BAG-voorraad. Het is dus de waarde die nodig is om de bestaande woningen in de cel op te kopen.
 
 ### Sloopkosten
 
-De sloopkosten gebruiken de al bestaande sloopkostenkaart: de woon-oppervlakte per woningtype (WP4) per cel maal een eenheidskost in euro per m². De eenheidskosten staan in `ModelParameters/Wonen/Sloopkosten` (richtwaarden 2017, geïndexeerd naar het modeljaar):
+De sloopkosten zijn de woonoppervlakte per woningtype (WP4) per cel maal een eenheidskost in euro per vierkante meter. De eenheidskosten staan in `ModelParameters/Wonen/Sloopkosten` (richtwaarden 2017, geïndexeerd naar het modeljaar):
 
-| Woningtype | Sloopkost (Eur/m², prijspeil 2017) |
+| Woningtype | Sloopkost (Eur/m2, prijspeil 2017) |
 |---|---|
 | Rijtjeswoning | 22 |
 | Twee-onder-één-kap | 40 |
 | Vrijstaand | 57 |
 | Appartement | 22 |
 
-Er is dus geen nieuwe parameter nodig: de sloopkostenkaart bestond al voor het exploitatiesaldo in de wonen-suitability en wordt hier hergebruikt.
-
 ## Aannames en beperkingen
 
-- Alleen varianten met exogene natuur: in varianten zónder exogeen opgelegde nieuwe natuur (bv. de BAU-varianten) is het masker overal onwaar en zijn beide indicatoren nul. Het effect verschijnt vooral in de NbS-variant (`NbSMax`).
-- Hele cel wordt leeggemaakt: de exogene oplegging ruimt de volledige woningvoorraad in een cel; de kosten betreffen daarom de totale bestaande voorraad per leeggemaakte cel.
-- Vastgoedwaarde = verwervingskosten (basisjaar): de uitkoopkosten gebruiken de hedonische vastgoedwaarde van de bestaande voorraad; geen aparte opslag voor planschade of transactiekosten.
-- Bestaande voorraad: het betreft de bestaande woningen (niet de nieuwbouw); de sloop volgt uit de natuuroplegging, niet uit reguliere herontwikkeling.
+- Alleen varianten waarin de aanleiding voorkomt. Zonder exogeen opgelegde nieuwe natuur is het eerste masker overal onwaar; zonder waterbergingsclaim in het veen het tweede. In de BAU-varianten zijn beide daarom nul en verschijnt het effect vooral in de NbS-varianten.
+- Hele cel wordt leeggemaakt. Zowel de exogene oplegging als de toewijzing aan waterberging ruimt de volledige woningvoorraad in een cel; de kosten betreffen dus de totale bestaande voorraad per leeggemaakte cel.
+- De vastgoedwaarde is de hedonische waarde van de bestaande voorraad in het basisjaar, zonder aparte opslag voor planschade of transactiekosten.
+- Het betreft de bestaande woningen, niet de nieuwbouw. De sloop volgt uit de functieverandering, niet uit reguliere herontwikkeling.
+- Of de allocatie een cel met woningen mag kiezen, is een eigenschap van de zeef en niet van deze indicator. De indicator telt wat er in de gekozen cellen stond.
+- De twee indicatoren mogen niet zonder meer bij elkaar worden opgeteld: eerst controleren of dezelfde cel in beide maskers zit.
 
 ## Configuratie
 
-- Indicatoren: `/Indicatoren/<casus>/Zichtjaren/<jaar>/UitkoopEnSloopkostenNieuweNatuur/{Uitkoopkosten, Sloopkosten}` (`cfg/main/Templates/Indicatoren/Woningwaarde.dms`).
-- Sloop-masker (#519): `…/SloopAlsGevolgVanExogeneOplegging/NeedsToBeEmptiedDueToExogenousDevelopments` (`cfg/main/Templates/Indicatoren.dms`).
+- Indicatoren: `/Indicatoren/<casus>/Zichtjaren/<jaar>/{UitkoopEnSloopkostenNieuweNatuur, UitkoopEnSloopkostenWaterbergingVeen}` in `cfg/main/Templates/Indicatoren.dms`.
+- Sloopmasker nieuwe natuur: `…/SloopAlsGevolgVanExogeneOplegging/NeedsToBeEmptiedDueToExogenousDevelopments`.
 - Vastgoedwaarde: `cfg/main/BaseData/Suitabilities/Verwervingskosten.dms`.
-- Sloopkosten + eenheidskosten: `cfg/main/BaseData/Suitabilities.dms` en `cfg/main/ModelParameters/Wonen.dms`.
-- Export-tif: `Uitkoopkosten_NieuweNatuur_<jaar>_Eur_<studyarea>.tif`, `Sloopkosten_NieuweNatuur_<jaar>_Eur_<studyarea>.tif`.
+- Sloopkosten en eenheidskosten: `cfg/main/BaseData/Suitabilities.dms` en `cfg/main/ModelParameters/Wonen.dms`.
+- Export-tifs per aanleiding: `GesloopteWoningen_<aanleiding>_<jaar>_<studiegebied>.tif`, `Uitkoopkosten_<aanleiding>_<jaar>_Eur_<studiegebied>.tif` en `Sloopkosten_<aanleiding>_<jaar>_Eur_<studiegebied>.tif`, waarbij `<aanleiding>` gelijk is aan `NieuweNatuur` of `WaterbergingVeen`.
+
+> Deze pagina heette eerder Uitkoop en sloopkosten nieuwe natuur en houdt die bestandsnaam, zodat bestaande verwijzingen blijven werken.
