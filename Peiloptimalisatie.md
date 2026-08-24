@@ -1,8 +1,10 @@
-De peiloptimalisatie is een post-allocatie analyse die per peilgebied bepaalt welke beleidsvariant (BAU, WBS, Transformeren) maatschappelijk optimaal is wanneer zowel de opbrengsten van het grondgebruik als de kosten van CO2-emissie uit veenoxidatie worden meegerekend.
+De peiloptimalisatie is een post-allocatie analyse die per peilgebied bepaalt welke variant maatschappelijk optimaal is wanneer zowel de opbrengsten van het grondgebruik als de kosten van CO2-emissie uit veenoxidatie worden meegerekend.
+
+> Status: de analyse ligt stil. Zij staat in `cfg/main/PostAllocAnalyses/PeilOptimalisatie.dms` en rekent over de variantenlijst van dat moment, maar wordt in de NL2120-runs niet gedraaid. De leespaden zijn in 2026 uitgelijnd op de paden die de indicatoren daadwerkelijk schrijven; zie de notitie bovenin dat bestand voor wat er bij het oppakken nog moet gebeuren. De variantnamen WBS en Transformeren hieronder horen bij de Ruimtelijke Verkenningen 2023. De huidige varianten heten BAU, BAU2, NbSMax en NbSGenuanceerd; die verschillen op dit moment niet in peilbeheer.
 
 ### Achtergrond
 
-In het westelijk en noordelijk veenweidegebied van Nederland veroorzaakt ontwatering van landbouwgrond bodemdaling en CO2-emissie door veenoxidatie. Waterschappen regelen het slootwaterpeil per peilgebied, maar de drie RSopen-varianten (BAU, WBS, Transformeren) veronderstellen elk een ander peilbeheer. In BAU blijft het huidige lage peil gehandhaafd ten gunste van gangbare landbouw. In WBS wordt het peil gedeeltelijk opgezet. In Transformeren wordt vergaand vernat ten gunste van paludicultuur en CO2-reductie.
+In het westelijk en noordelijk veenweidegebied van Nederland veroorzaakt ontwatering van landbouwgrond bodemdaling en CO2-emissie door veenoxidatie. Waterschappen regelen het slootwaterpeil per peilgebied. In de opzet van de Ruimtelijke Verkenningen 2023 veronderstelde elke variant een ander peilbeheer: in BAU bleef het huidige lage peil gehandhaafd ten gunste van gangbare landbouw, in WBS werd het peil gedeeltelijk opgezet en in Transformeren werd vergaand vernat ten gunste van paludicultuur en CO2-reductie.
 
 Het peilbeheer heeft twee tegenstrijdige effecten: een lager peil leidt tot hogere agrarische opbrengsten maar ook tot meer CO2-emissie; een hoger peil leidt tot lagere opbrengsten maar minder emissie. De peiloptimalisatie bepaalt per peilgebied de variant waarbij het nettoresultaat (NPV grondgebruik minus NPV CO2-emissie) maximaal is.
 
@@ -38,7 +40,7 @@ De analyse wordt herhaald over alle combinaties van de volgende onzekerheden:
 | --- | --- |
 | Scenario | De actieve scenario's (bijv. STOOM) |
 | Boervariant | RationeleBoer, IntermediateBoer, ConservatieveBoer |
-| Variant | BAU, WBS, Transformeren |
+| Variant | De variantenlijst uit `VariantK` |
 | Zichtjaar | 2030, 2050, etc. |
 | CO2-emissieniveau | Minimum, Mediaan, Maximum |
 | CO2-prijs | Minimum (30 EUR/ton), Maximum (80 EUR/ton) |

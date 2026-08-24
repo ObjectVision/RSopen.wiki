@@ -102,7 +102,7 @@ Het template `Woningwaarde_OP_T` (`cfg/main/Templates/Suitabilities/Woningwaarde
 prijs per woning = exp( constante
     + hoogbouw(OP)              x b_hoogbouw
     + ln(woonoppervlak(OP))     x b_lnsize
-    + ln(tuinoppervlak(OP))     x b_lnlotsize
+    + ln(perceeloppervlak(OP))  x b_lnlotsize
     + kamers(OP)                x b_kamers
     + 1                         x b_onderhoud_goed
     + 1                         x b_bouwjaar_na_2001
@@ -118,15 +118,15 @@ prijs per woning = exp( constante
 De invulling en aannames:
 
 - Het woningtype (WP4) is een ingesteld kenmerk van het ontwikkelpakket (Woonpand type in Tabel 7) en bepaalt welke coëfficiëntenset wordt gebruikt.
-- De woningkenmerken komen uit het ontwikkelpakket: woonoppervlak, aantal kamers en de hoogbouw-indicator. Het tuinoppervlak per woning wordt afgeleid als de uitgeefbare buitenruimte van het pakket gedeeld door het aantal woningen.
+- De woningkenmerken komen uit het ontwikkelpakket: woonoppervlak, aantal kamers en de hoogbouw-indicator. De lotsize-term krijgt het perceel per woning, dus het uitgeefbare oppervlak inclusief de voetafdruk van het gebouw, en niet de tuin. De coefficient is op perceel geschat ([issue #628](https://github.com/ObjectVision/RSopen/issues/628)). Een guard is niet nodig omdat het perceel minstens de voetafdruk is: in de pakkettabel wordt afgedwongen dat de uitgeefbare fractie niet kleiner is dan de bebouwingsgraad ([issue #618](https://github.com/ObjectVision/RSopen/issues/618)).
 - Voor nieuwbouw wordt aangenomen dat de onderhoudsstaat goed is en de bouwperiode na 2001 valt (beide dummy's op 1). Het prijspeil is het jaar `NVM_coeff_Year` via de bijbehorende jaardummy.
 - De wegingsfactoren uit het ontwikkelpakket (Tabel 7) schalen de bijdrage van de drie bereikbaarheids- en voorzieningenvariabelen: een weging groter dan 1 laat een pakket sterker reageren op die factor, zodat bijvoorbeeld zeer stedelijke pakketten vooral op locaties met veel voorzieningen renderen. Om te voorkomen dat een weging ongelijk aan 1 ook het nationale prijsniveau van het pakket opdrijft, wordt per gewogen term het gemiddelde extra effect over de beschikbare cellen weer afgetrokken (de correctieterm in de formule). De weging verschuift zo alleen de relatieve aantrekkelijkheid tussen locaties.
-- De natuur- en waterfracties hebben geen ontwikkelpakket-weging en worden bevroren op het basisjaar ingevuld: locaties bij bestaande natuur of bestaand water krijgen een reëel hogere verwachte opbrengst, maar de termen bewegen niet mee met de allocatie zelf (dat zou endogeen zijn). De waardering van de verandering gebeurt achteraf in [[Woningwaarde agv groenveranderingen]].
+- De natuur- en waterfracties hebben geen ontwikkelpakket-weging en worden met de fracties van het basisjaar ingevuld: locaties bij bestaande natuur of bestaand water krijgen een reeel hogere verwachte opbrengst. Sinds [issue #637](https://github.com/ObjectVision/RSopen/issues/637) corrigeert de allocatie die opbrengsten per zichtjaar voor de natuur en het water die er aan het begin van dat zichtjaar liggen, met een vertraging van een zichtjaar om endogeniteit te vermijden; zie [[Geschiktheid]]. De waardering van de verandering zelf gebeurt in [[Woningwaarde agv groenveranderingen]].
 - De UAI-coëfficiënt is geschat op het UAI-raster van 2012 (netwerkgebaseerd); in het model wordt een op de BAG gebaseerde, zelf berekende UAI ingevuld (potentiaal van winkels, bijeenkomst- en logiesfuncties en monumentale panden binnen 5 km), zodat dezelfde maat binnen het model beschikbaar is.
 - Cellen zonder locatiegegevens krijgen de gemiddelde prijs per woning van dat pakket over Nederland ([issue #595](https://github.com/ObjectVision/RSopen/issues/595)).
 - De uitkomst staat op het prijspeil van `NVM_coeff_Year` en wordt met een landelijke factor (`WoningPrijsVerandering_...`, op basis van de gemiddelde verkoopprijs van bestaande koopwoningen, CBS) geschaald naar het startjaar van het model.
 
-De opbrengst per cel is vervolgens de prijs per woning maal de dichtheid van het pakket (woningen per hectare) maal het aantal hectare per cel. Deze opbrengsten worden eenmalig per variant berekend, op basis van de startsituatie, en als tif weggeschreven (`VariantData/Vastgoed/Opbrengsten_perOP/`). In de geschiktheid per zichtjaar verandert daarna alleen het beschikbaarheidsmasker. Naast de gewogen prijs berekent het template ook een variant zonder wegingsfactoren (`Prijs_perWoning_zWeging`); die wordt gebruikt in de indicatoren.
+De opbrengst per cel is vervolgens de prijs per woning maal de dichtheid van het pakket (woningen per hectare) maal het aantal hectare per cel. Deze opbrengsten worden eenmalig per variant berekend, op basis van de startsituatie, en als tif weggeschreven (`VariantData/Vastgoed/Opbrengsten_perOP/`). In de geschiktheid per zichtjaar veranderen daarna alleen het beschikbaarheidsmasker en de correctie voor de groennabijheid uit #637. Naast de gewogen prijs berekent het template ook een variant zonder wegingsfactoren (`Prijs_perWoning_zWeging`); die wordt gebruikt in de indicatoren.
 
 ## Toepassing 2: verwervingskosten van bestaande woningen
 
@@ -138,7 +138,7 @@ Voor de verwervingskosten wordt dezelfde prijsfunctie toegepast op de bestaande 
 - Elk woon-verblijfsobject krijgt de prijs van zijn woningtype in zijn cel; sommatie over de verblijfsobjecten geeft de totale verwervingskosten voor woningen per cel. Deze post is gelijk voor alle ontwikkelpakketten.
 - Voor niet-woningen is een hedonische schatting niet goed mogelijk vanwege de heterogeniteit van commercieel vastgoed. Daar wordt per cel het maximum genomen van de totale WOZ-waarde (2017) en een kental van 10.000 euro per m2 (geïndexeerd met de bouwkostenindex).
 
-In het exploitatiesaldo wordt op de verwervingskosten van woningen eventueel nog een waardevermindering door [[funderingsschade|Funderingsschade]] in mindering gebracht, afhankelijk van de variantinstellingen. Dezelfde verwervingskostenkaart wordt hergebruikt in de indicator [[Uitkoop en sloopkosten nieuwe natuur]].
+In het exploitatiesaldo wordt op de verwervingskosten van woningen eventueel nog een waardevermindering door [[funderingsschade|Funderingsschade]] in mindering gebracht, afhankelijk van de variantinstellingen. Dezelfde verwervingskostenkaart wordt hergebruikt in de indicator [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
 
 ## Toepassing 3: waardering van veranderingen
 
