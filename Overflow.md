@@ -15,12 +15,13 @@ Overflow treedt op wanneer na alle iteraties binnen een sector-allocatieregio-co
 
 ## Hoe werkt overflow?
 
-De allocatie per sector wordt uitgevoerd op meerdere regionale schaalniveaus, van fijn naar grof. De volgorde is gedefinieerd in `VariantParameters/SectorAllocRegio` (zie [Tijdsdynamiek](Tijdsdynamiek)). Bijvoorbeeld voor wonen:
+De allocatie per sector wordt uitgevoerd op meerdere regionale schaalniveaus, van fijn naar grof. De volgorde is gedefinieerd in `ModelParameters/SectorAllocRegio` (zie [Tijdsdynamiek](Tijdsdynamiek)). Voor wonen en werken in de NL2120-toepassing:
 
 1. Eerst op NVM-regioniveau
-2. Daarna op provincieniveau
+2. Daarna op COROP-niveau
+3. Daarna op provincieniveau
 
-Na de allocatie op NVM-niveau worden per NVM-regio de restclaims bepaald: het verschil tussen de oorspronkelijke claim en het gerealiseerde aantal woningen (of banen, MW, etc.). Deze restclaims worden geaggregeerd naar het volgende schaalniveau (provincie) en daar opnieuw gealloceerd.
+Na de allocatie op NVM-niveau worden per NVM-regio de restclaims bepaald: het verschil tussen de oorspronkelijke claim en het gerealiseerde aantal woningen (of banen, MW, etc.). Deze restclaims worden geaggregeerd naar het volgende schaalniveau en daar opnieuw gealloceerd.
 
 ![Overflow op de kaart](overflow-ruimtelijk.png)
 
