@@ -147,7 +147,7 @@ Van boven naar beneden. De ruwe allocatie bevat een compact blok van 8 bij 8, ee
    | Verblijfsrecreatie | 0,4 ha | 2 ha |
    | Waterberging | 2 ha (uniform) | 2 ha (uniform) |
 
-   De drempels staan in `ModelParameters` als `minimum_alloc_group_size_Binnenstedelijk_<sector>` en `minimum_alloc_group_size_Buitenstedelijk_<sector>`. Waterberging valt daarbuiten: die heeft een enkele drempel `Minimum_alloc_group_size_Waterberging`, zonder het binnen- versus buitenstedelijke onderscheid. Het grootste cluster in een regio (`IsNonGroup`) wordt altijd behouden, mits het minstens een halve hectare beslaat, zodat een claim nooit volledig op de clustertoets sneuvelt.
+   De drempels staan in `ModelParameters` als `Minimum_alloc_group_size_Binnenstedelijk_<sector>` en `Minimum_alloc_group_size_Buitenstedelijk_<sector>`. Waterberging valt daarbuiten: die heeft een enkele drempel `Minimum_alloc_group_size_Waterberging`, zonder het binnen- versus buitenstedelijke onderscheid. Het grootste cluster in een regio (`IsNonGroup`) wordt altijd behouden, mits het minstens een halve hectare beslaat, zodat een claim nooit volledig op de clustertoets sneuvelt.
 
 5. Afgewezen cellen vallen terug in de volgende iteratie. Cellen in te kleine clusters (of weggefilterd door de morfologie) worden `IsAfgewezen`. Deze afwijzing wordt cumulatief over iteraties bijgehouden (`IsAfgewezen_Cumulatief`). Vanaf een instelbare iteratie (`ModelParameters/IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc`, standaard 5) worden afgewezen cellen uit de beschikbaarheid gehaald, zodat de weighted nth element in een volgende iteratie elders zoekt.
 

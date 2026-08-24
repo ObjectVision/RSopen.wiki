@@ -4,7 +4,7 @@ Voordat locaties in aanmerking komen voor allocatie, worden ze getoetst op besch
 
 De zeef beoordeelt per gridcel of deze beschikbaar is voor een gegeven combinatie van sector, subsector en zichtjaar. Het resultaat is een binaire kaart (beschikbaar/restrictief) per subsector die als filter dient voor de allocatieprocedure: alleen beschikbare cellen komen in aanmerking.
 
-De zeef opereert in twee stappen: eerst in het basisjaar (op AdminDomain-niveau, 25m), daarna per zichtjaar (op AllocDomain-niveau, 100m). Dit onderscheid is van belang omdat sommige restricties tijdsafhankelijk zijn.
+De zeef opereert in twee stappen: eerst in het basisjaar op AdminDomain-niveau (25 m), daarna per zichtjaar. De zichtjaarzeef toetst een deel van de restricties op AllocDomain-niveau (100 m) en legt de uitkomst daarvan terug op de 25 meter-cellen van het compacted domain, waar de allocatie sinds [issue #508](https://github.com/ObjectVision/RSopen/issues/508) draait. Dit onderscheid is van belang omdat sommige restricties tijdsafhankelijk zijn.
 
 ### Basisjaarzeef
 

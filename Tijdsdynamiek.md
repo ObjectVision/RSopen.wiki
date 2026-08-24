@@ -4,8 +4,8 @@ Het RuimteScanner 2.0 model werkt niet met een enkele tijdstap, maar simuleert r
 
 Het model kent twee ankerjaaren:
 
-- **Model_StartYear** (standaard: 2023): het basisjaar van waaruit de simulatie start. De stand in dit jaar — woningen, banen, pandfootprints, landgebruik — vormt de uitgangssituatie.
-- **Model_FinalYear** (standaard: 2050): het laatste jaar waarvoor de allocatie wordt doorgerekend.
+- Model_StartYear (standaard: 2023): het basisjaar van waaruit de simulatie start. De stand in dit jaar — woningen, banen, pandfootprints, landgebruik — vormt de uitgangssituatie.
+- Model_FinalYear (standaard: 2050): het laatste jaar waarvoor de allocatie wordt doorgerekend.
 
 Het basisjaar heeft een dubbele functie. Het is zowel het startpunt van de allocatie als het ijkjaar voor dichtheden: de verhouding woningen per hectare en banen per m² pandfootprint in dit jaar vormt de referentie voor alle dichtheidsberekeningen in latere zichtjaren.
 
@@ -32,13 +32,15 @@ Elk zichtjaar kent een voorganger (`PrevYear`). Voor het eerste zichtjaar (Y2030
 
 ### AlleenEindjaar
 
-De parameter `AlleenEindjaar` (standaard: TRUE) bepaalt of alle zichtjaren worden doorlopen of alleen het eindjaar.
+De parameter `AlleenEindjaar` (standaard: FALSE) bepaalt of alle zichtjaren worden doorlopen of alleen het eindjaar.
 
-Bij **TRUE** springt het model direct van het basisjaar naar het eindjaar. De tussenliggende zichtjaren worden niet berekend en verschijnen niet in de GeoDMS-boom. Dit bespaart rekentijd, maar de padafhankelijkheid vervalt: verdichtings- en verdringingsmechanismen die normaal doorheen decennia doorwerken worden overgeslagen.
+Bij TRUE springt het model direct van het basisjaar naar het eindjaar. De tussenliggende zichtjaren worden niet berekend en verschijnen niet in de GeoDMS-boom. Dit bespaart rekentijd, maar de padafhankelijkheid vervalt: verdichtings- en verdringingsmechanismen die normaal doorheen decennia doorwerken worden overgeslagen.
 
-Bij **FALSE** worden alle zichtjaren sequentieel doorlopen. De resultaten van elk zichtjaar (de stand na allocatie) vormen de input voor het volgende. Dit is de volledig padafhankelijke modus.
+Bij FALSE worden alle zichtjaren sequentieel doorlopen. De resultaten van elk zichtjaar (de stand na allocatie) vormen de input voor het volgende. Dit is de volledig padafhankelijke modus.
 
-De keuze heeft effect op de modelresultaten. Bij `AlleenEindjaar=TRUE` worden alle claims voor de gehele periode 2023–2050 in één keer gealloceerd, waardoor het model meer ruimte in één keer "opvult" zonder tussentijdse terugkoppeling. In batchmodus wordt deze parameter aangestuurd via de omgevingsvariabele `AlleenEindjaar`.
+De keuze heeft effect op de modelresultaten. Bij `AlleenEindjaar=TRUE` worden alle claims voor de gehele periode in een keer gealloceerd, waardoor het model meer ruimte in een keer opvult zonder tussentijdse terugkoppeling. In batchmodus wordt deze parameter aangestuurd via de omgevingsvariabele `AlleenEindjaar`; `RunAll.cmd` zet hem standaard op FALSE en vraagt of je toch alleen het eindjaar wilt.
+
+Sequentieel doorrekenen is sinds [issue #637](https://github.com/ObjectVision/RSopen/issues/637) niet meer alleen een kwestie van nauwkeurigheid. De geschiktheid voor wonen weegt de natuur en het water mee die aan het begin van een zichtjaar liggen, en dat mechanisme doet niets wanneer er maar een zichtjaar is. Zie [[Geschiktheid]].
 
 ## Sequences en iteraties
 
