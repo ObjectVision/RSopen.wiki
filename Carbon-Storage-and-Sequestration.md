@@ -229,6 +229,8 @@ De indicator levert twee grootheden naast elkaar. De vastlegging (`Carbon/Flow`)
 
 ## Uitvoer
 
+![Verandering van de koolstofvoorraad](koolstof-kaart.png)
+
 Voor elk zichtjaar schrijft de indicator drie gemaskeerde GeoTIFFs weg, beperkt tot het studiegebied:
 
 | Bestand | Inhoud |

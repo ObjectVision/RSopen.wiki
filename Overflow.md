@@ -22,6 +22,8 @@ De allocatie per sector wordt uitgevoerd op meerdere regionale schaalniveaus, va
 
 Na de allocatie op NVM-niveau worden per NVM-regio de restclaims bepaald: het verschil tussen de oorspronkelijke claim en het gerealiseerde aantal woningen (of banen, MW, etc.). Deze restclaims worden geaggregeerd naar het volgende schaalniveau (provincie) en daar opnieuw gealloceerd.
 
+![Overflow op de kaart](overflow-ruimtelijk.png)
+
 Op provincieniveau zijn meer locaties beschikbaar (de provincie omvat meerdere NVM-regio's), waardoor restclaims uit krappe NVM-regio's kunnen worden opgevangen door locaties in ruimere NVM-regio's binnen dezelfde provincie. Het model houdt hierbij de sectorvolgorde in stand: er wordt niet teruggegaan naar een eerder gealloceerde sector.
 
 ## De restclaim wordt op nul geknipt
@@ -51,9 +53,7 @@ De eerste is de vintage van de claims. De TIGRIS-claims voor wonen en werken zij
 
 De tweede is dat de stand aan het begin van een zichtjaar meer bevat dan het basisjaar: de exogeen opgelegde BAG-nieuwbouw uit `StartState_metBAGnieuwbouw` (gerealiseerd tot de BAG-datum plus vergund en in aanbouw) zit er al in. In het eerste zichtjaar is dat het grootste deel van wat er tussen basisjaar en zichtjaar bijkomt.
 
-![Claimrealisatie wonen 2030 per NVM-regio](overflow-ruimtelijk.png)
-
-De kaart laat zien waar dat gebeurt. In zichtjaar 2030 van de NL2120-casus WLO_hoog_NbSGenuanceerd hadden bij wonen 20 van de 76 NVM-regio's hun claim al gehaald voordat er ook maar iets gealloceerd was. Het saldo over alle regio's kwam daardoor 9.785 woningen boven de claim uit, op een restclaim van 599.692. Bij werken is het effect groter: daar loopt de landelijke realisatiegraad per subsector vrijwel een op een mee met het aantal regio's dat de claim al gehaald had.
+In zichtjaar 2030 van de NL2120-casus WLO_hoog_NbSGenuanceerd hadden bij wonen 20 van de 76 NVM-regio's hun claim al gehaald voordat er ook maar iets gealloceerd was. Het saldo over alle regio's kwam daardoor 9.785 woningen boven de claim uit, op een restclaim van 599.692. Bij werken is het effect groter: daar loopt de landelijke realisatiegraad per subsector vrijwel een op een mee met het aantal regio's dat de claim al gehaald had. Op [[Claimrealisatie]] staat een kaart die laat zien welke regio's dat zijn.
 
 ## Diagnose
 

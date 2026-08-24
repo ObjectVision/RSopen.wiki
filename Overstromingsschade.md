@@ -102,6 +102,8 @@ Inwoners (en daarmee slachtoffers) zijn in deze module nog niet geïmplementeerd
 
 ## Uitvoer
 
+![Overstromingsschade hoofdwatersysteem binnendijks](overstromingsschade-kaart.png)
+
 Per casus en zichtjaar worden de drie schadekaarten (EUR per 25 m-cel) als GeoTIFF weggeschreven:
 
 ```

@@ -44,6 +44,8 @@ Een realisatiegraad boven 1 betekent niet zonder meer dat het model te veel bouw
 
 In zulke regio's kan de realisatiegraad niet anders dan boven 1 uitkomen, ongeacht wat de allocatie doet, want de allocatie kan de stand alleen laten stijgen. Het allocatiedoel is `max(restclaim, 0)`, dus een negatieve restclaim wordt op nul geknipt en nergens gecompenseerd; zie [[Overflow]] voor dat mechanisme en voor wat het landelijk betekent. Ze zeggen dus niets over de kwaliteit van de allocatie en horen bij de beoordeling apart gezet te worden. Dat gebeurt in `ClaimRealisatie_Toets` en `ClaimRealisatie_Toets_Werken` in `Templates/Indicatoren.dms`, die per regio kijken of de restclaim voor de allocatie al negatief was.
 
+![Claimrealisatie wonen 2030 per NVM-regio](claimrealisatie-kaart.png)
+
 ![Claimrealisatie wonen per NVM-regio](claimrealisatie-per-regio.png)
 
 Hoe groot dat effect is, blijkt uit zichtjaar 2030 van de NL2120-casus WLO_hoog_NbSGenuanceerd. Bij wonen hadden 20 van de 76 NVM-regio's hun claim al gehaald voordat de allocatie begon. Van de overige 56 zit 36 tussen 0,98 en 1,02, dertien eronder en zeven erboven. Het tekort van 131.974 woningen in de tekortkomende regio's komt terug als 50.157 bij regio's boven de norm en 77.539 bij regio's die al gehaald waren; het saldo over alle regio's is plus 9.785 op een restclaim van 599.692. De doorstroom naar hogere allocatieniveaus is dus behoudend.

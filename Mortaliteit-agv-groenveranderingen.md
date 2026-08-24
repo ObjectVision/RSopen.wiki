@@ -104,6 +104,8 @@ Voor nieuwbouw geldt hetzelfde argument een schaalniveau lager. Een woonwijk is 
 
 ## Uitvoer
 
+![Vermeden sterfgevallen door meer groen](mortaliteit-kaart.png)
+
 Per casus en zichtjaar worden vier kaarten weggeschreven als GeoTIFF, in `%LocalDataProjDir%/Indicatoren/<casus>/`:
 
 | Bestand | Inhoud |

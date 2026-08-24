@@ -67,6 +67,8 @@ Hiermee telt de nieuwbouwterm álle woningen die sinds het basisjaar zijn bijgek
 
 > Waarom cumulatief ([issue #558](https://github.com/ObjectVision/RSopen/issues/558))? Een eerdere versie telde alleen de nieuwbouw van het *lopende decennium*. In runs waarin de woningvraag op een gegeven moment constant wordt gezet, gaf dat in het eindzichtjaar een nieuwbouwlaag van enkel nullen. De cumulatieve telling toont in het eindzichtjaar het volledige effect over de hele allocatieperiode.
 
+![Waardeverandering van woningen door veranderend groen](groenwaarde-kaart.png)
+
 ## Bepaling van de fracties
 
 ![De twee schijven in de groenwaardering](groenwaardering-schijven.png)
