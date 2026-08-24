@@ -52,7 +52,13 @@ Voor de overige cellen:
 - Groene daken op de bestaande bebouwing (`FractieGroenDakBestaandeBouwIn2050` maal de GroenDak-bergingscapaciteit).
 - Maatregelen op overig terrein op basis van de BGT (`SourceData/Grondgebruik/BGT`), per `WaterretentieK` met benodigde velddata (Halfverharding, Wadi, HolleWeg), maal `FractieWaterretentieCapaciteit` per variant.
 
+Het dakoppervlak van de bestaande bebouwing is de som van de pandfootprint van wonen en werken in het basisjaar. De footprint van verblijfsrecreatie telt daar niet bovenop, ook al bestaat die uit echte panden. Logiespanden vallen via `vbo_gebruiksdoel_plus_ref` onder de Jobs6-subsector Ov_consumentendiensten en zitten daarmee al in de werken-footprint. Wonen plus werken dekt zo de hele BAG-pandfootprint, op de restcategorie overige gebruiksfunctie na.
+
 Het per-cel aanbod wordt naar het 500 m-grid gesommeerd (`PerGrid/Aanbod`).
+
+### Historie
+
+Tot augustus 2026 telde de dakensom in deze tak ook de footprint van verblijfsrecreatie mee, boven op wonen en werken. Logiespanden zaten daardoor twee keer in het dakoppervlak. Landelijk ging het in basisjaar 2023 om 10,8 miljoen m2 op een dakensom van 971 miljoen m2, oftewel 1,11 procent, verspreid over ruim 96.000 cellen van 25 bij 25 meter. Omdat de restvraag per gridcel op nul wordt afgekapt, woog die overschatting lokaal zwaarder dan het landelijke percentage suggereert. De achtergrond staat bij [issue 364](https://github.com/ObjectVision/RSopen/issues/364).
 
 ## Restvraag, afname en relatief
 
