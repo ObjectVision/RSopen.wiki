@@ -71,7 +71,7 @@ Welke statussen wel en niet tot de voorraad horen staat uitgewerkt op [BAG statu
 Binnen elk jaarsnapshot worden vervolgens de modelrelevante grootheden berekend:
 
 - **Woonpandtype (WP5)**: op basis van de pandgeometrie (buurpanden) en het aantal woon-vbo's wordt elk pand getypeerd als vrijstaand, twee-onder-één-kap, hoekwoning, tussenwoning of appartement (`AfleidingPandType`, in `SourceData/Vastgoed/BAG/AfleidingPandtype.dms`). Hieruit worden de grovere indelingen WP4/WP3/WP2/WP1 afgeleid.
-- **Gebruiksdoelen**: een vbo kan meerdere van de elf BAG-gebruiksdoelen hebben; deze worden opgeslagen als bitmask (`functie_code`). Het dominante gebruiksdoel volgt de CBS-methodiek: heeft het vbo een woonfunctie, dan *woon*; anders bij precies één utiliteitsfunctie die functie; bij meerdere utiliteitsfuncties *utiliteit_combi*. Aanvullend kent RSopen de categorie *Logistiek* (op basis van een aparte pandenlijst) en wordt voor panden zonder vbo (loodsen, kassen) het gebruiksdoel afgeleid uit ligging op IBIS-bedrijventerreinen of BRT-glastuinbouw.
+- **Gebruiksdoelen**: een vbo kan meerdere van de elf BAG-gebruiksdoelen hebben; deze worden opgeslagen als bitmask (`functie_code`). Het dominante gebruiksdoel volgt de CBS-methodiek: heeft het vbo een woonfunctie, dan *woon*; anders bij precies één utiliteitsfunctie die functie; bij meerdere utiliteitsfuncties *utiliteit_combi*. Aanvullend kent RSopen de categorie *Logistiek*. Die is gebaseerd op een statische pandenlijst met logistieke panden (stand 2021, zie [Referenties](Referenties)); met de schakelaar `BAG_LogistiekDynamisch` wordt die lijst aangevuld met een uit LISA afgeleide typering van nieuwbouw vanaf 2021, zodat ook recente distributiecentra als logistiek tellen in plaats van als nijverheid. Verder wordt voor panden zonder vbo (loodsen, kassen) het gebruiksdoel afgeleid uit ligging op IBIS-bedrijventerreinen of BRT-glastuinbouw.
 - **Oppervlaktes en counts**: vbo-oppervlakte per pand, footprint per gebruiksdoel, aantallen vbo's per pand en per gridcel.
 - **Uitsmeermatrix**: een toedelingsmatrix die panden verdeelt over de 25m-gridcellen die ze overlappen (`Uitsmeer_key.dms`), zie de uitleg bij [BAG nieuwbouw in details](BAG-nieuwbouw-in-details#uitsmeren-naar-gridcellen-uitsmeren_t).
 
@@ -83,6 +83,7 @@ Binnen elk jaarsnapshot worden vervolgens de modelrelevante grootheden berekend:
 | `BAG_RecentYear` | `ModelParameters.dms` | Het meest recente jaar waarvoor een snapshot wordt gemaakt; tevens het "recentste jaar" in het [BAG-nieuwbouwmechanisme](BAG-nieuwbouw-in-details). |
 | `BAG_DataDir` | `ConfigSettings.dms` | Map met de FSS-bestanden uit BAG-tools (bron voor `MaakVolledigeBAG`). |
 | `StudyArea` | `ModelParameters.dms` | Studiegebied-selectie; alleen objecten binnen dit gebied worden meegenomen. |
+| `BAG_LogistiekDynamisch` | `ModelParameters.dms` | Vult de statische logistieke pandenlijst (stand 2021) aan met een LISA-afgeleide typering van nieuwbouw vanaf 2021, via een [ontkoppeld bestand](Ontkoppelde-bestanden) met alleen pand-id's. Hergenereren na een BAG- of LISA-vintagewissel: schakelaar tijdelijk uit, `WritePrivData/LogistiekAanvulling/Generate` draaien, schakelaar weer aan. |
 
 ## Gebruik in het model
 
@@ -102,3 +103,4 @@ De jaarsnapshots worden op veel plekken gebruikt, onder andere:
 | `SourceData/Vastgoed/BAG/AfleidingPandtype.dms` | Afleiding woonpandtype (WP5) per snapshot |
 | `SourceData/Vastgoed/BAG/Uitsmeer_key.dms` | Toedelingsmatrix pand → gridcellen |
 | `Classifications/Vastgoed/BAG.dms` | Statusclassificaties, voorraad-vlaggen, gebruiksdoelen, WP-indelingen |
+| `WritePrivData/LogistiekAanvulling.dms` | Genereert de LISA-afgeleide aanvulling op de logistieke pandenlijst (ontkoppeld bestand met alleen pand-id's); de replicatie-toets waarmee de regel is gekalibreerd staat ernaast in `WritePrivData/LogistiekReplicatie.dms` |
