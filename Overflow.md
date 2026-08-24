@@ -1,5 +1,9 @@
 Overflow is het mechanisme waarmee het model omgaat met regionale claims die niet volledig kunnen worden gerealiseerd op het schaalniveau waarop ze oorspronkelijk zijn gespecificeerd. Wanneer de beschikbare en geschikte ruimte in een regio ontoereikend is om de volledige claim te herbergen, worden de resterende claims overgeheveld naar een hoger regionaal schaalniveau.
 
+![Wat er per allocatieregio met de restclaim gebeurt en wat dat landelijk betekent](overflow-restclaim.png)
+
+De figuur vat de drie gevallen samen die hieronder worden uitgewerkt. Een regio met genoeg ruimte vult zijn restclaim precies; een regio met te weinig ruimte schuift de rest door naar het volgende schaalniveau; en een regio die de claim al gehaald had krijgt een negatieve restclaim die op nul wordt geknipt. Omdat alleen het tekort doorschuift en het overschot blijft staan, komt de landelijke stand boven de som van de claims uit.
+
 ## Wanneer treedt overflow op?
 
 Overflow treedt op wanneer na alle iteraties binnen een sector-allocatieregio-combinatie nog restclaims overblijven. Dit kan verschillende oorzaken hebben:
@@ -20,15 +24,56 @@ Na de allocatie op NVM-niveau worden per NVM-regio de restclaims bepaald: het ve
 
 Op provincieniveau zijn meer locaties beschikbaar (de provincie omvat meerdere NVM-regio's), waardoor restclaims uit krappe NVM-regio's kunnen worden opgevangen door locaties in ruimere NVM-regio's binnen dezelfde provincie. Het model houdt hierbij de sectorvolgorde in stand: er wordt niet teruggegaan naar een eerder gealloceerde sector.
 
+## De restclaim wordt op nul geknipt
+
+De restclaim van een regio is de claim min de stand aan het begin van de allocatie:
+
+```
+RestClaim = Claim_in_regio - Stand_voor_allocatie
+allocatiedoel = max(RestClaim, 0)
+```
+
+Die `max` is klein maar bepalend. Een regio waar de stand al boven de claim ligt, krijgt geen negatief doel maar een doel van nul: het model bouwt daar niets bij, maar sloopt er ook niets en verrekent het overschot nergens anders. Zie `IterSubsector_T_Wonen.dms`, `IterSubsector_T.dms` en `IterSubsector_T_Wind.dms`, waar dit `max_elem(RestClaim, 0f)` als allocatiedoel staat.
+
+Het gevolg is asymmetrisch. Tekorten schuiven door naar een hoger schaalniveau en kunnen daar alsnog worden ingevuld, overschotten blijven staan waar ze staan. De landelijke stand is daarmee de som van de claims plus de som van de regionale overschotten min wat er landelijk niet is ingevuld:
+
+```
+stand_NL = som(claims) + som(overschotten) - onvervulde claims
+```
+
+Een landelijke realisatiegraad boven 1 hoeft dus niet te betekenen dat het model te veel bouwt.
+
+## Waarom regio's al boven hun claim liggen
+
+Een regio kan om twee redenen al boven de claim liggen voordat de allocatie begint.
+
+De eerste is de vintage van de claims. De TIGRIS-claims voor wonen en werken zijn opgesteld op een peildatum die achterloopt op de BAG en op LISA. De waargenomen voorraad en de pijplijn hebben de regionale verdeling van die claims in een deel van de regio's ingehaald. Zie [[Claimrealisatie]] voor de cijfers per subsector en voor de toets die deze regio's apart zet.
+
+De tweede is dat de stand aan het begin van een zichtjaar meer bevat dan het basisjaar: de exogeen opgelegde BAG-nieuwbouw uit `StartState_metBAGnieuwbouw` (gerealiseerd tot de BAG-datum plus vergund en in aanbouw) zit er al in. In het eerste zichtjaar is dat het grootste deel van wat er tussen basisjaar en zichtjaar bijkomt.
+
+In zichtjaar 2030 van WLO_hoog_NbSGenuanceerd hadden bij wonen 20 van de 76 NVM-regio's hun claim al gehaald voordat er ook maar iets gealloceerd was. Het saldo over alle regio's kwam daardoor 9.785 woningen boven de claim uit, op een restclaim van 599.692. Bij werken is het effect groter: daar loopt de landelijke realisatiegraad per subsector vrijwel een op een mee met het aantal regio's dat de claim al gehaald had.
+
+## Diagnose
+
+Per zichtjaar staat de opbouw klaar in `Zichtjaar_T/RestClaims`, voor wonen per WP2xVSSH en voor werken per Jobs6-subsector, telkens per NVM-regio:
+
+| Item | Betekenis |
+|---|---|
+| `Claim` | De claim voor deze regio en subsector |
+| `Stand` | De stand aan het begin van dit zichtjaar, dus voor de allocatie |
+| `RestClaim` | Het verschil, negatief waar de claim al gehaald was |
+| `Totaal_RestClaim` | Idem, over alle subsectoren samen |
+| `NrRegiosAlGehaald` | Het aantal regio's met een negatieve restclaim |
+
+Loopt `NrRegiosAlGehaald` op, dan zegt de claimrealisatie van dat zichtjaar minder over de allocatie en meer over de claims.
+
 ## Implicaties
 
-Overflow heeft een aantal belangrijke implicaties:
+Ruimtelijke verschuiving: claims die op lokaal niveau niet passen worden regionaal herverdeeld. Dit betekent dat de resultaten op NVM-niveau kunnen afwijken van de oorspronkelijke claims uit Tigris XL, terwijl op provincieniveau de totalen beter overeenkomen.
 
-**Ruimtelijke verschuiving**: claims die op lokaal niveau niet passen worden regionaal herverdeeld. Dit betekent dat de resultaten op NVM-niveau kunnen afwijken van de oorspronkelijke claims uit Tigris XL, terwijl op provincieniveau de totalen beter overeenkomen.
+Padafhankelijkheid: wanneer het model per zichtjaar doorrekent (AlleenEindjaar = FALSE), kan overflow in een vroeg zichtjaar ertoe leiden dat locaties worden benut die in een later zichtjaar niet meer beschikbaar zijn. De volgorde waarin zichtjaren worden doorlopen beïnvloedt daarmee het eindresultaat.
 
-**Padafhankelijkheid**: wanneer het model per zichtjaar doorrekent (AlleenEindjaar = FALSE), kan overflow in een vroeg zichtjaar ertoe leiden dat locaties worden benut die in een later zichtjaar niet meer beschikbaar zijn. De volgorde waarin zichtjaren worden doorlopen beïnvloedt daarmee het eindresultaat.
-
-**Signaalfunctie**: substantiële overflow is een signaal dat de regionale claims, de restrictieconfiguratie of de dichtheidsinstellingen bijstelling behoeven. De claimrealisatie-indicatoren (`Indicatoren/ClaimRealisatie`) maken het mogelijk om per regio en per subsector te monitoren in welke mate claims zijn gerealiseerd.
+Signaalfunctie: substantiële overflow is een signaal dat de regionale claims, de restrictieconfiguratie of de dichtheidsinstellingen bijstelling behoeven. De [[Claimrealisatie]]-indicatoren maken het mogelijk om per regio en per subsector te monitoren in welke mate claims zijn gerealiseerd.
 
 ## Relatie met sequences
 

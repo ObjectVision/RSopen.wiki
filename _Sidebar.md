@@ -39,4 +39,5 @@
 **Deel IV — Overig**
 * [Installatie tutorial](Installatie-tutorial)
 * [Programmatuur en dataelementen](Programmatuur-en-dataelementen-van-het-model)
+* [[Ontkoppelde bestanden|Ontkoppelde-bestanden]]
 * [Referenties](Referenties)
