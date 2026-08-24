@@ -83,6 +83,8 @@ Gras in primair bebouwd gebied (NDVI 0,20 tot 0,45) wordt omgezet in loofbos (ND
 
 ## Bepaling van de NDVI per cel
 
+![Welke NDVI een cel krijgt](mortaliteit-ndvi-keuze.png)
+
 De NDVI per cel wordt in volgorde van betrouwbaarheid bepaald. De eerste regel die past, wint:
 
 1. Nieuwbouw met een ontwikkelpakket: de cel heeft een gealloceerd ontwikkelpakket (`Stand/OP_rel`) en krijgt de naar oppervlakte gewogen NDVI van de inrichting van dat pakket (gebouwvoetafdruk, verharding, water, bruin, gras, boom en struik).

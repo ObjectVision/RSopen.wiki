@@ -4,7 +4,7 @@ Terug naar [[Effectmodules en indicatoren]]
 
 In Nederland bestaat het standaard Schade en Slachtoffermodel (HIS-SSM) voor het bepalen van schade en slachtoffers ten gevolge van overstromingen. Dit model is ook gebruikt bij het afleiden van de waterveiligheidsnormen die per 1 januari 2017 wettelijk zijn verankerd. De afgelopen jaren is het model geactualiseerd en verbeterd op basis van nieuwe data en inzichten ([Slager & Wagenaar, 2017](https://iplo.nl/publish/pages/132789/standaardmethode-2017-schade-en-slachtoffers-als-gevolg-van-overstromingen-definitief.pdf)).
 
-Dit model van Deltares is als effectmodule nagebouwd in de RuimteScanner, om dezelfde analyses uit te kunnen voeren maar dan op toekomstig ruimtegebruik. De implementatie volgt de technische documentatie van het SSM (Slager, 2016, Deltares 1230095-004-HYE-0009) en staat in `Templates/SSM2017_Overstromingsschades.dms` met de parameters in `Templates/SSM2017_Overstromingsschades/Parameters.dms`. De indicator wordt per casus en per zichtjaar uitgerekend, bijvoorbeeld onder `/Indicatoren/WLO_hoog_NbSMax/Zichtjaren/Y2120/Overstromingsschade`.
+Dit model van Deltares is als effectmodule nagebouwd in de RuimteScanner, om dezelfde analyses uit te kunnen voeren maar dan op toekomstig ruimtegebruik. De implementatie volgt de technische documentatie van het SSM (Slager, 2016, Deltares 1230095-004-HYE-0009) en staat in `Templates/SSM2017_Overstromingsschades.dms` met de parameters in `Templates/SSM2017_Overstromingsschades/Parameters.dms`. De indicator wordt per casus en per zichtjaar uitgerekend, bijvoorbeeld onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/Overstromingsschade`.
 
 ## Opzet: drie watersystemen
 
@@ -65,6 +65,8 @@ waarin:
 - `η_i` het aantal blootgestelde eenheden per cel is (m2, meter of aantal woningen, zie hieronder);
 - `s_i` de maximale directe schade per eenheid is, en `SN_i` / `SB_i` de maximale netto/bruto indirecte schade per eenheid;
 - `id` = 1 jaar (maximale bedrijfsuitvalduur), `SF_i` = 0 (substitutiefactor) en `M_i` = 1 (multiplier).
+
+![De schadefuncties van het SSM](overstromingsschade-schadefuncties.png)
 
 De depth-damage-curves staan als losse CSV-bestanden in `SSM_Schadefuncties` (per curve een tabel van waterdiepte in cm naar schadefactor 0..1, in stappen van 1 cm tot circa 5 m). Elke categorie verwijst via een `Function`-id naar de juiste curve; de factor wordt per cel met een `rjoin` op de waterdiepte opgezocht.
 

@@ -45,7 +45,7 @@ Naast de generieke restricties per hardheidsniveau zijn er sector-specifieke boo
 | `RestrictiesOokGeldigBinnenHardePlancapaciteit` | Wonen/Werken | Restricties ook binnen harde plannen |
 | `MaatregelKanAangepastBouwenZijn` | Wonen/Werken | Aangepast bouwen als maatregel |
 
-Deze parameters zijn per variant in te stellen. In de huidige configuratie staan de meeste in alle vier de varianten (BAU, BAU2, NbSMax en NbSGenuanceerd) op FALSE. Het verschil tussen de varianten zit vooral in het bouwregime hieronder en in de selectie van evident benut.
+Deze parameters zijn per variant in te stellen; welke aanstaan hoort bij de toepassing. In [[Toepassing NL2120|Toepassing-NL2120]] staan de meeste op FALSE en zit het verschil tussen de varianten vooral in het bouwregime hieronder en in de selectie van evident benut.
 
 ### Bouwregime en bouwwijze
 
@@ -55,12 +55,16 @@ Het bouwregime is een eigenschap van de plek. Het zegt wat daar mag: `Bouwen`, `
 
 De bouwwijze is een eigenschap van het ontwikkelpakket. Die zegt hoe er gebouwd wordt: `GeenMaatregelen`, `GebouwMaatregelen`, `Opgehoogd`, `OpPalen` of `Drijvend` (`Classifications/Modellering/BouwwijzeK`). Elke bouwwijze heeft een maximale overstromingsdiepte waarbij hij nog werkt (0,2 tot 5,5 meter), een vlag of hij op bodemdaling anticipeert en een vlag of hij drijft.
 
+![Bouwregime tegen bouwwijze](bouwregime-bouwwijze.png)
+
 De zeef koppelt de twee. In een gebied met regime `NietBouwen` valt elk ontwikkelpakket af. In een gebied met regime `BouwenMetMaatregelen` valt een pakket af als zijn bouwwijze niet aan de eis van dat gebied voldoet, en die eis verschilt per aanleiding: de overstromingszones toetsen op de maximale overstromingsdiepte, het toekomstbeeld veen op bodemdalingbestendigheid, en wonen op water op drijvend bouwen.
 
 Er zijn twee aanleidingen voor een regime, die los van elkaar staan:
 
-1. De overstromingsgevaarzonering. Per zone (0 tot en met 5, oplopend gevaar) kiest de variant een regime met `GevaarRegimeZone0` tot en met `GevaarRegimeZone5` in `VariantK.dms`. In BAU en BAU2 staat overal `Bouwen`; in NbSMax en NbSGenuanceerd staat vanaf zone 2 `BouwenMetMaatregelen`.
-2. De landschapstoekomstbeelden veen, kust en zand, die hele gebieden op slot zetten. Die zijn alleen in NbSGenuanceerd gevuld.
+1. De overstromingsgevaarzonering. Per zone (0 tot en met 5, oplopend gevaar) kiest de variant een regime met `GevaarRegimeZone0` tot en met `GevaarRegimeZone5` in `VariantK.dms`.
+2. De landschapstoekomstbeelden, die hele gebieden op slot zetten.
+
+Beide zijn variantinstellingen en dus projectspecifiek. In [[Toepassing NL2120|Toepassing-NL2120]] staat in de BAU-varianten overal `Bouwen` en in de NbS-varianten vanaf zone 2 `BouwenMetMaatregelen`, en zijn de toekomstbeelden voor veen, kust en zand alleen in NbSGenuanceerd gevuld.
 
 Of er ook wordt gesloopt, hangt aan de aanleiding en niet aan het regime. Bij veen en kust verdwijnt de bestaande bebouwing, bij zand (beekdalen en droogdalen) blijft die staan en komt er alleen geen nieuwbouw meer bij. Het leegmaken zelf gebeurt niet in de zeef maar via de exogene oplegging: die cellen worden in het eerste zichtjaar geleegd en daarna door de zeef leeggehouden. Doordat de claim een voorraaddoel per allocregio is, komt de gesloopte voorraad vanzelf als restclaim terug en wordt hij elders in de regio herbouwd.
 
@@ -84,7 +88,7 @@ Zie [Plancapaciteit](Plancapaciteit) voor meer details.
 
 "Evident benut" markeert locaties die in het basisjaar al in gebruik zijn door een bepaalde sector en daarom niet opnieuw hoeven te worden gealloceerd. Dit is een classificatie van bestaand landgebruik die per sector en per variant kan worden ingesteld via `EvidentBenutVariant_<sector>` in `VariantK.dms`.
 
-De definitie van evident benut varieert per variant. Voor wonen en werken gebruiken BAU en BAU2 de BAU-set en gebruiken NbSMax en NbSGenuanceerd de NbS-set; voor verblijfsrecreatie en waterberging gebruiken alle vier de varianten de BAU-set. De sets zelf zijn sinds pbl-nl/model-RSopen#20 per BGT-klassenset gedeeld in plaats van per variant gedefinieerd.
+Welke set een variant gebruikt, is een variantinstelling; zie [[Toepassing NL2120|Toepassing-NL2120]] voor de invulling daar. De sets zelf zijn sinds pbl-nl/model-RSopen#20 per BGT-klassenset gedeeld in plaats van per variant gedefinieerd.
 
 Evident benut is gedefinieerd in `VariantParameters/EvidentBenut.dms` en wordt opgebouwd uit selecties van BBG- en BGT-klassen.
 

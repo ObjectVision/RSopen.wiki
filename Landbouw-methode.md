@@ -205,7 +205,7 @@ Dairy-parameters staan in `ModelParameters/Landbouw/per_Gewas/Dairy` (gedeelde p
 
 De marktprijzen voor landbouwproducten kunnen per variant verschillen. Per gewascategorie staat in `VariantK` een prijsmultiplier (`PriceMult_<klasse>`) waarmee de basisprijs uit `per_Gewas` wordt vermenigvuldigd. De multipliers voor Cranberry, Moerasbomen, Rijst en Yacon zijn gelijkgesteld aan `PriceMult_Exoten`.
 
-In de huidige configuratie staan alle multipliers op 1,00 voor alle vier de varianten (BAU, BAU2, NbSMax en NbSGenuanceerd). Er is dus geen prijsdifferentiatie tussen varianten; het mechanisme ligt klaar, de invulling niet. De eerdere waardenset hoorde bij de scenario's WBS en Transformeren uit de Ruimtelijke Verkenningen 2023, die in NL2120 niet meer worden gebruikt.
+Welke waarden een variant krijgt, hoort bij de toepassing. In [[Toepassing NL2120|Toepassing-NL2120]] staan alle multipliers op 1,00 voor alle varianten: er is daar geen prijsdifferentiatie, het mechanisme ligt klaar maar de invulling niet. In de Ruimtelijke Verkenningen 2023 verschilden ze wel, tussen de scenario's die daar WBS en Transformeren heetten.
 
 ### Landbouwbeleid en subsidies (GLB)
 
@@ -219,9 +219,9 @@ In het model worden de eco-regelingen als volgt verwerkt: per variant is een fra
 
 Het ANLb (Agrarisch Natuur- en Landschapsbeheer) is een gebiedsspecifieke vergoeding die via agrarische collectieven wordt verstrekt, voornamelijk in veenweidegebieden. Het ANLb vergoedt boeren voor activiteiten als peilopzet, weidevogelbeheer en botanisch graslandbeheer. In het model wordt ANLb alleen op veengrond toegepast.
 
-In de huidige configuratie zijn alle subsidieparameters gelijk voor de vier varianten:
+In de NL2120-toepassing zijn alle subsidieparameters gelijk voor de vier varianten:
 
-| Parameter | BAU, BAU2, NbSMax en NbSGenuanceerd |
+| Parameter | Waarde in alle vier de varianten |
 | --- | --- |
 | GLB basispremie (EUR/ha) | 260 |
 | Eco-regeling goud (EUR/ha, fractie) | 200, 20% |

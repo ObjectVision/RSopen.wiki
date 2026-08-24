@@ -1,0 +1,123 @@
+Terug naar [[Home]]
+
+------
+
+NL2120 is de toepassing waarvoor RSopen in 2025 en 2026 is doorontwikkeld, in samenwerking tussen PBL, Deltares en Object Vision. De vraag is hoe Nederland er in 2120 uit kan zien wanneer water en bodem sturend zijn, en wat dat betekent voor wonen, werken, landbouw, natuur en waterberging. Deze pagina beschrijft de toepassing: welk scenario, welke varianten, welke invoer en welke uitkomsten. De algemene beschrijving van het model staat in Deel I en II; hier staat alleen wat specifiek voor deze toepassing is ingesteld.
+
+## Scenario en zichtjaren
+
+De toepassing rekent met het scenario WLO hoog. Het basisjaar is 2023 en het eindjaar 2060, met zichtjaren 2030, 2040, 2050 en 2060. De zichtjaren worden sequentieel doorgerekend: de stand aan het eind van een zichtjaar is de invoer voor het volgende. Dat is nodig omdat verschillende mechanismen padafhankelijk zijn, waaronder de geschiktheid voor wonen, die de natuur en het water meeweegt die aan het begin van een zichtjaar liggen.
+
+Het studiegebied is heel Nederland, op een raster van 25 meter.
+
+## De vier varianten
+
+Een casus is een scenario plus een variant en heet bijvoorbeeld `WLO_hoog_NbSGenuanceerd`. NL2120 kent vier varianten:
+
+| Variant | Waar hij voor staat |
+|---|---|
+| BAU | Business as usual: huidig beleid en huidig peilbeheer, geen nature-based solutions |
+| BAU2 | Business as usual met vastgezet peil en aanvullende infiltratiemaatregelen in het veen |
+| NbSMax | Maximale inzet op nature-based solutions |
+| NbSGenuanceerd | Nature-based solutions volgens de landschapstoekomstbeelden voor veen, kust en zand |
+
+De instellingen per variant staan in `VariantParameters/VariantK.dms`. Hieronder de punten waarop de vier verschillen, gegroepeerd naar onderwerp. Alles wat er niet in staat, is voor de vier varianten gelijk.
+
+### Beschikbaarheid en geschiktheid
+
+| Instelling | BAU | BAU2 | NbSMax | NbSGenuanceerd |
+|---|---|---|---|---|
+| Bouwregime in de overstromingsgevaarzones 2 tot 5 | Bouwen | Bouwen | Bouwen met maatregelen | Bouwen met maatregelen |
+| Aangepast bouwen mag de overstromingsmaatregel invullen | nee | nee | ja | ja |
+| Hoogbouw toegestaan in zeer mooi landschap | nee | nee | ja | ja |
+| Superstedelijke ontwikkelpakketten toegestaan | ja | ja | nee | nee |
+| Funderingsschade wordt hersteld | ja | ja | nee | nee |
+| Selectie evident benut voor wonen en werken | BAU | BAU | NbS | NbS |
+
+### Dichtheid
+
+In NbSGenuanceerd liggen de dichtheidsfactoren hoger: nabij OV, nabij water en in en rond bevolkingskernen wordt dichter gebouwd dan in de andere drie varianten. Voor eengezinswoningen gaat de factor van 1,10 naar 1,30 en voor meergezinswoningen van 1,50 naar 1,70, afhankelijk van de factor.
+
+### Klimaatadaptatie in de stad
+
+| Instelling | BAU en BAU2 | NbSMax | NbSGenuanceerd |
+|---|---|---|---|
+| Groen dak op bestaande bouw in 2050 | 0,25 | 0,40 | 0,40 |
+| Groen dak op nieuwbouw | 0,30 | 0,00 | 0,00 |
+| Blauw dak op nieuwbouw | 0,00 | 1,00 | 0,70 |
+| Halfverharding van bestaand verhard oppervlak | 0,01 | 0,50 | 0,50 |
+| Wadi van bestaand groen | 0,05 | 0,50 | 0,50 |
+| Doorlatend groen en berging op water bij nieuwbouw | 0,00 | 1,00 | 1,00 |
+
+### Veen en waterbeheer
+
+| Instelling | BAU | BAU2 | NbSMax | NbSGenuanceerd |
+|---|---|---|---|---|
+| Waterbeheeroptie | peil volgt de maaivelddaling | peil vast, met bodemdaling | peil vast, zonder bodemdaling | peil vast, zonder bodemdaling |
+| Winterdrooglegging | uit de peilvakkenkaart | 0 | 0,2 m hoger peil | 0,2 m hoger peil |
+| Zomerdrooglegging | uit de peilvakkenkaart | 0,4 m | 0,2 m | 0,2 m |
+| Infiltratiemaatregel | geen | AWIS | AWIS | AWIS |
+| Bron van de waterbergingsclaim | BAU | BAU2 | BAU2 | BAU2 |
+| Waterberging mag op bestaand water | nee | nee | ja | ja |
+
+### Indicatoren
+
+De mortaliteitsindicator rekent in BAU en BAU2 met de middenwaarde van de NDVI-bandbreedte en in de twee NbS-varianten met de bovengrens.
+
+## Wat er exogeen wordt opgelegd
+
+Niet alles wordt gealloceerd. Nieuwe natuur en nieuw water worden per variant als kaart opgelegd, voordat de allocatie begint. Die cellen worden leeggemaakt en daarna door de zeef vrijgehouden.
+
+| Variant | Exogene natuur en water |
+|---|---|
+| BAU en BAU2 | De MNP-natuurkaart met planpotentieel |
+| NbSMax | Natuur in het rivierengebied, met de MNP-kaart als achtergrond |
+| NbSGenuanceerd | Veen, kust en rivieren samen, met de MNP-kaart als achtergrond. Waar meer dan een beheertype geldt, gaat veen voor kust en kust voor rivieren |
+
+De landschapstoekomstbeelden zetten daarnaast gebieden op slot voor wonen en werken. Dat gebeurt alleen in NbSGenuanceerd:
+
+- Veen: de bebouwingstypekaart met niet bouwen, aangepast bouwen en wonen op water. Waar niet gebouwd mag worden verdwijnt de bestaande bebouwing.
+- Kust: kerven, meegroeilandschappen en voorlanden. Ook hier verdwijnt de bestaande bebouwing.
+- Zand: beekdalen en droogdalen. Hier komt geen nieuwbouw meer, maar de bestaande bebouwing blijft staan.
+
+Het verschil tussen wel en niet slopen hangt dus aan de aanleiding en niet aan het bouwregime; zie [[Beschikbaarheid]].
+
+## Claims
+
+De claims voor wonen en werken komen uit TIGRIS XL, run 32 van december 2025, in stappen van vijf jaar. Alle vier de varianten gebruiken dezelfde claimset: het verschil tussen de varianten zit in waar er gebouwd kan worden, niet in hoeveel er gebouwd moet worden.
+
+De waterbergingsclaim komt van Deltares en staat per veen-deelgebied, per variant en per zichtjaar. BAU gebruikt de BAU-claim, de andere drie de BAU2-claim.
+
+Het basisjaar van de TIGRIS-claims ligt eerder dan de waargenomen voorraad. Voor een deel van de regio's is de claim daardoor al gehaald voordat de allocatie begint. Dat is geen modelfout maar een eigenschap van de invoer, en het is nodig om de claimrealisatie goed te lezen; zie [[Claimrealisatie]] en [[Overflow]].
+
+## Sectoren en schaalniveaus
+
+In deze toepassing worden drie sectoren gealloceerd:
+
+| Sector | Schaalniveaus, van fijn naar grof |
+|---|---|
+| Wonen | NVM-regio, COROP, provincie |
+| Werken | NVM-regio, COROP, provincie |
+| Waterberging | Waterbergingsregio (de veen-deelgebieden) |
+
+Verblijfsrecreatie, zon, wind en landbouw staan in de configuratie maar zijn in deze toepassing niet actief. De landbouw wordt wel gemodelleerd voor de opbrengsten en de veenrekenregels, maar niet gealloceerd.
+
+## Databronnen en peiljaren
+
+| Bron | Peiljaar of versie |
+|---|---|
+| BAG | 10 juli 2026 |
+| LISA | 2023 |
+| BGT | 19 augustus 2026 |
+| Bestand Bodemgebruik | 2022 |
+| Begrenzing bebouwd gebied | 2022 |
+| LGN | 2024 |
+| CBS Kerncijfers wijken en buurten | 2024 |
+| TIGRIS XL claims | run 32, december 2025 |
+| NVM-transacties voor het prijsmodel | 2000 tot 2023 |
+
+## Uitkomsten
+
+Per casus en zichtjaar levert de toepassing de stand (woningen, banen, ruimtebeslag per cel), de landgebruikskaarten en de indicatoren. Het overzicht van de indicatoren staat op [[Effectmodules en indicatoren]]; de bundel die voor de oplevering wordt weggeschreven staat in `Templates/Indicatoren_T/Export.dms`.
+
+De thema's van de oplevering zijn: landgebruik en landgebruiksverandering, stedelijke dichtheid en inbreiding, claimrealisatie, bereikbaarheid van banen en groen, CO2-emissie uit veen en koolstofopslag, overstromingsschade, wateroverlast en waterberging, woningwaarde en sterfte in relatie tot groen, funderingsschade, verdringing van vruchtbare landbouwgrond, en sloop met de bijbehorende uitkoop- en sloopkosten.

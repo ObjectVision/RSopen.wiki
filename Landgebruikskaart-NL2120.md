@@ -9,7 +9,9 @@ De kaart verschilt op twee punten van de gewone landgebruikskaart:
 - De twaalf landbouwklassen worden één klasse Landbouw. Voor de NL2120-vraagstelling is het gewas niet interessant, en het per zichtjaar wisselende gewasbeeld leidt af van de veranderingen die er wel toe doen.
 - De ene natuurklasse wordt uitgesplitst naar de 84 beheertypen van de Index Natuur en Landschap (`INL_Beheertype`), met een restklasse voor natuur waarvan het beheertype niet bekend is.
 
-In de NL2120-runs levert dat 92 klassen op: de klassen van `LU_ModelType` die niet landbouw en niet natuur zijn, plus de ene landbouwklasse, plus de 84 beheertypen, plus de restklasse.
+![Hoe de klassenindeling LU_NL2120 is opgebouwd](landgebruikskaart-nl2120-opbouw.png)
+
+In de NL2120-toepassing levert dat 92 klassen op: de klassen van `LU_ModelType` die niet landbouw en niet natuur zijn, plus de ene landbouwklasse, plus de 84 beheertypen, plus de restklasse.
 
 ## Afgeleid, niet opnieuw opgebouwd
 

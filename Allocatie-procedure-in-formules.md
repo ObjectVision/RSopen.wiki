@@ -123,6 +123,8 @@ Geclusterd alloceren vervangt de oude minimale-beschikbaarheid-per-AllocDomain-c
 
 De stappen binnen één iteratie (zie `Templates/Allocatie/Iter_T/Iter_Allocatie.dms`) zijn:
 
+![De afkapgrens per subsector en allocatieregio](allocatie-afkapgrens.png)
+
 1. Afkapgrens en arg_max (zie hierboven). Per subsector wordt met de [weighted nth element](https://github.com/ObjectVision/GeoDMS/wiki/Nth_element_weighted) de afkapgrens bepaald en met [arg_max](https://github.com/ObjectVision/GeoDMS/wiki/Argmax) per cel de winnende subsector gekozen. Dit levert een ruw allocatieresultaat op 25 m op.
 
 2. Morfologische opschoning (lintfilter). Smalle linten, bijvoorbeeld het volbouwen van een weg dwars door de stad, worden eruit gefilterd via een erosie-dilatie (opening):

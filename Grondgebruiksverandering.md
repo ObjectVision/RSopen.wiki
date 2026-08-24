@@ -22,7 +22,7 @@ Elk van de drie is een kaart met per cel waar of onwaar, met daarnaast een opper
 
 Alle drie zijn cumulatief ten opzichte van het basisjaar: zowel `Stand/Sector_rel` als de landgebruikskaart houden vast wat in eerdere zichtjaren is gebeurd.
 
-Verstedelijking telt alleen buiten bestaand bebouwd gebied, want binnenstedelijke verdichting is geen ruimtebeslag. Bestaand bebouwd gebied is hier de bevolkingskernenkaart van 2011 (`SourceData/RegioIndelingen/Bevolkingskern_2011`). Let op: de inbreidingsindicator en de bereikbaarheid van groen gebruiken een andere begrenzing, `BegrenzingBebouwdGebied` met een instelbaar peiljaar (nu 2022). De twee begrenzingen zijn niet gelijk; wie de verstedelijkingscijfers naast de inbreidingscijfers legt, vergelijkt dus twee definities van bebouwd gebied.
+Verstedelijking telt alleen buiten bestaand bebouwd gebied, want binnenstedelijke verdichting is geen ruimtebeslag. Bestaand bebouwd gebied is hier de bevolkingskernenkaart van 2011 (`SourceData/RegioIndelingen/Bevolkingskern_2011`). Let op: de inbreidingsindicator en de bereikbaarheid van groen gebruiken een andere begrenzing, `BegrenzingBebouwdGebied` met een instelbaar peiljaar (in NL2120 het jaar 2022). De twee begrenzingen zijn niet gelijk; wie de verstedelijkingscijfers naast de inbreidingscijfers legt, vergelijkt dus twee definities van bebouwd gebied.
 
 Nieuwe natuur wordt via de landgebruikskaart bepaald en niet via de allocatie, zodat zowel gealloceerde als exogeen opgelegde natuur meetelt. Dat is wezenlijk in de NbS-varianten, waar het grootste deel van de natuur exogeen wordt opgelegd en dus nooit in `Sector_rel` verschijnt.
 

@@ -69,6 +69,8 @@ Hiermee telt de nieuwbouwterm álle woningen die sinds het basisjaar zijn bijgek
 
 ## Bepaling van de fracties
 
+![De twee schijven in de groenwaardering](groenwaardering-schijven.png)
+
 De fracties zijn exact dezelfde regressoren als waarop de coëfficiënten zijn geschat: schijf-aandelen berekend met vlakke potentiaalkernels (`Flat2`), genormaliseerd op het LGN-gedekte deel van de schijf (randcorrectie kust en buitenland). De natuurschijf (0 tot 2500 m) wordt op het 100 m-grid gerekend en per AdminDomain-cel opgezocht; de waterschijf (0 tot 500 m) direct op de AdminDomain-resolutie.
 
 Sinds [#637](https://github.com/ObjectVision/RSopen/issues/637) staat die berekening in een gedeeld sjabloon, `Templates/Suitabilities/Groenfracties_T`. Het sjabloon rekent de fracties voor een aangeleverde stand. De indicator voert er de stand aan het eind van het zichtjaar in, de allocatie de stand aan het begin. Zo gebruiken beide dezelfde definities, dezelfde kernels en dezelfde noemers.

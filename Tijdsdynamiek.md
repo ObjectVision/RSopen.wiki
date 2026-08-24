@@ -17,6 +17,8 @@ De achtergrond is dat de werkdichtheid (m² pandfootprint per hectare) wordt ber
 
 Andere inputregistraties (BAG, BBG, BGT, NVM) hebben hun eigen peiljaren die via parameters in `ModelParameters.dms` worden ingesteld. De BAG wordt ook gebruikt voor een recenter peiljaar dan het basisjaar (via `BAG_RecentYear`), om recente bouwontwikkelingen mee te nemen. Zie [BAG nieuwbouw in details](BAG-nieuwbouw-in-details) voor deze procedure.
 
+![Wat er per zichtjaar gebeurt](zichtjaarcyclus.png)
+
 ## Zichtjaren
 
 Tussen het basisjaar en het eindjaar liggen de zichtjaren: de tijdstippen waarvoor het model een allocatie doorrekent. De standaard zichtjaren zijn decennia: 2030, 2040, 2050. De set wordt dynamisch opgebouwd in `Classifications/Time.dms` op basis van `Model_StartYear` en `Model_FinalYear`.

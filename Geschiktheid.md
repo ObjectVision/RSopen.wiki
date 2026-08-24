@@ -111,6 +111,8 @@ De geschiktheid voor windenergie combineert de (geinverteerde) belevingskaart la
 
 ## Het tredeconcept in detail
 
+![Tredes en empirische geschiktheid](geschiktheid-tredes.png)
+
 De tredes worden per sector, per subsector en per variant gedefinieerd in `VariantParameters/Tredes/`. De structuur is een combinatie (cartesisch product) van meerdere classificatiedimensies. Voor wonen in de BAU-variant zijn de dimensies bijvoorbeeld:
 
 1. Plancapaciteit + stimuli: binnen harde plannen + stimuli / binnen harde plannen / binnen zachte plannen + stimuli / etc.
@@ -126,7 +128,7 @@ De trede-variant bepaalt welke dimensies worden meegenomen en hoe ze zijn georde
 - Intensiveren: harde plancapaciteit, BBG, OV-bereikbaarheid, zachte plancapaciteit, bouwregime, eigendom, grondgebruik
 - Transformeren: harde plancapaciteit, bouwregime, BBG, OV-bereikbaarheid, zachte plancapaciteit, eigendom, grondgebruik
 
-De selectie van de trede-variant per sector wordt aangestuurd via `Trede_Variant` in `VariantK.dms`. De namen Intensiveren en Transformeren komen uit de Ruimtelijke Verkenningen 2023 en zijn namen van trede-sets, niet van de huidige varianten. De vier varianten van nu heten BAU, BAU2, NbSMax en NbSGenuanceerd; voor wonen verwijzen NbSMax en NbSGenuanceerd naar dezelfde trede-set als BAU. De dimensie bouwregime heette eerder maatregelen; zie [issue #614](https://github.com/ObjectVision/RSopen/issues/614) voor het onderscheid tussen bouwregime, een eigenschap van de plek, en bouwwijze, een eigenschap van het ontwikkelpakket.
+De selectie van de trede-variant per sector wordt aangestuurd via `Trede_Variant` in `VariantK.dms`. De namen van de trede-sets zijn niet dezelfde als de namen van de varianten van een toepassing: Intensiveren en Transformeren komen uit de Ruimtelijke Verkenningen 2023, en een latere toepassing kan er met een andere variantnaam naar verwijzen. Zie Deel III voor de toepassingen. De dimensie bouwregime heette eerder maatregelen; zie [issue #614](https://github.com/ObjectVision/RSopen/issues/614) voor het onderscheid tussen bouwregime, een eigenschap van de plek, en bouwwijze, een eigenschap van het ontwikkelpakket.
 
 ## Samenspel empirisch en ontwerp
 

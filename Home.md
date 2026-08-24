@@ -50,6 +50,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 ## Deel III — Toepassingen
 
 - [[Scenario's en beleidsvarianten]] — De structuur van scenario's en varianten in het model
+- [[Toepassing: NL2120|Toepassing-NL2120]] — Water en bodem sturend, vier varianten, zichtjaren tot 2060
 - [[Toepassing: Ruimtelijke Verkenningen 2023|Toepassing ‐ Ruimtelijke Verkenningen 2023]]
 - [[Proeftoepassing: Ruimtelijke Verkenning Friesland 2024|Proeftoepassing ‐ Ruimtelijke Verkenning Friesland 2024]]
 - [[Overige toepassingen]]

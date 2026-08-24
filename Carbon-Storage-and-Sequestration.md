@@ -25,6 +25,8 @@ De eerdere aanname dat elke cel in het basisjaar op het maximum van zijn landgeb
 
 ### De ontwikkeling per zichtjaar
 
+![Hoe de koolstofvoorraad van een cel zich ontwikkelt](koolstof-voorraadtraject.png)
+
 Voor elk volgend zichtjaar volgt de nieuwe voorraad uit de vorige, de opbouwsnelheid en de lengte van de periode:
 
 ```
