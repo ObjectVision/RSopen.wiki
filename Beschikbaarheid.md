@@ -17,9 +17,9 @@ De zichtjaarzeef (`Zeef_T`) bouwt voort op de basisjaarzeef en voegt dynamische 
 1. Restrictief buiten plancapaciteit: de cel ligt buiten de plancapaciteit én voldoet aan een of meer restrictiecriteria.
 2. Restrictief ook binnen plancapaciteit: de cel voldoet aan restricties die ook gelden binnen de plancapaciteit.
 3. Restrictief in het basisjaar: de cel was al restrictief in de basisjaarzeef.
-4. Te hoog bouwjaar: het bestaande pand op de locatie is te jong om te slopen (binnen of buiten harde plancapaciteit).
+4. Te hoog bouwjaar: het bestaande pand op de locatie is te jong om te slopen (zie Sloopbescherming hieronder).
 
-Het onderscheid tussen punt 1 en 2 is cruciaal: sommige restricties gelden overal, andere alleen buiten de plancapaciteit. Locaties mét plancapaciteit worden daardoor minder snel restrictief verklaard, wat de beleidsintentie weerspiegelt dat geplande ontwikkellocaties beschermd zijn tegen bepaalde restricties.
+Het onderscheid tussen punt 1 en 2 is cruciaal: sommige restricties gelden overal, andere alleen buiten de plancapaciteit. Locaties mét plancapaciteit worden daardoor minder snel restrictief verklaard, wat de beleidsintentie weerspiegelt dat geplande ontwikkellocaties beschermd zijn tegen bepaalde restricties. Sinds augustus 2026 respecteert ook de zichtjaarzeef de schakelaars `HardePlannenGeldigInZeef` en `ZachtePlannenGeldigInZeef` (voorheen alleen de basisjaarzeef), en vervalt de plan-vrijstelling in zichtjaren na `ModelParameters/PlancapaciteitGeldigTotEnMet` (standaard 2050), omdat plannen een beperkte looptijd hebben.
 
 ## Restricties
 
@@ -84,6 +84,21 @@ De parameter `RestrictiesOokGeldigBinnenHardePlancapaciteit` (standaard: FALSE) 
 
 Zie [Plancapaciteit](Plancapaciteit) voor meer details.
 
+## Werken-specifieke toetsen
+
+Voor de sector werken kent de zeef drie extra toetsen:
+
+1. Volle bedrijventerreinen: een IBIS-werklocatie telt als vol wanneer de provinciale registratie dat zegt of wanneer de uitgegeven fractie boven `BedrijfsterreinUitgegevenFractieAlsVolBeschouwen` (0,8) ligt. Volle terreinen zijn voor alle zes werksubsectoren uitgesloten, ook binnen harde plancapaciteit. Dit is een bewuste hack: zonder deze toets zou elk stukje terrein zonder pandvoetafdruk worden volgebouwd. De vol-status is een momentopname van het IBIS-jaar (`IBIS_Year`, alleen 2023 en 2024 werken) en verandert niet gedurende de run.
+2. Minimale dichtheidstoename (`MinimumDichtheidToenameWerken`): de cel moet genoeg extra banen kunnen herbergen.
+3. Minimale subsector-share (`MinimumSubsectorShare`): de subsector moet in de omgeving al een minimaal aandeel hebben.
+
+## Milieuzonering
+
+De milieuzonering weert gevoelige functies rond (nieuwe) bedrijvigheid en is in augustus 2026 herzien. De bufferafstanden per milieucategorie volgen de grootste VNG-richtafstand per hoofdcategorie (`ModelParameters/Wonen/MilieuCat`: categorie 2 = 30 m, 3 = 100 m, 4 = 300 m, 5 = 1000 m, 6 = 1500 m; bron VNG, Bedrijven en milieuzonering, editie 2009). Er zijn twee mechanismen:
+
+1. Rond bestaande IBIS-terreinen (basisjaarzeef): wonen is restrictief binnen de buffer van terreinen met categorie 2 en hoger; milieugevoelige werkfuncties (diensten, detailhandel) en verblijfsrecreatie alleen binnen de buffer van zware terreinen met categorie 4 en hoger. Voorheen blokkeerde elke werklocatie, ook categorie 1 en zorg- of retaillocaties, wonen op het terrein zelf; dat was alleen als rem op hoge categorieën bedoeld.
+2. Rond nieuw gealloceerd vervuilend werk (nijverheid en logistiek, dynamisch tijdens de allocatie): binnen de bufferafstand (`MilieuCatDist_restrictief_anderesectoren_*`: nijverheid categorie 4, dus 300 m; logistiek categorie 3, dus 100 m) mogen geen gevoelige functies landen. Waterberging is hiervan uitgezonderd, want dat is geen milieugevoelige functie. De toets werkt sinds augustus 2026 ook andersom: nieuwe nijverheid en logistiek houden zelf dezelfde afstand tot bestaand en eerder gealloceerd wonen, zodat de zonering niet meer afhangt van de volgorde waarin wonen en werken alloceren.
+
 ## Evident benut
 
 "Evident benut" markeert locaties die in het basisjaar al in gebruik zijn door een bepaalde sector en daarom niet opnieuw hoeven te worden gealloceerd. Dit is een classificatie van bestaand landgebruik die per sector en per variant kan worden ingesteld via `EvidentBenutVariant_<sector>` in `VariantK.dms`.
@@ -110,8 +125,10 @@ Zie [Dichtheid](Dichtheid) voor de relatie met dichtheidsparameters.
 
 De zeef bevat een sloopbescherming op basis van de leeftijd van bestaande panden. Twee parameters regelen dit:
 
-* `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (vast, in `ModelParameters/Wonen`): minimale pandleeftijd waarbinnen sloop niet is toegestaan, zelfs binnen harde plancapaciteit.
-* `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (in `VariantK.dms`, standaard 30–55 jaar): idem, maar buiten harde plancapaciteit.
+* `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (vast, in `ModelParameters/Wonen`, 25 jaar): minimale pandleeftijd waarbinnen sloop nergens is toegestaan, ook niet binnen harde plancapaciteit.
+* `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (in `VariantK.dms`, standaard 30–55 jaar): strengere drempel die alleen buiten harde plancapaciteit geldt.
+
+De strenge drempel is sinds augustus 2026 gemaskeerd op harde plancapaciteit; daarvoor gold hij feitelijk overal en bestond de soepelere regel binnen harde plannen niet. Cellen zonder panden hebben geen pandleeftijd en vallen bij beide toetsen buiten de bescherming.
 
 Daarnaast geldt een energielabelondergrens (`GeenSloopvanafELabel`): woningen met een hoger energielabel dan de drempel mogen niet worden gesloopt.
 
@@ -134,7 +151,8 @@ Inputdata (restricties, stimuli, plancapaciteit, BAG, BBG/BGT)
           ├── Restricties ook binnen plancapaciteit
           ├── MinimalLandAvailability
           ├── MinimumDichtheidToename
-          ├── MinimumSubsectorShare (alleen werken)
+          ├── MinimumSubsectorShare en volle IBIS-terreinen (alleen werken)
+          ├── Milieuzonering (bestaande terreinen en nieuw vervuilend werk)
           └── Sloopbescherming (pandleeftijd, energielabel)
           │
           Resultaat: IsBeschikbaar (ja/nee per cel)
