@@ -66,24 +66,35 @@ Optioneel wordt funderingsschade meegenomen: herstelkosten worden verdisconteerd
 
 ## Geschiktheid werken: multinomiaal logitmodel
 
-De geschiktheid voor werken wordt bepaald via een multinomiaal logitmodel dat de kans op voorkomen van elk van de zes werksubsectoren (Jobs6) per locatie schat. Het model is extern geschat op waargenomen vestigingspatronen en ingelezen via coefficientenbestanden (`Werken_coeff_date`).
+De geschiktheid voor werken wordt bepaald via een multinomiaal logitmodel dat de kans op ontwikkeling van elk van de zes werksubsectoren (Jobs6) per locatie schat. Het model is geschat in het rapport Ruimte voor werken (Spinlab Research Memorandum SL-20, VU/PBL, 2022, hoofdstuk 4): het verklaart per 100m-cel de groei van de pandvoetafdruk per BAG-functie van minimaal 100 m2 per hectare tussen 2012 en 2022, ten opzichte van geen groei als referentiecategorie (pseudo-R2 0,186). De coefficienten worden ingelezen uit een gedateerde CSV (`Werken_coeff_date`, nu `logitcoeff_mlogit_devtype_20220401.csv`) die een op een overeenkomt met tabel 5 uit het rapport.
 
 De verklarende variabelen zijn:
 
-- Afstand tot vrachtluchthaven, snelwegoprit, zeehaven, treinstation (log-getransformeerd)
-- Reistijd naar 100.000 inwoners (log-getransformeerd)
-- Hedonische grondprijs (log-getransformeerd)
-- Afstand tot stedelijke contour (log-getransformeerd)
-- Urban Attractiveness Index (UAI)
-- Landgebruiksaandelen in de omgeving (niet-beschikbaar, bouw, natuur, wonen, overig bebouwd)
+- Afstand tot vrachtluchthaven, snelwegoprit (2018), zeehaven (2019), treinstation (2019), stedelijke contour (2000), alle log-getransformeerd en gecensureerd op minimaal 1 km
+- Reistijd naar 100.000 inwoners (log-getransformeerd, gecensureerd op 1 tot 120 minuten)
+- Hedonische grondprijs 2007 (log-getransformeerd, plus 1 euro per m2)
+- Urban Attractivity Index (UAI)
+- Landgebruiksaandelen in de cel (niet-beschikbaar, bouwterrein, natuur, wonen) en het aandeel overig bebouwd in een straal van 1000 m
 
-Per locatie worden de zes waarschijnlijkheden genormaliseerd via de multinomiale logitformule:
+Per locatie worden de zes kansen genormaliseerd via de multinomiale logitformule:
 
 ```
 P(sector_j) = exp(V_j) / (1 + sum(exp(V_k)))
 ```
 
-De subsector met de hoogste waarschijnlijkheid per cel wordt bepaald via `ArgMax`. Deze informatie wordt gebruikt in de allocatie om te bepalen welke werksubsector de "hoogste bieder" is op een locatie.
+### Wat uit de schatting niet wordt toegepast
+
+De formule gebruikt 14 van de 31 geschatte termen. De provinciale fixed effects zijn bewust weggelaten omdat ze harde grenseffecten tussen provincies zouden geven ([issue #599](https://github.com/ObjectVision/RSopen/issues/599)). Ook de vijf beleidsdummy's uit de schatting (VINEX, Natura2000, bundelingsgebieden, bufferzones 2005, EHS 1990) staan niet in de formule: ruimtelijke restricties legt RSopen op via de [[Beschikbaarheid]] (zeef en restrictiekaarten), en het beleid uit de schattingsperiode is geen toekomstbeleid. Keerzijde is dat de kaart de geschatte negatieve druk mist waar de zeef die gebieden niet uitsluit.
+
+### Vintage van de invoerdata
+
+De coefficienten zijn geschat op de stand aan het begin van de groeiperiode (2012); de toepassing voedt ze met de actuele stand, in de logica dat de stand van nu de groei hierna voorspelt. Concreet: de landgebruiksaandelen komen uit het BBG-jaar `BBG_Year` (nu het methodologisch herziene NBBG2022, waarin onder meer de nieuwe klasse zonnepark als overig bebouwd meetelt), de reistijd naar 100.000 inwoners uit een kaart met peiljaar 2024, en de UAI wordt dynamisch berekend uit BAG-tellingen van `BAG_RecentYear` met hernormalisatie op het actuele maximum, tegen de op 2018 geschatte coefficient. Cellen met ontbrekende data krijgen een nut van -1e9 en daarmee kans 0 ([issue #599](https://github.com/ObjectVision/RSopen/issues/599)); de grondprijskaart is daarbij de enige invoer zonder eigen vangnet, maar is gebiedsdekkend gevuld (controle augustus 2026: 0 nodata-cellen).
+
+### Rol in de allocatie
+
+De kaart wordt eenmalig berekend en is voor alle zichtjaren en varianten gelijk. Binnen een subsector telt hij puur ordinaal: de allocatie sorteert beschikbare cellen per trede op de rangorde van de kans, dus de absolute hoogte doet er daar niet toe. Wanneer meerdere werksubsectoren dezelfde cel boven hun zaaglijn hebben, wint de subsector met de hoogste kanswaarde; in die onderlinge concurrentie telt de kanshoogte dus wel, en de trede niet. Zie [[Allocatie procedure in formules]].
+
+Een doorlichting in augustus 2026 heeft de beperkingen van deze opzet in kaart gebracht (schattingsperiode voor corona en voor het verdozingsbeleid, menging van verdichting en uitleg in de schatting, vintage-kwesties). De herschatting wordt voorgesteld in [issue #647](https://github.com/ObjectVision/RSopen/issues/647).
 
 ## Geschiktheid verblijfsrecreatie: logitmodel
 
@@ -95,7 +106,7 @@ De geschiktheid voor verblijfsrecreatie volgt een vergelijkbare benadering als w
 - Landschapskwaliteit (belevingskaart)
 - Landgebruiksaandelen in de omgeving (1000m radius): landbouw, infrastructuur, bos, overige natuur, wonen, water, diversiteit
 
-De coefficienten worden extern geschat en ingelezen via `Verblijfsrec_coeff_date`.
+De coefficienten worden extern geschat en ingelezen via `Verblijfsrec_coeff_date`. Cellen met ontbrekende data krijgen sinds augustus 2026 kans 0 in plaats van 0,5; dit is dezelfde nodata-afhandeling die voor werken in [issue #599](https://github.com/ObjectVision/RSopen/issues/599) is ingevoerd.
 
 ## Geschiktheid zon en wind
 
@@ -134,10 +145,10 @@ De selectie van de trede-variant per sector wordt aangestuurd via `Trede_Variant
 
 De uiteindelijke geschiktheidswaarde die in de allocatie wordt gebruikt is een combinatie van de trede (ontwerpcomponent) en de empirische score. De trede bepaalt de grofmazige volgorde; de empirische score bepaalt de fijnmazige volgorde binnen elke trede.
 
-In de implementatie wordt dit gerealiseerd door de empirische geschiktheidswaarde op te tellen bij een offset die per trede verschilt. Locaties in lagere treden krijgen een hogere offset, waardoor ze altijd boven locaties in hogere treden uitkomen, ongeacht de empirische score.
+In de implementatie wordt de empirische kaart per subsector eerst omgezet in een rangnummer, dat wordt opgeteld bij een offset die per trede verschilt. Locaties in lagere treden krijgen een hogere offset, waardoor ze altijd boven locaties in hogere treden uitkomen, ongeacht de empirische score.
 
 ```
-Geschiktheid_totaal = Trede_offset + Empirische_geschiktheid
+Geschiktheid_totaal = Trede_offset x bereik + rangnummer(Empirische_geschiktheid)
 ```
 
-Dit mechanisme waarborgt dat de ontwerpvoorkeur leidend is, terwijl binnen de ontwerpvoorkeur de empirische onderbouwing de doorslag geeft.
+Dit mechanisme waarborgt dat de ontwerpvoorkeur leidend is, terwijl binnen de ontwerpvoorkeur de empirische onderbouwing de doorslag geeft. Binnen een trede telt daardoor alleen de rangorde van de empirische score, niet de hoogte. Een uitzondering is de concurrentie tussen subsectoren van dezelfde sector om dezelfde cel: die wordt beslist op de hoogte van de empirische score, zonder trede-correctie.
