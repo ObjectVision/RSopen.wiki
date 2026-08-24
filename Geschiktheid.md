@@ -92,9 +92,15 @@ De coefficienten zijn geschat op de stand aan het begin van de groeiperiode (201
 
 ### Rol in de allocatie
 
-De kaart wordt eenmalig berekend en is voor alle zichtjaren en varianten gelijk. Binnen een subsector telt hij puur ordinaal: de allocatie sorteert beschikbare cellen per trede op de rangorde van de kans, dus de absolute hoogte doet er daar niet toe. Wanneer meerdere werksubsectoren dezelfde cel boven hun zaaglijn hebben, wint de subsector met de hoogste kanswaarde; in die onderlinge concurrentie telt de kanshoogte dus wel, en de trede niet. Zie [[Allocatie procedure in formules]].
+Sinds de doorlichting van augustus 2026 is de werken-geschiktheid op drie punten schakelbaar aangepast (alle drie standaard aan, parameters in `ModelParameters/Werken`):
 
-Een doorlichting in augustus 2026 heeft de beperkingen van deze opzet in kaart gebracht (schattingsperiode voor corona en voor het verdozingsbeleid, menging van verdichting en uitleg in de schatting, vintage-kwesties). De herschatting wordt voorgesteld in [issue #647](https://github.com/ObjectVision/RSopen/issues/647).
+1. Dynamisch per zichtjaar (`GeschiktheidDynamisch`, analoog aan de dynamische groennabijheid van wonen): de aandelen wonen, natuur en water in de cel en het buurtaandeel overig bebouwd (1000 m) worden per zichtjaar bijgewerkt met wat het model in eerdere zichtjaren heeft gealloceerd of exogeen opgelegd, uit de beginstand van het zichtjaar. Nieuw werken trekt zo vervolgallocaties aan. Bouwterrein en de UAI blijven statisch; in het eerste zichtjaar is de kaart gelijk aan de statische kaart.
+2. Raw-nut als allocatie-input (`GeschiktheidAlsRaw`): binnen een subsector telt alleen de rangorde, en de MNL-noemer (die per cel verschilt) drukt cellen die voor meerdere sectoren aantrekkelijk zijn ten onrechte omlaag; daarom rangschikt de allocatie op het raw-nut. Cellen met ontbrekende data zijn null en komen nooit in de kandidaatset.
+3. Trede-prioriteit in de subsectorkeuze (`TredePrioriteitInSubsectorKeuze`): wanneer meerdere werksubsectoren dezelfde cel boven hun zaaglijn hebben, wint eerst de subsector met harde plannen op die cel, dan zachte plannen, dan stimuli (KanOp-gefilterd), en pas daarbinnen de hoogste kans. De tredescores zelf zijn tussen subsectoren niet vergelijkbaar, omdat het aantal treden per subsector verschilt.
+
+Binnen een subsector telt de kaart verder puur ordinaal binnen een trede; zie [[Allocatie procedure in formules]].
+
+De doorlichting bracht ook de beperkingen van de onderliggende schatting in kaart (schattingsperiode voor corona en voor het verdozingsbeleid, menging van verdichting en uitleg in de schatting, vintage-kwesties). De herschatting wordt voorgesteld in [issue #647](https://github.com/ObjectVision/RSopen/issues/647).
 
 ## Geschiktheid verblijfsrecreatie: logitmodel
 
@@ -151,4 +157,4 @@ In de implementatie wordt de empirische kaart per subsector eerst omgezet in een
 Geschiktheid_totaal = Trede_offset x bereik + rangnummer(Empirische_geschiktheid)
 ```
 
-Dit mechanisme waarborgt dat de ontwerpvoorkeur leidend is, terwijl binnen de ontwerpvoorkeur de empirische onderbouwing de doorslag geeft. Binnen een trede telt daardoor alleen de rangorde van de empirische score, niet de hoogte. Een uitzondering is de concurrentie tussen subsectoren van dezelfde sector om dezelfde cel: die wordt beslist op de hoogte van de empirische score, zonder trede-correctie.
+Dit mechanisme waarborgt dat de ontwerpvoorkeur leidend is, terwijl binnen de ontwerpvoorkeur de empirische onderbouwing de doorslag geeft. Binnen een trede telt daardoor alleen de rangorde van de empirische score, niet de hoogte. De concurrentie tussen subsectoren van dezelfde sector om dezelfde cel wordt beslist op de hoogte van de empirische score; voor werken gaat daar sinds augustus 2026 de plancapaciteit- en stimuliprioriteit aan vooraf (zie Rol in de allocatie onder de werken-paragraaf).
