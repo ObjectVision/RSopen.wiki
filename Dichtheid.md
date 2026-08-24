@@ -108,3 +108,18 @@ De dichtheid voor verblijfsrecreatie (recreatiewoningen per hectare) wordt afgel
 | MinimalLandAvailability_Landbouw | Landbouw | ha | 0.60 | Idem voor landbouw |
 | Groeifactor (per subsector) | Werken | per jaar | 0.00–0.01 | Jaarlijkse groei m²/baan |
 | Vermogen_ha | Zon | MW/ha | instelbaar | Vermogen per hectare zon |
+
+## De inbreidingsindicator
+
+Naast de dichtheid zelf rapporteert het model welk deel van de nieuwe woningen binnen bestaand bebouwd gebied terechtkomt. Die indicator staat onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/Inbreiding` en levert twee landelijke fracties:
+
+| Indicator | Betekenis |
+|---|---|
+| `FractieWoningenErbijInBestaandBebouwdGebied` | Aandeel van de woningen die erbij zijn gekomen, dat in bestaand bebouwd gebied ligt |
+| `FractieWoningenErbijInBestaandGroenInBestaandBebouwdGebied` | Idem, maar op cellen die in het basisjaar groen waren binnen dat bebouwde gebied |
+
+Beide delen bruto door bruto: de teller en de noemer tellen alleen de toename per cel (`WoningenErbij`), niet het netto verschil. Met het netto verschil kantelt de maat zodra er ergens gesloopt wordt en kan hij zelfs negatief worden. De netto verandering binnen bestaand bebouwd gebied staat er los naast als `NettoVeranderingInBestaandBebouwdGebied`; dat is een zinnig getal op zichzelf, maar geen inbreidingsaandeel.
+
+Bestaand bebouwd gebied is hier `BegrenzingBebouwdGebied`, de eigen afleiding per peiljaar (`ModelParameters/BegrenzingBebouwdGebied_jaar`, nu 2022). Die begrenzing verving het VROM-raster uit 2003 en de oudere unie die elke cel met een woning of werklocatie meetelde, waardoor verspreide bebouwing als bebouwd gebied gold. Let op dat de verstedelijkingsindicator in [[Grondgebruiksverandering]] een andere afbakening gebruikt, de bevolkingskernen van 2011.
+
+Het peiljaar raakt meer dan deze indicator alleen: via de grondproductiekosten werkt het door in de residuele waarde en daarmee in de allocatie zelf. Van peiljaar wisselen vraagt dus een volledige herberekening van alle zichtjaren.

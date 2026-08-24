@@ -18,6 +18,8 @@ Daarnaast bundelt `Templates/Indicatoren_T/Export.dms` de indicatoren die voor e
 
 ## Allocatie
 - [[Claimrealisatie]]
+- [[Overflow]]
+- [[Dichtheid en inbreiding|Dichtheid]]
 
 ## Wonen, waarde en kosten
 - [[Woningwaarde nieuwbouw]]
