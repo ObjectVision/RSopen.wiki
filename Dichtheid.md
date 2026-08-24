@@ -8,7 +8,7 @@ Dichtheden zijn variant-specifiek en worden ingesteld via `VariantK.dms` en de o
 
 ## Woningdichtheid
 
-De woningdichtheid (woningen per hectare) wordt per subsector (woningtype × eigendomsvorm) bepaald via **ontwikkelpakketten**. Een ontwikkelpakket specificeert per woningtype de dichtheid op netto-buurtniveau, die vervolgens wordt vertaald naar celniveau.
+De woningdichtheid (woningen per hectare) wordt per subsector (woningtype × eigendomsvorm) bepaald via ontwikkelpakketten. Een ontwikkelpakket specificeert per woningtype de dichtheid op netto-buurtniveau, die vervolgens wordt vertaald naar celniveau.
 
 ### Ontwikkelpakketten
 
@@ -20,9 +20,9 @@ De verhouding bruto/netto wordt per locatie bepaald op basis van waargenomen ver
 
 Naast de dichtheid uit het ontwikkelpakket gelden er bovengrenzen die locatiespecifiek zijn. De maximale woningdichtheid wordt opgebouwd uit meerdere componenten:
 
-1. **Waargenomen dichtheid** in het basisjaar, berekend op meerdere schaalniveaus (cel, buurt, wijk, gemeente, NVM-regio, COROP, provincie). Per cel wordt het maximum van deze niveaus genomen.
+1. Waargenomen dichtheid in het basisjaar, berekend op meerdere schaalniveaus (cel, buurt, wijk, gemeente, NVM-regio, COROP, provincie). Per cel wordt het maximum van deze niveaus genomen.
 
-2. **Dichtheidsfactoren**: vermenigvuldigingsfactoren die de waargenomen dichtheid verhogen op basis van locatiekenmerken. Per combinatie van woningtype (EG/MG) en locatiekenmerk wordt een factor ingesteld:
+2. Dichtheidsfactoren: vermenigvuldigingsfactoren die de waargenomen dichtheid verhogen op basis van locatiekenmerken. Per combinatie van woningtype (EG/MG) en locatiekenmerk wordt een factor ingesteld:
 
    - `DichtheidFactorGeneriek`: basisfactor, geldt overal (standaard 1.0, behalve Intransformeren: 1.2)
    - `DichtheidFactorOV`: bij nabijheid van OV-haltes (standaard 1.1–1.5)
@@ -31,9 +31,9 @@ Naast de dichtheid uit het ontwikkelpakket gelden er bovengrenzen die locatiespe
 
    Deze factoren worden additief gecombineerd (niet multiplicatief): de uiteindelijke factor is `1 + (OV_effect - 1) + (Water_effect - 1) + max(Kern_effecten) + (Generiek - 1)`.
 
-3. **Landschapsbeperkingen**: in mooi en zeer mooi landschap gelden afzonderlijke maxima (`MaxDichtheidInMooiLandschap`, `MaxDichtheidInZeerMooiLandschap`).
+3. Landschapsbeperkingen: in mooi en zeer mooi landschap gelden afzonderlijke maxima (`MaxDichtheidInMooiLandschap`, `MaxDichtheidInZeerMooiLandschap`).
 
-4. **Minimale dichtheden**: er gelden ook ondergrenzen per woningtype en scenario (`MinimumDichtheid_EG`, `MinimumDichtheid_MG`). Deze voorkomen dat er op geschikte locaties te laagbouwend wordt ontwikkeld.
+4. Minimale dichtheden: er gelden ook ondergrenzen per woningtype en scenario (`MinimumDichtheid_EG`, `MinimumDichtheid_MG`). Deze voorkomen dat er op geschikte locaties te laagbouwend wordt ontwikkeld.
 
 ### MinimumDichtheidToenameWonen
 
@@ -45,10 +45,10 @@ De werkdichtheid wordt uitgedrukt in m² pandfootprint per hectare en is concept
 
 ### Pandfootprint per baan
 
-De kernberekening is de **pandfootprint per baan** (`PandFootprint_baan.dms`). Per Jobs6-subsector (nijverheid, logistiek, detailhandel, overige consumentendiensten, zakelijke dienstverlening, overheid/kwartaire diensten) wordt de verhouding m² pandfootprint / aantal banen berekend. Dit kan op twee manieren:
+De kernberekening is de pandfootprint per baan (`PandFootprint_baan.dms`). Per Jobs6-subsector (nijverheid, logistiek, detailhandel, overige consumentendiensten, zakelijke dienstverlening, overheid/kwartaire diensten) wordt de verhouding m² pandfootprint / aantal banen berekend. Dit kan op twee manieren:
 
-- **PerRegio** (standaard): de verhouding wordt berekend op NVM-regioniveau en teruggeprojecteerd naar gridcellen. Dit geeft scherpe regionale verschillen.
-- **Smoothed**: de verhouding wordt berekend via een potentiaalfunctie (afstandsverval over 5000m), waardoor overgangen tussen regio's geleidelijker verlopen.
+- PerRegio (standaard): de verhouding wordt berekend op NVM-regioniveau en teruggeprojecteerd naar gridcellen. Dit geeft scherpe regionale verschillen.
+- Smoothed: de verhouding wordt berekend via een potentiaalfunctie (afstandsverval over 5000m), waardoor overgangen tussen regio's geleidelijker verlopen.
 
 De keuze wordt ingesteld via `ModelParameters/Werken/Type_m2perBaan`.
 

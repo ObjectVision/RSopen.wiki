@@ -201,43 +201,35 @@ De drie vee-intensiteitsklassen (extensief, standaard, intensief) hebben elk een
 
 Dairy-parameters staan in `ModelParameters/Landbouw/per_Gewas/Dairy` (gedeelde parameters) en `ModelParameters/Landbouw/per_ModelType/<klasse>` (klasse-specifieke parameters).
 
-### Scenario-afhankelijke prijzen
+### Variant-afhankelijke prijzen
 
-De marktprijzen voor landbouwproducten zijn variant-afhankelijk. Per gewascategorie is in `VariantK` een prijsmultiplier gedefinieerd (`PriceMult_<klasse>`) waarmee de basisprijs uit `per_Gewas` wordt vermenigvuldigd. In BAU zijn alle multipliers 1,0 (huidige marktsituatie). In WBS en Transformeren wijken deze af op basis van verwachte marktontwikkelingen in het betreffende scenario.
+De marktprijzen voor landbouwproducten kunnen per variant verschillen. Per gewascategorie staat in `VariantK` een prijsmultiplier (`PriceMult_<klasse>`) waarmee de basisprijs uit `per_Gewas` wordt vermenigvuldigd. De multipliers voor Cranberry, Moerasbomen, Rijst en Yacon zijn gelijkgesteld aan `PriceMult_Exoten`.
 
-| Categorie | BAU | WBS | Transformeren |
-| --- | --- | --- | --- |
-| Melk | 1,00 | 0,95 | 0,80 |
-| Granen | 1,00 | 1,05 | 1,15 |
-| Aardappelen | 1,00 | 1,00 | 0,90 |
-| Bieten | 1,00 | 0,95 | 0,85 |
-| Boomgaard | 1,00 | 1,10 | 1,20 |
-| Rietteelt (paludi) | 1,00 | 1,20 | 1,80 |
-| Exoten | 1,00 | 1,10 | 1,40 |
-
-De multipliers voor Cranberry, Moerasbomen, Rijst en Yacon zijn gelijkgesteld aan PriceMult_Exoten. De sterke stijging van de Rietteelt-multiplier in Transformeren (1,80) weerspiegelt de verwachting dat paludicultuur-producten (isolatiemateriaal, biomassa, substraat) een grotere markt zullen vinden naarmate de transitie naar natte landbouw op veengronden vordert.
+In de huidige configuratie staan alle multipliers op 1,00 voor alle vier de varianten (BAU, BAU2, NbSMax en NbSGenuanceerd). Er is dus geen prijsdifferentiatie tussen varianten; het mechanisme ligt klaar, de invulling niet. De eerdere waardenset hoorde bij de scenario's WBS en Transformeren uit de Ruimtelijke Verkenningen 2023, die in NL2120 niet meer worden gebruikt.
 
 ### Landbouwbeleid en subsidies (GLB)
 
-Sinds de herziening van het Gemeenschappelijk Landbouwbeleid (GLB) in 2023 kent het EU-landbouwbeleid een gelaagde structuur van directe betalingen en gebiedsspecifieke vergoedingen. In het model is deze structuur vertaald naar drie subsidiecomponenten die per cel en per variant de `TotaalSubsidie` vormen.
+Sinds de herziening van het Gemeenschappelijk Landbouwbeleid (GLB) in 2023 kent het EU-landbouwbeleid een gelaagde structuur van directe betalingen en gebiedsspecifieke vergoedingen. In het model is deze structuur vertaald naar drie subsidiecomponenten die per cel de `TotaalSubsidie` vormen. Alle drie zijn per variant instelbaar in `VariantK`.
 
-De GLB-basispremie (BIS, basisinkomenssteun) is de brede inkomenssteun die vrijwel alle boeren ontvangen, onder voorwaarde dat zij voldoen aan de zogenoemde GLMC's (goede landbouw- en milieuconditie). De GLMC's omvatten eisen aan bemesting, gewasbescherming, landschapselementen en vruchtwisseling. In de meeste varianten is de basispremie ingesteld op circa 260 EUR/ha. In de Transformeren-variant is deze op 0 gezet, wat een scenario representeert waarin directe inkomenssteun volledig is afgebouwd.
+De GLB-basispremie (BIS, basisinkomenssteun) is de brede inkomenssteun die vrijwel alle boeren ontvangen, onder voorwaarde dat zij voldoen aan de zogenoemde GLMC's (goede landbouw- en milieuconditie). De GLMC's omvatten eisen aan bemesting, gewasbescherming, landschapselementen en vruchtwisseling.
 
 De eco-regelingen zijn in 2023 geintroduceerd als vrijwillige jaarlijkse betalingen bovenop de basispremie. Boeren verzamelen punten door milieuvriendelijke activiteiten uit te voeren: rustgewassen telen, bufferstroken aanleggen, precisielandbouw toepassen, niet-kerende grondbewerking, groenbemesters inzetten, weidegang toestaan, enzovoort. Op basis van het aantal punten bereikt een boer een niveau: brons, zilver of goud. Elk niveau heeft een eigen vergoeding per hectare. In de praktijk (cijfers 2024) deed circa 75% van de Nederlandse boeren mee aan eco-regelingen, waarvan circa 20% het goud-niveau bereikte.
 
-In het model worden de eco-regelingen als volgt verwerkt: per variant is een fractie en een bedrag per niveau gedefinieerd. De verwachte bijdrage per hectare is het gewogen gemiddelde over de drie niveaus. Deze aanpak veronderstelt dat het eco-regelingbedrag "gratis geld" is voor de boer. In werkelijkheid brengen de vereiste activiteiten ook kosten met zich mee (lagere opbrengst door rustgewassen, investering in precisielandbouw), maar deze opportunity costs worden in de huidige implementatie niet expliciet gemodelleerd.
+In het model worden de eco-regelingen als volgt verwerkt: per variant is een fractie en een bedrag per niveau gedefinieerd. De verwachte bijdrage per hectare is het gewogen gemiddelde over de drie niveaus. Deze aanpak veronderstelt dat het eco-regelingbedrag gratis geld is voor de boer. In werkelijkheid brengen de vereiste activiteiten ook kosten met zich mee, bijvoorbeeld een lagere opbrengst door rustgewassen of een investering in precisielandbouw, maar die opportunity costs worden in de huidige implementatie niet expliciet gemodelleerd.
 
-Het ANLb (Agrarisch Natuur- en Landschapsbeheer) is een gebiedsspecifieke vergoeding die via agrarische collectieven wordt verstrekt, voornamelijk in veenweidegebieden. Het ANLb vergoedt boeren voor activiteiten als peilopzet, weidevogelbeheer en botanisch graslandbeheer. De vergoedingen zijn substantieel hoger dan eco-regelingen en kunnen oplopen tot meer dan 1000 EUR/ha in gebieden waar vergaande vernatting wordt doorgevoerd. In het model wordt ANLb alleen op veengrond toegepast en wordt de hoogte en het deelnamepercentage variant-afhankelijk ingesteld.
+Het ANLb (Agrarisch Natuur- en Landschapsbeheer) is een gebiedsspecifieke vergoeding die via agrarische collectieven wordt verstrekt, voornamelijk in veenweidegebieden. Het ANLb vergoedt boeren voor activiteiten als peilopzet, weidevogelbeheer en botanisch graslandbeheer. In het model wordt ANLb alleen op veengrond toegepast.
 
-| Parameter | BAU | WBS | Transformeren |
-| --- | --- | --- | --- |
-| GLB Basispremie (EUR/ha) | 260 | 260 | 0 |
-| Eco-regeling Goud (EUR/ha, fractie) | 200, 20% | 250, 40% | 400, 60% |
-| Eco-regeling Zilver (EUR/ha, fractie) | 100, 30% | 125, 35% | 200, 25% |
-| Eco-regeling Brons (EUR/ha, fractie) | 60, 25% | 75, 15% | 100, 10% |
-| ANLb veenweide (EUR/ha, fractie) | 300, 10% | 800, 40% | 1200, 80% |
+In de huidige configuratie zijn alle subsidieparameters gelijk voor de vier varianten:
 
-De ANLb-veenweide component is beleidsmatig een van de belangrijkste instrumenten in de WBS- en Transformeren-varianten: het vertegenwoordigt de financiele compensatie die boeren ontvangen als zij op veengrond peilopzet accepteren. Deze peilopzet vermindert de CO2-emissie uit veenoxidatie, maar leidt ook tot hogere opbrengstderving. Het samenspel van hogere subsidie en hogere derving bepaalt of een boer op veengrond overschakelt naar natte teelten (paludicultuur) of conventionele landbouw voortzet.
+| Parameter | BAU, BAU2, NbSMax en NbSGenuanceerd |
+| --- | --- |
+| GLB basispremie (EUR/ha) | 260 |
+| Eco-regeling goud (EUR/ha, fractie) | 200, 20% |
+| Eco-regeling zilver (EUR/ha, fractie) | 100, 30% |
+| Eco-regeling brons (EUR/ha, fractie) | 60, 25% |
+| ANLb veenweide (EUR/ha, fractie) | 300, 10% |
+
+Het ANLb-veenweidebedrag is beleidsmatig het instrument waarmee compensatie voor peilopzet op veengrond kan worden gemodelleerd: peilopzet vermindert de CO2-emissie uit veenoxidatie maar leidt tot hogere opbrengstderving, en het samenspel van subsidie en derving bepaalt of een boer op veengrond overschakelt naar natte teelten. Wie dat wil doorrekenen, moet de bedragen en fracties per variant zelf differentieren; nu doen ze dat niet.
 
 ### Transitiekosten
 

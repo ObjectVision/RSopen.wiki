@@ -84,11 +84,17 @@ In het basisjaar (`Startsituatie`):
 
 In een zichtjaar (`Zichtjaar`, na allocatie):
 
-- woningen uit het gealloceerde ontwikkelpakket (dichtheid en woonoppervlakte per pakket);
+- woningen uit het gealloceerde ontwikkelpakket: het aantal volgt uit de dichtheid van het pakket maal het celoppervlak, het vloeroppervlak uit de woonoppervlakte maal datzelfde celoppervlak;
 - bedrijven uit de gealloceerde werk-subsector (pandvoetafdruk per NVM-sector, vertaald naar de SSM-bedrijfscategorieën);
 - stedelijk gebied bijgewerkt waar een ontwikkelpakket is gealloceerd; overige werkfuncties op de gealloceerde cellen op 0 gezet omdat het oppervlak nu onder de nieuwe functie valt;
 - infrastructuur wordt niet opnieuw gealloceerd en is in het zichtjaar gelijk aan het basisjaar;
-- cellen die onder de maatregel Overstromingsgevaarzones vallen worden op 0 gezet, wat modelleert dat daar geen nieuwe kwetsbare functies worden geplaatst.
+- cellen waar het bouwregime `BouwenMetMaatregelen` geldt vanwege de overstromingsgevaarzonering, worden op 0 gezet. Dat modelleert dat daar geen nieuwe kwetsbare functies zonder maatregelen worden geplaatst.
+
+Drie punten uit [issue #609](https://github.com/ObjectVision/RSopen/issues/609) zijn hierin verwerkt:
+
+- Schalen met het celoppervlak. De kenmerken van een ontwikkelpakket gelden per hectare; op het 25 meter-grid moet dus met `AdminDomain/NrHaPerCell` worden geschaald en niet met de vaste hectare uit de pakkettabel. Dat gaf zestien keer te veel vloeroppervlak.
+- Meergezinswoningen over de lagen verdelen. Het aantal panden is de dichtheid gedeeld door het aantal bouwlagen, en dat is meteen het aantal begane-grondwoningen; het vloeroppervlak per laag is de woonoppervlakte gedeeld door het aantal bouwlagen. Zonder die deling telde elk appartement drie keer mee, want de laagopsplitsing kent begane grond, eerste verdieping en hoger.
+- BAG-nieuwbouwcellen. Die hebben sinds [issue #550](https://github.com/ObjectVision/RSopen/issues/550) wel een gematcht ontwikkelpakket, maar de pakketkenmerken gelden voor een volledig ontwikkelde cel en overschatten deze deels bebouwde cellen fors. Voor die cellen valt het ruimtegebruik terug op de BAG-waarneming uit het basisjaar.
 
 Inwoners (en daarmee slachtoffers) zijn in deze module nog niet geïmplementeerd (uitgecommentarieerd). Overige objecten (kwetsbare objecten, rijksmonumenten, IED-installaties, KRW-beschermde gebieden) worden hooguit als getroffen aantallen of oppervlakten gerapporteerd, zonder monetaire schade.
 

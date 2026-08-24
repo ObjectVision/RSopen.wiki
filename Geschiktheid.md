@@ -20,11 +20,11 @@ De empirische component wordt per sector op een andere manier bepaald:
 
 ### Ontwerpcomponent (tredes)
 
-De ontwerpcomponent beschrijft de relatieve voorrang van locatietypen op basis van beleidskeuzen en ontwerpprincipes. Ze is variant-specifiek en kan per toepassing worden aangepast. De ontwerpcomponent wordt geoperationaliseerd via het **tredeconcept**, naar analogie met de Ladder voor Duurzame Verstedelijking.
+De ontwerpcomponent beschrijft de relatieve voorrang van locatietypen op basis van beleidskeuzen en ontwerpprincipes. Ze is variant-specifiek en kan per toepassing worden aangepast. De ontwerpcomponent wordt geoperationaliseerd via het tredeconcept, naar analogie met de Ladder voor Duurzame Verstedelijking.
 
 Het tredeconcept werkt als volgt: locaties worden ingedeeld in een hierarchie van treden, waarbij lagere treden (hogere voorrang) eerder aan bod komen dan hogere treden. Binnen elke trede bepaalt de empirische geschiktheid de volgorde. De allocatie vult eerst alle beschikbare locaties in de laagste trede, en gaat pas door naar de volgende trede als de claims nog niet zijn vervuld of de locaties in de vorige trede op zijn.
 
-De ontwerpcomponent heeft daarmee **voorrang** op de empirische component: een locatie in een lage trede met lage empirische geschiktheid wordt eerder ontwikkeld dan een locatie in een hoge trede met hoge empirische geschiktheid.
+De ontwerpcomponent heeft daarmee voorrang op de empirische component: een locatie in een lage trede met lage empirische geschiktheid wordt eerder ontwikkeld dan een locatie in een hoge trede met hoge empirische geschiktheid.
 
 ## Geschiktheid wonen: het exploitatiesaldo
 
@@ -32,21 +32,27 @@ De geschiktheid voor wonen is gebaseerd op een exploitatiesaldo: het verschil tu
 
 ### Opbrengsten
 
-De verwachte opbrengst is afgeleid uit een **hedonische prijsanalyse** van NVM-transactiedata (2000–2023). Deze analyse schat de woningwaarde per woningtype (WP4) als functie van woningkenmerken (oppervlak, kamers, onderhoud, hoogbouw) en locatiekenmerken: bereikbaarheid (reistijd naar 500k inwoners en naar OV-knooppunten), stedelijke aantrekkelijkheid (UAI, netwerkgebaseerd) en — sinds [issue #566](https://github.com/ObjectVision/RSopen/issues/566) — de **natuur- en waterfracties in de omgeving** (`fr_natuur_tot2500m`: aandeel natuur binnen 2,5 km; `fr_water_500m`: aandeel water binnen 500 m, beide uit LGN2024). De natuur/water-termen worden in de geschiktheid **bevroren op het basisjaar** gewaardeerd: locaties bij bestaand groenblauw krijgen een hogere verwachte opbrengst, maar de termen bewegen niet mee met de allocatie zelf (dat zou endogeen zijn); de *verandering* wordt achteraf gewaardeerd in [[Woningwaarde agv groenveranderingen]]. De coefficienten worden extern geschat ([PriceIndices](https://github.com/jipclaassens/PriceIndices/wiki), spec `rs_groen`) en ingelezen via `NVM_filedate` en `NVM_coeff_Year`. De volledige prijsfunctie, de variabelenkeuze en de aannames per toepassing staan op [[Hedonisch woningprijsmodel]].
+De verwachte opbrengst is afgeleid uit een hedonische prijsanalyse van NVM-transactiedata (2000–2023). Deze analyse schat de woningwaarde per woningtype (WP4) als functie van woningkenmerken (oppervlak, kamers, onderhoud, hoogbouw) en locatiekenmerken: bereikbaarheid (reistijd naar 500k inwoners en naar OV-knooppunten), stedelijke aantrekkelijkheid (UAI, netwerkgebaseerd) en — sinds [issue #566](https://github.com/ObjectVision/RSopen/issues/566) — de natuur- en waterfracties in de omgeving (`fr_natuur_tot2500m`: aandeel natuur binnen 2,5 km; `fr_water_500m`: aandeel water binnen 500 m, beide uit LGN2024). De opbrengsten per ontwikkelpakket worden gerekend met de natuur- en waterfracties van het basisjaar. Sinds [issue #637](https://github.com/ObjectVision/RSopen/issues/637) corrigeert de allocatie die opbrengsten per zichtjaar voor de natuur en het water die er aan het begin van dat zichtjaar liggen; zie de paragraaf Dynamische groennabijheid hieronder. De verandering ten opzichte van het basisjaar wordt achteraf gewaardeerd in [[Woningwaarde agv groenveranderingen]]. De coefficienten worden extern geschat ([PriceIndices](https://github.com/jipclaassens/PriceIndices/wiki), spec `rs_groen`) en ingelezen via `NVM_filedate` en `NVM_coeff_Year`. De volledige prijsfunctie, de variabelenkeuze en de aannames per toepassing staan op [[Hedonisch woningprijsmodel]].
 
 Per ontwikkelpakket wordt de verwachte opbrengst berekend als de gesommeerde waarde van de woningen in dat pakket, vermenigvuldigd met het aantal woningen per hectare.
+
+### Dynamische groennabijheid
+
+De geschiktheid voor wonen is sinds [issue #637](https://github.com/ObjectVision/RSopen/issues/637) niet meer statisch. Per zichtjaar wordt de natuur- en waterfractie opnieuw bepaald voor de stand aan het begin van dat zichtjaar, met hetzelfde sjabloon dat de indicator gebruikt (`Templates/Suitabilities/Groenfracties_T`). Het verschil met het basisjaar levert per woningtype een relatieve prijsopslag, waarmee de opbrengsten in de allocatie worden vermenigvuldigd. Alleen de opbrengsten worden gecorrigeerd, niet het exploitatiesaldo als geheel.
+
+De vertraging van een zichtjaar is opzet: wat in een zichtjaar wordt gebouwd, is gebouwd in de periode ervoor en kan dus niet beprijsd zijn met natuur die in diezelfde periode is aangelegd. Daardoor is er ook geen endogeniteit binnen een zichtjaar, want de kaart ligt vast voordat de eerste iteratie begint. In het eerste zichtjaar is de opslag nul, want dan is er nog niets gerealiseerd dat mee kan tellen. Wie alleen het eindjaar doorrekent, heeft maar een zichtjaar en merkt dus niets van dit mechanisme.
 
 ### Kosten
 
 De kosten bestaan uit vier componenten:
 
-1. **Bouwkosten**: kentallen per woningtype (rijtjeswoning, twee-onder-een-kap, vrijstaand, appartement), geindexeerd naar het Model_StartYear via de CBS-prijsindex voor de bouw. De bouwkosten varieren per landsdeel.
+1. Bouwkosten: kentallen per woningtype (rijtjeswoning, twee-onder-een-kap, vrijstaand, appartement), geindexeerd naar het Model_StartYear via de CBS-prijsindex voor de bouw. De bouwkosten varieren per landsdeel.
 
-2. **Grondproductiekosten**: de kosten van het bouwrijp maken van de grond. Deze worden geschat via een regressiemodel dat rekening houdt met bodemgesteldheid, waterhuishouding en bereikbaarheid. Coefficienten waarvan de p-waarde boven de drempel `Grondproductie_significatie_threshold` (standaard 0.11) ligt, worden op nul gezet.
+2. Grondproductiekosten: de kosten van het bouwrijp maken van de grond. Deze worden geschat via een regressiemodel dat rekening houdt met bodemgesteldheid, waterhuishouding en bereikbaarheid. Coefficienten waarvan de p-waarde boven de drempel `Grondproductie_significatie_threshold` (standaard 0.11) ligt, worden op nul gezet.
 
-3. **Verwervingskosten**: de kosten van het opkopen van bestaand vastgoed op de locatie. Voor woningen gebaseerd op de hedonische waardeschatting; voor niet-woningen op een kentalgetal.
+3. Verwervingskosten: de kosten van het opkopen van bestaand vastgoed op de locatie. Voor woningen gebaseerd op de hedonische waardeschatting; voor niet-woningen op een kentalgetal.
 
-4. **Sloopkosten**: de kosten van het slopen van bestaande bebouwing, gebaseerd op kentallen per woningtype en de pandfootprint van het bestaande vastgoed.
+4. Sloopkosten: de kosten van het slopen van bestaande bebouwing, gebaseerd op kentallen per woningtype en de pandfootprint van het bestaande vastgoed.
 
 Het exploitatiesaldo per locatie per ontwikkelpakket is:
 
@@ -60,7 +66,7 @@ Optioneel wordt funderingsschade meegenomen: herstelkosten worden verdisconteerd
 
 ## Geschiktheid werken: multinomiaal logitmodel
 
-De geschiktheid voor werken wordt bepaald via een **multinomiaal logitmodel** dat de kans op voorkomen van elk van de zes werksubsectoren (Jobs6) per locatie schat. Het model is extern geschat op waargenomen vestigingspatronen en ingelezen via coefficientenbestanden (`Werken_coeff_date`).
+De geschiktheid voor werken wordt bepaald via een multinomiaal logitmodel dat de kans op voorkomen van elk van de zes werksubsectoren (Jobs6) per locatie schat. Het model is extern geschat op waargenomen vestigingspatronen en ingelezen via coefficientenbestanden (`Werken_coeff_date`).
 
 De verklarende variabelen zijn:
 
@@ -95,7 +101,7 @@ De coefficienten worden extern geschat en ingelezen via `Verblijfsrec_coeff_date
 
 ### Zon
 
-De geschiktheid voor zonne-energie is gebaseerd op de **zonneladder**, een hierarchie van locatietypen geordend naar maatschappelijke voorkeur. De zonneladder is volledig ontwerpmatig (geen empirische component) en wordt gedefinieerd in `VariantParameters/Tredes/Zon.dms`. Binnen elke trede van de zonneladder wordt gesorteerd op de (geinverteerde) belevingskaart landschap: locaties met lagere landschapsbeleving worden eerder benut.
+De geschiktheid voor zonne-energie is gebaseerd op de zonneladder, een hierarchie van locatietypen geordend naar maatschappelijke voorkeur. De zonneladder is volledig ontwerpmatig (geen empirische component) en wordt gedefinieerd in `VariantParameters/Tredes/Zon.dms`. Binnen elke trede van de zonneladder wordt gesorteerd op de (geinverteerde) belevingskaart landschap: locaties met lagere landschapsbeleving worden eerder benut.
 
 De specifieke treden van de zonneladder worden gedefinieerd in `BaseData/Zonneladder` en omvatten categorieen als bermen, parkeerplaatsen, geluidswallen, en landbouwgrond.
 
@@ -107,20 +113,20 @@ De geschiktheid voor windenergie combineert de (geinverteerde) belevingskaart la
 
 De tredes worden per sector, per subsector en per variant gedefinieerd in `VariantParameters/Tredes/`. De structuur is een combinatie (cartesisch product) van meerdere classificatiedimensies. Voor wonen in de BAU-variant zijn de dimensies bijvoorbeeld:
 
-1. **Plancapaciteit + stimuli**: binnen harde plannen + stimuli / binnen harde plannen / binnen zachte plannen + stimuli / etc.
-2. **Bestaand bebouwd gebied (BBG)**: binnen BBG / buiten BBG
-3. **OV-bereikbaarheid**: zeer nabij OV / nabij OV / niet nabij OV
-4. **Eigendom**: ontwikkelende partij / niet-ontwikkelende partij
-5. **Grondgebruik**: bouwterrein / overig
+1. Plancapaciteit + stimuli: binnen harde plannen + stimuli / binnen harde plannen / binnen zachte plannen + stimuli / etc.
+2. Bestaand bebouwd gebied (BBG): binnen BBG / buiten BBG
+3. OV-bereikbaarheid: zeer nabij OV / nabij OV / niet nabij OV
+4. Eigendom: ontwikkelende partij / niet-ontwikkelende partij
+5. Grondgebruik: bouwterrein / overig
 
 Het cartesisch product van deze dimensies levert een groot aantal combinaties op, die elk een unieke trede vormen. De volgorde van de dimensies bepaalt de hierarchie: de eerste dimensie (plancapaciteit) weegt het zwaarst. Een locatie binnen harde plancapaciteit, buiten BBG, zonder OV krijgt daarmee nog steeds een lagere trede (hogere voorrang) dan een locatie buiten plancapaciteit, binnen BBG, nabij OV.
 
-De variant bepaalt welke dimensies worden meegenomen en hoe ze zijn geordend:
-- **BAU**: plancapaciteit + stimuli, BBG, OV-bereikbaarheid, eigendom, grondgebruik
-- **Intensiveren**: harde plancapaciteit, BBG, OV-bereikbaarheid, zachte plancapaciteit, maatregelen, eigendom, grondgebruik
-- **Transformeren**: harde plancapaciteit, maatregelen, BBG, OV-bereikbaarheid, zachte plancapaciteit, eigendom, grondgebruik
+De trede-variant bepaalt welke dimensies worden meegenomen en hoe ze zijn geordend:
+- BAU: plancapaciteit plus stimuli, BBG, OV-bereikbaarheid, eigendom, grondgebruik
+- Intensiveren: harde plancapaciteit, BBG, OV-bereikbaarheid, zachte plancapaciteit, bouwregime, eigendom, grondgebruik
+- Transformeren: harde plancapaciteit, bouwregime, BBG, OV-bereikbaarheid, zachte plancapaciteit, eigendom, grondgebruik
 
-De selectie van de trede-variant per sector wordt aangestuurd via `Trede_Variant` in `VariantK.dms`.
+De selectie van de trede-variant per sector wordt aangestuurd via `Trede_Variant` in `VariantK.dms`. De namen Intensiveren en Transformeren komen uit de Ruimtelijke Verkenningen 2023 en zijn namen van trede-sets, niet van de huidige varianten. De vier varianten van nu heten BAU, BAU2, NbSMax en NbSGenuanceerd; voor wonen verwijzen NbSMax en NbSGenuanceerd naar dezelfde trede-set als BAU. De dimensie bouwregime heette eerder maatregelen; zie [issue #614](https://github.com/ObjectVision/RSopen/issues/614) voor het onderscheid tussen bouwregime, een eigenschap van de plek, en bouwwijze, een eigenschap van het ontwikkelpakket.
 
 ## Samenspel empirisch en ontwerp
 
