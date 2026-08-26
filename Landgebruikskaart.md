@@ -6,7 +6,7 @@ Naast deze kaart bestaat er een tweede: de [[Landgebruikskaart NL2120|Landgebrui
 
 Om diverse indicatoren te kunnen berekenen is er een landsdekkende landgebruikskaart nodig. Echter, het resultaat van de stedelijke sectoren is geen landgebruik maar woningen, banen, etc. Om dit vervolgens te kunnen vertalen is de methode van [Claassens, Koomen & Rijken (2023)](https://hdl.handle.net/1871.1/4c610809-d295-446a-8627-1b257acad3dd) gebruikt om de dominante klasse te bepalen. Echter voor landbouw en natuur gronden is een andere methode ontwikkeld voor deze toepassing.
 
-**Gebruikte databronnen:**
+Gebruikte databronnen:
 - Voedergewassen, ingedeeld in zes categorieen (zie tabel onderaan). Geproduceerd door het LEI op basis van BRP en landbouwtellingen van 2014. 
 - [Landelijk Grondgebruiksbestand Nederland (LGN)](https://lgn.nl/over-lgn), ingedeeld in 51 klassen. Geproduceerd door Wageningen Enviromental Research.
 - [Bestand Bodemgebruik (BBG)](https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/bestand-bodemgebruik), ingedeeld in 39 klassen. Geproduceerd door het CBS, versie 2017.
@@ -42,11 +42,14 @@ De zichtjaarkaart wordt per zichtjaar opgebouwd met de template `Make_Landgebrui
 
 De kern is een `switch` die per cel in afnemende prioriteit het modeltype kiest (attribuut `Result`):
 
-1. Behoud van het vorige jaar voor cellen die niet door allocatie veranderen: exogene CBS-klassen (`IsLU_exogenous`), cellen zonder data, water, bestaand wonen en bestaande verblijfsrecreatie houden `gg_prev`.
-2. Exogeen opgelegd landgebruik (`ExogeenOpleggen`, uit de variantparameters, bijvoorbeeld waterbergingsgebieden) overschrijft het vorige jaar in zichtjaren.
-3. Dominante bebouwde-omgevingsklasse (wonen, werken of verblijfsrecreatie), bepaald met de methode van [Claassens, Koomen & Rijken (2023)](https://hdl.handle.net/1871.1/4c610809-d295-446a-8627-1b257acad3dd). Hiervoor worden per sector drempelwaarden toegepast (aantal woningen, pandvoetafdruk in m2, aantal recreatiewoningen) en wordt met `GetNieuwGrouped_T` op aaneengesloten groepen boven een minimale omvang (`ModelParameters/Advanced/MinimumGroupSize`) getoetst. Per cel kiest een `ArgMax` over de gefilterde dichtheden welke van de drie functies dominant is.
+1. Cellen zonder data houden `gg_prev`.
+2. Exogeen opgelegd landgebruik (`ExogeenOpleggen`, uit de variantparameters) overschrijft het vorige jaar in zichtjaren.
+3. Behoud van het vorige jaar voor cellen die niet door allocatie veranderen: exogene CBS-klassen (`IsLU_exogenous`), water, bestaand wonen en bestaande verblijfsrecreatie houden `gg_prev`.
+4. Dominante bebouwde-omgevingsklasse (wonen, werken of verblijfsrecreatie), bepaald met de methode van [Claassens, Koomen & Rijken (2023)](https://hdl.handle.net/1871.1/4c610809-d295-446a-8627-1b257acad3dd). Hiervoor worden per sector drempelwaarden toegepast (aantal woningen, pandvoetafdruk in m2, aantal recreatiewoningen) en wordt met `GetNieuwGrouped_T` op aaneengesloten groepen boven een minimale omvang (`ModelParameters/Advanced/MinimumGroupSize`) getoetst. Per cel kiest een `ArgMax` over de gefilterde dichtheden welke van de drie functies dominant is.
 4. Overig allocatieresultaat. Is de cel niet dominant-bebouwd maar wel door de allocatie aan een subsector toegewezen (`Allocatie`, het `LU_ModelType` van de gealloceerde subsector, inclusief de landbouwklassen, natuur, water, wind en zon), dan wordt dat modeltype gebruikt.
 5. Anders behoudt de cel de waarde uit het vorige jaar (`gg_prev`).
+
+De volgorde van de eerste drie punten luistert nauw. Tot augustus 2026 stond het behoud van bestaand wonen, water en verblijfsrecreatie voor de exogene oplegging. Een cel die wonen was en natuur opgelegd kreeg, bleef daardoor wonen op de kaart terwijl de stand wel werd geleegd. Gemeten in WLO_hoog_NbSGenuanceerd ging in 2030 geen enkele van de 4.585.974 wonencellen ooit naar een andere klasse, terwijl 58.395 werkencellen bij precies dezelfde oplegging wel naar natuur gingen; werken stond namelijk niet in die regel. De regel dateert uit september 2024, toen de oplegging nog alleen waterbergingsreservoirs deed en de botsing met wonen een randgeval was. De afscherming zelf blijft staan, want die moet voorkomen dat de allocatie en de dominantieregel over bestaand bebouwd gebied heen schrijven; alleen de oplegging gaat er nu voor.
 
 Het zichtjaar is dus geen volledige herberekening: alleen waar de bebouwde omgeving een dominantiedrempel passeert, waar exogeen wordt opgelegd, of waar het landelijk gebied opnieuw is gealloceerd, wijkt de kaart af van het vorige jaar. Het resultaat wordt per zichtjaar als GeoTIFF weggeschreven en kan ontkoppeld worden ingelezen (`ModelParameters/LandUseMapOntkoppeld`) om rekentijd te besparen.
 

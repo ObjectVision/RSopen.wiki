@@ -47,26 +47,68 @@ Naast de generieke restricties per hardheidsniveau zijn er sector-specifieke boo
 
 Deze parameters zijn per variant in te stellen; welke aanstaan hoort bij de toepassing. In [[Toepassing NL2120|Toepassing-NL2120]] staan de meeste op FALSE en zit het verschil tussen de varianten vooral in het bouwregime hieronder en in de selectie van evident benut.
 
-### Bouwregime en bouwwijze
+### Bouwregime, bouwwijze en sloop
 
-Sinds [issue #614](https://github.com/ObjectVision/RSopen/issues/614) zijn twee dingen uit elkaar getrokken die eerder allebei maatregelen heetten.
+Sinds [issue #614](https://github.com/ObjectVision/RSopen/issues/614) zijn drie dingen uit elkaar getrokken die door elkaar liepen. Ze kunnen dezelfde cel raken maar betekenen niet hetzelfde.
 
-Het bouwregime is een eigenschap van de plek. Het zegt wat daar mag: `Bouwen`, `BouwenMetMaatregelen` of `NietBouwen` (`Classifications/Modellering/BouwregimeK`).
+Opleggen zegt welk landgebruik er komt, natuur of water, ongeacht wat er stond (`VariantData/<variant>/ExogeenOpleggen`). Dat raakt de landgebruikskaart, NDVI, koolstof en de landbouwclaim.
 
-De bouwwijze is een eigenschap van het ontwikkelpakket. Die zegt hoe er gebouwd wordt: `GeenMaatregelen`, `GebouwMaatregelen`, `Opgehoogd`, `OpPalen` of `Drijvend` (`Classifications/Modellering/BouwwijzeK`). Elke bouwwijze heeft een maximale overstromingsdiepte waarbij hij nog werkt (0,2 tot 5,5 meter), een vlag of hij op bodemdaling anticipeert en een vlag of hij drijft.
+Het bouwregime zegt of er nog gebouwd mag worden (`VariantData/<variant>/Bouwregime`). Dat loopt via de zeef en raakt uitsluitend nieuwe allocatie, nooit de bestaande stand.
 
-![Bouwregime tegen bouwwijze](bouwregime-bouwwijze.png)
+Sloop zegt of de bestaande bebouwing wijkt (`VariantData/<variant>/Sloop`). Dat raakt de voorraad, en daarmee via de restclaim de vervangende nieuwbouw elders in de allocregio, plus de uitkoop- en sloopkosten.
 
-De zeef koppelt de twee. In een gebied met regime `NietBouwen` valt elk ontwikkelpakket af. In een gebied met regime `BouwenMetMaatregelen` valt een pakket af als zijn bouwwijze niet aan de eis van dat gebied voldoet, en die eis verschilt per aanleiding: de overstromingszones toetsen op de maximale overstromingsdiepte, het toekomstbeeld veen op bodemdalingbestendigheid, en wonen op water op drijvend bouwen.
+#### Het bouwregime als een kaart
+
+Het bouwregime is een eigenschap van de plek en staat per variant als één geklasseerde kaart, `Bouwregime/BouwregimeK_rel` op het compacted domain. De klassen staan in `Classifications/Modellering/BouwregimeK` en lopen op in strengheid: `Bouwen`, `BouwenMetMaatregelen`, `NietBouwen`, `Slopen`. Twee vlaggen op de klasse dragen de betekenis, `MagBouwen` en `MoetSlopen`, zodat nergens op volgnummer vergeleken hoeft te worden.
 
 Er zijn twee aanleidingen voor een regime, die los van elkaar staan:
 
-1. De overstromingsgevaarzonering. Per zone (0 tot en met 5, oplopend gevaar) kiest de variant een regime met `GevaarRegimeZone0` tot en met `GevaarRegimeZone5` in `VariantK.dms`.
-2. De landschapstoekomstbeelden, die hele gebieden op slot zetten.
+1. De overstromingsgevaarzonering. Per zone (0 tot en met 5, oplopend gevaar) kiest de variant een regime met `GevaarRegimeZone0` tot en met `GevaarRegimeZone5` in `VariantK.dms`. De klasse `Slopen` is daar verboden, bewaakt met een IntegrityCheck: een gevaarzone beslaat een groot deel van laag Nederland, en sloop op die schaal heeft geen toets op bestaand bebouwd gebied, geen landgebruik dat ervoor in de plaats komt en geen allocregio die de restclaim kan opvangen.
+2. De landschapstypen veen, kust, zand en rivieren, alleen gevuld in NbSGenuanceerd.
 
-Beide zijn variantinstellingen en dus projectspecifiek. In [[Toepassing NL2120|Toepassing-NL2120]] staat in de BAU-varianten overal `Bouwen` en in de NbS-varianten vanaf zone 2 `BouwenMetMaatregelen`, en zijn de toekomstbeelden voor veen, kust en zand alleen in NbSGenuanceerd gevuld.
+Raken beide dezelfde cel, dan wint de strengste. Dat is een `max` over de bronnen, mogelijk doordat de klassen oplopen.
 
-Of er ook wordt gesloopt, hangt aan de aanleiding en niet aan het regime. Bij veen en kust verdwijnt de bestaande bebouwing, bij zand (beekdalen en droogdalen) blijft die staan en komt er alleen geen nieuwbouw meer bij. Het leegmaken zelf gebeurt niet in de zeef maar via de exogene oplegging: die cellen worden in het eerste zichtjaar geleegd en daarna door de zeef leeggehouden. Doordat de claim een voorraaddoel per allocregio is, komt de gesloopte voorraad vanzelf als restclaim terug en wordt hij elders in de regio herbouwd.
+De bebouwingstypekaart voor veen valt één op één op de vier klassen:
+
+| Categorie in de levering | Regime |
+|---|---|
+| zoals huidig | `Bouwen` |
+| aangepast bouwen | `BouwenMetMaatregelen` |
+| wonen op water | `BouwenMetMaatregelen` |
+| slopen en op slot | `Slopen` |
+
+Kust en rivieren geven `Slopen` over hun hele ruimtebeslag. Zand geeft `NietBouwen`: in de beekdalen komt geen nieuwbouw meer, maar de levering laat de bestaande bebouwing staan.
+
+#### De bouwwijze als eigenschap van het ontwikkelpakket
+
+De bouwwijze zegt hoe er gebouwd wordt: `GeenMaatregelen`, `GebouwMaatregelen`, `Opgehoogd`, `OpPalen` of `Drijvend` (`Classifications/Modellering/BouwwijzeK`). Elke bouwwijze heeft een maximale overstromingsdiepte waarbij hij nog werkt (0,2 tot 5,5 meter), een vlag of hij op bodemdaling anticipeert en een vlag of hij drijft.
+
+![Bouwregime tegen bouwwijze](bouwregime-bouwwijze.png)
+
+De zeef koppelt de twee. Waar het regime `NietBouwen` of `Slopen` is valt elk ontwikkelpakket af. Waar het `BouwenMetMaatregelen` is valt een pakket af als zijn bouwwijze niet aan de eis van dat gebied voldoet. Welke eis dat is verschilt per aanleiding en staat daarom apart, in `VariantData/<variant>/BouwwijzeEis`: de overstromingszones toetsen op maximale overstromingsdiepte, aangepast bouwen op veen toetst op bodemdalingbestendigheid, en wonen op water toetst op drijvend bouwen. De twee veeneisen gelden pas als `VariantK/BouwwijzeVeenGeldtVoorOPs` aanstaat; die staat in alle varianten uit tot de bouwwijzekosten uit [#505](https://github.com/ObjectVision/RSopen/issues/505) meedoen.
+
+#### Wanneer wordt er gesloopt
+
+Twee regels, zonder schakelaar ertussen. Er wordt gesloopt waar het model een nieuw landgebruik oplegt, want een cel kan niet tegelijk nieuwe natuur en woningen dragen. En er wordt gesloopt waar het bouwregime `Slopen` is, ook als daar geen natuur voor in de plaats komt; die cel houdt dan zijn huidige landgebruiksklasse en staat er met nul woningen in. Dat tweede geval is een uitdrukkelijke wens vanuit Deltares.
+
+Beide regels lopen door dezelfde toets als de oplegging zelf, dus niet in bestaand bebouwd gebied ([#641](https://github.com/ObjectVision/RSopen/issues/641)) en niet over exogeen grondgebruik zoals luchthavens, hoofdwegen, spoor en begraafplaatsen.
+
+Het leegmaken gebeurt in het eerste zichtjaar, in `Templates/Allocatie/Zichtjaar_T`, en raakt wonen, werken, verblijfsrecreatie, zon, wind en de bijbehorende pandvoetafdrukken. Daarna houdt de zeef de cellen leeg, dus het legen hoeft maar één keer. Doordat de claim een voorraaddoel per allocregio is, komt de gesloopte voorraad vanzelf als restclaim terug en wordt hij elders in de regio herbouwd.
+
+#### De twee leveringen dekken elkaar niet
+
+Elk landschapstype levert twee losse kaarten aan met een eigen begrenzing: een niet-bouwen-kaart en een natuurkaart. Alleen bij kust vallen die samen. Daardoor lopen de twee sloopregels uiteen, en `Sloop/Verschil` meet dat. Gemeten in NbSGenuanceerd, zichtjaar 2030:
+
+| | ha | woningen |
+|---|---|---|
+| Regime `Slopen`, geen natuur opgelegd | 73.011 | 2.487 |
+| Natuur opgelegd, regime niet `Slopen` | 326.391 | 27.797 |
+
+De eerste regel is precies waarom de tweede sloopregel bestaat: zonder die regel zouden die 2.487 woningen blijven staan in gebied dat volgens de levering moet wijken. Het gaat vooral om rivieren, waar het ruimtebeslag 88.348 ha is tegenover 58.649 ha terrestrische natuur; het verschil is water en agrarische ecotopen.
+
+De tweede regel is groter en heeft twee oorzaken die buiten de sloopregel liggen. Ruim 25.000 woningen staan in het veengebied buiten de categorie slopen en op slot: de bouwstenenkaart legt daar natuur op omdat elke natuurfractie boven nul de hele cel natuur maakt, zonder drempel, terwijl de bebouwingstypekaart daar zoals huidig of aangepast bouwen zegt. Ruim 1.000 woningen komen uit de zandallocatie, die binnen het beekdalmasker natuur neerzet terwijl [#630](https://github.com/ObjectVision/RSopen/issues/630) de bebouwing juist wil sparen; die allocatie kent geen pandentoets.
+
+Beide zijn vragen over hoeveel natuur er wordt opgelegd, niet over de sloopregel zelf.
 
 ## Stimuli
 
@@ -126,7 +168,7 @@ Zie [Dichtheid](Dichtheid) voor de relatie met dichtheidsparameters.
 De zeef bevat een sloopbescherming op basis van de leeftijd van bestaande panden. Twee parameters regelen dit:
 
 * `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (vast, in `ModelParameters/Wonen`, 25 jaar): minimale pandleeftijd waarbinnen sloop nergens is toegestaan, ook niet binnen harde plancapaciteit.
-* `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (in `VariantK.dms`, standaard 30–55 jaar): strengere drempel die alleen buiten harde plancapaciteit geldt.
+* `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (in `VariantK.dms`, standaard 30 tot 55 jaar): strengere drempel die alleen buiten harde plancapaciteit geldt.
 
 De strenge drempel is sinds augustus 2026 gemaskeerd op harde plancapaciteit; daarvoor gold hij feitelijk overal en bestond de soepelere regel binnen harde plannen niet. Cellen zonder panden hebben geen pandleeftijd en vallen bij beide toetsen buiten de bescherming.
 

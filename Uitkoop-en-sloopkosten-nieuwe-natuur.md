@@ -17,11 +17,14 @@ Beide staan onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/` en leveren elk drie 
 
 De twee aanleidingen verschillen alleen in de vraag welke cellen leeg moeten.
 
-Nieuwe natuur wordt exogeen opgelegd. De betreffende cellen worden voor de allocatie leeggemaakt en met de zeef vrijgehouden. Het masker komt daarom rechtstreeks uit de exogene oplegging van de variant:
+De cellen die het beleid leegmaakt worden voor de allocatie geleegd en daarna met de zeef vrijgehouden. Het masker komt uit de sloopcontainer van de variant, dezelfde bron die de allocatie gebruikt, zodat indicator en model niet uit elkaar kunnen lopen:
 
 ```
-IsExogeneSloopCel = IsDefined(VariantData/<variant>/ExogeenOpleggen/Totaal)
+IsSloopCel = VariantData/<variant>/Sloop/Totaal
 ```
+
+
+Dat masker kent sinds [#614](https://github.com/ObjectVision/RSopen/issues/614) twee regels. Er wordt geleegd waar het model een nieuw landgebruik oplegt, en waar het bouwregime `Slopen` is, ook als daar geen natuur voor in de plaats komt. Beide regels lopen door de toets op bestaand bebouwd gebied en exogeen grondgebruik. Zie [[Beschikbaarheid]] voor de drie assen opleggen, bouwregime en sloop.
 
 Waterberging wordt niet opgelegd maar gealloceerd. Het masker komt daarom uit de allocatie zelf, plus de begrenzing tot de acht veen-deelgebieden waarvoor Deltares een waterbergingsopgave levert:
 
@@ -70,7 +73,7 @@ De sloopkosten zijn de woonoppervlakte per woningtype (WP4) per cel maal een een
 ## Configuratie
 
 - Indicatoren: `/Indicatoren/<casus>/Zichtjaren/<jaar>/{UitkoopEnSloopkostenNieuweNatuur, UitkoopEnSloopkostenWaterbergingVeen}` in `cfg/main/Templates/Indicatoren.dms`.
-- Sloopmasker nieuwe natuur: `…/SloopAlsGevolgVanExogeneOplegging/NeedsToBeEmptiedDueToExogenousDevelopments`.
+- Sloopmasker nieuwe natuur: `…/SloopVanBestaandeBebouwing/WordtGesloopt`, een verwijzing naar `VariantData/<variant>/Sloop/Totaal`.
 - Vastgoedwaarde: `cfg/main/BaseData/Suitabilities/Verwervingskosten.dms`.
 - Sloopkosten en eenheidskosten: `cfg/main/BaseData/Suitabilities.dms` en `cfg/main/ModelParameters/Wonen.dms`.
 - Export-tifs per aanleiding: `GesloopteWoningen_<aanleiding>_<jaar>_<studiegebied>.tif`, `Uitkoopkosten_<aanleiding>_<jaar>_Eur_<studiegebied>.tif` en `Sloopkosten_<aanleiding>_<jaar>_Eur_<studiegebied>.tif`, waarbij `<aanleiding>` gelijk is aan `NieuweNatuur` of `WaterbergingVeen`.
