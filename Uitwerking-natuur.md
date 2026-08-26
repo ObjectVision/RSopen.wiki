@@ -80,6 +80,14 @@ Het verdelen zelf gebeurt met `discrete_alloc_sp`, dezelfde operator die de land
 
 De zeef zit in de geschiktheid en niet ernaast: waar een type niet mag landen is de geschiktheid leeg. Dat is bewust, want een zeef die pas na de allocatie werkt zou wegknippen wat al gealloceerd is en daarmee de opgave stilzwijgend missen. Natte natuur mag alleen binnen het beekdalherstel, droge natuur alleen daarbuiten en op de geomorfologisch geschikte landvormen. Beide alleen op landbouwgrond.
 
+Binnen die zeef bepaalt de geschiktheid waar de natuur landt. De aanlevering geeft daar geen voorkeur, dus stond er eerst een trekking per cel. De arealen klopten daarmee, maar het kaartbeeld niet: de allocator kiest dan de losse toppen van een ruisoppervlak, en die liggen als losse cellen van 25 bij 25 meter verspreid over het landbouwgebied. Met drie typen die elk hun eigen trekking hadden, lagen ook de typen door elkaar heen.
+
+De geschiktheid bestaat nu uit twee gladde termen, allebei van 0 tot 1. De eerste is het aandeel bestaande natuur in een schijf van 500 meter rond de cel, bij natte natuur inclusief bestaand open water, want in een beekdal is de beek zelf het aanknopingspunt. De tweede is ruis die per cel van 500 meter wordt getrokken en over dezelfde schijf wordt gemiddeld, met een gewicht van een half. Dat is dezelfde ingreep als bij waterberging: middel de geschiktheid over een schijf, dan komen er aaneengesloten gebieden boven de zaaglijn uit in plaats van losse toppen.
+
+De taakverdeling tussen die twee termen volgt uit de wiskunde van de allocator. Welke cellen natuur worden hangt af van de hele geschiktheid, dus daar telt de aansluiting bij bestaande natuur mee. Welk van de drie typen een cel wordt hangt alleen af van het verschil tussen de typen, en dat is de ruis, want de aansluitingsterm is voor alle typen dezelfde en valt tegen elkaar weg. Zo komen de typen als aaneengesloten vlekken naast elkaar te liggen.
+
+Het rekenwerk aan die twee termen gebeurt op 100 meter en niet op de 25 meter van het AdminDomain, om dezelfde reden als bij de afstandsringen: een schijf van 500 meter vraagt op 25 meter een kern van 41 bij 41 cellen over ruim 27 miljoen cellen. De rand van een natuurvlek verspringt daardoor op 100 meter, ruim binnen de nauwkeurigheid van een opgave die alleen hectares per claimregio geeft.
+
 ## Een verdeling op de kaart zetten: rivieren
 
 Het model werkt per cel met een klasse en niet met een mengsel, dus de ecotoopverdeling moet naar een kaart. Dat gebeurde eerst met een trekking: elke cel kreeg een toevalswaarde en viel daarmee in een klasse. De arealen klopten, maar het kaartbeeld was onbruikbaar, met ooibos als losse punten van 25 bij 25 meter tussen het grasland.
@@ -96,7 +104,7 @@ De volgorde van de vijftien ecotopen langs de gradiënt staat als aparte lijst i
 
 Beide methoden tellen en drempelen niet. Bij zand is de opgave een harde bovengrens in cellen; bij rivieren is de positie binnen het gebied per constructie gelijkmatig verdeeld, zodat het aantal cellen per ecotoop volgt uit de aandelen. In beide gevallen kan de ordeningsvariabele veranderen zonder dat de arealen wegdrijven; alleen het patroon verandert.
 
-Dat wordt bewaakt. Bij zand meet `Alloc/Controle` per claimregio het verschil tussen opgave en realisatie, en of de zeef de opgave uberhaupt kan herbergen. Bij rivieren vergelijkt `Controle/PerEcotoop` het gerasterde areaal met het areaal dat rechtstreeks uit de levering volgt, met een grens van vijf procent.
+Dat wordt bewaakt. Bij zand meet `Alloc/Controle` per claimregio het verschil tussen opgave en realisatie, en of de zeef de opgave uberhaupt kan herbergen. Dezelfde container meet ook de vorm: van de dertien cellen binnen 50 meter rond een cel die natuur wordt, wordt er 80 procent ook natuur, tegen 19 procent bij droge natuur en 66 procent bij natte als dezelfde opgave willekeurig over de zeef was gestrooid. Van die buren heeft 98 procent hetzelfde beheertype. Bij rivieren vergelijkt `Controle/PerEcotoop` het gerasterde areaal met het areaal dat rechtstreeks uit de levering volgt, met een grens van vijf procent.
 
 ## Bekende beperkingen
 
