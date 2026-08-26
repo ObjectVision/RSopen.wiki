@@ -74,9 +74,9 @@ Elke variant legt alleen op wat nieuw is ten opzichte van het basisjaar. Bestaan
 |---|---|---|
 | BAU en BAU2 | De MNP-kaart met planpotentieel | 387.654 ha |
 | NbSMax | De rivierenkaart NbSMax plus het plandeel uit BAU | 420.013 ha |
-| NbSGenuanceerd | Veen, kust, zand en rivieren samen | 657.440 ha |
+| NbSGenuanceerd | Veen, kust, zand en rivieren samen | 659.001 ha |
 
-Waar in NbSGenuanceerd meer dan een levering dezelfde cel raakt, gaat veen voor kust, kust voor zand en zand voor rivieren. Onderling overlappen ze 10.202 ha, vrijwel allemaal beekdal dat ook in het veengebied ligt.
+Waar in NbSGenuanceerd meer dan een levering dezelfde cel raakt, gaat veen voor kust, kust voor zand en zand voor rivieren. Onderling overlappen ze 8.562 ha, vrijwel allemaal beekdal dat ook in het veengebied ligt.
 
 De oplegging raakt geen bestaand bebouwd gebied en geen infrastructuur: hoofdwegen, spoorwegen, vliegvelden en begraafplaatsen blijven ongemoeid. Dat scheelt in BAU 9.190 ha en in NbSGenuanceerd 12.270 ha aan oplegging.
 
@@ -87,7 +87,7 @@ De landschapstoekomstbeelden zetten daarnaast gebieden op slot voor wonen en wer
 - Zand: beekdalen en droogdalen, 220.746 ha. Hier komt geen nieuwbouw meer, maar de bestaande bebouwing blijft staan.
 - Rivieren: de riviertrajecten en de binnendijkse gebieden, 88.348 ha. Het deel dat agrarisch blijft, 8.566 ha, gaat wel op slot en wordt niet opgelegd.
 
-Het verschil tussen wel en niet slopen hangt dus aan de aanleiding en niet aan het bouwregime; zie [[Beschikbaarheid]].
+Of er ook gesloopt wordt volgt uit twee regels: er wijkt bebouwing waar het model een nieuw landgebruik oplegt, en waar het bouwregime `Slopen` is ook als er geen natuur voor in de plaats komt. Zie [[Beschikbaarheid]].
 
 ## Claims
 

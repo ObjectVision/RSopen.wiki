@@ -8,9 +8,9 @@ Een levering kan een cel twee dingen aandoen, en die twee zijn onafhankelijk.
 
 Opleggen betekent dat de cel van grondgebruik verandert. De bestaande bebouwing verdwijnt, de landbouw verdwijnt, en de indicatoren voor landgebruik, NDVI, koolstof en de uitkoop- en sloopkosten rekenen daarop af. Dit loopt van `ExoNatuur_<variant>` naar `VariantData/<variant>/ExogeenOpleggen/Totaal`. De oplegging blokkeert daarmee ook nieuwbouw, ook binnen plancapaciteit.
 
-Op slot zetten betekent alleen dat er geen nieuwbouw meer bij komt. Wat er staat blijft staan en de grond blijft in gebruik. Dit loopt via `VariantData/<variant>/NietBouwen/Landschapstoekomstbeeld` en werkt alleen in de variant NbSGenuanceerd.
+Op slot zetten betekent alleen dat er geen nieuwbouw meer bij komt. Wat er staat blijft staan en de grond blijft in gebruik. Dit loopt via `VariantData/<variant>/Bouwregime/Landschap` en werkt alleen in de variant NbSGenuanceerd. Zie [[Beschikbaarheid]] voor de drie assen opleggen, bouwregime en sloop, en voor de tweede sloopregel die maakt dat bebouwing ook wijkt waar het regime `Slopen` is zonder dat er natuur voor in de plaats komt.
 
-Een gebied kan het een zijn, het ander, of allebei. Bij kust vallen ze samen. Bij rivieren is het ruimtebeslag 88.348 ha terwijl er 58.649 ha terrestrische natuur uit volgt, dus het deel dat agrarisch blijft gaat wel op slot en wordt niet opgelegd. Bij zand is het ruimtebeslag het beekdalherstel en is de oplegging een allocatie binnen dat masker.
+Een gebied kan het een zijn, het ander, of allebei. Bij kust vallen ze samen. Bij rivieren is het ruimtebeslag 88.348 ha terwijl er 58.075 ha terrestrische natuur uit volgt, dus het deel dat agrarisch blijft gaat wel op slot en wordt niet opgelegd. Bij zand is het ruimtebeslag het beekdalherstel en is de oplegging een allocatie binnen dat masker.
 
 ## Waar het model niets oplegt
 
@@ -28,13 +28,13 @@ Exogeen grondgebruik: hoofdwegen, spoorwegen, vliegvelden en begraafplaatsen, de
 
 `Basisjaar` is de natuur die er in het basisjaar al ligt, met een natuurbeheertype per cel. Twee bronnen, elk voor de vraag die hij kan beantwoorden: het landgebruik in het basisjaar bepaalt of een cel natuur is, en de MNP-beheertypenkaart bepaalt welk beheertype dat dan is. Die laatste is een planpotentieelkaart, dus huidige natuur plus de volledige realisatie van alle geplande maatregelen; het masker op het basisjaar-landgebruik haalt dat plandeel eruit.
 
-`Varianten` combineert per variant de landschapsleveringen en houdt daarvan over wat nieuw is. Elke variant heeft een subcontainer `Landschap` met een container per toekomstbeeld, elk met een natuurstroom en een waterstroom. Daarboven staat `Natuur_Totaal`, waarin de leveringen worden samengevoegd, en `Natuur_Nieuw`, dat daarvan aftrekt wat het basisjaar al was.
+`Varianten` combineert per variant de landschapsleveringen en houdt daarvan over wat nieuw is. Elke variant heeft een subcontainer `Landschap` met een container per landschapstype, elk met een natuurstroom en een waterstroom. Daarboven staat `Natuur_Totaal`, waarin de leveringen worden samengevoegd, en `Natuur_Nieuw`, dat daarvan aftrekt wat het basisjaar al was.
 
 In de wortel van de container staat per variant een `ExoNatuur_` en een `ExoWater_`. Dat is wat `VariantData` ophaalt.
 
 ## Alleen nieuwe natuur wordt opgelegd
 
-Elke variant legt alleen op wat er verandert. Dat is niet altijd zo geweest: tot augustus 2026 legde het model in elke variant ook de bestaande natuur op. In BAU omdat de MNP-kaart huidige natuur en planpotentieel niet scheidt, en in de NbS-varianten via een achtervang die op diezelfde kaart terugviel waar de toekomstbeelden zwegen. Daardoor legde NbSGenuanceerd 1,41 miljoen ha natuur op, waarvan het overgrote deel al natuur was, en was uit dat cijfer niet af te lezen wat er eigenlijk verandert.
+Elke variant legt alleen op wat er verandert. Dat is niet altijd zo geweest: tot augustus 2026 legde het model in elke variant ook de bestaande natuur op. In BAU omdat de MNP-kaart huidige natuur en planpotentieel niet scheidt, en in de NbS-varianten via een achtervang die op diezelfde kaart terugviel waar de leveringen zwegen. Daardoor legde NbSGenuanceerd ruim 1,4 miljoen ha natuur op, waarvan het overgrote deel al natuur was, en was uit dat cijfer niet af te lezen wat er eigenlijk verandert.
 
 Bestaande natuur niet opleggen kan omdat er niets van die oplegging afhangt om natuur natuur te laten blijven. De landgebruikskaart valt zonder oplegging terug op het basisjaar, de koolstofklasse valt via het vorige zichtjaar terug op het basisjaar, en bos en open natuurlijk terrein zijn in de NbS-varianten al evident benut voor wonen en werken. Bestaande natuur gaat daarmee niet op slot: waar geen restrictie op ligt mag de allocatie er terecht, en wat dat kost is meetbaar via de indicator `VerdwenenNatuur`.
 
@@ -43,12 +43,12 @@ Bestaande natuur niet opleggen kan omdat er niets van die oplegging afhangt om n
 | Variant | Levering | Opgelegd |
 |---|---|---|
 | BAU en BAU2 | De MNP-kaart met planpotentieel | Het plandeel daarvan, dus wat vigerend natuurbeleid volgens die kaart nog realiseert |
-| NbSMax | De rivierenkaart NbSMax, plus het plandeel uit BAU | Beide, waarbij het toekomstbeeld voorgaat waar ze dezelfde cel raken |
+| NbSMax | De rivierenkaart NbSMax, plus het plandeel uit BAU | Beide, waarbij de levering voorgaat waar ze dezelfde cel raken |
 | NbSGenuanceerd | Veen, kust, zand en rivieren | De vier samen, in die volgorde waar ze elkaar raken |
 
-NbSMax neemt het BAU-plandeel over omdat er voor die variant maar een toekomstbeeld is aangeleverd. Dat is een gat in de invoer en geen modelkeuze. NbSGenuanceerd doet dat niet: daar leveren alle vier de landschappen zelf, en de toekomstbeelden vervangen het vigerende plan in plaats van er bovenop te komen.
+NbSMax neemt het BAU-plandeel over omdat er voor die variant maar een landschapstype heeft geleverd. Dat is een gat in de invoer en geen modelkeuze. NbSGenuanceerd doet dat niet: daar leveren alle vier de landschappen zelf, en die leveringen vervangen het vigerende plan in plaats van er bovenop te komen.
 
-De vier toekomstbeelden overlappen elkaar nauwelijks: samen 10.202 ha op een gezamenlijk ruimtebeslag van ruim 750.000 ha, en vrijwel alles daarvan is beekdal dat ook in het veengebied ligt.
+De vier leveringen overlappen elkaar nauwelijks: samen 8.562 ha op een gezamenlijk ruimtebeslag van 752.375 ha, en vrijwel alles daarvan is beekdal dat ook in het veengebied ligt.
 
 ## De vier leveringen
 
@@ -108,9 +108,11 @@ Dat wordt bewaakt. Bij zand meet `Alloc/Controle` per claimregio het verschil tu
 
 ## Bekende beperkingen
 
-Water wordt wel berekend maar nog niet opgelegd. `ExoWater` bestaat voor veen en rivieren, bij rivieren alleen al ruim 21.000 ha, maar de regel die het in `ExogeenOpleggen/Totaal` zou opnemen staat uitgecommentarieerd. Die cellen gaan wel op slot en veranderen niet van grondgebruik.
+Water wordt wel berekend maar niet opgelegd. `ExoWater` bestaat voor veen en rivieren, bij rivieren alleen al 21.132 ha, maar de variantparameter `ExogeenWaterOpleggen` staat voor alle vier de varianten uit. Die cellen gaan wel op slot en veranderen niet van grondgebruik.
 
-Een deel van de bestaande natuur heeft geen beheertype. Het landgebruik in het basisjaar noemt ongeveer 45.000 ha natuur waarvoor de MNP-kaart geen beheertype geeft, ruwweg negen procent. De NVK-kaart huidig, die ook beheertypecodes draagt, dicht daarvan maar duizend hectare, dus het lijkt geen kaartprobleem maar grond die de natuurkaarten niet als natuurgebied kennen, zoals bermen en kleine landschapselementen.
+Daarbij hoort een reparatie van 26 augustus 2026. Het natuurtype N04 Stilstaande wateren stond in `NatuurType` in geen van beide vlaggen, niet in de natuurstroom en niet in de waterstroom, en viel daardoor stil uit de oplegging. Dat raakt de veenlevering, waar bouwsteen 9a en 9b op N04.02 uitkomen. Er staat nu een IntegrityCheck op dat elk natuurtype door precies een van beide vlaggen wordt gedekt. Zolang `ExogeenWaterOpleggen` uit staat verandert het niets aan de uitkomst; met die schakelaar aan telt dit veenwater voortaan mee, dus meet het areaal opnieuw voordat je het citeert.
+
+Een deel van de bestaande natuur heeft geen beheertype. Het landgebruik in het basisjaar noemt 509.140 ha natuur, waarvan 45.910 ha zonder beheertype in de MNP-kaart, ruwweg negen procent. De NVK-kaart huidig, die ook beheertypecodes draagt, dicht daarvan maar duizend hectare, dus het lijkt geen kaartprobleem maar grond die de natuurkaarten niet als natuurgebied kennen, zoals bermen en kleine landschapselementen.
 
 Bij rivieren liggen de waterklassen als concentrische ringen om de geul. Strangen en wielen zijn in werkelijkheid losse plassen in de uiterwaard, vaak juist verder van de geul af. Wie dat wil verbeteren kan de watertypen uit de BAU-rivierenkaart erbij halen, die Zomerbed en Stagnant water als aparte ecotopen kent.
 

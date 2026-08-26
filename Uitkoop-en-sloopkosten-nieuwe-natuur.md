@@ -63,7 +63,7 @@ De sloopkosten zijn de woonoppervlakte per woningtype (WP4) per cel maal een een
 
 ## Aannames en beperkingen
 
-- Alleen varianten waarin de aanleiding voorkomt. Zonder exogeen opgelegde nieuwe natuur is het eerste masker overal onwaar; zonder waterbergingsclaim in het veen het tweede. In de BAU-varianten zijn beide daarom nul en verschijnt het effect vooral in de NbS-varianten.
+- Alleen varianten waarin de aanleiding voorkomt. Zonder waterbergingsclaim in het veen is het tweede masker overal onwaar, en dat is in BAU het geval. Het eerste masker is in BAU niet leeg: sinds elke variant alleen nieuwe natuur oplegt legt ook BAU het plandeel van de MNP-kaart op, en waar dat buiten bestaand bebouwd gebied op woningen landt wordt er gesloopt. Hoeveel dat er zijn is niet gemeten; het effect is in de NbS-varianten hoe dan ook veel groter.
 - Hele cel wordt leeggemaakt. Zowel de exogene oplegging als de toewijzing aan waterberging ruimt de volledige woningvoorraad in een cel; de kosten betreffen dus de totale bestaande voorraad per leeggemaakte cel.
 - De vastgoedwaarde is de hedonische waarde van de bestaande voorraad in het basisjaar, zonder aparte opslag voor planschade of transactiekosten.
 - Het betreft de bestaande woningen, niet de nieuwbouw. De sloop volgt uit de functieverandering, niet uit reguliere herontwikkeling.
