@@ -19,12 +19,15 @@ Elk van de drie is een kaart met per cel waar of onwaar, met daarnaast een opper
 | `Verstedelijking` | De cel heeft in het zichtjaar een stedelijke sector en ligt buiten bestaand bebouwd gebied | De allocatie, via `Stand/Sector_rel` |
 | `NieuweNatuur` | De cel is natuur in het zichtjaar en was dat in het basisjaar niet | De landgebruikskaart, via `Landgebruikskaart/Result_SA` |
 | `WaterbergingVeen` | De cel is in het zichtjaar waterberging | De landgebruikskaart, via `Landgebruikskaart/Result_SA` |
+| `VerdwenenNatuur` | De cel was natuur in het basisjaar en is dat in het zichtjaar niet meer | De landgebruikskaart, via `Landgebruikskaart/Result_SA` |
 
 Alle drie zijn cumulatief ten opzichte van het basisjaar: zowel `Stand/Sector_rel` als de landgebruikskaart houden vast wat in eerdere zichtjaren is gebeurd.
 
 Verstedelijking telt alleen buiten bestaand bebouwd gebied, want binnenstedelijke verdichting is geen ruimtebeslag. Bestaand bebouwd gebied is hier de bevolkingskernenkaart van 2011 (`SourceData/RegioIndelingen/Bevolkingskern_2011`). Let op: de inbreidingsindicator en de bereikbaarheid van groen gebruiken een andere begrenzing, `BegrenzingBebouwdGebied` met een instelbaar peiljaar (in NL2120 het jaar 2022). De twee begrenzingen zijn niet gelijk; wie de verstedelijkingscijfers naast de inbreidingscijfers legt, vergelijkt dus twee definities van bebouwd gebied.
 
 Nieuwe natuur wordt via de landgebruikskaart bepaald en niet via de allocatie, zodat zowel gealloceerde als exogeen opgelegde natuur meetelt. Dat is wezenlijk in de NbS-varianten, waar het grootste deel van de natuur exogeen wordt opgelegd en dus nooit in `Sector_rel` verschijnt.
+
+`VerdwenenNatuur` is de tegenhanger van `NieuweNatuur` en de evenknie van `VerdwenenLandbouw`. Hij is nodig sinds het model bestaande natuur niet meer exogeen oplegt: die grond is nog steeds beschermd voor zover er een restrictie op ligt, en in de NbS-varianten geldt bos en open natuurlijk terrein bovendien als evident benut voor wonen en werken, maar waar dat niet zo is mag de allocatie er terecht. Wat dat kost was daarvoor niet meetbaar. Zie [[Uitwerking natuur|Uitwerking-natuur]].
 
 Waterberging wordt opgezocht op naam in plaats van rechtstreeks naar de klasse te verwijzen. De klassenset hangt aan de actieve sectoren in `ModelParameters/SectorAllocRegio`; staat waterberging uit, dan bestaat die klasse niet en zou een rechtstreekse verwijzing een parsefout geven. Nu is de uitkomst dan leeg en zijn de waterbergingsindicatoren overal onwaar.
 

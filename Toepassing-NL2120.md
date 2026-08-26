@@ -66,19 +66,26 @@ De mortaliteitsindicator rekent in BAU en BAU2 met de middenwaarde van de NDVI-b
 
 ## Wat er exogeen wordt opgelegd
 
-Niet alles wordt gealloceerd. Nieuwe natuur en nieuw water worden per variant als kaart opgelegd, voordat de allocatie begint. Die cellen worden leeggemaakt en daarna door de zeef vrijgehouden.
+Niet alles wordt gealloceerd. Natuur en water worden per variant als kaart opgelegd, voordat de allocatie begint. Die cellen worden leeggemaakt en daarna door de zeef vrijgehouden. De methode staat op [[Uitwerking natuur|Uitwerking-natuur]]; hier staat alleen wat voor deze toepassing is ingesteld.
 
-| Variant | Exogene natuur en water |
-|---|---|
-| BAU en BAU2 | De MNP-natuurkaart met planpotentieel |
-| NbSMax | Natuur in het rivierengebied, met de MNP-kaart als achtergrond |
-| NbSGenuanceerd | Veen, kust en rivieren samen, met de MNP-kaart als achtergrond. Waar meer dan een beheertype geldt, gaat veen voor kust en kust voor rivieren |
+Elke variant legt alleen op wat nieuw is ten opzichte van het basisjaar. Bestaande natuur wordt niet opgelegd: die blijft natuur zonder dat het model er iets voor hoeft te doen, en waar geen restrictie op ligt mag de allocatie er terecht.
+
+| Variant | Waaruit | Opgelegd |
+|---|---|---|
+| BAU en BAU2 | De MNP-kaart met planpotentieel | 387.654 ha |
+| NbSMax | De rivierenkaart NbSMax plus het plandeel uit BAU | 420.013 ha |
+| NbSGenuanceerd | Veen, kust, zand en rivieren samen | 657.440 ha |
+
+Waar in NbSGenuanceerd meer dan een levering dezelfde cel raakt, gaat veen voor kust, kust voor zand en zand voor rivieren. Onderling overlappen ze 10.202 ha, vrijwel allemaal beekdal dat ook in het veengebied ligt.
+
+De oplegging raakt geen bestaand bebouwd gebied en geen infrastructuur: hoofdwegen, spoorwegen, vliegvelden en begraafplaatsen blijven ongemoeid. Dat scheelt in BAU 9.190 ha en in NbSGenuanceerd 12.270 ha aan oplegging.
 
 De landschapstoekomstbeelden zetten daarnaast gebieden op slot voor wonen en werken. Dat gebeurt alleen in NbSGenuanceerd:
 
 - Veen: de bebouwingstypekaart met niet bouwen, aangepast bouwen en wonen op water. Waar niet gebouwd mag worden verdwijnt de bestaande bebouwing.
 - Kust: kerven, meegroeilandschappen en voorlanden. Ook hier verdwijnt de bestaande bebouwing.
-- Zand: beekdalen en droogdalen. Hier komt geen nieuwbouw meer, maar de bestaande bebouwing blijft staan.
+- Zand: beekdalen en droogdalen, 220.746 ha. Hier komt geen nieuwbouw meer, maar de bestaande bebouwing blijft staan.
+- Rivieren: de riviertrajecten en de binnendijkse gebieden, 88.348 ha. Het deel dat agrarisch blijft, 8.566 ha, gaat wel op slot en wordt niet opgelegd.
 
 Het verschil tussen wel en niet slopen hangt dus aan de aanleiding en niet aan het bouwregime; zie [[Beschikbaarheid]].
 

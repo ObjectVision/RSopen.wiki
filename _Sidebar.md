@@ -25,6 +25,7 @@
 * [Uitwerking werken](Uitwerking-werken)
 * [Uitwerking overige sectoren](Uitwerking-overige-sectoren)
 * [Uitwerking waterberging](Uitwerking-waterberging)
+* [Uitwerking natuur](Uitwerking-natuur)
 * [[Uitwerking landbouw|Landbouw methode]]
   * [[Droogteschade en natschade|Droogteschade-en-natschade]]
   * [[Verzilting en zoutschade|Verzilting-en-zoutschade]]

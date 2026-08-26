@@ -29,7 +29,7 @@ overige klassen   -> een op een over uit LU_ModelType
 Het beheertype per cel komt uit twee bronnen, in deze volgorde:
 
 1. De exogeen opgelegde natuur van de variant (`ExogeenOpleggen/Natuur_BT`). Dat is de natuur die in de variant nieuw wordt aangelegd, inclusief het beheertype waarmee die is aangeleverd. In het basisjaar is die leeg, want daar wordt nog niets opgelegd.
-2. Natuur die er al is en die niet exogeen wordt opgelegd, met het beheertype van de MNP-kaart met planpotentieel (`SourceData/Grondgebruik/Natuur/MNP_BAU`). Dit gaat via de schakelaar `BeheertypeBestaandeNatuurUitMNP` in `ModelParameters/Advanced`, standaard aan. Staat hij uit, dan krijgt bestaande natuur geen beheertype en valt hij in de restklasse.
+2. Natuur die er al is en die niet exogeen wordt opgelegd, met het beheertype uit de basisjaarkaart (`SourceData/Grondgebruik/Natuur/Basisjaar`). Hier stond eerder de MNP-planpotentieelkaart met een schakelaar ernaast. De basisjaarkaart is dezelfde MNP-kaart, maar alleen daar waar het landgebruik in het basisjaar ook echt natuur is. Cellen die volgens het plan natuur worden maar het nog niet zijn krijgen hier dus geen beheertype meer; die horen bij de oplegging van de variant. Zie [[Uitwerking natuur|Uitwerking-natuur]].
 
 Waar beide leeg zijn, valt de cel in `Natuur_Onbekend`: de kaart zegt dan wel dat er natuur ligt, maar niet welke.
 
