@@ -31,7 +31,7 @@ Daarnaast bundelt `Templates/Indicatoren_T/Export.dms` de indicatoren die voor e
 - [[CO2 uitstoot veengebieden (mbv SOMERS)|CO2 uitstoot veengebieden]]
 - [[Koolstofopslag en vastlegging|Carbon Storage and Sequestration]]
 - [[Overstromingsschade (mbv HIS-SSM)|Overstromingsschade]]
-- [[Waterberging]]
+- [[Waterberging in bebouwd gebied|Waterberging-in-bebouwd-gebied]]
 
 ## Groen, bereikbaarheid en gezondheid
 - [[Bereikbaarheid groen]]
