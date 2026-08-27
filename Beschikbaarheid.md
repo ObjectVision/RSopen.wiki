@@ -142,11 +142,14 @@ Zie [Plancapaciteit](Plancapaciteit) voor meer details.
 
 ## Werken-specifieke toetsen
 
-Voor de sector werken kent de zeef drie extra toetsen:
+Voor de sector werken kent de zeef twee extra toetsen:
 
 1. Volle bedrijventerreinen: een IBIS-werklocatie telt als vol wanneer de provinciale registratie dat zegt of wanneer de uitgegeven fractie boven `BedrijfsterreinUitgegevenFractieAlsVolBeschouwen` (0,8) ligt. Volle terreinen zijn voor alle zes werksubsectoren uitgesloten, ook binnen harde plancapaciteit. Dit is een bewuste hack: zonder deze toets zou elk stukje terrein zonder pandvoetafdruk worden volgebouwd. De vol-status is een momentopname van het IBIS-jaar (`IBIS_Year`, alleen 2023 en 2024 werken) en verandert niet gedurende de run.
-2. Minimale dichtheidstoename (`MinimumDichtheidToenameWerken`): de cel moet genoeg extra banen kunnen herbergen.
-3. Minimale subsector-share (`MinimumSubsectorShare`): de subsector moet in de omgeving al een minimaal aandeel hebben.
+2. Minimale dichtheidstoename (`MinimumDichtheidToenameWerken`, 0,10): het potentieel van de subsector in de cel moet de zittende werkgelegenheid met minstens 10 procent overtreffen.
+
+Die tweede toets is meer dan een rem op verdunning. De allocatie is celexclusief: wint een subsector de cel, dan gaat de stand van alle andere subsectoren daar op nul, zie de update-expressies in `Templates/Allocatie_T.dms`. De dichtheidstoets is daarmee de afweging of een overname per saldo meer banen oplevert dan hij sloopt. Op een lege cel valt niets te slopen; daar is de deling null en valt de toets op FALSE, dus is de cel beschikbaar.
+
+Er was een derde toets, `MinimumSubsectorShare`. Die verklaarde een cel restrictief zodra de subsector er nog geen aandeel van 0,01 had, en was bedoeld als dezelfde sloopwacht. Omdat hij identiteit toetste in plaats van het saldo, weigerde hij alleen overnames die de dichtheidstoets al had goedgekeurd: in variant NbSGenuanceerd, zichtjaar 2040, ging het per subsector om 49.976 tot 70.724 cellen van een hectare, met 64.789 tot 113.799 banen ander werk erop tegenover een potentieel van 623.109 tot 7.766.914 banen. Die cellen lagen bovendien veel vaker dan gemiddeld binnen bestaand bebouwd gebied, zodat de toets 19 tot 49 procent van de binnenstedelijke kansen wegnam tegen krap 3 procent van de kansen daarbuiten. De toets is daarom verwijderd, zie ObjectVision/RSopen#670. Daarmee verviel ook de tak van de zichtjaarzeef die alleen buiten plancapaciteit gold, want de vol-toets op IBIS die daar verder in stond geldt ook binnen plancapaciteit en stond er dubbel. De basisjaarzeef houdt zijn eigen buiten-plancapaciteit-tak.
 
 ## Milieuzonering
 
@@ -205,11 +208,10 @@ Inputdata (restricties, stimuli, plancapaciteit, BAG, BBG/BGT)
     └─→ Zichtjaarzeef (per sector × subsector × zichtjaar, op AllocDomain 100m)
           Combineert:
           ├── Basisjaarzeef resultaat
-          ├── Restricties buiten plancapaciteit
           ├── Restricties ook binnen plancapaciteit
           ├── MinimalLandAvailability
           ├── MinimumDichtheidToename
-          ├── MinimumSubsectorShare en volle IBIS-terreinen (alleen werken)
+          ├── Volle IBIS-terreinen (alleen werken)
           ├── Milieuzonering (bestaande terreinen en nieuw vervuilend werk)
           └── Sloopbescherming (pandleeftijd, energielabel)
           │
