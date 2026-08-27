@@ -19,13 +19,17 @@ De ABCD-kaart is een ruimtelijke ordening van het landelijk gebied die is opgebo
 - Beleving (landschappelijke belevingswaarde)
 - Agroparken (geschiktheid voor geconcentreerde, intensieve landbouw)
 
-Deze lagen worden door WUR samengevoegd tot een overlay, waaruit een classificatie volgt die in het model wordt overgenomen als drie subklassen (`ABCD_subK`):
+Deze lagen worden door WUR samengevoegd tot een overlay. Het model leest de gefilterde overlay (`Overlay_gefilterd`) en vertaalt die naar drie subklassen (`ABCD_subK`), waarbij waarde 1 klasse A wordt, waarde 2 klasse B_C1 en al het overige Overig:
 
 - A
 - B_C1
 - Overig
 
 In de ABCD-systematiek staat klasse A voor de grond die het meest geschikt en waardevol is om als productieve landbouwgrond te behouden; B_C1 is een tussencategorie en Overig valt daarbuiten. De precieze definitie en de onderliggende methodiek van de klassen liggen bij de WUR-bronkaart; het model neemt de classificatie als gegeven over.
+
+### Van ASCII-grid naar modelraster
+
+De acht thematische lagen en de twee overlays zijn aangeleverd als ASCII-grids waarvan de oorsprong niet op het RD-100m-raster ligt: de linkeronderhoek eindigt op 65,4 respectievelijk 46,198 meter. GeoDMS rondt zo een celoffset af naar de dichtstbijzijnde cel, waarschuwt daarover, en leest de vulwaarde -9999 als gewoon getal in plaats van als missing. Daarom staan de bronbestanden nu in een aparte container `Bron`, met daarnaast `Maak`, dat ze eenmalig omzet naar getegelde GeoTIFFs op het modelraster met -9999 als null. Het model leest die tifs. Wie ze opnieuw moet genereren, doet dat met studiegebied Nederland; een IntegrityCheck bewaakt dat, want de bestanden beslaan het hele land.
 
 ## Wat is vruchtbare landbouwgrond in het model
 

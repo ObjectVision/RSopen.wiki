@@ -69,4 +69,19 @@ Tot augustus 2026 leidde RSopen de basiscombinatie zelf af uit bodemtype, percee
 
 ## Monetarisering
 
-Naast de fysieke emissie berekent het model de contante waarde van de uitstoot. De jaarlijkse emissie (in ton) wordt vermenigvuldigd met een $CO_2$-prijs. Er worden twee prijsniveaus gebruikt, een minimum en een maximum, afkomstig uit de modelparameters (CO2_prijs_minimum en CO2_prijs_maximum). Gecombineerd met de drie emissieniveaus levert dit zes varianten op (de klasse EmissieXPrijsK). De jaarlijkse kosten worden over de periode gekapitaliseerd met de rentevoet uit de modelparameters (nu 5,5% per jaar), wat resulteert in een netto contante waarde (NPV) per cel en een totaal over het studiegebied.
+Naast de fysieke emissie berekent het model de contante waarde van de uitstoot. De jaarlijkse emissie (in ton) wordt vermenigvuldigd met een $CO_2$-prijs. Er worden twee prijsniveaus gebruikt, een minimum en een maximum, afkomstig uit de modelparameters (CO2_prijs_minimum en CO2_prijs_maximum). Gecombineerd met de drie emissieniveaus levert dit zes varianten op (de klasse EmissieXPrijsK).
+
+Die jaarlijkse kosten worden op twee manieren contant gemaakt, en de twee zijn niet uitwisselbaar.
+
+| Grootheid | Voet | Peildatum | Waarvoor |
+|---|---|---|---|
+| `NPV` | landbouwrentevoet uit de modelparameters (nu 5,5 procent) | het begin van de periode | Vergelijking met de landbouw-NPV in de peiloptimalisatie, die op dezelfde voet en dezelfde peildatum staat |
+| `NCW_Cumulatief` | de MKBA-termijnstructuur | het basisjaar | Rapportage naast de andere kosten-indicatoren |
+
+De maatschappelijke variant kwam er met [#651](https://github.com/ObjectVision/RSopen/issues/651) bij. De emissiekosten zijn een jaarlijkse stroom, dus elk jaar van de periode krijgt zijn eigen contantewaardefactor, en de uitkomst wordt cumulatief opgeteld omdat de uitstoot van eerdere perioden niet verdwijnt. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]]. Beide kaarten worden per emissie- en prijsniveau weggeschreven; de cumulatieve variant heeft `_NCW` in de bestandsnaam.
+
+## Relatie met de koolstofvoorraad
+
+Sinds [#657](https://github.com/ObjectVision/RSopen/issues/657) is deze indicator gekoppeld aan [[Koolstofopslag en vastlegging|Carbon Storage and Sequestration]]. De oxidatie die hier per jaar wordt gerapporteerd, wordt daar van de koolstofvoorraad afgeschreven, eerst uit een veenreserve onder de bovenste 30 centimeter en daarna uit de bodemvoorraad zelf. Daarvoor stonden er twee boekhoudingen naast elkaar die dezelfde koolstof beschreven, en telde op Y2030 3,3 van de 11,5 Mton CO2 in NbSGenuanceerd dubbel.
+
+Twee gevolgen voor het lezen. De emissie van deze indicator en de voorraadverandering van de koolstofindicator mogen niet bij elkaar worden opgeteld. En de koolstofboekhouding gebruikt een van de drie emissievarianten, ingesteld met `ModelParameters/Advanced/Koolstof_SOMERSEmissieVariant` (standaard Mediaan), terwijl deze indicator alle drie blijft rapporteren.
