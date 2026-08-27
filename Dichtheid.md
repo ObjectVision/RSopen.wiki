@@ -35,7 +35,7 @@ Naast de dichtheid uit het ontwikkelpakket gelden er bovengrenzen die locatiespe
 
 3. Landschapsbeperkingen: in mooi en zeer mooi landschap gelden afzonderlijke maxima (`MaxDichtheidInMooiLandschap`, `MaxDichtheidInZeerMooiLandschap`).
 
-4. Minimale dichtheden: er gelden ook ondergrenzen per woningtype en scenario (`MinimumDichtheid_EG`, `MinimumDichtheid_MG`). Deze voorkomen dat er op geschikte locaties te laagbouwend wordt ontwikkeld.
+4. Minimale dichtheden: het plafond zakt nooit onder de laagste dichtheid die de ontwikkelpakketten van dat woningtype kennen. Die ondergrens komt dus uit de pakketten zelf en niet meer uit aparte variantparameters per woningtype; die zijn verwijderd.
 
 ### MinimumDichtheidToenameWonen
 
