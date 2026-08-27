@@ -45,15 +45,26 @@ dWaarde  = P_zicht − P_basis
 
 Doordat dezelfde `P_rest` voor beide jaren wordt gebruikt, valt alle prijsvariatie behalve natuur/water weg. Bij ongewijzigde fracties is `dWaarde = 0`; natuur of water erbij geeft een positief, eraf een negatief bedrag.
 
+Voor nieuwbouwwoningen geldt dezelfde formule, met een kortere weg naar `P_basis`. De suitability rekent de nieuwbouwprijs per ontwikkelpakket met de fracties van het basisjaar, dus die prijs ís `P_basis` en hoeft niet opnieuw te worden opgebouwd:
+
+```
+P_basis  = nieuwbouwprijs uit de suitability (basisjaar-fracties)
+dWaarde  = n_nieuwbouw · P_basis · ( exp( β_natuur · Δfr_natuur + β_water · Δfr_water ) − 1 )
+```
+
+Het verschil staat in het exponent en niet als twee losse prijzen, omdat het aftrekken van twee bijna gelijke exponenten in float32 nodeloos precisie kost. De uitkomst is dezelfde `P_zicht − P_basis` als hierboven.
+
 De indicator levert drie resultaten:
 
 | Output | Betekenis |
 |---|---|
 | `WaardeVeranderingDoorGroenVerandering_BestaandeWoningen` | Waardeverandering van de bestaande voorraad (basisjaar-woningen) door veranderde fracties. Δ, kan negatief zijn. |
-| `WaardeDoorGroenNabij_NieuwbouwWoningen` | Natuur/waterwaarde van de cumulatieve nieuwbouw sinds het basisjaar: de in hun prijs ingebakken premie in het zichtjaar (`n · P_rest · (exp(β·fr_zicht) − 1)`). Niveau, ≥ 0. |
-| `WaardeVeranderingDoorGroenVerandering_Woningen` | `Bestaand + Nieuwbouw`: de netto verandering van de in woningwaarde ingebakken natuur/waterwaarde. |
+| `WaardeVeranderingDoorGroenVerandering_NieuwbouwWoningen` | Waardeverandering van de cumulatieve nieuwbouw sinds het basisjaar door de veranderde fracties (`n · (P_zicht − P_basis)`). Δ, kan negatief zijn. |
+| `WaardeVeranderingDoorGroenVerandering_Woningen` | `Bestaand + Nieuwbouw`: de netto waardeverandering van de hele voorraad door de veranderde natuur- en waternabijheid. Beide termen meten hetzelfde: het verschil met de basisjaarsituatie op dezelfde cel. |
 
 Near-zero-uitkomsten (|dWaarde| < € 0,01) worden als *null* weggeschreven, zodat ze in kaartbeelden transparant zijn (actiepunt [#566](https://github.com/ObjectVision/RSopen/issues/566)).
+
+> Gecorrigeerd in augustus 2026 ([issue #678](https://github.com/ObjectVision/RSopen/issues/678)). De nieuwbouwterm was een niveau in plaats van een verandering: de volle groenpremie ten opzichte van een woning met nul natuur binnen 2,5 km en nul water binnen 500 m. Die referentiesituatie is geen beleidsalternatief, dus ook een variant zonder enige groeningreep leverde een positief bedrag op, en het bedrag mat vooral de omvang van de nieuwbouw. In BAU 2040 gaf die term 73,8 miljard euro, terwijl de werkelijke waardeverandering van diezelfde nieuwbouw 22,2 miljard is; ruim zeventig procent was dus geen verandering. Bovendien zit diezelfde premie al in de indicator [[Woningwaarde nieuwbouw]], want de suitabilityprijs draagt de basisjaartermen; wie beide in een batenoverzicht zette, telde haar twee keer. Sinds de correctie meet de nieuwbouwterm hetzelfde als de bestaande-voorraadterm, namelijk het verschil met het basisjaar, en tellen de twee indicatoren samen precies op tot de volle marktwaarde bij de fracties van het zichtjaar. Het niveau vertekende overigens ook het variantverschil, en wel naar beneden: de weggevallen basisjaarpremie is groter waar meer en duurdere nieuwbouw staat, dus in BAU, en dat compenseerde een deel van het NbS-voordeel weg. Voor 2040 gaat het verschil tussen BAU en NbSGenuanceerd van 51,4 naar 58,8 miljard euro.
 
 Naast elk van de drie staat de netto contante waarde in het basisjaar (`..._NCW`), die ook wordt weggeschreven. Dit is een waardering van een toestand op een moment, namelijk hoeveel de voorraad in dit zichtjaar meer of minder waard is door de veranderde nabijheid, dus een enkele factor van dit zichtjaar is hier de goede bewerking; geen opbouw per periode zoals bij uitkoop en sloop. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]].
 
@@ -151,4 +162,4 @@ De per-woning bedragen worden per cel gesommeerd tot een euro-bedrag per cel.
 - Fracties basisjaar: `cfg/main/SourceData/Grondgebruik/LGN.dms` (`Groenfracties`); natuurdefinitie in `cfg/main/Classifications/Grondgebruik.dms` (`IsNatuur_hedonisch`/`IsWater_hedonisch`).
 - Prijs zonder natuur/water: `cfg/main/Templates/Suitabilities/Woningwaarde_perWoningType_zonderGroen.dms`.
 - Coëfficiënten: `BaseData/Suitabilities/Wonen/PrijsIndex/ReadCoefficients_WP4/<WP4>/Result/{fr_natuur_tot2500m, fr_water_500m}`; schatting in de PriceIndices-repo (spec `rs_groen`, zie [R-pipeline](https://github.com/jipclaassens/PriceIndices/wiki/R-pipeline) en [Spatial variabelen](https://github.com/jipclaassens/PriceIndices/wiki/Spatial-variabelen) aldaar).
-- Export-tifs: `WaardeVeranderingDoorGroenVerandering_{BestaandeWoningen,Woningen}_…` en `WaardeDoorGroenNabij_NieuwbouwWoningen_…`.
+- Export-tifs: `WaardeVeranderingDoorGroenVerandering_{BestaandeWoningen,NieuwbouwWoningen,Woningen}_…`, elk met een `_NCW`-tegenhanger. De nieuwbouwkaart heette tot #678 `WaardeDoorGroenNabij_NieuwbouwWoningen_…`; oudere tifs onder die naam bevatten een niveau en zijn niet vergelijkbaar met de huidige.
