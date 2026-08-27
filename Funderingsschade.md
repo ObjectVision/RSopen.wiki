@@ -68,7 +68,7 @@ Een reproduceerbare, publieke RS-run heeft daarmee genoeg aan: de openbare buurt
 
 ## Twee scenario's: herstellen of laten
 
-Per variant bepaalt `VariantParameters/VariantK/FunderingschadeWordtHersteld` welke kostenpost optreedt. Beide worden via de netto contante waarde teruggerekend naar het modelstartjaar, met de discontovoet (`ModelParameters/Wonen/Discontovoet` = 3 %) en het jaar waarin de schade zichtbaar wordt (`JaarWaarinFunderingschadeZichtbaar`):
+Per variant bepaalt `VariantParameters/VariantK/FunderingschadeWordtHersteld` welke kostenpost optreedt. Beide worden via de netto contante waarde teruggerekend naar het modelstartjaar, met het jaar waarin de schade zichtbaar wordt (`JaarWaarinFunderingschadeZichtbaar`) als horizon:
 
 | Scenario (`FunderingschadeWordtHersteld`) | Herstelkosten | Waardevermindering |
 |---|---|---|
@@ -76,8 +76,10 @@ Per variant bepaalt `VariantParameters/VariantK/FunderingschadeWordtHersteld` we
 | Nee, laten | 0 | `NCW(min(Src, woningwaarde))`, de waarde daalt, maar nooit meer dan de bestaande woningwaarde |
 
 ```
-NCW(x) = x / (1 + discontovoet) ^ (JaarWaarinFunderingschadeZichtbaar − Model_StartYear)
+NCW(x) = x * Verdiscontering_Horizon_T(JaarWaarinFunderingschadeZichtbaar − Model_StartYear)/Factor
 ```
+
+Deze post was altijd al verdisconteerd, met een eigen horizon: de schade valt niet in het zichtjaar maar in het jaar waarin zij zichtbaar wordt. Sinds [#651](https://github.com/ObjectVision/RSopen/issues/651) loopt dat via hetzelfde sjabloon als de rest van het model, met dezelfde voeten en dezelfde termijnstructuur; de eigen parameter `ModelParameters/Wonen/Discontovoet` van 3 procent bestaat niet meer. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]]. Zolang het jaar waarin de schade zichtbaar wordt gelijk is aan het basisjaar, is de horizon nul en de factor 1. Let op dat dit niet de verdisconteringsfactor van het zichtjaar is; indicator en suitability rekenen hier met dezelfde horizon.
 
 ## Doorwerking in de suitability
 

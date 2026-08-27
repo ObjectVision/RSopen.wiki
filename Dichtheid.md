@@ -24,12 +24,14 @@ Naast de dichtheid uit het ontwikkelpakket gelden er bovengrenzen die locatiespe
 
 2. Dichtheidsfactoren: vermenigvuldigingsfactoren die de waargenomen dichtheid verhogen op basis van locatiekenmerken. Per combinatie van woningtype (EG/MG) en locatiekenmerk wordt een factor ingesteld:
 
-   - `DichtheidFactorGeneriek`: basisfactor, geldt overal (standaard 1.0, behalve Intransformeren: 1.2)
-   - `DichtheidFactorOV`: bij nabijheid van OV-haltes (standaard 1.1–1.5)
-   - `DichtheidFactorWater`: bij nabijheid van groot water binnen bestaand bebouwd gebied (standaard 1.1–1.5)
-   - `DichtheidFactorBevKern100kPlus/20kPlus/20kMin`: bij nabijheid van bevolkingskernen van verschillende grootte (standaard 1.0–1.4)
+   - `DichtheidFactorGeneriek`: basisfactor, geldt overal en staat in de NL2120-varianten alle vier op 1,0
+   - `DichtheidFactorOV`: bij nabijheid van een railhalte
+   - `DichtheidFactorWater`: bij nabijheid van groot water binnen bestaand bebouwd gebied
+   - `DichtheidFactorBevKern100kPlus/20kPlus/20kMin`: bij ligging rond een bevolkingskern van die grootte
 
-   Deze factoren worden additief gecombineerd (niet multiplicatief): de uiteindelijke factor is `1 + (OV_effect - 1) + (Water_effect - 1) + max(Kern_effecten) + (Generiek - 1)`.
+   Elk van de locatiespecifieke factoren bestaat in drie smaken: eengezins, meergezins en niet-wonen. Ze worden additief gecombineerd, niet multiplicatief: de uiteindelijke factor is `1 + (OV - 1) + (Water - 1) + (Kern - 1) + (Generiek - 1)`. Van de drie kernfactoren telt er hooguit een mee; een cel valt in de grootste categorie die van toepassing is.
+
+   De uitkomst wordt niet rechtstreeks als plafond gebruikt. De waargenomen dichtheid maal de factor wordt eerst ruimtelijk uitgesmeerd met een afstandsgewogen potentiaal over 2000 meter, zodat een enkele hoge cel geen scherpe piek in het plafond geeft, en daarna afgezet tegen de minimumdichtheid. Het maximum staat op `AllocDomain`, dus op 100 meter.
 
 3. Landschapsbeperkingen: in mooi en zeer mooi landschap gelden afzonderlijke maxima (`MaxDichtheidInMooiLandschap`, `MaxDichtheidInZeerMooiLandschap`).
 

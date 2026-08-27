@@ -89,7 +89,7 @@ De NDVI per cel wordt in volgorde van betrouwbaarheid bepaald. De eerste regel d
 
 1. Nieuwbouw met een ontwikkelpakket: de cel heeft een gealloceerd ontwikkelpakket (`Stand/OP_rel`) en krijgt de naar oppervlakte gewogen NDVI van de inrichting van dat pakket (gebouwvoetafdruk, verharding, water, bruin, gras, boom en struik).
 2. Veranderd naar een gealloceerde functie: de NDVI van de LGN-klasse die bij de gealloceerde sector hoort.
-3. Veranderd naar exogeen opgelegde natuur: de NDVI van het opgelegde MNP-beheertype, de bron van die nieuwe natuur.
+3. Veranderd naar exogeen opgelegde natuur: de NDVI van het beheertype waarmee die natuur is aangeleverd.
 4. Onveranderde cel: de waargenomen LGN-klasse van het basisjaar.
 
 Een cel geldt als veranderd wanneer het landgebruik van het zichtjaar (`Landgebruikskaart/Result_SA`) afwijkt van dat van het basisjaar. Onveranderde cellen houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet vervuild raakt door een verschil in meetmethode ([issue #608](https://github.com/ObjectVision/RSopen/issues/608)).
@@ -98,7 +98,7 @@ Het NDVI-bereik zelf is op één plek gedefinieerd, de LGN-klassetabel hieronder
 
 ### Waarom deze gelaagde aanpak?
 
-In zichtjaren is voor veranderde cellen geen LGN-klasse beschikbaar; alleen het gemodelleerde landgebruik (`LU_ModelType`) is bekend, en dat aggregeert meerdere natuurtypen tot één klasse (`Natuur_Totaal`). De grootste onzekerheid zit juist bij natuur, waar de NDVI in werkelijkheid varieert van ongeveer 0,15 (heide, hoogveen) tot 0,85 (loofbos). Daarom wordt voor nieuw opgelegde natuur teruggegrepen op de bron van die natuur, de MNP-natuurtypenkaart (WUR), en wordt per beheertype de bijbehorende NDVI-klasse gekozen. Alleen wanneer dat beheertype-detail ontbreekt, bijvoorbeeld in varianten zonder MNP-typenkaart, valt de indicator terug op het generieke `Natuur_Totaal`-bereik.
+In zichtjaren is voor veranderde cellen geen LGN-klasse beschikbaar; alleen het gemodelleerde landgebruik (`LU_ModelType`) is bekend, en dat aggregeert meerdere natuurtypen tot één klasse (`Natuur_Totaal`). De grootste onzekerheid zit juist bij natuur, waar de NDVI in werkelijkheid varieert van ongeveer 0,15 (heide, hoogveen) tot 0,85 (loofbos). Daarom wordt voor nieuw opgelegde natuur teruggegrepen op de bron van die natuur. De exogene natuurlevering draagt per cel een beheertype uit de Index Natuur en Landschap (`ExogeenOpleggen/Natuur_BT`, per variant een eigen levering), en daar hoort een eigen NDVI-klasse bij. Alleen wanneer dat beheertype-detail ontbreekt, valt de indicator terug op het generieke `Natuur_Totaal`-bereik. Zie [[Uitwerking natuur|Uitwerking-natuur]] voor waar die leveringen vandaan komen.
 
 Voor nieuwbouw geldt hetzelfde argument een schaalniveau lager. Een woonwijk is geen enkele landgebruiksklasse: de ene wijk is vrijwel volledig verhard, de andere heeft wadi's, bomen en struiken. Een NbS-pakket zou met een enkele stedelijke NDVI dezelfde uitkomst krijgen als een gewone wijk. Daarom komt de NDVI van een nieuwbouwcel uit de inrichting van het gealloceerde pakket.
 
@@ -170,7 +170,7 @@ Voor cellen die in een zichtjaar van functie veranderen verwijst elk gemodelleer
 | Infra_Totaal | 252 | 0,00 | 0,10 | halfverharde/verharde infra |
 | Water_Totaal | 16 | −0,15 | 0,05 | uitgesloten |
 | Overig_Totaal | 27 | 0,00 | 0,20 | overig grondgebruik buitengebied |
-| Natuur_Totaal | 11 | 0,60 | 0,85 | generieke terugval; alleen zonder MNP-beheertype |
+| Natuur_Totaal | 11 | 0,60 | 0,85 | generieke terugval; alleen zonder beheertype |
 | Landbouw_Rietteelt | 42 | 0,05 | 0,30 | |
 | Landbouw_Aardappelen | 3 | 0,40 | 0,65 | |
 | Landbouw_Bieten | 4 | 0,45 | 0,75 | |
@@ -184,11 +184,11 @@ Voor cellen die in een zichtjaar van functie veranderen verwijst elk gemodelleer
 | Landbouw_GG_vee | 1 | 0,30 | 0,55 | |
 | Landbouw_GG_vee_intensief | 1 | 0,30 | 0,55 | |
 
-> De `Natuur_Totaal`-terugval (loofbos, 0,60 tot 0,85) wordt uitsluitend gebruikt wanneer voor een cel geen MNP-beheertype beschikbaar is. In de bovengrens reikt natuur bewust tot 0,85, omdat de NDVI van loof- en naaldbos hoger ligt dan een middenwaarde en bos naar verwachting ook daadwerkelijk meer bijdraagt aan gezondheid.
+> De `Natuur_Totaal`-terugval (loofbos, 0,60 tot 0,85) wordt uitsluitend gebruikt wanneer voor een cel geen beheertype beschikbaar is. In de bovengrens reikt natuur bewust tot 0,85, omdat de NDVI van loof- en naaldbos hoger ligt dan een middenwaarde en bos naar verwachting ook daadwerkelijk meer bijdraagt aan gezondheid.
 
-### 3. MNP-beheertype → LGN-klasse (nieuw opgelegde natuur)
+### 3. Beheertype naar LGN-klasse (nieuw opgelegde natuur)
 
-Wanneer een cel naar natuur verandert, wordt het beheertype uit de MNP-natuurtypenkaart (WUR) gebruikt en gekoppeld aan de best passende LGN-klasse. Hieronder de toekenning per beheertype (codes volgens de index voor natuurbeheertypen). Duinen, water en kwelders zijn uitgesloten conform RIVM; kaal zand/strand telt wél mee.
+Wanneer een cel naar exogeen opgelegde natuur verandert, wordt het beheertype van die levering gekoppeld aan de best passende LGN-klasse. Hieronder de toekenning per beheertype (codes volgens de index voor natuurbeheertypen). Duinen, water en kwelders zijn uitgesloten conform RIVM; kaal zand/strand telt wél mee.
 
 | Beheertype | LGN-code | Klasse |
 |---|---|---|
@@ -300,8 +300,8 @@ BAG-nieuwbouwcellen hebben sinds [issue #550](https://github.com/ObjectVision/RS
 - De relatie tussen NDVI en mortaliteit is een correlatie, geen vastgesteld causaal verband.
 - Het NDVI-bereik per landgebruiksklasse is een bandbreedte, geen exacte waarde; de werkelijke NDVI hangt onder meer af van natuurkwaliteit, seizoen en beheer. Daarom worden min-, mid- en max-varianten doorgerekend.
 - Water, duinen en kwelders worden uitgesloten van de analyse (lage of niet-representatieve NDVI).
-- De koppeling van LU_ModelType en MNP-beheertypen aan een LGN-klasse betreft een best passende toekenning; deze is per regel verfijnbaar.
-- De terugval voor `Natuur_Totaal` (loofbos, 0,60 tot 0,85) wordt alleen gebruikt waar het MNP-beheertype-detail ontbreekt; dit kan natuur overschatten in varianten die op laag-NDVI-natuur (heide, hoogveen) inzetten.
+- De koppeling van LU_ModelType en beheertypen aan een LGN-klasse betreft een best passende toekenning; deze is per regel verfijnbaar.
+- De terugval voor `Natuur_Totaal` (loofbos, 0,60 tot 0,85) wordt alleen gebruikt waar het beheertype-detail ontbreekt; dit kan natuur overschatten in varianten die op laag-NDVI-natuur (heide, hoogveen) inzetten.
 - De sterftekans per buurt is die van het waarnemingsjaar en loopt niet mee in de tijd: vergrijzing, verandering van de bevolkingssamenstelling en medische vooruitgang zitten er niet in. Alleen de woningvoorraad en de groenindex veranderen per zichtjaar.
 - De huishoudensgrootte is de verhouding tussen het CBS-inwonertal en de modelwoningvoorraad van de buurt. Waar het model de voorraad anders telt dan het CBS, zit dat verschil in de huishoudensgrootte; de begrenzing op 1,0 tot 4,0 vangt de uitschieters af.
 - Nieuwe bewoners worden afgezet tegen het landelijke gemiddelde in het basisjaar (`Regio_ref` staat op NL). Een fijnere regio-indeling zou de veronderstelde herkomst van nieuwe bewoners realistischer maken; die keuze staat op één plek in de configuratie.
