@@ -50,9 +50,9 @@ De kosten bestaan uit vier componenten:
 
 2. Grondproductiekosten: de kosten van het bouwrijp maken van de grond. Deze worden geschat via een regressiemodel dat rekening houdt met bodemgesteldheid, waterhuishouding en bereikbaarheid. Coefficienten waarvan de p-waarde boven de drempel `Grondproductie_significatie_threshold` (standaard 0.11) ligt, worden op nul gezet.
 
-3. Verwervingskosten: de kosten van het opkopen van bestaand vastgoed op de locatie. Voor woningen gebaseerd op de hedonische waardeschatting; voor niet-woningen op een kentalgetal.
+3. Verwervingskosten: de kosten van het opkopen van bestaand vastgoed op de locatie. Voor woningen komt de waarde uit de hedonische waardeschatting per woningtype. Voor niet-woningen is er geen prijsmodel; die kant loopt over de WOZ-waarde per vierkante meter uit de brondata, met een landelijk kental als terugval waar die ontbreekt. Zie de paragraaf hieronder.
 
-4. Sloopkosten: de kosten van het slopen van bestaande bebouwing, gebaseerd op kentallen per woningtype en de pandfootprint van het bestaande vastgoed.
+4. Sloopkosten: de kosten van het slopen van bestaande bebouwing. Opgebouwd uit een basiskental per bouwtype plus een asbesttoeslag voor panden van voor 1994. Zie de paragraaf hieronder.
 
 Het exploitatiesaldo per locatie per ontwikkelpakket is:
 
@@ -61,6 +61,45 @@ Exploitatiesaldo = Opbrengsten - Bouwkosten - Grondproductiekosten - Verwervings
 ```
 
 Locaties met een hoger exploitatiesaldo zijn aantrekkelijker. Locaties met een negatief saldo kunnen via `MinimumExploitatieSaldo` (standaard: 0 euro, in `VariantK.dms`) restrictief worden verklaard.
+
+### Verwervingskosten van niet-woningen
+
+Anders dan bij woningen is er voor niet-woonvastgoed geen hedonisch prijsmodel. De prijs per vierkante meter komt uit de WOZ-brondata van het CBS, per buurt en per bodemgebruiksklasse, teruggevallen op wijk en gemeente waar de buurt ontbreekt. De bodemgebruiksklasse van de cel kiest welke reeks geldt.
+
+Twee bewerkingen zijn nodig voordat die reeks bruikbaar is.
+
+De brondata gaat alleen over woningen. De drie csv-bestanden tellen landelijk 7,84 miljoen objecten, gelijk aan de woningvoorraad, terwijl alle WOZ-objecten samen er circa 8,8 miljoen zijn. De bodemgebruiksgroep zegt dus waar een woning staat, niet wat voor object het is: een woning op een bedrijfsterrein in Amsterdam staat er op 3.937 euro per vierkante meter, wat de Amsterdamse woningprijs is.
+
+Een enkele omrekenfactor volstaat niet. Die zou een distributiehal beprijzen als een winkel, en juist grote panden bepalen of een locatie voor transformatie afvalt. De prijs staat daarom op de samenstelling van het vloeroppervlak in de cel: het hal-aandeel maal de ene verhouding, de rest maal de andere. Dat geeft circa 605 euro per vierkante meter in een cel met alleen hallen en circa 1.404 in een cel zonder. De ruimtelijke component kan dat onderscheid niet leveren, want de WOZ-woningprijs bij hallen en bij overige utiliteit verschilt landelijk maar twee procent.
+
+Wat een hal is, volgt niet uit het gebruiksdoel. Industrie, logistiek en utiliteit-combi als hal-set nemen levert 54 procent precisie en laat een kwart van alle hallen buiten beschouwing: industriefunctie is voor bijna de helft kleine bedrijfsruimte, terwijl bouwmarkten en sporthallen buiten die set vallen. Het model gebruikt daarom een fysieke maat: een verblijfsobject groter dan 1.000 vierkante meter waarvan het vloeroppervlak onder anderhalf maal de voetafdruk van zijn pand blijft, dus groot en in feite eenlaags. Landelijk voldoet 224 van de 550 miljoen vierkante meter niet-woonoppervlak daaraan. Per gebruiksdoel is dat aandeel gemeten en als gewicht opgenomen.
+
+Het vloeroppervlak zelf komt uit dezelfde bron als de sloopkosten, zodat hetzelfde gebouw voor verwerven en voor slopen op dezelfde maat en dezelfde samenstelling staat.
+
+Op `Niet_Woningen/Calc` staat een `IntegrityCheck` die het landelijke totaal tussen 250 en 900 miljard euro houdt. Prijs en oppervlak zitten aan elkaar vast: een wijziging bovenstrooms die het vloeroppervlak verzet, verzet dit totaal evenredig zonder dat er in de kostencode iets verandert. De check maakt zo'n verschuiving hard in plaats van stil.
+
+Parameters: `ModelParameters/Wonen/Verwervingskosten`. Zie ook [[Ontkoppelde-bestanden]]: de weggeschreven kaarten hebben geen fingerprint en moeten met de hand ververst worden.
+
+### Sloopkosten
+
+Het sloopkental is opgebouwd uit een basisbedrag per bouwtype plus een asbesttoeslag voor panden met een bouwjaar voor 1994, het jaar van het Nederlandse asbestverbod. Alle bedragen staan op prijspeil 2017 en gaan met de bouwkostenindex naar het zichtjaar.
+
+| component | prijspeil 2017 | prijspeil 2023 |
+|---|---|---|
+| basis, hal | 43 | 55 |
+| basis, overige utiliteit | 101 | 130 |
+| asbesttoeslag | 20 | 26 |
+| rijtjeswoning en appartement | 48 | 62 |
+| twee onder een kap | 88 | 114 |
+| vrijstaand | 125 | 161 |
+
+Het niveau is geijkt op de marktstudies die het Economisch Instituut voor de Bouw voor brancheorganisatie VERAS maakt. Die geven zowel de omzet naar activiteit en marktsector als het gesloopte vloeroppervlak uit de BAG, en dus samen een kental per vierkante meter. Over 2023: sloopwerk 800 miljoen euro, waarvan 73 procent totaalsloop, waarvan 64 procent gebouwen, tegen circa 3,6 miljoen vierkante meter gesloopt. Dat geeft 104 euro per vierkante meter. Dezelfde som over 2018 geeft 113 euro op prijspeil 2023.
+
+In dat bedrag zit slopen, materiaalscheiding, afvoer, terreinwerk en de overhead en marge van de sloper. Asbestverwijdering en bodemsanering zitten er niet in, want dat zijn in dezelfde bron aparte activiteiten met eigen omzet. Vandaar de asbesttoeslag als losse component.
+
+Offerteprijzen uit de markt liggen ongeveer een factor twee lager, rond de 30 tot 55 euro per vierkante meter. Dat verschil is verklaarbaar: offertes gelden een eenvoudige, bereikbare, vrijstaande situatie zonder vergunningen, bemaling, tijdelijke voorzieningen en stedelijke beperkingen.
+
+Parameters: `ModelParameters/Wonen/Sloopkosten`.
 
 Optioneel wordt funderingsschade meegenomen: herstelkosten worden verdisconteerd naar het jaar waarin de schade zichtbaar wordt (`JaarWaarinFunderingschadeZichtbaar`), afhankelijk van of de schade wordt hersteld (`FunderingschadeWordtHersteld`).
 
