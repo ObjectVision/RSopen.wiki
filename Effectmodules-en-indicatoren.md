@@ -28,6 +28,7 @@ Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger
 ## Wonen, waarde en kosten
 - [[Woningwaarde nieuwbouw]]
 - [[Woningwaarde agv groenveranderingen]]
+- [[Sloop en nieuwbouw van woningen|Sloop-en-nieuwbouw-van-woningen]]
 - [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]]
 - [[Funderingsschade]]
 
