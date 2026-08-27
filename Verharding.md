@@ -33,9 +33,19 @@ begrensd op het celoppervlak. De fracties komen uit `VariantParameters/FractiesG
 
 ### Niet-(her)ontwikkelde cellen
 
-Waar in het zichtjaar geen wonen, werken of verblijfsrecreatie is gealloceerd, volgt de verharding uit het landgebruik. Per `LU_ModelType` is in het basisjaar een gemiddelde verhardingsgraad per NVM-regio bepaald (`Mean_PerRegion_Basisjaar`), en een cel die van landgebruik verandert krijgt het gemiddelde dat bij haar nieuwe type hoort (`Verharding_PerModelType`). Een cel die niet verandert houdt haar eigen basisjaarverharding.
+Waar in het zichtjaar geen wonen, werken of verblijfsrecreatie is gealloceerd, volgt de verharding uit het landgebruik. Per `LU_ModelType` is in het basisjaar een gemiddelde verhardingsgraad per NVM-regio bepaald (`Mean_PerRegion_Basisjaar`), en dat gemiddelde is de referentiewaarde voor een cel die naar dat type wisselt (`Verharding_PerModelType`).
 
-Twee regels sturen dat bij. Alleen landgebruikstypen met de vlag `IsVerhard` mogen langs deze weg een verhardingsgraad krijgen; voor de overige typen is de toegestane waarde nul. En de uitkomst wordt genomen als het maximum van die toegestane waarde en de basisjaarverharding van de cel zelf. Samen betekent dat: langs deze route kan de verharding van een cel wel omhoog maar niet omlaag. Verandert een bebouwde cel in natuur of water zonder dat er een andere sector wordt gealloceerd, dan blijft de verharding van het basisjaar staan. Wie de verhardingsafname van uitkoop en sloop wil zien, moet daar rekening mee houden.
+Er zijn drie gevallen, en de richting van het effect volgt in alle drie het mechanisme.
+
+- De cel verandert niet van landgebruikstype. Ze houdt haar eigen waargenomen basisjaarverharding.
+- De cel verandert van type en de bebouwing blijft staan. De uitkomst is het maximum van de basisjaarverharding en de waarde die het nieuwe type toestaat. Alleen typen met de vlag `IsVerhard` mogen langs deze weg een verhardingsgraad krijgen; voor de overige typen is de toegestane waarde nul, zodat de cel haar eigen waarde houdt. Verstedelijking legt verharding aan, dus langs deze tak kan de waarde alleen omhoog.
+- De cel verandert van type en de bebouwing wijkt. De uitkomst is het minimum van de basisjaarverharding en het gemiddelde van het nieuwe type. Uitkoop en sloop nemen verharding weg en leggen er niets voor terug, dus langs deze tak kan de waarde alleen omlaag.
+
+Of de bebouwing wijkt komt uit dezelfde drie sloopmaskers waarmee de uitkoop- en sloopkosten worden geteld: opgelegde nieuwe natuur, de sloopkaarten van de landschapsleveringen, en gealloceerde waterberging in het veen. Zie [[uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
+
+Het gemiddelde van het nieuwe type is in de derde tak een plafond en geen vervanging. Dat onderscheid is gemeten in [issue #697](https://github.com/ObjectVision/RSopen/issues/697): als vervanging stijgt de landelijke verharding juist, want de tak raakt vooral open land dat natuur wordt, en het gemiddelde van de bestaande natuur ligt hoger dan een kale akker of een veenweide. Nieuwe natuur op een akker krijgt niet vanzelf de parkeerplaatsen en bezoekerscentra van de bestaande natuurgebieden.
+
+Wat de derde tak uitmaakt is gemeten door dezelfde kaart met en zonder die tak naast elkaar te zetten, op 27 augustus 2026, zichtjaar 2040: het landelijk verharde oppervlak daalt met 8.309 ha in `WLO_hoog_NbSGenuanceerd` en met 10.327 ha in `WLO_hoog_BAU`, op ruim een half miljoen hectare, dus in beide gevallen ruim anderhalf procent. Dat BAU de grootste daling geeft terwijl daar veel minder wordt opgelegd, komt door de samenstelling van het masker en niet door de omvang ervan: het NbS-masker is met 612.048 ha ruim anderhalf keer zo groot, maar ligt overwegend op land dat nu al minder verhard is dan het gemiddelde natuurgebied, en daar valt niets weg te nemen.
 
 ## Samenstelling van het eindresultaat
 
@@ -58,7 +68,8 @@ De uitkomst is een fractie (0-1) per cel en wordt als tif weggeschreven (`Verhar
 - Variant-afhankelijk: de default-verhardingsfractie schaalt met `VerhardingTovDefault` per variant (bv. klimaatadaptieve varianten met minder verharding).
 - Halfverharding/wadi's (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[indicator waterberging in bebouwd gebied|Waterberging-in-bebouwd-gebied]] verrekend.
 - Landgebruiksgemiddelden voor onbebouwde en onveranderde cellen zijn basisjaargemiddelden per NVM-regio per landgebruikstype. De provinciegemiddelden die de indicator daarnaast levert, horen bij werken en verblijfsrecreatie en spelen in deze route geen rol.
-- Langs de landgebruiksroute kan de verharding niet dalen; zie de paragraaf Niet-(her)ontwikkelde cellen.
+- Waterberging heeft in het basisjaar geen cellen, dus het gemiddelde van dat type is nul. Een cel die voor waterberging in het veen wordt geleegd komt daarmee op nul verharding uit. Dat is voor een bergingsgebied niet onredelijk, maar het getal volgt uit een leeg type en niet uit een aparte keuze.
+- Wordt er wel gesloopt maar niets opgelegd, dan houdt de cel haar landgebruikstype en verandert er dus niets aan de verharding, terwijl de bebouwing wel verdwijnt. Dat is de sloop die alleen uit het bouwregime van het landschapstype volgt. Het gemiddelde van het ongewijzigde type telt de bebouwing nog steeds mee en is daar geen beter antwoord, dus dit staat bewust open.
 
 ## Configuratie
 
