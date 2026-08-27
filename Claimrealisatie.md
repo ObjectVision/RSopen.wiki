@@ -69,7 +69,7 @@ Twee ingrepen volgen hieruit. Het eerste zichtjaar staat sinds [#658](https://gi
 
 ## Aannames en beperkingen
 
-- Geen sloop die uit de allocatie zelf volgt: hierdoor is `MaxClaim_realisatie` doorgaans de meest betrouwbare maat; de reguliere claimrealisatie kan in eindzichtjaren misleidend hoog zijn. Exogeen opgelegde ontwikkeling sloopt wel, zie [[Uitkoop en sloopkosten nieuwe natuur]]; die sloop komt als restclaim terug en wordt elders herbouwd.
+- Geen sloop die uit de allocatie zelf volgt: hierdoor is `MaxClaim_realisatie` doorgaans de meest betrouwbare maat; de reguliere claimrealisatie kan in eindzichtjaren misleidend hoog zijn. Exogeen opgelegde ontwikkeling sloopt wel, zie [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]]; die sloop komt als restclaim terug en wordt elders herbouwd.
 - Het basisjaar van de claims, zie de paragraaf hierboven. Zet regio's waar de claim voor de allocatie al gehaald was apart voordat je de indicator leest.
 - Regio-niveau: de realisatie wordt per allocatieregio bepaald; binnen een regio kan de ruimtelijke verdeling alsnog afwijken.
 - Diagnostisch: de indicator stuurt de allocatie niet, maar maakt zichtbaar of de claims ruimtelijk inpasbaar waren.

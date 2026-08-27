@@ -38,7 +38,7 @@ Let op de wisselwerking met de tijdstap. Met `AlleenEindjaar` op TRUE bestaat er
 | [[Overstromingsschade]] | Toestand op een moment, drie watersystemen elk met een NCW-kaart |
 | [[Woningwaarde nieuwbouw]] | Eenmalig bij oplevering, cumulatief per cohort |
 | [[Woningwaarde agv groenveranderingen]] | Toestand op een moment: hoeveel de voorraad in dit zichtjaar meer of minder waard is, drie NCW-kaarten |
-| [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]] | Eenmalig bij uitkoop of sloop, cumulatief per cohort, zowel voor nieuwe natuur als voor waterberging in het veen |
+| [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]] | Eenmalig bij uitkoop of sloop, cumulatief per cohort, voor alle drie de sloopoorzaken |
 | [[CO2 uitstoot veengebieden]] | Jaarlijkse stroom over de periode |
 | [[Funderingsschade]] | Eenmalig op het jaar waarin de schade zichtbaar wordt; deze post zit in de geschiktheid en niet in de indicatorenlijst |
 

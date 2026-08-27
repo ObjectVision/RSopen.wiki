@@ -86,7 +86,7 @@ In de landgebruikskaart landt waterberging via het gewone allocatieresultaat: ee
 
 Dat waterberging gealloceerd wordt en niet opgelegd, bepaalt ook hoe de indicatoren eromheen zijn gebouwd:
 
-- Uitkoop- en sloopkosten. Woningen die voor waterberging in het veen moeten wijken worden geteld in `UitkoopEnSloopkostenWaterbergingVeen` ([#636](https://github.com/ObjectVision/RSopen/issues/636)). Het masker is de allocatie zelf (`Stand/Sector_rel`) en niet de oplegging, begrensd tot de acht veen-deelgebieden. Zie [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
+- Uitkoop- en sloopkosten. Woningen en banen die voor waterberging in het veen moeten wijken worden geteld in `SloopAlsGevolgVanWaterbergingVeen` ([#636](https://github.com/ObjectVision/RSopen/issues/636)). Het masker is de allocatie zelf (`Stand/Sector_rel`) en niet de oplegging, begrensd tot de acht veen-deelgebieden, en met aftrek van de cellen die de oplegging al had geleegd. Zie [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
 - Grondgebruiksverandering. `WaterbergingVeen` is een van de drie bestemmingsindicatoren, en `WaterbergingVeenOpVruchtbareLandbouwgronden` legt hem naast de ABCD-kaart. Zie [[Grondgebruiksverandering]] en [[Vruchtbare landbouwgrond|Vruchtbare-landbouwgrond]].
 - De klasse wordt opgezocht op naam en niet rechtstreeks aangeroepen. Staat waterberging uit in `ModelParameters/SectorAllocRegio`, dan bestaat de klasse niet en zouden die indicatoren een parsefout geven; nu zijn ze in dat geval simpelweg overal onwaar.
 

@@ -1,6 +1,6 @@
 Natuur komt in RSopen niet uit de allocatie maar uit kaarten die per variant worden opgelegd. Deze pagina beschrijft waar die kaarten vandaan komen, wat er precies mee gebeurt en hoe het model omgaat met een levering die geen kaart geeft maar een opgave.
 
-De indicatoren over natuur staan op [[Grondgebruiksverandering]] en [[Uitkoop en sloopkosten nieuwe natuur|Uitkoop-en-sloopkosten-nieuwe-natuur]]. De klasse-indeling van natuur op de kaart staat op [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]].
+De indicatoren over natuur staan op [[Grondgebruiksverandering]] en [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]]. De klasse-indeling van natuur op de kaart staat op [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]].
 
 ## Twee mechanismen die uit elkaar gehouden moeten worden
 

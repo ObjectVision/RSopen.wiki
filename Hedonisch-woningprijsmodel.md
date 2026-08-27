@@ -8,7 +8,7 @@ De schatting zelf gebeurt buiten RSopen, in de PriceIndices-pipeline. Hoe die pi
 |---|---|---|
 | Verwervingskosten | Waarde van de bestaande woningvoorraad per cel, als kostenpost in het exploitatiesaldo | [[Geschiktheid]], [[Uitwerking wonen]] |
 | Nieuwbouwopbrengsten | Verkoopprijs per woning per ontwikkelpakket per cel, als opbrengstenpost | [[Geschiktheid]], [[Uitwerking wonen]] |
-| Uitkoopkosten nieuwe natuur | Dezelfde verwervingskostenkaart, als indicator | [[Uitkoop en sloopkosten nieuwe natuur]] |
+| Uitkoopkosten bij sloop | Dezelfde verwervingskostenkaart, als indicator, per sloopoorzaak | [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]] |
 | Waardeniveau nieuwbouw | Prijs per woning maal gerealiseerde nieuwbouw, als indicator | [[Woningwaarde nieuwbouw]] |
 | Waardering groenverandering | De natuur- en waterterm uit de prijsfunctie, toegepast op de verandering tussen basisjaar en zichtjaar | [[Woningwaarde agv groenveranderingen]] |
 
