@@ -296,7 +296,7 @@ De invoer voor de allocatie-module bestaat uit geschiktheidskaarten per landbouw
 
 ## Exogeen opleggen
 
-Bepaalde landbouwklassen kunnen per variant exogeen worden opgelegd. Een selectie van cellen wordt dan buiten het allocatieproces geplaatst en krijgt een vastgesteld landgebruik, ongeacht de uitkomst van de geschiktheidsberekening. Dit wordt gestuurd door de parameter `ExogeenOpleggen` in VariantK en wordt bijvoorbeeld gebruikt voor waterbergingsgebieden.
+Bepaalde landbouwklassen kunnen per variant exogeen worden opgelegd. Een selectie van cellen wordt dan buiten het allocatieproces geplaatst en krijgt een vastgesteld landgebruik, ongeacht de uitkomst van de geschiktheidsberekening. Dit wordt gestuurd door de parameter `ExogeenOpleggen` in VariantK en wordt gebruikt voor nieuwe natuur en water uit de landschapstyperingen. Waterberging liep hier vroeger ook overheen, maar is sinds [#575](https://github.com/ObjectVision/RSopen/issues/575) een gealloceerde sector; zie [[Uitwerking waterberging|Uitwerking-waterberging]].
 
 ---
 

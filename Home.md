@@ -18,10 +18,13 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 ### Voorbereiding
 
 - [[Tijdsdynamiek]] — Basisjaar, zichtjaren, padafhankelijkheid, sequences en iteraties
-- [Startstaat (basisjaar)](Startstaat) — Opbouw vanuit BAG, LISA en overige registraties
+- [Startstaat (basisjaar)](Startstaat) — Opbouw vanuit BAG, LISA en overige registraties; dit is fase 1 van de vier
+  - [[BAG verwerking|BAG-verwerking]] — Van de landelijke levering naar de standen per cel
+    - [[VolledigeBAG]] — De samengestelde pand- en verblijfsobjectenset
+    - [[BAG statussen en voorraad|BAG-statussen-en-voorraad]] — Welke status wanneer meetelt
   - [[BAG nieuwbouw in details]] — Opnemen van recente ontwikkelingen in het eerste zichtjaar
 
-### De vier fasen vóór allocatie
+### De fasen twee tot en met vier, vóór allocatie
 
 - [[Beschikbaarheid]] — Restricties, stimuli, zeefanalyse, plancapaciteit en evident benut
   - [[Restrictie generatie]]
@@ -40,17 +43,22 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 - [[Uitwerking wonen]]
 - [[Uitwerking werken]]
 - [[Uitwerking overige sectoren]] — Zon, wind en verblijfsrecreatie
+- [[Uitwerking waterberging|Uitwerking-waterberging]] — De sector die gebieden aanwijst om water vast te houden
+- [[Uitwerking natuur|Uitwerking-natuur]] — Nieuwe natuur uit kaarten die per variant worden opgelegd
 - [[Uitwerking landbouw|Landbouw methode]]
+  - [[Droogteschade en natschade|Droogteschade-en-natschade]]
+  - [[Verzilting en zoutschade|Verzilting-en-zoutschade]]
 
 ### Resultaten
 
 - [[Landgebruikskaart]] — Dominantiebepaling en aggregatie tot een geïntegreerde kaart
-- [[Effectmodules en indicatoren]] — Bereikbaarheid, overstromingsschade, waterberging
+  - [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]] — De tweede kaart, met natuur uitgesplitst naar beheertype
+- [[Effectmodules en indicatoren]] — De index van alle indicatoren, van grondgebruik en landbouw tot klimaat, water, bodem en gezondheid
 
 ## Deel III — Toepassingen
 
 - [[Scenario's en beleidsvarianten]] — De structuur van scenario's en varianten in het model
-- [[Toepassing: NL2120|Toepassing-NL2120]] — Water en bodem sturend, vier varianten, zichtjaren tot 2060
+- [[Toepassing: NL2120|Toepassing-NL2120]] — Water en bodem sturend, vier varianten, zichtjaren tot 2120
 - [[Toepassing: Ruimtelijke Verkenningen 2023|Toepassing ‐ Ruimtelijke Verkenningen 2023]]
 - [[Proeftoepassing: Ruimtelijke Verkenning Friesland 2024|Proeftoepassing ‐ Ruimtelijke Verkenning Friesland 2024]]
 - [[Overige toepassingen]]
@@ -59,6 +67,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 
 - [[Installatie tutorial]]
 - [[Programmatuur en dataelementen van het model]]
+- [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] — Welke tussenresultaten als bestand op schijf staan, en hoe de fingerprint bewaakt dat ze nog kloppen
 - [[Referenties]]
 
 ---
