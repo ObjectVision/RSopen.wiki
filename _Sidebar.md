@@ -32,6 +32,7 @@
 * [Landgebruikskaart](Landgebruikskaart)
   * [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]]
 * [Effectmodules en indicatoren](Effectmodules-en-indicatoren)
+  * [[Verdiscontering en netto contante waarde|Verdiscontering]]
 
 **Deel III — Toepassingen**
 * [[Scenario's en beleidsvarianten]]

@@ -8,6 +8,10 @@ Elke indicator schrijft zijn kaarten als GeoTIFF weg in `%LocalDataProjDir%/Indi
 
 Daarnaast bundelt `Templates/Indicatoren_T/Export.dms` de indicatoren die voor een oplevering nodig zijn, inclusief de regionale aggregaties per provincie en voor heel Nederland. Die bundel schrijft standaard het laatste zichtjaar weg. Wie een eerder zichtjaar of het basisjaar wil exporteren, zet de omgevingsvariabele `ExportZichtjaar`; een configuratiewijziging is daar niet meer voor nodig.
 
+## Bedragen in de tijd
+
+Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger met de netto contante waarde in het basisjaar, herkenbaar aan het achtervoegsel `_NCW`. Hoe die factor per soort bedrag wordt bepaald, staat op [[Verdiscontering en netto contante waarde|Verdiscontering]].
+
 ## Grondgebruik en landbouw
 - [[Landgebruikskaart]]
 - [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]]

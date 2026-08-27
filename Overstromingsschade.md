@@ -24,6 +24,8 @@ De waterdiepte komt uit de LIWO/Deltares maximale-waterdieptekaarten, per waters
 
 De oude landsdekkende kaart (`dieptekaartOud`, `MaximaleWaterdiepteNederland_Kaart4`, uit de Klimaateffectatlas) is hiermee vervangen en wordt niet meer door de actieve schadeberekening gebruikt.
 
+Naast die drie kaarten bestaat `SourceData/Water/Dieptekaart`, het elementgewijze maximum van de drie. Dat is de kaart waarop de zeef zeeft en waarop de toets hieronder bepaalt of een nieuwbouwwoning schadevrij is; de schade per categorie rekent wel met de kaart van haar eigen watersysteem. De maximumkaart houdt alleen een plausibiliteitsgrens van 100 meter tegen corrupte brondata; de C-kaart bevat 381 cellen met waarden van 998 meter tot ruim 147 miljoen meter. Tot #665 stond daar een grens van tien meter met null erboven, en null betekent in een toets iets anders dan een grote diepte: de zeeftoets diepte groter dan de maximale bouwdiepte geeft op null FALSE, waardoor op de diepste bebouwing van het land geen enkel ontwikkelpakket afviel en de schade-indicator diezelfde cellen als schadevrij boekte. Die tienmetergrens hoorde bij de waterberging en staat nu daar, als `ModelParameters/Waterberging/Maximum_Waterschijf`; zie [[Waterberging in bebouwd gebied|Waterberging-in-bebouwd-gebied]].
+
 ## Schadecategorieën
 
 Per watersysteem wordt de schade gesommeerd over een lijst categorieën (in `Parameters.dms`). Ze vallen in vier groepen:
@@ -90,7 +92,20 @@ In een zichtjaar (`Zichtjaar`, na allocatie):
 - bedrijven uit de gealloceerde werk-subsector (pandvoetafdruk per NVM-sector, vertaald naar de SSM-bedrijfscategorieën);
 - stedelijk gebied bijgewerkt waar een ontwikkelpakket is gealloceerd; overige werkfuncties op de gealloceerde cellen op 0 gezet omdat het oppervlak nu onder de nieuwe functie valt;
 - infrastructuur wordt niet opnieuw gealloceerd en is in het zichtjaar gelijk aan het basisjaar;
-- cellen waar het bouwregime `BouwenMetMaatregelen` geldt vanwege de overstromingsgevaarzonering, worden op 0 gezet. Dat modelleert dat daar geen nieuwe kwetsbare functies zonder maatregelen worden geplaatst.
+- cellen die als overstromingsbestendig gelden, worden op 0 gezet. Dat modelleert dat daar geen nieuwe kwetsbare functies zonder maatregelen staan. Wat overstromingsbestendig betekent, is sinds #665 een schakelaar; zie de paragraaf hieronder.
+
+### Wanneer telt nieuwbouw niet mee
+
+De acht plaatsen die de overstromingsbestendigheid lazen, delen sinds #665 een item `Grondgebruik/Zichtjaar/IsOverstromingsbestendig`. De schakelaar `ModelParameters/Advanced/SchadeToetstBouwwijzeVanPakket` bepaalt wat dat item toetst:
+
+| Stand | Betekenis |
+|---|---|
+| FALSE (standaard) | De eis van de plek. Waar de overstromingsgevaarzonering bouwen met maatregelen voorschrijft, telt de nieuwbouw niet mee, ongeacht wat er gealloceerd is. Dit is het gedrag zoals het er tot #665 op acht plaatsen letterlijk stond. |
+| TRUE | De bouwwijze van het ontwikkelpakket dat er werkelijk staat, getoetst tegen de waterdiepte ter plaatse via `BouwwijzeK/SchadevrijeDiepte`. |
+
+De twee lopen op drie punten uiteen, en op die drie punten verandert het getal zodra de schakelaar omgaat. Gevaarzone 0 en 1 stellen geen eis, terwijl de NbS-pakketten die daar kunnen landen wel een bouwwijze dragen; die woningen tellen bij de eis-variant niet mee en bij de bouwwijze-variant wel, dus de schade daalt. In zone 2 tot en met 5 laat de zeef een pakket zonder maatregel toe zolang de diepte onder 0,2 meter blijft; die woningen tellen bij de bouwwijze-variant juist niet meer mee, dus de schade stijgt licht. Het derde punt was de tienmeterklem uit de vorige paragraaf, en dat was de scherpste van de drie omdat het de diepste bebouwing van het land betrof.
+
+`SchadevrijeDiepte` is een eigen kolom naast `MaxOverstromingsdiepte`, die de zeef leest. Bij GeenMaatregelen staat daar bewust 0,0 en niet 0,2 meter: die 0,2 is geen maatregel maar de tolerantie van een gewoon huis, en de SSM-schadefunctie prijst ondiep water zelf al af. Als schadevrije diepte gelezen zou hij elke ondiepe overstroming in het hele land op nul zetten, ook in het basispad. Voor de andere vier bouwwijzen zijn de getallen uit `MaxOverstromingsdiepte` overgenomen, en dat is een aanname: die bron gaat over de diepte waarop een maatregel is ontworpen, niet over de restschade daaronder. Wat er eigenlijk hoort te staan is een restschadefactor per bouwwijze in plaats van een drempel. Die vraag ligt bij Deltares (#505), en tot er antwoord is staat de schakelaar op FALSE.
 
 Drie punten uit [issue #609](https://github.com/ObjectVision/RSopen/issues/609) zijn hierin verwerkt:
 
@@ -110,6 +125,8 @@ Per casus en zichtjaar worden de drie schadekaarten (EUR per 25 m-cel) als GeoTI
 %LocalDataProjDir%/Indicatoren/<casus>/SSM_Overstromingsschade_<watersysteem>_<zichtjaar>_<studiegebied>.tif
 ```
 
+Naast elke schadekaart staat de netto contante waarde in het basisjaar (`*_NCW`), die ook wordt weggeschreven. De schade is een waardering van een toestand op een moment, dus een doorbraak in dit zichtjaar, en krijgt daarom de contantewaardefactor van het zichtjaar zelf. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]].
+
 Daarnaast wordt in het geheugen het verschil ten opzichte van het basisjaar bepaald (`*_tov_basisjaar`), met aggregaties per provincie en voor heel Nederland. In het basisjaar zelf is dat verschil null.
 
 De resultaten zijn bereikbaar onder `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/Overstromingsschade/Resultaat/...`.
@@ -118,4 +135,5 @@ De resultaten zijn bereikbaar onder `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>
 
 - De bruto-indirecte term `(1 - α_i) · SB_i` wordt, anders dan de netto-term, niet met het aantal eenheden `η_i` vermenigvuldigd. In de standaard SSM-methodiek schaalt ook de indirecte schade met het aantal getroffen eenheden. Dit is een afwijking van het SSM die nog gecontroleerd moet worden.
 - Er wordt geen evacuatie-reductie toegepast (bruto schade).
+- De bestendigheidstoets is scenario-blind: hij leest het maximum van de drie LIWO-kaarten, terwijl de schade per categorie met de kaart van haar eigen watersysteem rekent. Dat is de conservatieve richting en het spoort met de zeef, die op dezelfde maximumkaart zeeft, maar het is een keuze.
 - Slachtoffers en getroffenen worden nog niet berekend.
