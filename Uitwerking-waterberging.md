@@ -1,0 +1,98 @@
+Waterberging is als sector in RSopen opgenomen (issue [#394](https://github.com/ObjectVision/RSopen/issues/394)). De sector wijst gebieden aan die ingezet kunnen worden voor het vasthouden van water, met als achterliggend doel het natter houden van veengebieden en het bufferen van water in het regionale watersysteem. Deze pagina beschrijft de opzet: de sectordefinitie, de geschiktheid, de opgave, de allocatie, de doorwerking in de landgebruikskaart en de indicatoren, en de stand van zaken.
+
+> Let op: dit is de sector waterberging, een landgebruiksklasse die het model per waterbergingsregio alloceert. Niet te verwarren met de indicator [[Waterberging in bebouwd gebied|Waterberging-in-bebouwd-gebied]], die de bergingsopgave bij hevige neerslag in de stad afzet tegen wat groene daken, halfverharding en wadi's opleveren. Twee verschillende vragen, twee verschillende rekenwijzen.
+
+> Waterberging is volop in ontwikkeling. Een aantal keuzes (definitieve kwel-wegzijgingskaart, exacte vraagbepaling, maximale gebiedsomvang) is nog voorlopig. Zie [Status en open punten](#status-en-open-punten).
+
+---
+
+## Sectordefinitie
+
+Waterberging is een eigen sector (`Classifications/Actor/Sector/V/Waterberging`) met een subsector (`WaterbergingK`). De eenheid is volume: een gealloceerde cel levert bergingscapaciteit in m3, bijgehouden in de standvariabele `meter3_Waterberging`. Restricties worden gelezen onder de noemer `Waterbergingsgebied`.
+
+De klasse telt in de CBS-aggregatie als water en draagt LGN-code 41 (moeras en rietland) voor de landgebruikskaart en de NDVI. In de hedonische groenwaardering is de sector de uitzondering die als water telt en niet als natuur: een bergingsgebied is voor de woningmarkt open water ([#637](https://github.com/ObjectVision/RSopen/issues/637)). Zie [[Woningwaarde agv groenveranderingen|Woningwaarde-agv-groenveranderingen]].
+
+In de sequentie van sectoren komt waterberging na wonen en werken aan bod. Het idee daarbij is dat de aangewezen waterbergingsgebieden voor de meeste latere sectoren op slot gaan, met uitzondering van windenergie. Waterberging draait niet mee in latere sequenties: de sector kan door de sectoren die erna komen niet verdrongen worden.
+
+De allocatieregio is de waterbergingsregio (`SourceData/RegioIndelingen/Waterbergingsregio`), niet het waterschap. Dat is een `union_unit` van de acht veen-deelgebieden waarvoor Deltares een opgave levert, plus een restregio "0. Rest van Nederland" die de rest van het land dekt en claim 0 krijgt. Die restregio maakt de indeling landsdekkend; zonder zou een cel buiten het veen geen allocatieregio hebben. De koppeling tussen de opgave en de indeling gaat op naam en niet op rijnummer, want de rijvolgorde in de aangeleverde shapefile wijkt af van die in de aanlevering.
+
+## Geschiktheid
+
+De geschiktheid voor waterberging wordt opgebouwd uit een aantal variant-onafhankelijke criteria (`BaseData/Suitabilities/Waterberging`) die per variant tot een gewogen som worden gecombineerd (`Templates/Suitabilities/Suitability_Zichtjaar_T/Waterberging`). Alle criteria worden naar 0..1 geschaald.
+
+| Criterium | Bron | Richting | Gewicht |
+| --- | --- | --- | --- |
+| Waterdiepte | dieptekaart (`SourceData/Water/Dieptekaart`) | dieper is beter, want meer m3 berging per m2 | 0,20 |
+| Inverse urban attractivity index | `SourceData/Diversen/UAI_dynamisch` | minder aantrekkelijk voor stad is geschikter | 0,10 |
+| Nabijheid bestaande meren | BBG-binnenwater, afstandsverval 1000 m | clustering rond bestaand water | 0,15 |
+| Nabijheid veengebieden | BOFEK-veen, afstandsverval 5000 m | zo dicht mogelijk naast of in het veen | 0,35 |
+| Kwel | kwel-wegzijgingskaart (positieve waarden) | meer kwel is geschikter | 0,20 |
+| Wegzijging | kwel-wegzijgingskaart (negatieve waarden) | sterkere wegzijging is ongeschikter (negatieve term) | 0,20 |
+
+De positieve gewichten tellen bij voorkeur op tot 1,0; wegzijging wordt als negatieve term afgetrokken. De gewichten staan per variant in `VariantParameters/VariantK` als `Weight_*_Waterberging`; in de vier varianten van [[Toepassing NL2120|Toepassing-NL2120]] zijn ze op dit moment allemaal gelijk, dus de varianten verschillen wel in de opgave en niet in de rangorde.
+
+Een paar keuzes zitten in de criteria zelf:
+
+- Minimale waterschijf. Cellen met een waterdiepte onder `ModelParameters/Waterberging/Minimum_Waterschijf` (standaard 1 m) zijn niet beschikbaar voor waterberging: ze worden in de zeef uitgesloten (`Zeef_T/Impl/TeOndiepVoorWaterberging`). Ze krijgen daarnaast geschiktheid 0 (`IsDiepGenoeg`), maar dat volstaat op zichzelf niet. De allocatie zet een geschiktheid van 0 om in undefined, en undefined sorteert vooraan in `index()`, dus zulke cellen komen onderaan de rangorde maar zijn daarmee niet uitgesloten.
+- Veen-nabijheid telt alleen naast het veen, niet erop: veencellen zelf en bestaande meren worden bij dit criterium op 0 gezet.
+- Bestaand binnenwater (spaarbekken, vloei- en slibveld, overig binnenwater, exclusief grote wateren als IJsselmeer en Markermeer) wordt uitgesloten van allocatie, zodat bestaand water niet de landgebruiksklasse waterberging krijgt, maar telt wel mee als nabijheidscriterium.
+- Kwel en wegzijging worden afgekapt op voorlopige grenzen (`Kwel_AfkapBoven`, `Wegzijging_AfkapOnder`, beide in mm/d) en daarna lineair geschaald.
+- De urban attractivity index is de dynamische versie, dus de geschiktheid verschuift mee met wat er in eerdere zichtjaren is gebouwd.
+
+Waterberging is verder de enige sector die van de milieuzonering is vrijgesteld: een bergingsgebied is geen milieugevoelige functie en mag dus wel direct naast nieuw vervuilend werk landen. Zie [[Beschikbaarheid]].
+
+## De opgave
+
+De opgave komt van Deltares en staat in `ModelParameters/Waterberging/Claims`: benodigde berging in m3 per maand, berekend voor de maand juli, per veen-deelgebied. De tabel bevat alle aangeleverde kolommen, namelijk twee scenario's (BAU en BAU2) maal twee jaren (2050 en 2100) maal wel of geen peilopzet van 15 cm op bestaand oppervlaktewater. Welke kolom een variant gebruikt bepalen `VariantK/WaterbergingClaimBron` en `VariantK/WaterbergingOpBestaandWater`.
+
+De zichtjaren daartussen worden geinterpoleerd: lineair opgebouwd vanaf nul in het basisjaar naar de waarde van 2050, en daarna lineair door naar die van 2100. Sinds de horizon van het model op 2120 staat ([#658](https://github.com/ObjectVision/RSopen/issues/658)) wordt diezelfde helling doorgetrokken voorbij 2100: 2120 krijgt de 2050-waarde plus 1,4 maal het verschil tussen 2100 en 2050. Dat is extrapolatie en geen aanlevering. Kiest een variant de kolom met peilopzet, dan is de resterende opgave voor nieuwe berging kleiner, en staan drie van de acht deelgebieden op nul.
+
+Een regio zonder claim faalt hard in plaats van stil op null te gaan: er zit een `IntegrityCheck` op de koppeling.
+
+## Allocatie
+
+Waterberging wordt gealloceerd met dezelfde procedure als de andere sectoren (zie [[Allocatie procedure in formules]]): per waterbergingsregio bepaalt de [weighted nth element](https://github.com/ObjectVision/GeoDMS/wiki/Nth_element_weighted) een afkapgrens op de geschiktheid, waarna `arg_max` de winnende cellen kiest. Het gewicht in die nth element is de bergingscapaciteit per cel, dus de zaaglijn zakt tot het opgetelde volume de opgave haalt. Die capaciteit is de waterdiepte uit de dieptekaart maal het celoppervlak (`Templates/Densities/DichtheidZichtjaar_T`, in m3 per ha).
+
+Versnippering wordt tegengegaan met [geclusterd alloceren](https://github.com/ObjectVision/RSopen/wiki/Allocatie-procedure-in-formules#geclusterd-alloceren). Voor waterberging geldt een eigen, uniforme minimale clustergrootte (`ModelParameters/Advanced/Minimum_alloc_group_size_Waterberging`, 2 ha), zonder het binnen- versus buitenstedelijke onderscheid dat de stedelijke sectoren hebben, en dezelfde erosie-eis van zes van de acht buren.
+
+### Waarom een bergingsgebied een object is en geen verzameling cellen
+
+Een waterbergingsgebied is een laagte die je in de zomer kunt inunderen. Dat is een object met een omvang en een vorm, en niet een verzameling los gekozen cellen. Bij de controle van zichtjaar 2030 bleek dat het standaardalgoritme daar op twee punten niet op aansloot, waardoor de opgave maar voor 89 procent werd ingevuld terwijl er 14 tot 214 keer zoveel bergingsvolume beschikbaar was als geclaimd. Zie [#575](https://github.com/ObjectVision/RSopen/issues/575).
+
+Het eerste punt zat in de vormtoetsen. De erosiestap eist dat een cel minstens zes van zijn acht buren gealloceerd heeft, en telde daarbij alleen de cellen van de lopende iteratie mee. Een bestaand bergingsgebied kon daardoor nooit aangroeien: de randcellen halen die eis niet, worden afgewezen en worden vanaf een instelbare iteratie blijvend uitgesloten. Elke iteratie moest zo op eigen kracht een compleet nieuw gebied van minimaal 2 ha vormen, en verloor daarbij opnieuw zijn eigen rand. Sindsdien kijken de erosie, de dilatie en de districtenbepaling naar wat er in eerdere iteraties van hetzelfde zichtjaar al ligt, waarmee een gebied wel kan aangroeien.
+
+Dat aangroeien is bewust binnen het zichtjaar gehouden. Wat er in eerdere zichtjaren al lag telt niet mee, anders werkt het model zich over een reeks zichtjaren cel voor cel het landschap in. En anders dan bij de stedelijke sectoren telt bij waterberging alleen de eigen sector mee: bij wonen en werken gaat het om versnippering in het landschap, en dan mag een woning naast een nieuw bedrijventerrein aanhechten, maar de minimale clusteromvang van een bergingsgebied is een functionele eis, en die wordt niet anders van woningen ernaast.
+
+Het tweede punt zit in de rangorde. De zaaglijn rangschikt op de geschiktheid van de losse cel. Omdat de opgave klein is ten opzichte van het aanbod snijdt hij een dunne schil van de top af, en de top van een golvend geschiktheidsoppervlak bestaat uit losse toppen en niet uit aaneengesloten gebieden. `ModelParameters/Waterberging/GeschiktheidGeclusterd` (standaard aan) rangschikt daarom op de gemiddelde geschiktheid over een schijf met straal `ClusterPotentiaal` (standaard 100 m, dus 3,1 ha, ruim boven de minimale clustergrootte). Deze schakelaar raakt alleen waterberging. Dezelfde ingreep is later ook bij de natuurallocatie gebruikt, zie [[Uitwerking natuur|Uitwerking-natuur]].
+
+Samen brachten die twee de claimrealisatie voor 2030 van 89,0 naar 99,99 procent, daalde het aantal afgewezen cellen van 23.689 naar 2.917, en convergeerde de allocatie ook echt: op iteratie 13 werd nog een cel gealloceerd, op iteratie 14 geen enkele meer. De eis van minimaal 2 ha bleef daarbij ongewijzigd.
+
+### Waarom de uitsluiting van afgewezen cellen nodig blijft
+
+Het ligt voor de hand te denken dat `IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc` de rem is. Het omgekeerde is waar: het is de motor. Cellen die losliggend boven de zaaglijn uitkomen hebben geen gealloceerde buren en halen de erosie-eis nooit, ook niet met de cumulatieve vormtoets. Zolang ze beschikbaar blijven kiest de allocatie ze elke iteratie opnieuw en wijst ze elke iteratie opnieuw af, zonder dat er iets gealloceerd wordt. Bij waterberging in 2030 waren dat 1.992 cellen, en stond het proces daardoor in de eerste iteraties volledig stil.
+
+De parameter staat inmiddels op 1, dus een afgewezen cel blijft meteen uitgesloten voor de rest van deze sector en allocregio. Op 5, de eerdere waarde, kostte dat vier lege iteraties met precies dezelfde eindstand. Twee mildere varianten zijn geprobeerd en allebei afgevallen, zie [#643](https://github.com/ObjectVision/RSopen/issues/643).
+
+## Vraag en aanbod
+
+De regionale opgave per waterbergingsregio stuurt hoeveel waterberging wordt aangewezen. Het potentiele aanbod per locatie volgt uit de dieptekaart: de waterdiepte maal het celoppervlak geeft de bergingscapaciteit in m3. Die dieptekaart is de maximale waterdiepte bij overstroming, dus een afgeleide van een overstromingskaart en niet van een bergingsontwerp.
+
+Of de opgave gehaald wordt is te volgen via de claimrealisatie per waterbergingsregio (zie [[Claimrealisatie]]). Het diagnoseharnas in `cfg/main/Diagnose.dms` heeft daarnaast drie containers die specifiek over deze sector gaan: `waterberging_perregio` (opgave naast gerealiseerd volume, met de regionaam erbij), `WaterbergingVolume` (past de opgave uberhaupt in het beschikbare bergingsvolume) en `WaterbergingClusters` (aaneengesloten beschikbaar areaal, met dezelfde `district_8`-methode als de allocatie maar zonder die te herrekenen).
+
+## Doorwerking
+
+In de landgebruikskaart landt waterberging via het gewone allocatieresultaat: een cel die aan de sector is toegewezen krijgt het bijbehorende `LU_ModelType` uit de stand. Dat gaat dus niet via de exogene oplegging; die route is er voor natuur en water uit de landschapstyperingen. Wel geldt de voorrangsregel van de kaart: bestaand wonen, bestaand water, verblijfsrecreatie en exogeen grondgebruik schermen de cel af, en de exogene oplegging gaat voor. Zie [[Landgebruikskaart]].
+
+Dat waterberging gealloceerd wordt en niet opgelegd, bepaalt ook hoe de indicatoren eromheen zijn gebouwd:
+
+- Uitkoop- en sloopkosten. Woningen die voor waterberging in het veen moeten wijken worden geteld in `UitkoopEnSloopkostenWaterbergingVeen` ([#636](https://github.com/ObjectVision/RSopen/issues/636)). Het masker is de allocatie zelf (`Stand/Sector_rel`) en niet de oplegging, begrensd tot de acht veen-deelgebieden. Zie [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
+- Grondgebruiksverandering. `WaterbergingVeen` is een van de drie bestemmingsindicatoren, en `WaterbergingVeenOpVruchtbareLandbouwgronden` legt hem naast de ABCD-kaart. Zie [[Grondgebruiksverandering]] en [[Vruchtbare landbouwgrond|Vruchtbare-landbouwgrond]].
+- De klasse wordt opgezocht op naam en niet rechtstreeks aangeroepen. Staat waterberging uit in `ModelParameters/SectorAllocRegio`, dan bestaat de klasse niet en zouden die indicatoren een parsefout geven; nu zijn ze in dat geval simpelweg overal onwaar.
+
+## Status en open punten
+
+- De kwel-wegzijgingskaart en de bijbehorende afkapgrenzen zijn voorlopig; de definitieve kaart volgt van Deltares.
+- De opgave per deelgebied is geleverd voor 2050 en 2100. De zichtjaren daartussen worden geinterpoleerd en 2110 en 2120 geextrapoleerd. Enkele detaileisen uit de issue-uitwerking (waterschijf tussen 1 en 2 m, maximale gebiedsomvang) zijn voorlopig geparkeerd.
+- De dieptekaart als maat voor de bergbare schijf is een proxy. Is er een betere maat voor het bergbare volume, dan is dat de plek om die in te hangen.
+- Een minimale beukmaat (breedte) is als eis benoemd maar niet als aparte toets ingebouwd; samenhang wordt nu via clustergrootte en morfologische opschoning afgedwongen.
+- De meetreeks uit [#575](https://github.com/ObjectVision/RSopen/issues/575) is gedaan op zichtjaar 2030. Sinds [#658](https://github.com/ObjectVision/RSopen/issues/658) begint de allocatie in 2040 en loopt hij door tot 2120, dus die getallen zijn een momentopname van het mechanisme en niet van de huidige productiereeks.
