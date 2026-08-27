@@ -156,10 +156,10 @@ De regel hierboven zou van elke nieuwbouwcel een volledig verharde cel maken. Da
 | Water | Kleine zoetwater, sloten en poelen (6) | Riet en watervegetatie (55) |
 | Bruin | Kale grond in bebouwd gebied (6) | idem |
 | Gras | Gras in primair bebouwd gebied (57) | idem |
-| Boom | Bos in primair bebouwd gebied, loofbos (225) of naaldbos (192) | idem |
+| Boom | Bos in primair bebouwd gebied, naaldbos (192) of loofbos (225) | idem |
 | Struik | Struikgewas en kreupelhout (80) | idem |
 
-Tussen haakjes staat Cmax in ton C per hectare, in de kolom die nu in gebruik is. De boomklasse hangt af van de ligging: op de hoge gronden (`NbSOPToepassingsgebied/Hoog_NL`, de niet-overstromingsgevoelige delen) telt loofbos, in laag Nederland naaldbos. Het verschil zit zowel in het maximum, 225 tegen 192, als in de opbouwsnelheid, 1,8 tegen 0,5 ton C per hectare per jaar. Bij een NbS-pakket telt het water als riet- en watervegetatie in plaats van als open water, omdat dat water als wadi met begroeide oevers is ingericht.
+Tussen haakjes staat Cmax in ton C per hectare, in de kolom die nu in gebruik is. De boomklasse hangt af van de ligging: op de hoge gronden telt naaldbos, in laag Nederland loofbos. Het verschil zit zowel in het maximum, 192 tegen 225, als in de opbouwsnelheid, 0,5 tegen 1,8 ton C per hectare per jaar. Tot [#699](https://github.com/ObjectVision/RSopen/issues/699) stond die toewijzing omgekeerd, zonder onderbouwing. Naaldhout staat in Nederland overwegend op de pleistocene zandgronden en verdraagt een hoge grondwaterstand slechter dan wilg, populier of es, dus loofbos hoort bij de lage delen. Er is ook een gemengde klasse (207 en 1,1) die nu ongebruikt is; die is de neutrale keuze als de splitsing tussen hoog en laag voor aanplant in bebouwd gebied niet te onderbouwen blijkt. Welke cellen hoge grond zijn staat in [[Beschikbaarheid]] onder Hoge en lage gronden; die indeling is bij [#698](https://github.com/ObjectVision/RSopen/issues/698) van de overstromingskaart naar de fysische geografie gegaan, wat 588.279 ha van kant liet wisselen. Bij een NbS-pakket telt het water als riet- en watervegetatie in plaats van als open water, omdat dat water als wadi met begroeide oevers is ingericht.
 
 De pakketinrichting bepaalt dus zowel het maximum als de opbouwsnelheid van een nieuwbouwcel. Een NbS-wijk met veel bomen en wadi's bouwt daardoor koolstof op, terwijl een pakket met vooral gebouw en verharding weinig meer dan een restwaarde overhoudt.
 ## Nieuwe natuur vertalen naar carbonklassen

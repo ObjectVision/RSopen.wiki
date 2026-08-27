@@ -87,6 +87,20 @@ De bouwwijze zegt hoe er gebouwd wordt: `GeenMaatregelen`, `GebouwMaatregelen`, 
 
 De zeef koppelt de twee. Waar het regime `NietBouwen` of `Slopen` is valt elk ontwikkelpakket af. Waar het `BouwenMetMaatregelen` is valt een pakket af als zijn bouwwijze niet aan de eis van dat gebied voldoet. Welke eis dat is verschilt per aanleiding en staat daarom apart, in `VariantData/<variant>/BouwwijzeEis`: de overstromingszones toetsen op maximale overstromingsdiepte, aangepast bouwen op veen toetst op bodemdalingbestendigheid, en wonen op water toetst op drijvend bouwen. De twee veeneisen gelden pas als `VariantK/BouwwijzeVeenGeldtVoorOPs` aanstaat; die staat in alle varianten uit tot de bouwwijzekosten uit [#505](https://github.com/ObjectVision/RSopen/issues/505) meedoen.
 
+#### Hoge en lage gronden
+
+Naast het bouwregime kent de zeef een tweede ruimtelijke tweedeling: hoge tegen lage gronden, in `BaseData/Omgeving/HogeGronden` en doorgegeven als `NbSOPToepassingsgebied/Hoog_NL` en `Laag_NL`. De NbS-ontwikkelpakketten dragen een kolom die zegt voor welk van de twee ze bedoeld zijn, en buiten hun gebied vallen ze af.
+
+Hoge grond is de pleistocene helft van de Basiskaart Natuurlijk Systeem Nederland: rivierterrassen, stuwwallen, kleileemgebied, dekzand, voormalige hoogvenen en heuvelland. De vijf holocene klassen daarvoor vormen laag Nederland. Welke hoofdklasse aan welke kant valt staat als kolom `IsHoogNederland` in `Classifications/Landschap`, zodat de indeling te lezen en te wijzigen is.
+
+Tot [#698](https://github.com/ObjectVision/RSopen/issues/698) was dit een proxy op de overstromingskaart: hoge grond was elke cel waar de maximumdieptekaart geen overstroming geeft. Die lezing leunde vooral op de leegte in die kaart. Van de 1.821.012 ha die eruit kwam had 1.767.506 ha helemaal geen waarde en maar 53.506 ha een diepte van precies nul. De twee lezingen geven bijna hetzelfde landelijke totaal, 1.820.435 tegen 1.821.012 ha, maar wijzen 588.279 ha aan verschillende kanten toe, oftewel 16,9 procent van het land. Vooral zeeklei telde in de dieptelezing voor 145.227 ha als hoge grond omdat de kaart daar leeg is, en van het dekzand viel 166.112 ha aan de lage kant.
+
+De reden om over te stappen is dat de tweedeling geen overstromingsvraag beantwoordt. Wie hier de diepte wil toetsen doet dat al elders en beter: de bouwwijzetoets hierboven vergelijkt de werkelijke waterdiepte per cel met wat het pakket aankan. Wat de splitsing tussen hoog en laag daarbovenop doet is de keuze tussen groen en blauw. De pakketten voor hoog Nederland maken groen, die voor laag Nederland maken water, en of infiltreren zin heeft is een bodem- en grondwatervraag. Dezelfde redenering geldt voor de twee andere lezers, de koolstofindicator en het wateraanbod in de bergingsindicator.
+
+Waar de basiskaart geen hoofdklasse geeft valt de definitie terug op de oude dieptelezing, die als `NietOverstroombaar` blijft bestaan. Dat gaat om 19.491 ha, overwegend grote wateren en de rand langs kust en grens, waarvan 1.321 ha bebouwd gebied.
+
+Wat de overstap doet met een gealloceerde uitkomst is nog niet gemeten.
+
 #### Wanneer wordt er gesloopt
 
 Twee regels, zonder schakelaar ertussen. Er wordt gesloopt waar het model een nieuw landgebruik oplegt, want een cel kan niet tegelijk nieuwe natuur en woningen dragen. En er wordt gesloopt waar het bouwregime `Slopen` is, ook als daar geen natuur voor in de plaats komt; die cel houdt dan zijn huidige landgebruiksklasse en staat er met nul woningen in. Dat tweede geval is een uitdrukkelijke wens vanuit Deltares.
