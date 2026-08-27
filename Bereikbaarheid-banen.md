@@ -35,9 +35,15 @@ De reistijd wordt omgezet in een gewicht via een logistische afstandsvervalfunct
 verval(t) = t == 0 ? 1 : 1 / (1 + exp(a + b·ln(t) + c·t))
 ```
 
-met `t` de reistijd. De parameters `a`, `b`, `c` zijn afkomstig van het PBL (2020). In de code staan aparte parameters per vervoerswijze (`car_*`, `bike_*`, `ov_*`).
+met `t` de reistijd. De parameters `a`, `b`, `c` zijn afkomstig van het PBL (2020) en staan per vervoerswijze in `Bereikbaarheid_Banen/Parameters`:
 
-Let op: in de huidige implementatie gebruikt de vervalfunctie voor alle drie de vervoerswijzen dezelfde, OV-coëfficiënten (`ov_a = -12,3301`, `ov_b = 2,907621`, `ov_c = 0,012824`). De `car_*`- en `bike_*`-parameters worden nergens in de configuratie gebruikt. Het onderscheid tussen de vervoerswijzen komt dus uitsluitend uit de verschillende reistijdmatrices, niet uit het afstandsverval. Dit is vermoedelijk een omissie (zie [Aandachtspunten](#aandachtspunten)).
+| Vervoerswijze | a | b | c |
+| --- | --- | --- | --- |
+| Auto | -8,65786 | 2,492099 | 0,011641 |
+| Fiets | -7,95686 | 2,675059 | 0,011981 |
+| Openbaar vervoer | -12,3301 | 2,907621 | 0,012824 |
+
+Elke vervoerswijze gebruikt haar eigen set. Dat gebeurt via de kolom `maintype` van `TransportTypes`, die de naam van de parametergroep oplevert. Tot [#556](https://github.com/ObjectVision/RSopen/issues/556) stond daar voor alle drie de wijzen OV, waardoor het verval niet per vervoerswijze verschilde en alleen de reistijden het onderscheid maakten. Dat is in juni 2026 gerepareerd.
 
 ## Van bereikbare banen naar indicator
 
@@ -63,7 +69,7 @@ met lagen per buurt en per provincie, en per laag de attributen `Banen_W_OV_W`, 
 
 ## Aandachtspunten
 
-- De afstandsvervalfunctie gebruikt voor auto en fiets dezelfde coëfficiënten als voor OV; de apart gedefinieerde `car_*`- en `bike_*`-parameters zijn ongebruikt. Daardoor verschilt het verval niet per vervoerswijze, alleen de reistijden verschillen. Dit lijkt een omissie die nog gecontroleerd moet worden.
+- De buurtindeling en de reistijdmatrices hebben vintage 2021 en veranderen niet mee met het zichtjaar. Alleen de banen komen uit de stand na allocatie, dus de indicator meet de bereikbaarheid van toekomstige banen over het netwerk van 2021.
 - De OV-reistijden gebruiken de oude (voor 2025) OV-methode; reiskosten zijn daarin niet meegenomen.
 
 ## Verwante indicatoren

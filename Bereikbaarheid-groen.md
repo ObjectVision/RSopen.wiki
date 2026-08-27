@@ -10,7 +10,7 @@ De indicator wordt op 25 m (AdminDomain) berekend en daarna geaggregeerd naar pr
 
 Het groen kan uit twee bronnen komen. Welke bron leidend is, wordt in de container ingesteld (`InDezeStudie`), standaard de BBG-variant.
 
-- BBG-variant (`obv_BBG`): groen volgens de CBS-aggregatie uit de [[landgebruikskaart]] (`GroenInZichtjaar`). Het groen is hier een klasse: een cel is wel of niet groen, en valt onder een bepaalde groenklasse (`GroenK`, de groen-aggregatie van `CBSKlasse`). Het is dus een grove, categorale maat op celniveau.
+- BBG-variant (`obv_BBG`): groen volgens de CBS-aggregatie uit de [[landgebruikskaart]] (`GroenInZichtjaar`). Het groen is hier een klasse: een cel is wel of niet groen, en valt onder een bepaalde groenklasse (`GroenK`, de groen-aggregatie van `CBSKlasse`). Het is dus een grove, categorale maat op celniveau. Let op de herkomst: `GroenInZichtjaar` is de groenklasse van het basisjaar, waar elke cel uit wegvalt die in de allocatie een subsector heeft gekregen. De klasse zelf wordt in een zichtjaar niet opnieuw bepaald.
 - BGT-variant (`obv_BGT`): groen als oppervlak (m2 per cel) uit de Basisregistratie Grootschalige Topografie. Dit is een fijnmazige, continue maat: per cel een hoeveelheid groen in m2, afgeleid uit de BGT-objecten en hun verhardingsgraad. Wat precies als groen telt is hieronder uitgewerkt.
 
 De keuze tussen beide is wezenlijk: de BBG-variant zegt alleen of een cel groen is, de BGT-variant zegt hoeveel m2 van een cel daadwerkelijk groen is. De varianten zijn ook twee aparte templates (`BereikbaarheidGroenBBG_T` en `BereikbaarheidGroenBGT_T`) met een verschillende uitkomststructuur: alleen de BBG-variant splitst de resultaten uit naar groen-aggregatieklassen. Zie [Uitkomststructuur per variant](#uitkomststructuur-per-variant). De afstandsklassen en de drie indicatoren zijn wel voor beide varianten hetzelfde.
@@ -126,6 +126,18 @@ BGT (zonder groenklasse-niveau):
 ```
 /Indicatoren/<casus>/Zichtjaren/<zichtjaar>/BereikbaarheidGroen/obv_BGT/PerRegios/Totaal/Afstanden/Tot300m/Indicatoren/Drukte_gecorrigeerd_groenaanbod_per_woning/Indicator
 ```
+
+## Wat de indicator niet ziet
+
+Geen van beide varianten laat nieuwe natuur als nieuw groen zien. Dat is de belangrijkste beperking bij het lezen van deze cijfers.
+
+In de BBG-variant is het groen de klasse uit het basisjaar. Een cel die in de allocatie een subsector krijgt, valt uit het groen; een cel die exogeen natuur opgelegd krijgt, houdt haar oude klasse, en dat is bij omgezette landbouwgrond overig agrarisch gebruik, precies de klasse die `InDezeStudie` buitensluit. Gealloceerde natuur haalt het groen dus omlaag en opgelegde natuur verandert niets.
+
+In de BGT-variant verandert het groenoppervlak alleen op cellen waar wonen, werken of verblijfsrecreatie is gealloceerd. Alle overige cellen houden het BGT-groen van het basisjaar, ook waar het landgebruik naar natuur of water is gegaan.
+
+Langs beide routes kan de uitkomst dus wel dalen en niet stijgen door natuurontwikkeling. In varianten waarin op grote schaal natuur wordt aangelegd, is een gelijkblijvende of dalende groenbereikbaarheid daarom geen uitspraak over die natuur. Wie het effect van nieuwe natuur op de woonomgeving wil zien, kan beter kijken naar de natuurfractie in [[Woningwaarde agv groenveranderingen]] of naar de NDVI in [[Mortaliteit agv groenveranderingen]]; die twee rekenen wel met het landgebruik van het zichtjaar.
+
+Een tweede punt zit in de BGT-variant. Het groenoppervlak van een woningcel komt uit het ontwikkelpakket dat de cel draagt, zonder toets of dat pakket er ook fysiek is ingericht. BAG-nieuwbouwcellen dragen sinds [#550](https://github.com/ObjectVision/RSopen/issues/550) een gematcht pakket terwijl ze deels bebouwd zijn, en krijgen hier dus de pakketinrichting toebedeeld. [[Verharding]] en de groenfracties in [[Woningwaarde agv groenveranderingen]] toetsen dat wel.
 
 ## Verwante indicatoren
 
