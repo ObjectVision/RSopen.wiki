@@ -25,6 +25,10 @@ De nieuwbouwprijs per woning is het semi-logaritmische hedonische model uit de w
 
 Het aantal nieuwbouwwoningen is het netto voorraadverschil zichtjaar − basisjaar (≥ 0), net als bij de groenwaardering. Het telt álle nieuwbouw sinds het basisjaar die in het zichtjaar nog staat, inclusief de waargenomen BAG-nieuwbouw van het eerste decennium ([issue #550](https://github.com/ObjectVision/RSopen/issues/550)). Voor die BAG-cellen levert de OP-match (`StartState_metBAGnieuwbouw/OPMatch_BAGnieuwbouw`, zie [[BAG nieuwbouw in details]]) de `OP_rel` en daarmee de prijs.
 
+## Netto contante waarde
+
+Naast het nominale bedrag staat de netto contante waarde in het basisjaar (`Nieuwbouw_NCW`). De marktwaarde valt bij oplevering en niet in elk volgend zichtjaar opnieuw, terwijl de nominale indicator cumulatief is sinds het basisjaar. De netto contante waarde wordt daarom per periode opgebouwd: de woningen die in deze periode zijn bijgekomen tegen de prijs van dit zichtjaar, contant gemaakt met de factor van dit zichtjaar, opgeteld bij de netto contante waarde van het vorige zichtjaar. Het aantal per periode is begrensd op nul, want per saldo gesloopte cellen zijn geen negatieve opbrengst. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]].
+
 ## Aannames en beperkingen
 
 - Per gealloceerd OP: de prijs hangt af van het ontwikkelpakket dat in de cel is gealloceerd; de waarde van de bestaande voorraad valt buiten deze indicator (die zit in de verwervingskosten / [[Woningwaarde agv groenveranderingen]]).
@@ -35,4 +39,4 @@ Het aantal nieuwbouwwoningen is het netto voorraadverschil zichtjaar − basisja
 
 - Indicator: `/Indicatoren/<casus>/Zichtjaren/<jaar>/Woningwaarde/Nieuwbouw` (`cfg/main/Templates/Indicatoren/Woningwaarde.dms`).
 - Prijs per OP: `cfg/main/Templates/Suitabilities/Woningwaarde.dms` (`Woningwaarde_OP_T`).
-- Export-tif: `Woningwaarde_Nieuwbouw_<jaar>_Eur_<studyarea>.tif`.
+- Export-tifs: `Woningwaarde_Nieuwbouw_<jaar>_Eur_<studyarea>.tif` en `Woningwaarde_Nieuwbouw_NCW_<jaar>_Eur_<studyarea>.tif`.

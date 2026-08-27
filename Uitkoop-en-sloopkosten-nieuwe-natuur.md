@@ -44,6 +44,8 @@ IsSloopCel = (Stand/Sector_rel == Waterberging) AND (cel ligt in een veen-deelge
 
 Er is dus geen nieuwe rekenregel en geen nieuwe parameter nodig: beide kostenkaarten bestonden al voor het exploitatiesaldo in de wonen-suitability en worden hier hergebruikt, gemaskeerd met de cellen die leeg moeten.
 
+Naast de nominale uitkoop- en sloopkosten staat de netto contante waarde in het basisjaar (`Uitkoopkosten_NCW` en `Sloopkosten_NCW`), die ook wordt weggeschreven. Dit zijn eenmalige uitgaven bij een gebeurtenis, en de nominale reeks is cumulatief sinds het basisjaar. De netto contante waarde wordt daarom per periode opgebouwd: alleen wat er in deze periode is uitgekocht of gesloopt krijgt de factor van dit zichtjaar, opgeteld bij de netto contante waarde van het vorige zichtjaar. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]].
+
 Conform [#568](https://github.com/ObjectVision/RSopen/issues/568) tellen alleen kosten mee waar het ruimtegebruik verandert ten opzichte van het basisjaar. Dat volgt vanzelf uit de twee maskers: de exogene oplegging en `Stand/Sector_rel` zijn alleen gevuld waar er sinds het basisjaar iets is gebeurd, en de kostenkaarten staan op nul waar in het basisjaar geen woningen stonden.
 
 ### Uitkoopkosten zijn de vastgoedwaarde
@@ -76,6 +78,6 @@ De sloopkosten zijn de woonoppervlakte per woningtype (WP4) per cel maal een een
 - Sloopmasker nieuwe natuur: `…/SloopVanBestaandeBebouwing/WordtGesloopt`, een verwijzing naar `VariantData/<variant>/Sloop/Totaal`.
 - Vastgoedwaarde: `cfg/main/BaseData/Suitabilities/Verwervingskosten.dms`.
 - Sloopkosten en eenheidskosten: `cfg/main/BaseData/Suitabilities.dms` en `cfg/main/ModelParameters/Wonen.dms`.
-- Export-tifs per aanleiding: `GesloopteWoningen_<aanleiding>_<jaar>_<studiegebied>.tif`, `Uitkoopkosten_<aanleiding>_<jaar>_Eur_<studiegebied>.tif` en `Sloopkosten_<aanleiding>_<jaar>_Eur_<studiegebied>.tif`, waarbij `<aanleiding>` gelijk is aan `NieuweNatuur` of `WaterbergingVeen`.
+- Export-tifs per aanleiding: `GesloopteWoningen_<aanleiding>_<jaar>_<studiegebied>.tif`, `Uitkoopkosten_<aanleiding>_<jaar>_Eur_<studiegebied>.tif` en `Sloopkosten_<aanleiding>_<jaar>_Eur_<studiegebied>.tif`, elk met een `_NCW`-tegenhanger, waarbij `<aanleiding>` gelijk is aan `NieuweNatuur` of `WaterbergingVeen`.
 
 > Deze pagina heette eerder Uitkoop en sloopkosten nieuwe natuur en houdt die bestandsnaam, zodat bestaande verwijzingen blijven werken.

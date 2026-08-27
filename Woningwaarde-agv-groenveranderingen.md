@@ -55,6 +55,8 @@ De indicator levert drie resultaten:
 
 Near-zero-uitkomsten (|dWaarde| < € 0,01) worden als *null* weggeschreven, zodat ze in kaartbeelden transparant zijn (actiepunt [#566](https://github.com/ObjectVision/RSopen/issues/566)).
 
+Naast elk van de drie staat de netto contante waarde in het basisjaar (`..._NCW`), die ook wordt weggeschreven. Dit is een waardering van een toestand op een moment, namelijk hoeveel de voorraad in dit zichtjaar meer of minder waard is door de veranderde nabijheid, dus een enkele factor van dit zichtjaar is hier de goede bewerking; geen opbouw per periode zoals bij uitkoop en sloop. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]].
+
 ### Aantal nieuwbouwwoningen (cumulatief)
 
 Het aantal nieuwbouwwoningen per cel is het cumulatieve verschil in de woningvoorraad tussen zichtjaar en basisjaar:
@@ -83,6 +85,8 @@ De celwaarde voor natuur en water volgt uit een vaste volgorde:
 2. Een landbouwmutatie kan de basisjaarwaarde alleen verhogen. De landbouwallocatie wisselt elk zichtjaar gewassen over vrijwel het hele landelijk gebied, en dat is in hedonische zin geen verandering van de landsdekking. Alleen de expliciet natte klassen, riet en moerasbomen, tellen als winst.
 3. Bij een andere mutatie bepaalt de nieuwe klasse de waarde, via de hedonische vlaggen `IsNatuur_hedonisch` en `IsWater_hedonisch` op `LU_ModelType`.
 4. Zonder mutatie blijft de LGN-basisjaarwaarde staan.
+
+Bij een drijvend ontwikkelpakket geldt binnen stap 1 een extra regel (#665). Een drijvende buurt dempt het water waar zij op ligt niet, dus het bestaande wateroppervlak van de cel blijft voor een deel staan en het pakket legt zijn eigen groen en water alleen op het deel dat overblijft. Welk deel dat is, staat in `ModelParameters/Wonen/DrijvendBehoudtWaterFractie`. Die staat op 0, het gedrag van voor #665, waarin de inrichting van het pakket de celwaarde volledig bepaalt en een drijvende buurt op open water dus als grotendeels gedempt de boeken in gaat. Op 1 blijft het water onder de woningen volledig bestaan. De vlag die zegt of een pakket drijvend bouwt is dezelfde die de zeef leest, `BouwwijzeK/IsDrijvend`.
 
 De hedonische vlaggen volgen de LGN-klasse achter de modelklasse, met twee afspraken uit #637. Riet en moerasbomen tellen als natuur, conform de definitie in de schatting. Waterberging is de uitzondering die als water telt: die sector houdt LGN-code 41 voor de landgebruikskaart en de NDVI, maar een bergingsgebied is hedonisch open water.
 

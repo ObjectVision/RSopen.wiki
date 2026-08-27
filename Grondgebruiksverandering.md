@@ -6,13 +6,13 @@ Deze pagina beschrijft de indicatoren die meten hoe het grondgebruik tussen het 
 
 Er zijn drie soorten uitkomsten:
 
-- Drie bestemmingsindicatoren: verstedelijking, nieuwe natuur en waterberging in het veen ([#634](https://github.com/ObjectVision/RSopen/issues/634), [#635](https://github.com/ObjectVision/RSopen/issues/635)).
+- Vier bestemmingsindicatoren: verstedelijking, nieuwe natuur, verdwenen natuur en waterberging in het veen ([#634](https://github.com/ObjectVision/RSopen/issues/634), [#635](https://github.com/ObjectVision/RSopen/issues/635), [#652](https://github.com/ObjectVision/RSopen/issues/652)).
 - De verlieskant: verdwenen landbouw en verdwenen vruchtbare landbouwgrond, met per bestemming het deel dat op vruchtbare landbouwgrond terechtkomt. Die staan op [[Vruchtbare landbouwgrond]].
 - De volledige overgangsmatrix van basisjaarklasse naar zichtjaarsector.
 
-## De drie bestemmingsindicatoren
+## De bestemmingsindicatoren
 
-Elk van de drie is een kaart met per cel waar of onwaar, met daarnaast een oppervlak in hectare per provincie (`Per_Regio`) en voor heel Nederland (`Per_NL`).
+Elk van de vier is een kaart met per cel waar of onwaar, met daarnaast een oppervlak in hectare per provincie (`Per_Regio`) en voor heel Nederland (`Per_NL`).
 
 | Indicator | Definitie | Bron |
 |---|---|---|
@@ -21,7 +21,7 @@ Elk van de drie is een kaart met per cel waar of onwaar, met daarnaast een opper
 | `WaterbergingVeen` | De cel is in het zichtjaar waterberging | De landgebruikskaart, via `Landgebruikskaart/Result_SA` |
 | `VerdwenenNatuur` | De cel was natuur in het basisjaar en is dat in het zichtjaar niet meer | De landgebruikskaart, via `Landgebruikskaart/Result_SA` |
 
-Alle drie zijn cumulatief ten opzichte van het basisjaar: zowel `Stand/Sector_rel` als de landgebruikskaart houden vast wat in eerdere zichtjaren is gebeurd.
+Alle vier zijn cumulatief ten opzichte van het basisjaar: zowel `Stand/Sector_rel` als de landgebruikskaart houden vast wat in eerdere zichtjaren is gebeurd. Verstedelijking, nieuwe natuur en waterberging hebben daarnaast een variant die het deel op vruchtbare landbouwgrond telt; verdwenen natuur heeft die niet.
 
 Verstedelijking telt alleen buiten bestaand bebouwd gebied, want binnenstedelijke verdichting is geen ruimtebeslag. Bestaand bebouwd gebied is hier de bevolkingskernenkaart van 2011 (`SourceData/RegioIndelingen/Bevolkingskern_2011`). Let op: de inbreidingsindicator en de bereikbaarheid van groen gebruiken een andere begrenzing, `BegrenzingBebouwdGebied` met een instelbaar peiljaar (in NL2120 het jaar 2022). De twee begrenzingen zijn niet gelijk; wie de verstedelijkingscijfers naast de inbreidingscijfers legt, vergelijkt dus twee definities van bebouwd gebied.
 
@@ -52,4 +52,4 @@ Twee kaarten worden als GeoTIFF weggeschreven in `%LocalDataProjDir%/Indicatoren
 | `VerdwenenLandbouw_<jaar>_<studiegebied>.tif` | Cellen waar landbouw is verdwenen sinds het basisjaar |
 | `VerdwenenVruchtbareLandbouw_<jaar>_<studiegebied>.tif` | Hetzelfde, beperkt tot ABCD-klasse A |
 
-De drie bestemmingsindicatoren en hun vruchtbare-landbouwgrondvarianten worden meegenomen in de regionale indicatorenexport, zowel per provincie als landelijk. Zie [[Effectmodules en indicatoren]] voor het overzicht.
+De exportbundel schrijft daarnaast `VerdwenenNatuur` als kaart weg. De bestemmingsindicatoren en hun vruchtbare-landbouwgrondvarianten worden meegenomen in de regionale indicatorenexport, zowel per provincie als landelijk. Zie [[Effectmodules en indicatoren]] voor het overzicht.
