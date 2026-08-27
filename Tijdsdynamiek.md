@@ -5,7 +5,8 @@ Het RuimteScanner 2.0 model werkt niet met een enkele tijdstap, maar simuleert r
 Het model kent twee ankerjaaren:
 
 - Model_StartYear (standaard: 2023): het basisjaar van waaruit de simulatie start. De stand in dit jaar — woningen, banen, pandfootprints, landgebruik — vormt de uitgangssituatie.
-- Model_FinalYear (standaard: 2050): het laatste jaar waarvoor de allocatie wordt doorgerekend.
+- Model_FirstZichtjaar (nu 2040): het eerste zichtjaar, en daarmee het tweede modeljaar na het basisjaar.
+- Model_FinalYear (nu 2120): het laatste jaar waarvoor de allocatie wordt doorgerekend.
 
 Het basisjaar heeft een dubbele functie. Het is zowel het startpunt van de allocatie als het ijkjaar voor dichtheden: de verhouding woningen per hectare en banen per m² pandfootprint in dit jaar vormt de referentie voor alle dichtheidsberekeningen in latere zichtjaren.
 
@@ -21,16 +22,18 @@ Andere inputregistraties (BAG, BBG, BGT, NVM) hebben hun eigen peiljaren die via
 
 ## Zichtjaren
 
-Tussen het basisjaar en het eindjaar liggen de zichtjaren: de tijdstippen waarvoor het model een allocatie doorrekent. De standaard zichtjaren zijn decennia: 2030, 2040, 2050. De set wordt dynamisch opgebouwd in `Classifications/Time.dms` op basis van `Model_StartYear` en `Model_FinalYear`.
+Tussen het basisjaar en het eindjaar liggen de zichtjaren: de tijdstippen waarvoor het model een allocatie doorrekent. Het zijn hele decennia, en de set wordt dynamisch opgebouwd in `Classifications/Time.dms` uit drie parameters:
 
-De reeks van zichtjaren is als volgt opgebouwd:
+1. Het basisjaar zelf (`Model_StartYear`, nu Y2023). Dit is geen zichtjaar in de allocatie maar het startpunt.
+2. Het eerste zichtjaar (`Model_FirstZichtjaar`, nu Y2040).
+3. Tussenliggende decennia, dynamisch gegenereerd tot aan het eindjaar.
+4. Het eindjaar (`Model_FinalYear`, nu Y2120).
 
-1. Het basisjaar zelf (Y2023) — dit is géén zichtjaar in de allocatie, maar dient als startpunt.
-2. Het eerste vast anker (Y2030).
-3. Tussenliggende decennia (Y2040, etc.), dynamisch gegenereerd.
-4. Het eindjaar (Y2050).
+In de huidige instelling zijn dat negen zichtjaren, Y2040 tot en met Y2120. Elk zichtjaar kent een voorganger (`PrevYear`); voor het eerste is dat het basisjaar. De allocatie voor een zichtjaar bouwt voort op de resultaten van zijn voorganger.
 
-Elk zichtjaar kent een voorganger (`PrevYear`). Voor het eerste zichtjaar (Y2030) is dat het basisjaar; voor Y2040 is dat Y2030, enzovoort. De allocatie voor een zichtjaar bouwt voort op de resultaten van zijn voorganger.
+Dat het eerste zichtjaar instelbaar is en nu op 2040 staat, komt uit [issue #658](https://github.com/ObjectVision/RSopen/issues/658). De TIGRIS-claim voor 2030 ligt in veel regio's onder de stand van het basisjaar, bij de banen zelfs in vrijwel alle regio's. Het model kan geen woningen of banen slopen om een claim te halen, dus daar kon alleen overrealisatie uitkomen; zie [[Claimrealisatie]]. Met 2040 als eerste zichtjaar vervalt die klem voor het merendeel van de regio's. De eerste allocatiestap beslaat dan zeventien jaar in plaats van zeven. De groeifactoren rekenen met de werkelijke periodelengte uit `Zichtjaar/PrevYearRange_rel`, dus dat gaat vanzelf goed, maar het tussenstation 2030 ontbreekt wel in de padafhankelijkheid.
+
+De claims lopen niet zo ver door als de zichtjaren. TIGRIS levert tot en met 2060, en `ModelParameters/Advanced/FromWhichDoWeKeepTIGRISconstant` (2060) zorgt ervoor dat elk zichtjaar daarna de claimmap van 2060 leest. Vanaf 2070 groeit de opgave voor wonen en werken dus niet meer, en verschillen tussen varianten in die jaren komen uit de ruimtelijke sturing en niet uit extra vraag.
 
 ### AlleenEindjaar
 

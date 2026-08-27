@@ -33,7 +33,9 @@ begrensd op het celoppervlak. De fracties komen uit `VariantParameters/FractiesG
 
 ### Niet-(her)ontwikkelde cellen
 
-Waar in het zichtjaar geen wonen/werken/verblijfsrecreatie is gealloceerd, volgt de verharding uit het landgebruik: per `LU_ModelType` wordt een regionaal gemiddelde verhardingsgraad uit het basisjaar gebruikt (`Verharding_PerModelType`, `Mean_PerRegion_Basisjaar`). Veranderde cellen krijgen de verharding die bij hun nieuwe landgebruikstype hoort.
+Waar in het zichtjaar geen wonen, werken of verblijfsrecreatie is gealloceerd, volgt de verharding uit het landgebruik. Per `LU_ModelType` is in het basisjaar een gemiddelde verhardingsgraad per NVM-regio bepaald (`Mean_PerRegion_Basisjaar`), en een cel die van landgebruik verandert krijgt het gemiddelde dat bij haar nieuwe type hoort (`Verharding_PerModelType`). Een cel die niet verandert houdt haar eigen basisjaarverharding.
+
+Twee regels sturen dat bij. Alleen landgebruikstypen met de vlag `IsVerhard` mogen langs deze weg een verhardingsgraad krijgen; voor de overige typen is de toegestane waarde nul. En de uitkomst wordt genomen als het maximum van die toegestane waarde en de basisjaarverharding van de cel zelf. Samen betekent dat: langs deze route kan de verharding van een cel wel omhoog maar niet omlaag. Verandert een bebouwde cel in natuur of water zonder dat er een andere sector wordt gealloceerd, dan blijft de verharding van het basisjaar staan. Wie de verhardingsafname van uitkoop en sloop wil zien, moet daar rekening mee houden.
 
 ## Samenstelling van het eindresultaat
 
@@ -55,7 +57,8 @@ De uitkomst is een fractie (0-1) per cel en wordt als tif weggeschreven (`Verhar
 - Default- vs OP-verharding: gealloceerde nieuwbouw gebruikt de stedenbouwkundige verharding van het ontwikkelpakket; bestaande/BAG-voorraad gebruikt de werkelijke pandfootprint plus een grove default-fractie.
 - Variant-afhankelijk: de default-verhardingsfractie schaalt met `VerhardingTovDefault` per variant (bv. klimaatadaptieve varianten met minder verharding).
 - Halfverharding/wadi's (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[indicator waterberging in bebouwd gebied|Waterberging-in-bebouwd-gebied]] verrekend.
-- Landgebruiksgemiddelden voor onbebouwde/onveranderde cellen zijn basisjaar-gemiddelden per provincie per landgebruikstype.
+- Landgebruiksgemiddelden voor onbebouwde en onveranderde cellen zijn basisjaargemiddelden per NVM-regio per landgebruikstype. De provinciegemiddelden die de indicator daarnaast levert, horen bij werken en verblijfsrecreatie en spelen in deze route geen rol.
+- Langs de landgebruiksroute kan de verharding niet dalen; zie de paragraaf Niet-(her)ontwikkelde cellen.
 
 ## Configuratie
 

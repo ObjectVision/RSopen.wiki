@@ -65,6 +65,8 @@ Bij de regio's die wel meetellen is het saldo bij alle zes subsectoren negatief,
 
 De peiljaren verschillen ook tussen de bronnen. LISA levert de banen op een recenter peiljaar dan waarop de TIGRIS-claims zijn gebouwd. Bij het vergelijken van sectoren onderling is dat een factor om in het achterhoofd te houden.
 
+Twee ingrepen volgen hieruit. Het eerste zichtjaar staat sinds [#658](https://github.com/ObjectVision/RSopen/issues/658) op 2040 in plaats van 2030, juist omdat de claim voor 2030 in veel regio's onder de stand van het basisjaar lag en er dus alleen overrealisatie uit kon komen. En de claims houden na 2060 op: TIGRIS levert niet verder, en `FromWhichDoWeKeepTIGRISconstant` laat elk zichtjaar daarna dezelfde claimmap lezen. In de zichtjaren 2070 tot en met 2120 blijft de opgave dus staan op het niveau van 2060, waardoor de realisatiegraad daar vanzelf naar 1 of hoger loopt zodra de claim gehaald is. Dat is geen uitspraak over de allocatie. Zie [[Tijdsdynamiek]].
+
 ## Aannames en beperkingen
 
 - Geen sloop die uit de allocatie zelf volgt: hierdoor is `MaxClaim_realisatie` doorgaans de meest betrouwbare maat; de reguliere claimrealisatie kan in eindzichtjaren misleidend hoog zijn. Exogeen opgelegde ontwikkeling sloopt wel, zie [[Uitkoop en sloopkosten nieuwe natuur]]; die sloop komt als restclaim terug en wordt elders herbouwd.

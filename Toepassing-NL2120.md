@@ -6,7 +6,7 @@ NL2120 is de toepassing waarvoor RSopen in 2025 en 2026 is doorontwikkeld, in sa
 
 ## Scenario en zichtjaren
 
-De toepassing rekent met het scenario WLO hoog. Het basisjaar is 2023 en het eindjaar 2060, met zichtjaren 2030, 2040, 2050 en 2060. De zichtjaren worden sequentieel doorgerekend: de stand aan het eind van een zichtjaar is de invoer voor het volgende. Dat is nodig omdat verschillende mechanismen padafhankelijk zijn, waaronder de geschiktheid voor wonen, die de natuur en het water meeweegt die aan het begin van een zichtjaar liggen.
+De toepassing rekent met het scenario WLO hoog. Het basisjaar is 2023 en het eindjaar 2120, met zichtjaren elk decennium vanaf het eerste zichtjaar; dat staat sinds #658 op 2040, dus Y2040 tot en met Y2120. De claims voor wonen en werken lopen tot 2060 en blijven daarna staan, zie [[Tijdsdynamiek]]. De zichtjaren worden sequentieel doorgerekend: de stand aan het eind van een zichtjaar is de invoer voor het volgende. Dat is nodig omdat verschillende mechanismen padafhankelijk zijn, waaronder de geschiktheid voor wonen, die de natuur en het water meeweegt die aan het begin van een zichtjaar liggen.
 
 Het studiegebied is heel Nederland, op een raster van 25 meter.
 
