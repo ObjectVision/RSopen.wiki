@@ -139,6 +139,12 @@ Sinds de doorlichting van augustus 2026 is de werken-geschiktheid op drie punten
 
 Binnen een subsector telt de kaart verder puur ordinaal binnen een trede; zie [[Allocatie procedure in formules]].
 
+Daarnaast dragen twee voorrangstredes de plek waar nieuwe werkgelegenheid landt, beide als hoogste as in een eigen tredetabel en beide schakelbaar:
+
+4. Kantoorverdikking in de bestaande voorraad (`KantoorVerdikkingInBestaand`, RSopen#668): op cellen waar zakelijke dienstverlening in het basisjaar de werkstand domineert (`KantoorDominantieDrempel`, 0,90) geldt een potentieelvloer van de eigen werkstand maal de verdikkingsfactor, gaat de trede boven greenfield, en vervallen de sloopleeftijd- en IBIS-vol-toetsen in de zichtjaarzeef. Zo landt de bureaudeling in de panden waar de bureaus staan; zie [Dichtheid](Dichtheid) voor de dichtheidskant.
+5. Verzorgende functies bij de wijken (`VerzorgendVolgtWoongebied`, RSopen#710): voor detailhandel, overige consumentendiensten en overheid en kwartaire diensten gaan cellen binnen bestaand bebouwd gebied of binnen `VerzorgendWoongebiedStraal` (250 meter) rond bestaand woongebied boven alles daarbuiten. Kaal buitengebied is alleen nog overloop. De schijf is verankerd op het basisjaar, want de tredes zijn variantstatisch; wijken uit latere zichtjaren trekken dus nog geen voorzieningen aan, zie de open punten in RSopen#710.
+
+
 De doorlichting bracht ook de beperkingen van de onderliggende schatting in kaart (schattingsperiode voor corona en voor het verdozingsbeleid, menging van verdichting en uitleg in de schatting, vintage-kwesties). De herschatting wordt voorgesteld in [issue #647](https://github.com/ObjectVision/RSopen/issues/647).
 
 ## Geschiktheid verblijfsrecreatie: logitmodel
