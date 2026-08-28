@@ -58,6 +58,11 @@ Het mechanisme faalt de goede kant op. Ontbreekt het zijbestand, dan valt het mo
 | `VariantData/<variant>/EvidentBenut` en de zon-variant daarvan | bgt_date, study_area, variant, class_set, class_count, class_flags, grid_size |
 | `BaseData/Zonneladder/PerAllocDomain` | bgt_date, brt_date, bbg_year, study_area, alloc_grid, step_count, steps |
 | `BaseData/StartState/Verblijfsrecreatie_Trends/Trends` | regio_unit, object_years, area_years, study_area, max_objects_beta, max_area_beta, bag_year, bbg_year |
+| `LogitCoef_toegepast_<studyarea>.mmd` (herschatting logit verblijfsrecreatie) | terms, y, study_area, admin_ref, bbg_year, iters |
+| `Verwervingskosten_Woningen_AdminDomain_<studyarea>.tif` | start_year, bag_recent_year, bag_date, nvm_date, nvm_coeff_year, constr_period_in_price, constr_period_count, constr_period_breaks, wp4_classes, trunc_upper_woononly, trunc_upper, trunc_lower, admin_grid, grid_size, study_area |
+| `Verwervingskosten_Niet_Woningen_AdminDomain_<studyarea>.tif` | woz_year, growth_office, growth_industry, growth_retail, woz_ratio_hall, woz_ratio_other, hall_fraction_default, unit_price_2017, unit_price_start_year, start_year, bag_recent_year, bag_date, trunc_upper_woononly, trunc_upper, trunc_lower, storey_height_nonres_cm, tolerance_nonres, admin_grid, grid_size, study_area |
+
+Bij de verwervingskosten van niet-woningen is een deel van de fingerprint een benadering. De halfractie per cel komt uit de samenstelling van het vloeroppervlak en hangt aan de BAG-pandset en de hoogteregel op de vbo-oppervlakte, een keten die in geen parameterlijst zit. De sleutels bag_date, bag_recent_year, start_year en de truncatieparameters dekken een nieuwe BAG-levering of een andere truncatie, maar een wijziging in de hal-gewichten of de toedelingsmatrix zelf verandert de fingerprint niet. Zie de Descr bij de fingerprint in `BaseData/Suitabilities/Verwervingskosten.dms`.
 
 ## Wat nog geen fingerprint heeft
 
@@ -65,7 +70,6 @@ Deze bestanden worden wel ontkoppeld maar zonder fingerprint. Hieronder staat pe
 
 - Opbrengsten per ontwikkelpakket (`Templates/VariantData_T/Geschiktheden.dms`): NVM_filedate, NVM_coeff_Year, Model_StartYear, de eigenschappen van de ontwikkelpakketten (dichtheid, woonoppervlakte, kamers, hoogbouw, wegingen), het perceeloppervlak per pakket, de locatievariabelen, en via de correctie op het gemiddelde wegingseffect ook de restricties- en stimuliselectie voor wonen.
 - Stand basisjaar (`BaseData/StateBasisjaar.dms`): Model_StartYear, BAG_file_date, LISA_StartYear, LISA_FileYear, de AltLISA-schakelaar en -varianten, en de klassenindelingen WP2xVSSH en Jobs6.
-- Verwervingskosten van woningen en niet-woningen (`BaseData/Suitabilities/Verwervingskosten.dms`): Model_StartYear, BAG_file_date, NVM_filedate, NVM_coeff_Year, de WP4-indeling, en voor niet-woningen de prijs per vierkante meter en het WOZ-jaar.
 - De pandtypering WP5 (`SourceData/Vastgoed/BAG/AfleidingPandtype.dms`): het aantal tegels, de inflate-grootte, de criteria voor functioneel pand en de WP5-indeling. Dit bestand is bovendien een positionele reeks over de pandenset van dat jaar: hoort het bij een andere pandenset, dan schuift de typering op. De integriteitscontrole op `pand/WP5_rel` vangt dat af.
 - De BGT-afgeleiden in `SourceData/Grondgebruik/bgt.dms` (groen, water, verhard, halfverharding, spoor, autoweg).
 - De gemiddelde verharding per BGT-klasse. De inhoud hangt af van `ImperviousnessMapYear`, maar dat jaar zit niet in de bestandsnaam. Zolang dat zo is, moet het bestand met de hand worden verwijderd wanneer die schakelaar verandert.
