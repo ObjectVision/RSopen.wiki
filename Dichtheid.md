@@ -72,6 +72,20 @@ PandFootprint_perJob_zichtjaar = PandFootprint_perJob_vorig × (1 + groeifactor 
 
 Dit mechanisme modelleert de trend dat industriële en logistieke functies in de loop der tijd meer ruimte per baan innemen. Voor kantoren geldt een apart mechanisme via de kantoorcoeëfficiënt (`m2BVO_job_Kantoor_groeifactor`), die de thuiswerkeffecten op de m² per baan verdisconteert.
 
+### Thuiswerkverdikking bij kantoren
+
+Voor zakelijke dienstverlening werkt de kantoorcoefficient anders dan de trendmatige groeifactoren hierboven. De verdikkingsfactor volgt uit de verhouding tussen het doel (`VariantK/m2BVO_job_Kantoor`, 17,5 m2 BVO per baan) en de coefficient in het basisjaar (`ModelParameters/Werken/m2BVO_job_Kantoor_Basisjaar`). Die noemer was tot ObjectVision/RSopen#668 de pre-coronawaarde 2020, terwijl de pandvoetafdruk per baan waarop de factor aangrijpt uit het waarnemingsjaar komt; bureaudeling van voor het basisjaar telde daardoor dubbel. De factor is een niveauverschuiving die elk zichtjaar opnieuw op de basisjaarwaarneming wordt gelegd en dus niet compoundt; de zichtjaarketen loopt via `Subsectoren0`, zonder de override.
+
+Tot #668 bestond er daarnaast een tweede kanaal: een eenmalige ophoging van het aantal kantoorbanen in elke bestaande cel (`Thuiswerk_verdikking_ook_op_bestaandekantoren`, nu FALSE). Banen zijn echter exogeen en vormen de claim, dus die ophoging ging rechtstreeks van de restclaim af en zette de kantoorallocatie stil: geen enkele NVM-regio hield een positieve restclaim over.
+
+Sinds #668 landt de bureaudeling in de bestaande voorraad via de schakelaar `KantoorVerdikkingInBestaand` met `KantoorDominantieDrempel` (0,90). Het reguliere potentieel is het omgevingsgemiddelde (max over de eigen cel en de regiogemiddelden, over 2000 m uitgesmeerd) en geen pandcapaciteit; dichte kantoorcellen hadden daardoor een potentieel onder hun eigen stand en konden nooit verdichten, terwijl daar 40 procent van de kantoorbanen stond. Drie ingrepen, alle op cellen waar kantoor in het basisjaar de werkstand domineert (`BaseData/Omgeving/KantoorDominantie`):
+
+* een potentieelvloer van de eigen werkstand maal de verdikkingsfactor in de dichtheidsketen (`DichtheidZichtjaar_T`)
+* trede-voorrang boven greenfield (`Tredes/Werken/Zak_dienstverlening`) plus prioriteit 4 in de subsectorkeuze
+* het vervallen van de sloopleeftijd- en IBIS-vol-toetsen voor deze subsector in de zichtjaarzeef, want toewijzing is daar verdikking en geen sloop-nieuwbouw
+
+De vloer rekent met de totale werkstand van de cel, omdat een vloer op alleen de kantoorstand pas boven een aandeel van 0,9624 door de dichtheidstoets van 10 procent komt. In een A/B-meting (wonen en werken op NVM, zichtjaar 2040) ging het aandeel nieuwe kantoorbanen op dominante kantoorcellen van 13 naar 71 procent, bij een gelijkblijvende landelijke toename.
+
 ### MinimalLandAvailability
 
 De parameter `MinimalLandAvailability` (standaard: 0.40 ha voor stedelijke functies, 0.60 ha voor landbouw) stelt een drempel aan de minimale beschikbare ruimte in een 100m-cel. Bij een celoppervlak van 1 ha betekent 0.40 dat minimaal 40% van de cel onbebouwd moet zijn. Cellen met minder beschikbare ruimte worden restrictief verklaard.

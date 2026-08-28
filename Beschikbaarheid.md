@@ -191,6 +191,8 @@ De zeef bevat een sloopbescherming op basis van de leeftijd van bestaande panden
 
 De strenge drempel is sinds augustus 2026 gemaskeerd op harde plancapaciteit; daarvoor gold hij feitelijk overal en bestond de soepelere regel binnen harde plannen niet. Cellen zonder panden hebben geen pandleeftijd en vallen bij beide toetsen buiten de bescherming.
 
+Voor zakelijke dienstverlening vervallen beide leeftijdstoetsen en de IBIS-vol-toets op cellen waar kantoor in het basisjaar de werkstand domineert, zolang `ModelParameters/Werken/KantoorVerdikkingInBestaand` aanstaat. Toewijzing aan kantoor is daar verdikking van de bestaande voorraad en geen sloop-nieuwbouw: het pand blijft staan en vult verder, dus een sloopwacht is er niet op zijn plaats. De overige toetsen, waaronder de restricties en de milieuzonering in de basisjaarzeef, blijven daar gewoon gelden. Zie ObjectVision/RSopen#668 en de pagina [Dichtheid](Dichtheid) voor het volledige mechanisme.
+
 Daarnaast geldt een energielabelondergrens (`GeenSloopvanafELabel`): woningen met een hoger energielabel dan de drempel mogen niet worden gesloopt.
 
 ## Overzicht: van basisjaarzeef naar allocatie
