@@ -84,6 +84,21 @@ De volgorde van sector-alloc-regio’s wordt bepaald in de variantparameters. Ui
 Sequenties zijn nodig om verdrongen objecten (zoals woningen of banen) opnieuw te kunnen alloceren.  
 Wanneer in een eerdere sequentie objecten worden verdrongen, levert dit restclaims op. Deze restclaims worden in de volgende sequentie opnieuw ingebracht, zodat ze alsnog elders gealloceerd kunnen worden.
 
+### Verzorgend werken blijft bij wonen
+
+Op die verdringingsregel geldt sinds ObjectVision/RSopen#710 een uitzondering. De verdringing zette alle werkgelegenheid in een cel op nul zodra wonen die cel won, dus elke woningbouwlocatie sloopte de buurtvoorzieningen die er stonden. Die banen kwamen als restclaim terug en moesten elders landen, en omdat binnen bestaand gebied nauwelijks iets beschikbaar is, landden ze op kaal buitengebied. Gemeten in zichtjaar 2040 van WLO_hoog BAU ging het om 135.924 banen in een enkel zichtjaar, goed voor 22,6 procent extra restclaim voor de drie verzorgende subsectoren.
+
+Dat het om een artefact gaat en niet om een modelkeuze blijkt uit de basisjaarstand zelf: die zit vol cellen met woningen en banen tegelijk, dus de menging is prima representeerbaar. Alleen het moment van herallocatie vernietigde haar.
+
+Er zijn nu twee regels, elk op een schakelaar in `ModelParameters/Werken`:
+
+1. `VerzorgendBlijftBijWoningbouw`: detailhandel, overige consumentendiensten en overheid en kwartaire diensten blijven staan waar wonen de cel wint, inclusief hun pandvoetafdruk. De hoofdfunctie van de cel wordt wonen, de voorzieningen blijven eronder staan. Niet-verzorgend werken wordt wel gesloopt, want een fabriek verdwijnt wel als er een wijk komt, en andere sectoren die de cel overnemen, zoals waterberging of natuur, slopen ook door.
+2. `VerzorgendInWoonOP`: een woonontwikkelpakket brengt zelf verzorgende werkgelegenheid mee, ter hoogte van de woningdichtheid van het pakket maal de waargenomen verhouding banen per woning. Die verhouding is gemeten op de basisjaarstand in `BaseData/StartState/VerzorgendBijWonen` en niet als expertgetal ingevoerd: op woongebiedcellen staan 6.966.258 woningen met 0,0258 baan detailhandel, 0,0721 overige consumentendiensten en 0,1154 overheid en kwartaire diensten per woning. De bezetting is een ondergrens naast wat er al stond, en deze banen krijgen geen eigen pandvoetafdruk omdat zij in de plint van het pakket zitten en dus al in de gebouwvoetafdruk die het pakket oplegt.
+
+Welke subsectoren verzorgend zijn staat als data in `Classifications/Actor/Jobs6/IsVerzorgend`, met een IntegrityCheck die de vlag aan de subsectornamen bindt.
+
+Samen brengen de twee regels de restclaim van deze drie subsectoren na het wonenblok van 738.457 naar 418.097 banen. De pakketbezetting gebruikt 37,2, 49,9 en 23,9 procent van de ruimte tot de claim, dus zij loopt niet boven de claim uit. Dat laatste is de toets die eerst moest: banen zijn exogeen en zijn de claimvariabele, en bij ObjectVision/RSopen#668 leverde een regel die de stand ophoogde eerder overrealisatie op voordat de allocatie begon.
+
 ## Overflow-mechanisme
 Het alloceren start altijd op het laagste ruimtelijke niveau (bijvoorbeeld regio A).  
 - Eerst wordt geprobeerd alle claims binnen regio A te plaatsen.
