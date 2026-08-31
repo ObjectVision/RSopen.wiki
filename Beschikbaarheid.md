@@ -79,13 +79,23 @@ De bebouwingstypekaart voor veen valt één op één op de vier klassen:
 
 Kust en rivieren geven `Slopen` over hun hele ruimtebeslag. Zand geeft `NietBouwen`: in de beekdalen komt geen nieuwbouw meer, maar de levering laat de bestaande bebouwing staan.
 
-#### De bouwwijze als eigenschap van het ontwikkelpakket
+#### De bouwwijze: wat het pakket toelaat en wat de plek kiest
 
 De bouwwijze zegt hoe er gebouwd wordt: `GeenMaatregelen`, `GebouwMaatregelen`, `Opgehoogd`, `OpPalen` of `Drijvend` (`Classifications/Modellering/BouwwijzeK`). Elke bouwwijze heeft een maximale overstromingsdiepte waarbij hij nog werkt (0,2 tot 5,5 meter), een vlag of hij op bodemdaling anticipeert en een vlag of hij drijft.
 
 ![Bouwregime tegen bouwwijze](bouwregime-bouwwijze.png)
 
-De zeef koppelt de twee. Waar het regime `NietBouwen` of `Slopen` is valt elk ontwikkelpakket af. Waar het `BouwenMetMaatregelen` is valt een pakket af als zijn bouwwijze niet aan de eis van dat gebied voldoet. Welke eis dat is verschilt per aanleiding en staat daarom apart, in `VariantData/<variant>/BouwwijzeEis`: de overstromingszones toetsen op maximale overstromingsdiepte, aangepast bouwen op veen toetst op bodemdalingbestendigheid, en wonen op water toetst op drijvend bouwen. De twee veeneisen gelden pas als `VariantK/BouwwijzeVeenGeldtVoorOPs` aanstaat; die staat in alle varianten uit tot de bouwwijzekosten uit [#505](https://github.com/ObjectVision/RSopen/issues/505) meedoen.
+Sinds [#723](https://github.com/ObjectVision/RSopen/issues/723) draagt een ontwikkelpakket niet langer een vaste bouwwijze maar een lijst toegestane bouwwijzen, in de kolom `BouwwijzeToegestaan` van de pakkettentabel. De keuzeregel staat een keer, in `Templates/Beschikbaarheden/Bouwwijzekeuze_T`: van de toegestane bouwwijzen die aan alle eisen van de cel voldoen wint de lichtste, die met de kleinste maximale overstromingsdiepte. Zodra de bouwwijzekosten uit [#505](https://github.com/ObjectVision/RSopen/issues/505) er zijn hoort hier kiezen op kosten te komen.
+
+De zeef koppelt regime en bouwwijze. Waar het regime `NietBouwen` of `Slopen` is valt elk ontwikkelpakket af. Waar het `BouwenMetMaatregelen` is valt een pakket af als geen enkele toegestane bouwwijze aan de eisen van dat gebied voldoet. Welke eis dat is verschilt per aanleiding en staat daarom apart, in `VariantData/<variant>/BouwwijzeEis`: de overstromingszones toetsen op maximale overstromingsdiepte, aangepast bouwen op veen toetst op bodemdalingbestendigheid, en wonen op water toetst op drijvend bouwen. De twee veeneisen gelden pas als `VariantK/BouwwijzeVeenGeldtVoorOPs` aanstaat; die staat in alle varianten uit tot de bouwwijzekosten uit [#505](https://github.com/ObjectVision/RSopen/issues/505) meedoen.
+
+Dezelfde keuze werkt door voorbij de zeef: de overstromingsschade leest de schadevrije diepte van de bouwwijze die op de cel gekozen is ([#681](https://github.com/ObjectVision/RSopen/issues/681)), de groenfracties lezen per cel of er drijvend gebouwd wordt, en de bouwkostenhaak leest de kostenopslag van de gekozen bouwwijze. Vandaag laat elk pakket precies zijn oude bouwwijze toe, dus de uitkomsten zijn gelijk aan voor de ombouw; het verruimen van de lijsten, zodat ook reguliere pakketten met maatregelen kunnen landen in de gevaarzones, is een aparte beslissing die in #723 openstaat.
+
+#### De pakkettensets per variant
+
+De pakkettentabel is sinds [#721](https://github.com/ObjectVision/RSopen/issues/721) gesplitst: `Ontwikkelpakketten/NettoBuurt/Default_src.dms` draagt de 27 reguliere pakketten en `PerVariant_src.dms` de 14 NbSMax- en 12 NbSGenuanceerd-rijen. `VariantK/OP_Aanvulling` noemt per variant welk blok achter de default wordt gevoegd; BAU en BAU2 gebruiken exact de default. De parseerlogica staat een keer, in `OPTabel_T`, en variantvreemde pakketten zitten simpelweg niet meer in de set, waar ze tot #721 per cel werden weggezeefd.
+
+Omdat de standbestanden `OP_rel` en `SubSector_rel` als positie wegschrijven, schrijft de allocatie sinds #721 een legenda naast de `OP_rel`-tif en weigert het inlezen een stand waarvan de legenda niet bij de lopende sets past. Een stand van voor deze splitsing faalt dus hard in plaats van stil naar de verkeerde pakketten te wijzen.
 
 #### Hoge en lage gronden
 
