@@ -29,7 +29,7 @@ De geschiktheid voor waterberging wordt opgebouwd uit een aantal variant-onafhan
 | Kwel | kwel-wegzijgingskaart (positieve waarden) | meer kwel is geschikter | 0,20 |
 | Wegzijging | kwel-wegzijgingskaart (negatieve waarden) | sterkere wegzijging is ongeschikter (negatieve term) | 0,20 |
 
-De positieve gewichten tellen bij voorkeur op tot 1,0; wegzijging wordt als negatieve term afgetrokken. De gewichten staan per variant in `VariantParameters/VariantK` als `Weight_*_Waterberging`; in de vier varianten van [[Toepassing NL2120|Toepassing-NL2120]] zijn ze op dit moment allemaal gelijk, dus de varianten verschillen wel in de opgave en niet in de rangorde.
+De positieve gewichten tellen bij voorkeur op tot 1,0; wegzijging wordt als negatieve term afgetrokken. De gewichten staan per variant in `VariantParameters/VariantK` als `Weight_*_Waterberging`. In de vier varianten van [[Toepassing NL2120|Toepassing-NL2120]] zijn deze zes gewichten allemaal gelijk; het variantverschil zit sinds [#664](https://github.com/ObjectVision/RSopen/issues/664) in een zevende term, de voorkeurslocatie hieronder.
 
 Een paar keuzes zitten in de criteria zelf:
 
@@ -42,9 +42,17 @@ Een paar keuzes zitten in de criteria zelf:
 
 Waterberging is verder de enige sector die van de milieuzonering is vrijgesteld: een bergingsgebied is geen milieugevoelige functie en mag dus wel direct naast nieuw vervuilend werk landen. Zie [[Beschikbaarheid]].
 
+### Voorkeurslocatie: het open water van de veenbouwstenen
+
+De veenlevering van NbSGenuanceerd bevat in bouwsteen 9a nieuw open water voor waterbuffering en in 9b bestaand open water met extra buffercapaciteit. Dat water draagt bij aan dezelfde opgave als deze sector, dus zonder koppeling zou het model de berging dubbel tellen ([#664](https://github.com/ObjectVision/RSopen/issues/664)). De koppeling: de veenallocatie bepaalt waar dat water komt (zie [[Uitwerking natuur|Uitwerking-natuur]]), en de geschiktheid van deze sector krijgt op die cellen een voorkeursterm (`VariantK/Weight_VeenWater_Waterberging`, 1,0 in NbSGenuanceerd en 0 in de andere varianten). Omdat de zes basistermen samen hoogstens tot 1 optellen is dat een vrijwel strikte rangorde: de bergingsopgave landt eerst op de voorkeurscellen en raakt daar verzadigd. De som wordt teruggeschaald met 1 plus het gewicht, zodat de rangorde binnen en buiten de voorkeursgebieden intact blijft en er bij gewicht 0 letterlijk niets verandert.
+
+Bestaand open water valt buiten de term: bouwsteen 9b ligt op bestaande plassen en boezems en verandert het ruimtebeslag niet. Twee kanttekeningen. De exogene oplegging van dit water (`ExogeenWaterOpleggen`) moet uit blijven, anders gaan de cellen op slot voor de allocatie en is de dubbeltelling terug. En de voorkeursterm garandeert niet dat de berging daar ook landt: de cellen moeten door de zeef komen, vooral de minimale waterschijf van een meter hieronder.
+
 ## De opgave
 
 De opgave komt van Deltares en staat in `ModelParameters/Waterberging/Claims`: benodigde berging in m3 per maand, berekend voor de maand juli, per veen-deelgebied. De tabel bevat alle aangeleverde kolommen, namelijk twee scenario's (BAU en BAU2) maal twee jaren (2050 en 2100) maal wel of geen peilopzet van 15 cm op bestaand oppervlaktewater. Welke kolom een variant gebruikt bepalen `VariantK/WaterbergingClaimBron` en `VariantK/WaterbergingOpBestaandWater`.
+
+Of een variant uberhaupt waterberging alloceert bepaalt `VariantK/WaterbergingClaimActief`. Sinds [#664](https://github.com/ObjectVision/RSopen/issues/664) staat die in de referentievarianten BAU en BAU2 uit: de opgave is daar 0 voor alle regio's en zichtjaren en de sector alloceert niets. De aangeleverde reeksen blijven wel in de tabel staan.
 
 De zichtjaren daartussen worden geinterpoleerd: lineair opgebouwd vanaf nul in het basisjaar naar de waarde van 2050, en daarna lineair door naar die van 2100. Sinds de horizon van het model op 2120 staat ([#658](https://github.com/ObjectVision/RSopen/issues/658)) wordt diezelfde helling doorgetrokken voorbij 2100: 2120 krijgt de 2050-waarde plus 1,4 maal het verschil tussen 2100 en 2050. Dat is extrapolatie en geen aanlevering. Kiest een variant de kolom met peilopzet, dan is de resterende opgave voor nieuwe berging kleiner, en staan drie van de acht deelgebieden op nul.
 

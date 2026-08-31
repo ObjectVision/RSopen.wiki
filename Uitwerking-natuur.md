@@ -118,7 +118,7 @@ Dat wordt bewaakt. Bij zand meet `Alloc/Controle` per claimregio het verschil tu
 
 ## Bekende beperkingen
 
-Water wordt wel berekend maar niet opgelegd. `ExoWater` bestaat voor veen en rivieren, bij rivieren alleen al 21.132 ha, maar de variantparameter `ExogeenWaterOpleggen` staat voor alle vier de varianten uit. Die cellen gaan wel op slot en veranderen niet van grondgebruik.
+Water wordt wel berekend maar niet opgelegd. `ExoWater` bestaat voor veen en rivieren, bij rivieren alleen al 21.132 ha, maar de variantparameter `ExogeenWaterOpleggen` staat voor alle vier de varianten uit. Die cellen gaan wel op slot en veranderen niet van grondgebruik. Voor het veen is dat sinds [#664](https://github.com/ObjectVision/RSopen/issues/664) een keuze en geen omissie meer: het open water van bouwsteen 9a en 9b wordt in de veenallocatie gewoon gealloceerd en dient als voorkeurslocatie voor de sector waterberging, die de bergingsopgave daar realiseert; zie [[Uitwerking waterberging|Uitwerking-waterberging]]. Het water alsnog opleggen zou die cellen voor de allocatie op slot zetten en de berging dubbel tellen. Voor de rivieren blijft het een beperking.
 
 Daarbij hoort een reparatie van 26 augustus 2026. Het natuurtype N04 Stilstaande wateren stond in `NatuurType` in geen van beide vlaggen, niet in de natuurstroom en niet in de waterstroom, en viel daardoor stil uit de oplegging. Dat raakt de veenlevering, waar bouwsteen 9a en 9b op N04.02 uitkomen. Er staat nu een IntegrityCheck op dat elk natuurtype door precies een van beide vlaggen wordt gedekt. Zolang `ExogeenWaterOpleggen` uit staat verandert het niets aan de uitkomst; met die schakelaar aan telt dit veenwater voortaan mee, dus meet het areaal opnieuw voordat je het citeert.
 
