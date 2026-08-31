@@ -152,7 +152,7 @@ Offerteprijzen uit de markt liggen ongeveer een factor twee lager, rond de 30 to
 
 Parameters: `ModelParameters/Wonen/Sloopkosten`.
 
-Optioneel wordt funderingsschade meegenomen: herstelkosten worden verdisconteerd naar het jaar waarin de schade zichtbaar wordt (`JaarWaarinFunderingschadeZichtbaar`), afhankelijk van of de schade wordt hersteld (`FunderingschadeWordtHersteld`).
+Optioneel wordt funderingsschade meegenomen, maar slechts aan een kant. Staat `FunderingschadeWordtHersteld` aan, dan draagt de zittende eigenaar de herstelkosten en verandert het exploitatiesaldo niet: de post `Herstelkosten` wordt wel berekend en komt in geen enkele optelling terug. Staat de schakelaar uit, dan daalt de woningwaarde met `min_elem(schade, woningwaarde)` en dalen daarmee de verwervingskosten. Alleen die tweede tak stuurt de allocatie. Zie [[Funderingsschade]] en [#680](https://github.com/ObjectVision/RSopen/issues/680).
 
 ## Geschiktheid werken: multinomiaal logitmodel
 

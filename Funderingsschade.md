@@ -109,7 +109,7 @@ Elke post heeft `WaarAllocatieHeeftPlaatsgevonden` (cellen waar dit zichtjaar is
 
 - Capverlies: 4,4 procent van de toegerekende kosten overschrijdt ook na herverdeling de gezamenlijke buurtcap en valt weg; dit is gerapporteerd in de validatie-uitvoer (`Validatie`, met o.a. `OnvermijdbaarVerlies`).
 - De waardevermindering kan nooit groter zijn dan de bestaande woningwaarde in de cel.
-- Discontering: alle bedragen zijn netto contant gemaakt naar het modelstartjaar tegen 3 %.
+- Discontering: de bedragen worden contant gemaakt naar het modelstartjaar met de termijnstructuur van 2,8 procent tot 35 jaar en 1,8 procent daarna. Zolang `JaarWaarinFunderingschadeZichtbaar` gelijk is aan `Model_StartYear`, en dat is in alle vier de varianten 2023, is de horizon nul en de factor 1, dus vindt er feitelijk geen contantmaking plaats.
 - Herstelkosten worden hoe dan ook geïncasseerd, ook als de woning later gesloopt zou worden.
 - Pandniveau niet betrouwbaar: zie Validatie en betrouwbaarheid; gebruik de resultaten op cel- of hoger schaalniveau.
 - Vintage: de buurtkosten betreffen 2020, de verdeling gebruikt de BAG van het recente modeljaar. Panden gebouwd na 2020 wegen dus mee in de verdeling, maar zaten niet in de buurttotalen.
@@ -123,4 +123,4 @@ Elke post heeft `WaarAllocatieHeeftPlaatsgevonden` (cellen waar dit zichtjaar is
 - Indicator: `/Indicatoren/<casus>/Zichtjaren/<jaar>/Funderingsschade` (`cfg/main/Templates/Indicatoren.dms`).
 - Schade in de suitability: `cfg/main/Templates/Suitabilities/Suitability_Wonen_perOP_T.dms` (container `Funderingsschade`).
 - Bronkaart, kentallen en toerekening: `cfg/main/SourceData/Vastgoed.dms` (container `Funderingsschade`, met `per_Buurt`, `per_Object`, `per_Pand`, `Write_Kentallen`/`Kentallen`, `Validatie` en `Fit`).
-- Parameters: `ModelParameters/Wonen/Discontovoet`, `VariantParameters/VariantK/{FunderingschadeWordtHersteld, JaarWaarinFunderingschadeZichtbaar}`; de cap volgt uit het kental `Kentallen/P99_perWoning`.
+- Parameters: `ModelParameters/Advanced/{Discontovoet_TotHorizonGrens, Discontovoet_NaHorizonGrens, DiscontoHorizonGrens}`, `VariantParameters/VariantK/{FunderingschadeWordtHersteld, JaarWaarinFunderingschadeZichtbaar}`; de cap volgt uit het kental `Kentallen/P99_perWoning`.
