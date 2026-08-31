@@ -120,9 +120,7 @@ Elk landschapstype levert twee losse kaarten aan met een eigen begrenzing: een n
 
 De eerste regel is precies waarom de tweede sloopregel bestaat: zonder die regel zouden die 2.487 woningen blijven staan in gebied dat volgens de levering moet wijken. Het gaat vooral om rivieren, waar het ruimtebeslag 88.348 ha is tegenover 58.649 ha terrestrische natuur; het verschil is water en agrarische ecotopen.
 
-De tweede regel is groter en heeft twee oorzaken die buiten de sloopregel liggen. Ruim 25.000 woningen staan in het veengebied buiten de categorie slopen en op slot: de bouwstenenkaart legt daar natuur op omdat elke natuurfractie boven nul de hele cel natuur maakt, zonder drempel, terwijl de bebouwingstypekaart daar zoals huidig of aangepast bouwen zegt. Ruim 1.000 woningen komen uit de zandallocatie, die binnen het beekdalmasker natuur neerzet terwijl [#630](https://github.com/ObjectVision/RSopen/issues/630) de bebouwing juist wil sparen; die allocatie kent geen pandentoets.
-
-Beide zijn vragen over hoeveel natuur er wordt opgelegd, niet over de sloopregel zelf.
+De tweede regel is groter, en de meting hierboven dateert van voor de natuurallocaties van [#652](https://github.com/ObjectVision/RSopen/issues/652) en [#660](https://github.com/ObjectVision/RSopen/issues/660). Sindsdien zetten zand en veen hun opgave met een allocatie op de kaart die cellen met een BAG-pand overslaat ([#661](https://github.com/ObjectVision/RSopen/issues/661)), zodat de natuur naast de bebouwing landt in plaats van eroverheen. Wat er van dit verschil overblijft is daarmee geen kaartfout meer maar een uitkomst van de zeef, en staat actueel in `Sloop/Verschil`; zie ook [[Uitwerking natuur|Uitwerking-natuur]].
 
 ## Stimuli
 

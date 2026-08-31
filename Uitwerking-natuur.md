@@ -10,7 +10,7 @@ Opleggen betekent dat de cel van grondgebruik verandert. De bestaande bebouwing 
 
 Op slot zetten betekent alleen dat er geen nieuwbouw meer bij komt. Wat er staat blijft staan en de grond blijft in gebruik. Dit loopt via `VariantData/<variant>/Bouwregime/Landschap` en werkt alleen in de variant NbSGenuanceerd. Zie [[Beschikbaarheid]] voor de drie assen opleggen, bouwregime en sloop, en voor de tweede sloopregel die maakt dat bebouwing ook wijkt waar het regime `Slopen` is zonder dat er natuur voor in de plaats komt.
 
-Een gebied kan het een zijn, het ander, of allebei. Bij kust vallen ze samen. Bij rivieren is het ruimtebeslag 88.348 ha terwijl er 58.075 ha terrestrische natuur uit volgt, dus het deel dat agrarisch blijft gaat wel op slot en wordt niet opgelegd. Bij zand is het ruimtebeslag het beekdalherstel en is de oplegging een allocatie binnen dat masker.
+Een gebied kan het een zijn, het ander, of allebei. Bij kust vallen ze samen. Bij rivieren is het ruimtebeslag 88.348 ha terwijl er 58.075 ha terrestrische natuur uit volgt, dus het deel dat agrarisch blijft gaat wel op slot en wordt niet opgelegd. Bij zand is het ruimtebeslag het beekdalherstel en is de oplegging een allocatie binnen dat masker, en bij veen is de oplegging een allocatie binnen het aangeleverde veengebied.
 
 ## Waar het model niets oplegt
 
@@ -28,15 +28,17 @@ Exogeen grondgebruik: hoofdwegen, spoorwegen, vliegvelden en begraafplaatsen, de
 
 `Basisjaar` is de natuur die er in het basisjaar al ligt, met een natuurbeheertype per cel. Twee bronnen, elk voor de vraag die hij kan beantwoorden: het landgebruik in het basisjaar bepaalt of een cel natuur is, en de MNP-beheertypenkaart bepaalt welk beheertype dat dan is. Die laatste is een planpotentieelkaart, dus huidige natuur plus de volledige realisatie van alle geplande maatregelen; het masker op het basisjaar-landgebruik haalt dat plandeel eruit.
 
-`Varianten` combineert per variant de landschapsleveringen en houdt daarvan over wat nieuw is. Elke variant heeft een subcontainer `Landschap` met een container per landschapstype, elk met een natuurstroom en een waterstroom. Daarboven staat `Natuur_Totaal`, waarin de leveringen worden samengevoegd, en `Natuur_Nieuw`, dat daarvan aftrekt wat het basisjaar al was.
+`Varianten` combineert per variant de landschapsleveringen en houdt daarvan over wat nieuw is. Elke variant heeft een subcontainer `Landschap` met een container per landschapstype, elk met een natuurstroom en een waterstroom. Daarboven staat `Natuur_Totaal`, waarin de leveringen worden samengevoegd, en `Natuur_Nieuw`, dat daarvan aftrekt wat het basisjaar al was, met de veenuitzondering die hieronder staat.
 
 In de wortel van de container staat per variant een `ExoNatuur_` en een `ExoWater_`. Dat is wat `VariantData` ophaalt.
 
-## Alleen nieuwe natuur wordt opgelegd
+## Alleen nieuwe natuur wordt opgelegd, behalve in het veen
 
-Elke variant legt alleen op wat er verandert. Dat is niet altijd zo geweest: tot augustus 2026 legde het model in elke variant ook de bestaande natuur op. In BAU omdat de MNP-kaart huidige natuur en planpotentieel niet scheidt, en in de NbS-varianten via een achtervang die op diezelfde kaart terugviel waar de leveringen zwegen. Daardoor legde NbSGenuanceerd ruim 1,4 miljoen ha natuur op, waarvan het overgrote deel al natuur was, en was uit dat cijfer niet af te lezen wat er eigenlijk verandert.
+Elke variant legt in beginsel alleen op wat er verandert. Dat is niet altijd zo geweest: tot augustus 2026 legde het model in elke variant ook de bestaande natuur op. In BAU omdat de MNP-kaart huidige natuur en planpotentieel niet scheidt, en in de NbS-varianten via een achtervang die op diezelfde kaart terugviel waar de leveringen zwegen. Daardoor legde NbSGenuanceerd ruim 1,4 miljoen ha natuur op, waarvan het overgrote deel al natuur was, en was uit dat cijfer niet af te lezen wat er eigenlijk verandert.
 
 Bestaande natuur niet opleggen kan omdat er niets van die oplegging afhangt om natuur natuur te laten blijven. De landgebruikskaart valt zonder oplegging terug op het basisjaar, de koolstofklasse valt via het vorige zichtjaar terug op het basisjaar, en bos en open natuurlijk terrein zijn in de NbS-varianten al evident benut voor wonen en werken. Bestaande natuur gaat daarmee niet op slot: waar geen restrictie op ligt mag de allocatie er terecht, en wat dat kost is meetbaar via de indicator `VerdwenenNatuur`.
+
+Sinds het besluit in [#660](https://github.com/ObjectVision/RSopen/issues/660) geldt voor het veen in NbSGenuanceerd een uitzondering. De bouwstenenlevering beschrijft de eindtoestand van elk peilgebied in 2120, waarin al het grondgebruik vervangen wordt behalve de bekende uitzonderingen zoals panden en bestaand bebouwd gebied. De oplegging overschrijft daar dus ook bestaande natuur met het aangeleverde beheertype; gemeten gaat het om 17.453 ha die van beheertype wisselt. Bestaande natuur die de allocatie overslaat houdt haar huidige type, en bestaand open water blijft water.
 
 ## Wat elke variant oplegt
 
@@ -54,7 +56,9 @@ De vier leveringen overlappen elkaar nauwelijks: samen 8.562 ha op een gezamenli
 
 ### Veen
 
-De levering geeft per peilvak het aandeel van elke NbS-bouwsteen. Uit die aandelen volgt per cel een mengsel van natuurbeheertypen, en het type met het grootste aandeel wordt de klasse van de cel. Het mengsel wordt bepaald over alle bouwstenen in het gebied en niet over de dominante bouwsteen.
+De levering geeft per peilgebied het aandeel van elke NbS-bouwsteen, en via de bouwstenentabel volgt daaruit een opgave in hectares per peilgebied voor achttien natuurbeheertypen. Die percentages beschrijven de eindtoestand van het peilgebied in 2120, dus inclusief wat er al ligt: bestaande natuur telt mee voor de opgave en wisselt van beheertype waar de allocatie haar raakt. Het op de kaart zetten gaat met dezelfde allocatie als bij zand, met het peilgebied als claimregio en een overloop naar het deelgebied; zie hieronder.
+
+Tot [#660](https://github.com/ObjectVision/RSopen/issues/660) werd hier per cel het beheertype met het grootste aandeel opgelegd. Dat kon niet: de fracties zijn binnen een peilgebied overal gelijk, dus die regel kleurde het hele peilgebied in een klasse, hoe klein de fractie ook was.
 
 ### Kust
 
@@ -68,9 +72,9 @@ Anders dan de andere drie levert zand geen kaart maar twee dingen: een ruimtebes
 
 De levering geeft per gebied geen kaart maar een verdeling: het aandeel van elk van vijftien ecotooptypen, samen honderd procent, over 59 gebieden. Ook die verdeling moet naar een kaart; zie hieronder.
 
-## Een opgave op de kaart zetten: zand
+## Een opgave op de kaart zetten: zand en veen
 
-De opgave staat in `ModelParameters/Natuur`, per claimregio per variant, gescheiden in natte en droge natuur. Twee dingen daarin wijken af van hoe de opgave oorspronkelijk was beschreven, en de aanlevering gaat voor.
+De opgave van zand staat in `ModelParameters/Natuur`, per claimregio per variant, gescheiden in natte en droge natuur. Twee dingen daarin wijken af van hoe de opgave oorspronkelijk was beschreven, en de aanlevering gaat voor.
 
 De voorkeursvolgorde is bij droge natuur al verwerkt in de opgave. Er staat per deelgebied een apart getal per afstandsring rond het Natuurnetwerk Nederland, dus die ring is een fijnere claimregio en geen rangorde die het model moet oplossen. Dat maakt vijf deelgebieden maal vijf ringen, vijfentwintig claimregio's.
 
@@ -88,6 +92,12 @@ De taakverdeling tussen die twee termen volgt uit de wiskunde van de allocator. 
 
 Het rekenwerk aan die twee termen gebeurt op 100 meter en niet op de 25 meter van het AdminDomain, om dezelfde reden als bij de afstandsringen: een schijf van 500 meter vraagt op 25 meter een kern van 41 bij 41 cellen over ruim 27 miljoen cellen. De rand van een natuurvlek verspringt daardoor op 100 meter, ruim binnen de nauwkeurigheid van een opgave die alleen hectares per claimregio geeft.
 
+De veenopgave draait door hetzelfde sjabloon, met drie verschillen. De claimregio is het peilgebied, 7.689 gebieden van gemiddeld 69 ha. De zeef is het aangeleverde veengebied minus de categorie zoals huidig van de bebouwingstypekaart, en minus bestaand open water voor de terrestrische typen; bestaande natuur zit sinds [#660](https://github.com/ObjectVision/RSopen/issues/660) juist wel in de zeef, want de opgave is een eindtoestand. En er zijn negentien typen in plaats van drie, elk met een eigen ruistrekking, zodat de typen als vlekken naast elkaar landen.
+
+Omdat de opgave vaak vrijwel het hele peilgebied beslaat terwijl panden, bestaand bebouwd gebied en de categorie zoals huidig buiten de zeef blijven, past zij niet overal. Wat een peilgebied zelf niet kan bergen gaat daarom door naar een tweede allocatietrap, die het restant neerzet binnen het eigen deelgebied, de kolom deelgebied uit de levering met acht gebieden. Zo blijft de samenstelling per peilgebied leidend en schuift alleen het overschot, conform het besluit in [#660](https://github.com/ObjectVision/RSopen/issues/660) dat overschotten overgeheveld mogen worden. De overloop mag niet op bestaande natuur of bestaand water landen: daar zou de opgave op papier gehaald worden zonder dat er iets verandert.
+
+Gemeten in NbSGenuanceerd: van de 213.663 ha opgave landt 208.567 ha in het eigen peilgebied en 5.092 ha via de overloop, en landelijk blijft 4 ha liggen. De onderrealisatie per peilgebied van de eerste trap staat in de uitdraai `veennatuur_terugkoppeling`, met GPGIDENT als sleutel, voor de terugkoppeling aan de aanleverende partij.
+
 ## Een verdeling op de kaart zetten: rivieren
 
 Het model werkt per cel met een klasse en niet met een mengsel, dus de ecotoopverdeling moet naar een kaart. Dat gebeurde eerst met een trekking: elke cel kreeg een toevalswaarde en viel daarmee in een klasse. De arealen klopten, maar het kaartbeeld was onbruikbaar, met ooibos als losse punten van 25 bij 25 meter tussen het grasland.
@@ -104,7 +114,7 @@ De volgorde van de vijftien ecotopen langs de gradiënt staat als aparte lijst i
 
 Beide methoden tellen en drempelen niet. Bij zand is de opgave een harde bovengrens in cellen; bij rivieren is de positie binnen het gebied per constructie gelijkmatig verdeeld, zodat het aantal cellen per ecotoop volgt uit de aandelen. In beide gevallen kan de ordeningsvariabele veranderen zonder dat de arealen wegdrijven; alleen het patroon verandert.
 
-Dat wordt bewaakt. Bij zand meet `Alloc/Controle` per claimregio het verschil tussen opgave en realisatie, en of de zeef de opgave uberhaupt kan herbergen. Dezelfde container meet ook de vorm: van de dertien cellen binnen 50 meter rond een cel die natuur wordt, wordt er 80 procent ook natuur, tegen 19 procent bij droge natuur en 66 procent bij natte als dezelfde opgave willekeurig over de zeef was gestrooid. Van die buren heeft 98 procent hetzelfde beheertype. Bij rivieren vergelijkt `Controle/PerEcotoop` het gerasterde areaal met het areaal dat rechtstreeks uit de levering volgt, met een grens van vijf procent.
+Dat wordt bewaakt. Bij zand meet `Alloc/Controle` per claimregio het verschil tussen opgave en realisatie, en of de zeef de opgave uberhaupt kan herbergen. Dezelfde container meet ook de vorm: van de dertien cellen binnen 50 meter rond een cel die natuur wordt, wordt er 80 procent ook natuur, tegen 19 procent bij droge natuur en 66 procent bij natte als dezelfde opgave willekeurig over de zeef was gestrooid. Van die buren heeft 98 procent hetzelfde beheertype. Bij veen komt hetzelfde vormgetal op 89 procent tegen 48 procent aselect, met negentien typen. Bij rivieren vergelijkt `Controle/PerEcotoop` het gerasterde areaal met het areaal dat rechtstreeks uit de levering volgt, met een grens van vijf procent.
 
 ## Bekende beperkingen
 
