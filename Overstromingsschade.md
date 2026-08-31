@@ -92,20 +92,31 @@ In een zichtjaar (`Zichtjaar`, na allocatie):
 - bedrijven uit de gealloceerde werk-subsector (pandvoetafdruk per NVM-sector, vertaald naar de SSM-bedrijfscategorieën);
 - stedelijk gebied bijgewerkt waar een ontwikkelpakket is gealloceerd; overige werkfuncties op de gealloceerde cellen op 0 gezet omdat het oppervlak nu onder de nieuwe functie valt;
 - infrastructuur wordt niet opnieuw gealloceerd en is in het zichtjaar gelijk aan het basisjaar;
-- cellen die als overstromingsbestendig gelden, worden op 0 gezet. Dat modelleert dat daar geen nieuwe kwetsbare functies zonder maatregelen staan. Wat overstromingsbestendig betekent, is sinds #665 een schakelaar; zie de paragraaf hieronder.
+- waar de nieuwbouw met een maatregel tegen overstroming is gebouwd, wordt de schadefunctie verschoven in plaats van de cel op nul gezet. Zie de paragraaf hieronder.
 
-### Wanneer telt nieuwbouw niet mee
+### Wat een maatregel met de schade doet
 
-De acht plaatsen die de overstromingsbestendigheid lazen, delen sinds #665 een item `Grondgebruik/Zichtjaar/IsOverstromingsbestendig`. De schakelaar `ModelParameters/Advanced/SchadeToetstBouwwijzeVanPakket` bepaalt wat dat item toetst:
+Tot #681 werd de schade van nieuwbouw op nul gezet zodra de overstromingsgevaarzonering ter plaatse bouwen met maatregelen voorschreef. Dat was een drempel op de eis van de plek en niet op wat er gebouwd werd, en die twee vallen niet samen: gevaarzone 0 en 1 stellen geen eis terwijl de NbS-pakketten daar wel met een maatregel landen, en omgekeerd laat de zeef in zone 2 tot en met 5 een pakket zonder maatregel toe zolang de diepte onder 0,2 meter blijft.
 
-| Stand | Betekenis |
-|---|---|
-| FALSE (standaard) | De eis van de plek. Waar de overstromingsgevaarzonering bouwen met maatregelen voorschrijft, telt de nieuwbouw niet mee, ongeacht wat er gealloceerd is. Dit is het gedrag zoals het er tot #665 op acht plaatsen letterlijk stond. |
-| TRUE | De bouwwijze van het ontwikkelpakket dat er werkelijk staat, getoetst tegen de waterdiepte ter plaatse via `BouwwijzeK/SchadevrijeDiepte`. |
+Sinds #681 verschuift de schadefunctie langs de diepte-as. De schadefactor wordt afgelezen bij de waterdiepte min wat de gebouwde bouwwijze buiten de woning houdt, met een ondergrens van nul. Blijft het water onder de ontwerpdiepte, dan is de schade nul, precies zoals de drempel deed; komt het erboven, dan telt de restdiepte in plaats van de volle diepte. Daarmee is de klip weg die de drempel had, waar een centimeter extra water het verschil maakte tussen nul en alles.
 
-De twee lopen op drie punten uiteen, en op die drie punten verandert het getal zodra de schakelaar omgaat. Gevaarzone 0 en 1 stellen geen eis, terwijl de NbS-pakketten die daar kunnen landen wel een bouwwijze dragen; die woningen tellen bij de eis-variant niet mee en bij de bouwwijze-variant wel, dus de schade daalt. In zone 2 tot en met 5 laat de zeef een pakket zonder maatregel toe zolang de diepte onder 0,2 meter blijft; die woningen tellen bij de bouwwijze-variant juist niet meer mee, dus de schade stijgt licht. Het derde punt was de tienmeterklem uit de vorige paragraaf, en dat was de scherpste van de drie omdat het de diepste bebouwing van het land betrof.
+Die vorm is niet zelf bedacht. SSM2017 doet een hoger gelegen vloerpeil zelf ook zo: functie 395, meergezinswoning eerste verdieping, is functie 9, dezelfde woning op de begane grond, exact 2,50 meter opgeschoven. De aftrek gebeurt per watersysteem op dezelfde dieptekaart waarmee die categorie haar schade rekent, dus anders dan bij de oude toets komt er geen maximumkaart meer aan te pas.
 
-`SchadevrijeDiepte` is een eigen kolom naast `MaxOverstromingsdiepte`, die de zeef leest. Bij GeenMaatregelen staat daar bewust 0,0 en niet 0,2 meter: die 0,2 is geen maatregel maar de tolerantie van een gewoon huis, en de SSM-schadefunctie prijst ondiep water zelf al af. Als schadevrije diepte gelezen zou hij elke ondiepe overstroming in het hele land op nul zetten, ook in het basispad. Voor de andere vier bouwwijzen zijn de getallen uit `MaxOverstromingsdiepte` overgenomen, en dat is een aanname: die bron gaat over de diepte waarop een maatregel is ontworpen, niet over de restschade daaronder. Wat er eigenlijk hoort te staan is een restschadefactor per bouwwijze in plaats van een drempel. Die vraag ligt bij Deltares (#505), en tot er antwoord is staat de schakelaar op FALSE.
+De verschuiving staat in `Grondgebruik/Zichtjaar/SchadevrijeDiepte_Nieuwbouw` en wordt toegepast in `Parameters/<watersysteem>/Diepte_Nieuwbouw`. Alleen de acht woningrijen lezen de verschoven diepte; de bedrijven, de infrastructuur en de categorie stedelijk gebied lezen de ongeschoven diepte, want een bouwwijze bestaat in het model alleen voor wonen. Die asymmetrie staat open in #727.
+
+Welke bouwwijze er staat volgt sinds #723 niet meer uit een vaste kolom bij het ontwikkelpakket, maar uit een keuze per cel: van de bouwwijzen die het pakket toelaat, de lichtste die aan de eisen van de plek voldoet. De schade en de kosten lezen dezelfde keuze, dus ze kunnen niet uit elkaar lopen.
+
+### De maatregel kost ook iets
+
+Tot #681 verlaagde een maatregel de schade zonder iets te kosten. Landelijk ging het om 19,95 miljard aan vermeden schade, 2,89 procent van de totale overstromingsschade, waar in het exploitatiesaldo niets tegenover stond.
+
+Sinds #681 betaalt de ophoging mee, via de kengetallen uit #505. De benodigde ophoging is het maximum van wat de bodemdaling vraagt en wat nodig is om boven het water uit te komen, begrensd op wat de gekozen bouwwijze aankan, tegen 20,00 euro per m2 per meter. Het maximum en niet de som: wie tot de diepste van de twee eisen ophoogt voldoet aan allebei, dus optellen zou hetzelfde zand twee keer rekenen.
+
+Een basispadvariant is hier niet door geraakt: die ontwikkelpakketten dragen geen maatregel, dus de ophoging blijft er gelijk aan wat de bodemdaling alleen al vroeg.
+
+### Waar de getallen op rusten
+
+De vijf diepteklassen in `DieptevermogenK` lopen van 0,2 meter voor een gewoon huis tot 5,5 meter voor drijvend bouwen. Behandel ze als aanname en niet als kental. De enige bron die eronder ligt, het Kennisportaal Klimaatadaptatie, dekt er een van de vijf: dat je bij een overstroming tot 2 meter op palen of op opgehoogde grond kunt bouwen. De 3,0 meter voor palen staat er niet, drijvend bouwen komt er niet in voor, en de 0,2 en 0,5 meter komen uit zinnen over het bereik van een drempel en over de aanleghoogte van elektra. Er is geen gepubliceerde standaard gevonden die een dieptegrens per bouwwijze geeft. Die vraag staat uit bij Deltares in #726.
 
 Drie punten uit [issue #609](https://github.com/ObjectVision/RSopen/issues/609) zijn hierin verwerkt:
 
