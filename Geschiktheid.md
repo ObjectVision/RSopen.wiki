@@ -44,9 +44,9 @@ De vertraging van een zichtjaar is opzet: wat in een zichtjaar wordt gebouwd, is
 
 ### Kosten
 
-De kosten bestaan uit vier componenten:
+De kosten bestaan uit vijf componenten:
 
-1. Bouwkosten: kentallen per woningtype (rijtjeswoning, twee-onder-een-kap, vrijstaand, appartement), geindexeerd naar het Model_StartYear via de CBS-prijsindex voor de bouw. De bouwkosten varieren per landsdeel.
+1. Bouwkosten: het kental in euro per vierkante meter bruto vloeroppervlak, maal het bvo van het ontwikkelpakket. Het niveau komt uit CBS-tabel 83673NED en varieert per landsdeel en per huursector; het prijspeil volgt uit de jaarkolom die `Model_StartYear` kiest en niet uit een aparte prijsindex. Daaroverheen ligt een verhouding per woningtype. Zie de paragraaf hieronder.
 
 2. Grondproductiekosten: de kosten van het bouwrijp maken van de grond. Deze worden geschat via een regressiemodel dat rekening houdt met bodemgesteldheid, waterhuishouding en bereikbaarheid. Coefficienten waarvan de p-waarde boven de drempel `Grondproductie_significatie_threshold` (standaard 0.11) ligt, worden op nul gezet.
 
@@ -54,13 +54,64 @@ De kosten bestaan uit vier componenten:
 
 4. Sloopkosten: de kosten van het slopen van bestaande bebouwing. Opgebouwd uit een basiskental per bouwtype plus een asbesttoeslag voor panden van voor 1994. Zie de paragraaf hieronder.
 
+5. Bodemdalingkosten: de meerkosten van bouwen op een bodemdalingsgevoelige ondergrond ten opzichte van de zandgrondreferentie, per cel en per ontwikkelpakket. Alleen de aanlegkosten, want alleen die komen bij de ontwikkelaar terecht. Staat op nul in varianten waarin `BodemdalingkostenInSaldo` uit staat.
+
 Het exploitatiesaldo per locatie per ontwikkelpakket is:
 
 ```
-Exploitatiesaldo = Opbrengsten - Bouwkosten - Grondproductiekosten - Verwervingskosten - Sloopkosten
+Residuele waarde  = Opbrengsten - Bouwkosten - Grondproductiekosten - Bodemdalingkosten
+Exploitatiesaldo  = Residuele waarde - Verwervingskosten - Sloopkosten
 ```
 
 Locaties met een hoger exploitatiesaldo zijn aantrekkelijker. Locaties met een negatief saldo kunnen via `MinimumExploitatieSaldo` (standaard: 0 euro, in `VariantK.dms`) restrictief worden verklaard.
+
+### Bouwkosten
+
+Het bouwkostenkental heeft twee lagen: een niveau uit de officiele statistiek en een verhouding uit de bouwkostenkentallen.
+
+Het niveau komt uit CBS-tabel 83673NED, Bouwvergunningen kerncijfers nieuwbouwwoningen, kolom gemiddelde bouwkosten per vierkante meter. Die tabel splitst naar landsdeel en naar huurwoningen tegen koopwoningen, en verder niet. De perioden zijn voortschrijdende jaargemiddelden, dus de sleutel 2023VJ12 dekt januari tot en met december 2023. Het model leest de kolom van `Model_StartYear`; er gaat geen prijsindex overheen, en staat `Model_StartYear` op een jaar zonder kolom, dan faalt de configuratie hard.
+
+De verhouding tussen woningtypen kan niet uit die tabel komen. De vergunningenstatistiek legt van een bouwwerk gemeente, soort bouwwerk, bestemming, aard van de werkzaamheden, opdrachtgever, bouwkosten, inhoud, oppervlakte en bouwtijd vast, en geen woningtype. De verhouding komt daarom uit gemeentelijke kengetallenlijsten voor de bouwlegestoets, die openbaar bekendgemaakt worden, jaarlijks verschijnen, in euro per vierkante meter bruto vloeroppervlak zijn en teruggaan op het Kengetallenkompas Bouwkosten van IGG Bouweconomie. Genormeerd op de rijtjeswoning is de mediaan over vijf lijsten:
+
+| woningtype | index |
+|---|---|
+| rijtjeswoning | 1,00 |
+| twee onder een kap | 1,15 |
+| vrijstaand | 1,12 |
+| appartement | 1,30 |
+
+Die lijsten leveren alleen de verhouding en niet het niveau. Het zijn normbedragen voor de heffingsmaatstaf van leges volgens NEN 2699, bedoeld om een opgegeven aanneemsom te toetsen, en geen marktwaarnemingen. Dezelfde werkverdeling als bij de sloopkosten.
+
+#### Waarom de verhouding wordt genormaliseerd
+
+De CBS-as huur tegen koop draagt het woningtype al indirect mee, want huurnieuwbouw is grotendeels gestapeld: de gemiddelde oppervlakte per nieuwbouwwoning is 105 vierkante meter bij huur en 184 bij koop. Het grootste deel van het verschil tussen de twee CBS-kolommen is dus type-mix en geen huursectoreffect. Een type-opslag daar ongeschaald bovenop zou dat twee keer tellen.
+
+De index wordt daarom gedeeld door het mixgewogen gemiddelde van diezelfde index binnen de huursector. Daarmee blijft het gewogen gemiddelde per landsdeel en huursector per constructie gelijk aan het CBS-cijfer, en gaat precies het mix-deel uit de huur/koop-spreiding. De mix is gemeten: het aandeel appartementen per huursector volgt uit de oppervlaktes in 83673NED samen met het gemiddelde gebruiksoppervlak per woningtype uit 82550NED, en de verdeling binnen eengezins uit de nieuwbouwtelling naar woningtype in 86084NED.
+
+De resulterende opslagfactoren:
+
+| woningtype | vrije sector | sociale huur |
+|---|---|---|
+| rijtjeswoning | 0,914 | 0,789 |
+| twee onder een kap | 1,051 | 0,907 |
+| vrijstaand | 1,023 | 0,883 |
+| appartement | 1,188 | 1,025 |
+
+Het huursectoreffect dat na de correctie overblijft is 0,965 bij hetzelfde woningtype. Dat is geen invoer maar een uitkomst van de som, en de Groningse kengetallenlijst meet er los van 0,964 voor geschakelde sociale huur tegen een seriematige rijtjeswoning.
+
+#### Bouwhoogte
+
+Binnen het gestapelde segment loopt de prijs per vierkante meter bruto vloeroppervlak niet op met de bouwhoogte, in elk geval niet in het bereik van de ontwikkelpakketten, die maximaal zeven bouwlagen halen. De kengetallenlijsten geven voor het appartementenblok een vlakke tot licht dalende reeks met een minimum rond vier tot zes lagen: een klein gestapeld gebouw is per vierkante meter juist duur door een ongunstige verhouding van gevel en dak tot vloeroppervlak. De steile stijging hoort bij de gebouwfamilie woontoren, die pas bij zes lagen begint en tot zestig lagen doorloopt.
+
+De hoogte-as bestaat wel, als `Classifications/Modellering/BouwlaagK` achter de schakelaar `ModelParameters/Wonen/BouwlaagOpslagInBouwkosten`, maar die schakelaar staat uit. Aanzetten maakt de meergezinspakketten van twee en drie lagen 2,5 procent duurder en laat de zevenlaagse ongemoeid, wat tegen de bedoeling in werkt. Het hele hoogte-effect dat wel is onderbouwd, de sprong van grondgebonden naar gestapeld, zit in de woningtype-as.
+
+Let bij die as op dubbeltelling met de vormfactor: het sterk oplopende deel van de literatuur is per vierkante meter gebruiksoppervlak en zit al in `VormfactorHoogbouw`.
+
+#### Wat het kental niet kan
+
+De keuze van het ontwikkelpakket blijft een rangschikking op FSI. De bouwkosten per hectare zijn kental maal FSI maal tienduizend en de opbrengsten per hectare zijn FSI maal tienduizend maal de prijs per vierkante meter bruto vloeroppervlak, dus de marge per hectare is tienduizend maal FSI maal het verschil tussen die twee prijzen. Beide zijden zijn recht evenredig met de FSI, terwijl de marge per vierkante meter maar een factor 1,15 varieert. Bovendien loopt de keuze binnen een subsector, en dat is de combinatie van woningtype-groep en huursector, zodat binnen meergezins elk pakket een appartement is en een woningtype-as daar per constructie niets verzet. Wat de gekozen dichtheid feitelijk bepaalt is de dichtheidszeef.
+
+Parameters: `ModelParameters/Wonen/Bouwkosten` en `ModelParameters/Wonen/Bouwkosten_Woningtype`. Toegepast in `Templates/VariantData_T/Geschiktheden/Bouwkosten.dms`. Meetharnas: `Diagnose/Bouwkosten673`.
 
 ### Verwervingskosten van niet-woningen
 
