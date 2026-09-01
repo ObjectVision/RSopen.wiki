@@ -57,8 +57,13 @@ In NbSGenuanceerd liggen de dichtheidsfactoren hoger: nabij OV, nabij water en i
 | Winterdrooglegging | uit de peilvakkenkaart | 0 | 0,2 m hoger peil | 0,2 m hoger peil |
 | Zomerdrooglegging | uit de peilvakkenkaart | 0,4 m | 0,2 m | 0,2 m |
 | Infiltratiemaatregel | geen | AWIS | AWIS | AWIS |
+| Waterberging wordt gealloceerd | nee | nee | ja | ja |
 | Bron van de waterbergingsclaim | BAU | BAU2 | BAU2 | BAU2 |
 | Waterberging mag op bestaand water | nee | nee | ja | ja |
+
+Dit zijn ook de enige punten waarop BAU en BAU2 uit elkaar lopen. De vier waterbeheerrijen komen in het model alleen uit bij de veenemissie, en de bron van de waterbergingsclaim doet in deze twee varianten niets omdat de opgave er op nul staat. Op de productierun van 1 september 2026 leverden de twee daarom over alle negen zichtjaren bit voor bit dezelfde standkaarten op, en verschilden van de 69 kolommen in de regionale indicatorentabel alleen de zes koolstofkolommen: de cumulatieve veenemissie uit SOMERS en de koolstofboekhouding die daarop leunt. Cumulatief tot 2120 gaat die emissie van 279 Mton CO2 in BAU naar 195 Mton in BAU2, zie #730.
+
+Het paar isoleert daarmee als enige in deze toepassing een enkele keuze, het peilbeheer in het veen. Dat de standkaarten gelijk zijn betekent niet dat het peilbeheer niets doet: het betekent dat drooglegging en infiltratiemaatregel in dit model niet terugkoppelen naar de allocatie. Zie [[CO2 uitstoot veengebieden|CO2-uitstoot-veengebieden]] voor wat er wel van afhangt.
 
 ### Indicatoren
 
@@ -93,7 +98,7 @@ Of er ook gesloopt wordt volgt uit twee regels: er wijkt bebouwing waar het mode
 
 De claims voor wonen en werken komen uit TIGRIS XL, run 32 van december 2025, in stappen van vijf jaar. Alle vier de varianten gebruiken dezelfde claimset: het verschil tussen de varianten zit in waar er gebouwd kan worden, niet in hoeveel er gebouwd moet worden.
 
-De waterbergingsclaim komt van Deltares en staat per veen-deelgebied, per variant en per zichtjaar. BAU gebruikt de BAU-claim, de andere drie de BAU2-claim.
+De waterbergingsclaim komt van Deltares en staat per veen-deelgebied, per variant en per zichtjaar. Alleen de twee NbS-varianten alloceren waterberging; in BAU en BAU2 staat de opgave voor alle regio's op nul, zie #664. De kolomkeuze in `VariantK` (BAU voor BAU, BAU2 voor de andere drie) heeft daardoor alleen in de NbS-varianten betekenis.
 
 Het basisjaar van de TIGRIS-claims ligt eerder dan de waargenomen voorraad. Voor een deel van de regio's is de claim daardoor al gehaald voordat de allocatie begint. Dat is geen modelfout maar een eigenschap van de invoer, en het is nodig om de claimrealisatie goed te lezen; zie [[Claimrealisatie]] en [[Overflow]].
 
