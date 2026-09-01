@@ -69,17 +69,26 @@ De uitkoopkosten zijn de vastgoedwaarde van de gesloopte woningen, gelijkgesteld
 
 De sloopkosten zijn de woonoppervlakte per woningtype (WP4) per cel maal een eenheidskost in euro per vierkante meter. De eenheidskosten staan in `ModelParameters/Wonen/Sloopkosten` (richtwaarden 2017, geïndexeerd naar het modeljaar):
 
-| Woningtype | Sloopkost (Eur/m2, prijspeil 2017) |
-|---|---|
-| Rijtjeswoning | 22 |
-| Twee-onder-één-kap | 40 |
-| Vrijstaand | 57 |
-| Appartement | 22 |
+| Woningtype | Sloopkost (Eur/m2, prijspeil 2017) | Op prijspeil 2023 |
+|---|---|---|
+| Rijtjeswoning | 48 | 62 |
+| Twee-onder-één-kap | 88 | 114 |
+| Vrijstaand | 125 | 161 |
+| Appartement | 48 | 62 |
+
+Deze niveaus zijn bij [#701](https://github.com/ObjectVision/RSopen/issues/701) opnieuw geijkt op de
+marktstudie slopers. De onderlinge verhouding tussen de vier woningtypen komt nog van bouwkostenkompas
+(22, 40, 57 en 22); alleen het niveau is met een factor 2,2 opgehoogd naar de sectorcijfers. Gewogen
+naar de gesloopte woningvoorraad, die vooral uit naoorlogse rijtjeswoningen en appartementen bestaat,
+komt het gemiddelde rond 53 euro op prijspeil 2017 uit, plus een asbesttoeslag voor het deel van voor
+1994. De 125 euro voor vrijstaand is het minst zeker van de vier: bouwkostenkompas zette vrijstaand op
+2,6 maal een rijtjeswoning en die spreiding staat er nog, waardoor de bovenkant boven het landelijke
+sectorcijfer uitkomt.
 
 ## Aannames en beperkingen
 
 - De drie oorzaken mogen bij elkaar worden opgeteld. De maskers sluiten elkaar uit en de IntegrityCheck hierboven bewaakt dat. `SloopTotaal` doet die optelling.
-- Banen worden geteld maar niet beprijsd. Voor bedrijfsvastgoed bestaat geen verwervings- of sloopkostenkaart, dus de twee kostenposten gaan alleen over woningen.
+- Banen worden geteld maar niet beprijsd. De twee kostenposten gaan alleen over woningen. De reden dat er voor bedrijfsvastgoed geen kaart zou bestaan is achterhaald: sinds [#674](https://github.com/ObjectVision/RSopen/issues/674) en [#701](https://github.com/ObjectVision/RSopen/issues/701) zijn er wel verwervings- en sloopkentallen voor niet-woningen. Het beprijzen van de gesloopte banen is nog niet gelegd.
 - Alleen varianten waarin de oorzaak voorkomt. Zonder waterbergingsclaim in het veen is het tweede masker overal onwaar, en zonder landschapstypen het derde; dat is in BAU en BAU2 het geval. Het eerste masker is in BAU niet leeg: elke variant legt nieuwe natuur op, ook het plandeel van de MNP-kaart, en waar dat buiten bestaand bebouwd gebied op woningen landt wordt er gesloopt.
 - Woningen en banen komen uit de stand van het basisjaar, net als de twee kostenkaarten. De BAG-nieuwbouw van het eerste decennium ([#550](https://github.com/ObjectVision/RSopen/issues/550)) zit er dus niet in. Die valt vrijwel volledig binnen bestaand bebouwd gebied, en daar legt het model sinds [#641](https://github.com/ObjectVision/RSopen/issues/641) niets op, dus het verschil met de startstand is klein.
 - Hele cel wordt leeggemaakt. Zowel de oplegging als de toewijzing aan waterberging ruimt de volledige voorraad in een cel; de kosten betreffen dus de totale bestaande voorraad per leeggemaakte cel.

@@ -36,6 +36,29 @@ De indicator levert per cel twee uitkomsten naast elkaar: `AfnamePerPeriode` voo
 
 De NDVI-onzekerheid wordt expliciet meegenomen via een min-, mid- en max-variant: de onder- en bovengrens van het NDVI-bereik per landgebruiksklasse. Welke rand wordt gebruikt staat in `ModelParameters/Wonen/NDVI_basisjaar_ref` voor het basisjaar en in de variantparameter `NDVI_variant_ref` voor de zichtjaren.
 
+### De bandkeuze verschilt per variant, en dat kan het teken omkeren
+
+`NDVI_variant_ref` staat per variant, niet per project. Twee varianten van dezelfde toepassing kunnen
+dus op een andere rand van hetzelfde bereik rekenen, en dan is een verschil tussen die twee deels een
+bandeffect en niet alleen een gevolg van ander landgebruik.
+
+Waarom dat het teken kan omkeren: de indicator rekent met het verschil in NDVI ten opzichte van het
+basisjaar, en het basisjaar staat op zijn eigen instelling `NDVI_basisjaar_ref`. Staat een variant op
+een andere rand dan het basisjaar, dan krijgt elke veranderde cel een sprong die niet uit het
+landgebruik komt. Bij een omzetting binnen dezelfde orde van groenheid, bijvoorbeeld agrarisch gras
+(bereik 0,30 tot 0,55, midden 0,425) naar een grasachtige natuurklasse waarvan het bereik dat midden
+omsluit, bepaalt de bandkeuze dan of het verschil positief of negatief uitvalt bij precies hetzelfde
+fysieke landgebruik.
+
+Ter illustratie, en die waarden horen bij het project en niet bij de indicator: in de toepassing
+NL2120 staat `NDVI_variant_ref` op mid voor BAU en BAU2 en op max voor de twee NbS-varianten, terwijl
+`NDVI_basisjaar_ref` voor alle vier op mid staat. Een vergelijking tussen een BAU-kolom en een
+NbS-kolom mengt daar dus twee dingen.
+
+Vermeld bij een uitkomst van deze indicator daarom altijd welke band elke variant draagt. Dat staat
+niet in het metadatablok dat bij een aanlevering wordt weggeschreven, dus de ontvanger kan het niet
+zelf zien.
+
 ### Twee groepen bewoners
 
 Voor de verandering van de groenindex worden twee groepen bewoners onderscheiden, elk met een eigen referentie:
