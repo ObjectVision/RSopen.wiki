@@ -12,9 +12,9 @@ De woningdichtheid (woningen per hectare) wordt per subsector (woningtype × eig
 
 ### Ontwikkelpakketten
 
-De ontwikkelpakketten zijn gedefinieerd in `VariantParameters/Ontwikkelpakketten/` en worden geselecteerd via de parameter `OntwikkelPakketVariant` in `VariantK.dms` (standaard: `Default`). Elk pakket specificeert per woningtype (eengezins/meergezins, vrijstaand/rijtjes/appartement, etc.) de dichtheid in woningen per hectare op netto-buurtniveau. De parameter `OPScaleRef` bepaalt of netto-buurt of bruto-buurt als schaalniveau wordt gehanteerd.
+De ontwikkelpakketten zijn gedefinieerd in `VariantParameters/Ontwikkelpakketten/NettoBuurt/` en worden per variant samengesteld via de kolom `OP_Aanvulling` in `VariantK.dms`. Die kolom wijst sinds #721 geen complete tabel meer aan, maar een aanvullingsblok: de set van een variant is de default-set met de eigen rijen van die variant erachter, of alleen de default wanneer de kolom `geen` zegt. Daarvoor zaten alle pakketten in elke variant en gooide de zeef de variantvreemde er per cel weer uit. Elk pakket specificeert per woningtype (eengezins/meergezins, vrijstaand/rijtjes/appartement, etc.) de dichtheid in woningen per hectare op netto-buurtniveau.
 
-De verhouding bruto/netto wordt per locatie bepaald op basis van waargenomen verhoudingen in het basisjaar.
+De netto buurt is het enige schaalniveau dat de pakketten nog kennen. Tot #722 zat er een tussenlaag die de keuze tussen netto en bruto buurt openhield; met het uitfaseren van de bruto buurt zijn die keuze en die laag vervallen.
 
 ### Maximale woningdichtheid
 
@@ -24,7 +24,7 @@ Naast de dichtheid uit het ontwikkelpakket gelden er bovengrenzen die locatiespe
 
 2. Dichtheidsfactoren: vermenigvuldigingsfactoren die de waargenomen dichtheid verhogen op basis van locatiekenmerken. Per combinatie van woningtype (EG/MG) en locatiekenmerk wordt een factor ingesteld:
 
-   - `DichtheidFactorGeneriek`: basisfactor, geldt overal en staat in de NL2120-varianten alle vier op 1,0
+   - `DichtheidFactorGeneriek`: basisfactor, geldt overal. Bestaat net als de locatiespecifieke factoren in drie smaken: `_EG`, `_MG` en `_NietWonen`. In de toepassing NL2120 staat hij op 1,0, met een uitzondering: eengezins in de variant NbSGenuanceerd staat op 0,80. Die getallen horen bij het project en niet bij de methode
    - `DichtheidFactorOV`: bij nabijheid van een railhalte
    - `DichtheidFactorWater`: bij nabijheid van groot water binnen bestaand bebouwd gebied
    - `DichtheidFactorBevKern100kPlus/20kPlus/20kMin`: bij ligging rond een bevolkingskern van die grootte
@@ -39,7 +39,7 @@ Naast de dichtheid uit het ontwikkelpakket gelden er bovengrenzen die locatiespe
 
 ### MinimumDichtheidToenameWonen
 
-De parameter `MinimumDichtheidToenameWonen` (standaard: 0.10, oftewel 10%) stelt een ondergrens aan de relatieve dichtheidstoename ten opzichte van de huidige situatie. Een cel komt alleen in aanmerking voor woningbouw als de potentiële dichtheid ten minste 10% hoger is dan de bestaande dichtheid. Dit voorkomt dat het model marginale verdichtingen doorvoert die in de praktijk onrealistisch zijn.
+De parameter `MinimumDichtheidToenameWonen` stelt een ondergrens aan de relatieve dichtheidstoename. Het referentiepunt is niet de stand aan het begin van het zichtjaar maar de basisjaarstate: de toets deelt het verschil tussen de potentiële stand en de basisjaarstand door die basisjaarstand, en dat in elk zichtjaar opnieuw. Een cel komt alleen in aanmerking voor woningbouw als die relatieve toename boven de drempel uitkomt. Op greenfield, waar de basisjaarstand nul is, geldt de toets niet: daar valt niets te verliezen. Dit voorkomt dat het model marginale verdichtingen doorvoert die in de praktijk onrealistisch zijn. In de toepassing NL2120 staat de drempel in alle vier de varianten op 0,10, oftewel tien procent; die waarde hoort bij het project en niet bij de methode.
 
 ## Werkdichtheid
 
@@ -60,7 +60,7 @@ Het berekeningsjaar voor de pandfootprint-per-baan ratio is expliciet gekoppeld 
 
 Analoog aan wonen wordt de maximale werkdichtheid afgeleid uit waargenomen dichtheden in het basisjaar, vermenigvuldigd met een dichtheidsfactor. De dichtheidsfactoren voor werken (`DichtheidFactorOV_NietWonen`, `DichtheidFactorWater_NietWonen`, etc.) volgen dezelfde structuur als bij wonen.
 
-De parameter `MinimumDichtheidToenameWerken` (standaard: 0.10) werkt identiek aan die bij wonen: een cel komt alleen in aanmerking als de potentiële dichtheid minstens 10% hoger is dan de bestaande. Dit voorkomt verdunning.
+De parameter `MinimumDichtheidToenameWerken` werkt op dezelfde manier, en ook hier is het referentiepunt de basisjaarstand en niet de stand aan het begin van het zichtjaar. Er is wel een verschil met wonen: bij werken is de noemer de hele werkgelegenheid in de cel die binnen bereik van de subsector ligt, en niet die van de subsector zelf. Dat is bewust, want de subsector die een cel wint sloopt alle andere die er staan; de toets werkt daarmee als een saldotoets die verlies voorkomt. Ook hier geldt: staat er niets, dan geldt de toets niet. In de toepassing NL2120 staat de drempel op 0,10; ook die waarde is projectspecifiek.
 
 ### Groeifactoren
 
@@ -88,9 +88,9 @@ De vloer rekent met de totale werkstand van de cel, omdat een vloer op alleen de
 
 ### MinimalLandAvailability
 
-De parameter `MinimalLandAvailability` (standaard: 0.40 ha voor stedelijke functies, 0.60 ha voor landbouw) stelt een drempel aan de minimale beschikbare ruimte in een 100m-cel. Bij een celoppervlak van 1 ha betekent 0.40 dat minimaal 40% van de cel onbebouwd moet zijn. Cellen met minder beschikbare ruimte worden restrictief verklaard.
+De parameter `MinimalLandAvailability` stelt een drempel aan de minimale beschikbare ruimte in een cel: haalt de potentiële ruimte die drempel niet, dan wordt de cel restrictief verklaard. Van die toets is alleen de landbouwtak nog actief. Voor de stedelijke functies staan zowel de parameteruitlezing als de toets zelf uitgecommentarieerd in de zeef, zodat de waarde daar niets meer doet; alleen `MinimalLandAvailability_Landbouw` wordt nog uitgelezen, en die is nul zodra landbouw niet als sector meedraait.
 
-Dit is een van de meest invloedrijke parameters in het model. Lagere waarden leiden tot meer verdichting (het model mag cellen vullen die al grotendeels bebouwd zijn); hogere waarden forceren uitbreiding naar minder bebouwde locaties. De huidige waarden zijn gebaseerd op expert judgement.
+De waarden staan nog wel in `VariantK.dms`; in de toepassing NL2120 op 0,40 ha voor de stedelijke functies en 0,60 ha voor landbouw, gebaseerd op expert judgement. Die getallen horen bij het project en niet bij de methode. Zolang de stedelijke toets uitstaat verandert het aanpassen van die 0,40 niets aan de uitkomst. Wordt de toets weer aangezet, dan geldt de gebruikelijke gevoeligheid: lagere waarden laten meer verdichting toe, want het model mag dan cellen vullen die al grotendeels bebouwd zijn, en hogere waarden duwen de ontwikkeling naar minder bebouwde locaties.
 
 ## Dichtheid zon en wind
 
@@ -112,11 +112,9 @@ De dichtheid voor verblijfsrecreatie (recreatiewoningen per hectare) wordt afgel
 
 | Parameter | Sector | Eenheid | Standaard | Effect |
 |-----------|--------|---------|-----------|--------|
-| MinimumDichtheid_EG | Wonen | woning/ha | 20 | Ondergrens dichtheid eengezins |
-| MinimumDichtheid_MG | Wonen | woning/ha | 35–40 | Ondergrens dichtheid meergezins |
 | MaxDichtheidInMooiLandschap | Wonen | woning/ha | 100 | Bovengrens in mooi landschap |
 | MaxDichtheidInZeerMooiLandschap | Wonen | woning/ha | 50 | Bovengrens in zeer mooi landschap |
-| DichtheidFactorGeneriek | Wonen/Werken | factor | 1.00–1.20 | Generieke vermenigvuldigingsfactor |
+| DichtheidFactorGeneriek_EG/_MG/_NietWonen | Wonen/Werken | factor | 0.80 tot 1.00 | Generieke vermenigvuldigingsfactor |
 | DichtheidFactorOV_* | Wonen/Werken | factor | 1.10–2.00 | Extra dichtheid nabij OV |
 | MinimumDichtheidToenameWonen | Wonen | fractie | 0.10 | Min. relatieve verdichting |
 | MinimumDichtheidToenameWerken | Werken | fractie | 0.10 | Min. relatieve verdichting |
@@ -124,6 +122,16 @@ De dichtheid voor verblijfsrecreatie (recreatiewoningen per hectare) wordt afgel
 | MinimalLandAvailability_Landbouw | Landbouw | ha | 0.60 | Idem voor landbouw |
 | Groeifactor (per subsector) | Werken | per jaar | 0.00–0.01 | Jaarlijkse groei m²/baan |
 | Vermogen_ha | Zon | MW/ha | instelbaar | Vermogen per hectare zon |
+
+
+## De uitvoerindicator Dichtheid_Wonen
+
+Naast de dichtheden die de allocatie sturen rapporteert het model per zichtjaar een dichtheidsindicator, `Dichtheid/Wonen` onder `/Indicatoren/<casus>/Zichtjaren/<jaar>`, weggeschreven als raster `Dichtheid_Wonen` en als regionale tabel. Die maat vraagt om een leesregel, want hij meet iets anders dan zijn naam suggereert.
+
+De teller is de hele woningvoorraad van de cel, dus inclusief de woningen die er in het basisjaar al stonden, gedeeld door het aantal hectare van de cel. Het masker eromheen is beperkend: `AllocatieHeeftPlaatsgevonden` toetst of het veld `SubSector_rel` in de stand naar de sector wonen wijst, en dat veld is alleen gevuld waar de allocatie sinds het basisjaar heeft toegeslagen. Cellen zonder allocatie vallen weg. Het landelijke getal is vervolgens een ongewogen gemiddelde over de overgebleven cellen, dus een cel met twee woningen weegt even zwaar als een cel met tweehonderd.
+
+Het getal is daarmee noch de dichtheid van de nieuwbouw, want de bestaande voorraad zit in de teller, noch de landelijke woningdichtheid, want de cellen zonder allocatie tellen niet mee. Lees het als: hoe dicht zijn, gemiddeld genomen, de cellen waar het model in dit zichtjaar of eerder iets heeft neergezet. Voor de dichtheid van de nieuwbouw zelf zijn de ontwikkelpakketten de bron; voor een landelijk beeld is er de basisjaarvariant van dezelfde indicator, die op alle cellen met woningen maskeert in plaats van op de gealloceerde cellen. Voor werken gelden `Dichtheid/Werken/Banen_ha` en `PandFootprint_ha` op precies dezelfde constructie, met hetzelfde voorbehoud.
+
 
 ## De inbreidingsindicator
 

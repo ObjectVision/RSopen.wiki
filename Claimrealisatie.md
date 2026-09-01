@@ -20,8 +20,8 @@ Het model kent geen sloop. Bij rekenen met tussenjaren en concaaf verlopende cla
 | Variant | Noemer | Wanneer informatief |
 |---|---|---|
 | `Claim_realisatie` | claim van het betreffende zichtjaar | Geen tussenjaren, of niet-concave claims. |
-| `MinClaim_realisatie` | de minimumclaim (o.a. landbouw) | Bij minimumclaims (landbouwmodellering). |
-| `MaxClaim_realisatie` | de hoogste claim over de zichtjaren | Bij tussenjaren met concave claims; corrigeert de schijnbare overrealisatie door het ontbreken van sloop. |
+| `MinClaim_realisatie` | bij landbouw de minimumclaim, daarbuiten de claim van het zichtjaar met de stand van het basisjaar als plafond | Bij minimumclaims (landbouwmodellering). |
+| `MaxClaim_realisatie` | de claim van het zichtjaar, met de stand van het basisjaar als vloer | Bij tussenjaren met concave claims; corrigeert de schijnbare overrealisatie door het ontbreken van sloop. |
 
 In deze configuratie is `InDezeStudie = MaxClaim_realisatie`, omdat er niet naar landbouw (minimumclaims) wordt gekeken en het ontbreken van sloop anders als overrealisatie zou verschijnen.
 
@@ -104,6 +104,8 @@ als een tekort, terwijl de claim wel degelijk wordt ingevuld.
 - Het basisjaar van de claims, zie de paragraaf hierboven. Zet regio's waar de claim voor de allocatie al gehaald was apart voordat je de indicator leest.
 - Regio-niveau: de realisatie wordt per allocatieregio bepaald; binnen een regio kan de ruimtelijke verdeling alsnog afwijken.
 - Diagnostisch: de indicator stuurt de allocatie niet, maar maakt zichtbaar of de claims ruimtelijk inpasbaar waren.
+
+- Twee getallen onder dezelfde naam. Het Diagnose-harnas vult zijn claimreal-regels uit `InDezeStudie`, en dat is hier `MaxClaim_realisatie`; de csv-export per schaalniveau vult de kolommen `Wonen_realisatie` en `Werken_realisatie` uit `Claim_realisatie`, dus met de claim van het zichtjaar als noemer. In regio's waar de claim onder de stand van het basisjaar ligt lopen die twee uiteen. Kijk dus eerst welke van de twee je voor je hebt voordat je een waarde citeert.
 
 ## Configuratie
 

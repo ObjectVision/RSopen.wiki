@@ -12,7 +12,7 @@ Er zijn drie soorten uitkomsten:
 
 ## De bestemmingsindicatoren
 
-Elk van de vier is een kaart met per cel waar of onwaar, met daarnaast een oppervlak in hectare per provincie (`Per_Regio`) en voor heel Nederland (`Per_NL`).
+Elk van de vier is een kaart met per cel waar of onwaar, met daarnaast een oppervlak in hectare per regio (`Per_Regio`) en voor heel Nederland (`Per_NL`). Op welke indeling `Per_Regio` optelt is een instelling die voor alle indicatoren tegelijk geldt, `ModelParameters/Advanced/IndicatorRegio_ref`, met als keuzen heel Nederland, provincie, COROP, gemeente, NVM-regio en landschapsregio. In de toepassing NL2120 staat die op NL, zodat de tabel uit één regel bestaat; dat is een projectkeuze en geen eigenschap van de indicator.
 
 | Indicator | Definitie | Bron |
 |---|---|---|
@@ -37,9 +37,12 @@ Verstedelijking leest de allocatie en de andere twee lezen de landgebruikskaart.
 
 ## De overgangsmatrix
 
-Naast de drie bestemmingsindicatoren staat de volledige overgangsmatrix `VeranderingK`: elke combinatie van een basisjaarklasse (de CBS-hoofdklassen uit het Bestand Bodemgebruik) en een zichtjaarsector, met een naam in de vorm `Van_<basisjaarklasse>_Naar_<sector>`. Per combinatie is er een oppervlak in hectare voor heel Nederland (`Per_NL`) en per provincie (`Per_Regio`), plus het aantal cellen (`count`).
+Naast de drie bestemmingsindicatoren staat de volledige overgangsmatrix `VeranderingK`: elke combinatie van een basisjaarklasse (de CBS-hoofdklassen uit het Bestand Bodemgebruik) en een zichtjaarsector, met een naam in de vorm `Van_<basisjaarklasse>_Naar_<sector>`. Per combinatie is er een oppervlak in hectare voor heel Nederland (`Per_NL`) en per regio (`Per_Regio`), plus het aantal cellen (`count`). `Per_Regio` volgt hier dezelfde instelling `IndicatorRegio_ref` als de bestemmingsindicatoren.
 
 De matrix is opgebouwd met een transitiecode: de basisjaarklasse plus tien maal de zichtjaarsector. Daarmee is elke overgang een eigen klasse en is de kaart `LU_Mutatie` in één keer te tellen.
+
+
+De matrix leest andere bronnen dan de bestemmingsindicatoren hierboven, en dat is de waarschuwing die er hoort te staan. De basisjaarkant is de CBS-hoofdklassenkaart uit het Bestand Bodemgebruik en niet de basisjaarlandgebruikskaart. De zichtjaarkant is de allocatiestand, `Stand/SubSector_rel`, en dus evenmin de landgebruikskaart. Alles wat exogeen wordt opgelegd komt daarom niet in de kolom Naar terecht: in de NbS-varianten is dat het grootste deel van de nieuwe natuur, en sinds [#684](https://github.com/ObjectVision/RSopen/issues/684) ook de landbouwstroom in het veen. De matrix en de bestemmingsindicatoren tellen dus niet naar hetzelfde toe, en dat verschil is groter dan de overlap die hierboven onder Twee bronnen naast elkaar staat.
 
 Daarnaast staat de groenindeling van basisjaar en zichtjaar naast elkaar (`Groen_Basisjaar` en `Groen_Zichtjaar`), waarbij een onveranderde cel zijn basisjaarwaarde houdt, landbouw naar overig agrarisch gebruik gaat en natuur naar natuur.
 
@@ -52,4 +55,4 @@ Twee kaarten worden als GeoTIFF weggeschreven in `%LocalDataProjDir%/Indicatoren
 | `VerdwenenLandbouw_<jaar>_<studiegebied>.tif` | Cellen waar landbouw is verdwenen sinds het basisjaar |
 | `VerdwenenVruchtbareLandbouw_<jaar>_<studiegebied>.tif` | Hetzelfde, beperkt tot ABCD-klasse A |
 
-De exportbundel schrijft daarnaast `VerdwenenNatuur` als kaart weg. De bestemmingsindicatoren en hun vruchtbare-landbouwgrondvarianten worden meegenomen in de regionale indicatorenexport, zowel per provincie als landelijk. Zie [[Effectmodules en indicatoren]] voor het overzicht.
+De exportbundel schrijft daarnaast `VerdwenenNatuur` als kaart weg. De bestemmingsindicatoren en hun vruchtbare-landbouwgrondvarianten worden meegenomen in de regionale indicatorenexport, zowel per regio als landelijk; ook die export leest `IndicatorRegio_ref`. Zie [[Effectmodules en indicatoren]] voor het overzicht.

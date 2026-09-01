@@ -29,7 +29,7 @@ Voor deze sectoren wordt de pandfootprint aangevuld met een sectorspecifieke ver
 Verhard = pandfootprint_sector + (celoppervlak − pandfootprint_sector) · FractieVerhard_sector
 ```
 
-begrensd op het celoppervlak. De fracties komen uit `VariantParameters/FractiesGroenIn{Werken,Verblijfsrecreatie}`. Naast de per-cel verharding worden nationale en regionale (provincie) gemiddelden berekend.
+begrensd op het celoppervlak. De fracties komen uit `VariantParameters/FractiesGroenIn{Werken,Verblijfsrecreatie}`. Naast de per-cel verharding worden een landelijk gemiddelde en gemiddelden per regio berekend. Op welke indeling die regionale gemiddelden optellen is een instelling die voor alle indicatoren tegelijk geldt, `ModelParameters/Advanced/IndicatorRegio_ref`, met als keuzen heel Nederland, provincie, COROP, gemeente, NVM-regio en landschapsregio.
 
 ### Niet-(her)ontwikkelde cellen
 
@@ -71,7 +71,7 @@ De uitkomst is een fractie (0-1) per cel en wordt als tif weggeschreven (`Verhar
 - Default- vs OP-verharding: gealloceerde nieuwbouw gebruikt de stedenbouwkundige verharding van het ontwikkelpakket; bestaande/BAG-voorraad gebruikt de werkelijke pandfootprint plus een grove default-fractie.
 - Variant-afhankelijk: de default-verhardingsfractie schaalt met `VerhardingTovDefault` per variant (bv. klimaatadaptieve varianten met minder verharding).
 - Halfverharding/wadi's (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[indicator waterberging in bebouwd gebied|Waterberging-in-bebouwd-gebied]] verrekend.
-- Landgebruiksgemiddelden voor onbebouwde en onveranderde cellen zijn basisjaargemiddelden per NVM-regio per landgebruikstype. De provinciegemiddelden die de indicator daarnaast levert, horen bij werken en verblijfsrecreatie en spelen in deze route geen rol.
+- Landgebruiksgemiddelden voor onbebouwde en onveranderde cellen zijn basisjaargemiddelden per NVM-regio per landgebruikstype. De regionale gemiddelden die de indicator daarnaast levert horen bij werken en verblijfsrecreatie, volgen de instelling `IndicatorRegio_ref` en spelen in deze route geen rol. De NVM-indeling van de landgebruiksgemiddelden staat daar los van en verandert niet mee.
 - Waterberging heeft in het basisjaar geen cellen, dus het gemiddelde van dat type is nul. Een cel die voor waterberging in het veen wordt geleegd komt daarmee op nul verharding uit. Het getal volgt dus uit een leeg type en niet uit een aparte keuze, maar het is wel de bedoelde uitkomst: Deltares heeft in #697 bevestigd dat het om zachte bodems gaat en niet om verharde bassins.
 - Waar sloop en typewisseling samenvallen wint de sloop, ook als het nieuwe type meer verharding zou toestaan dan er stond. Dat is met opzet zo: het model legt op zo'n cel niets nieuws aan, het maakt haar leeg.
 

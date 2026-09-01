@@ -102,7 +102,7 @@ De celresultaten worden uitgesplitst naar regio en afstandsklasse. Hier wijken d
 
 Gemeenschappelijke niveaus (beide varianten):
 
-- `PerRegios`: één container per provincie (`SourceData/RegioIndelingen/Provincie`), plus een `Totaal` over het hele studiegebied.
+- `PerRegios`: één container per regio uit de gekozen regio-indeling, plus een `Nationaal` over het hele studiegebied. Welke indeling dat is, ligt niet vast in deze indicator maar in de schakelaar `ModelParameters/Advanced/IndicatorRegio_ref`, die voor alle indicatorentabellen tegelijk geldt; de opties zijn NL, Provincie, COROP, Gemeente, NVM en Landschap. In de toepassing NL2120 staat die op NL, zodat `PerRegios` daar naast `Nationaal` één regiocontainer `Nederland` heeft; die stand hoort bij het project en niet bij de indicator.
 - `Afstanden`: `Tot300m`, `Tot500m`, `Tot1000m`, plus `InDezeStudie` (een alias voor `Tot300m`, de afstand die in de studie wordt gebruikt).
 - `Indicatoren`: de drie indicatoren hierboven, met onder elke indicator het per-cel attribuut `Indicator` en de geaggregeerde parameter `Indicator_Aggregated`.
 
@@ -111,31 +111,33 @@ Alleen in de BBG-variant zit tussen `Afstanden` en `Indicatoren` nog een niveau 
 - één container per groen-aggregatieklasse (`GroenK` = `CBSKlasse/Aggr/Groen`): `Begraafplaats`, `parken_en_plantsoenen`, `sportterreinen`, `volkstuinen`, `dagrecreatieve_terreinen`, `overige_agrarisch_gebruik` en `Natuur`;
 - `Totaal`: alle groenklassen samen;
 - `TotaalExAgrarisch`: alle groenklassen behalve `overige_agrarisch_gebruik`;
-- `InDezeStudie`: een alias voor `TotaalExAgrarisch`, dus de in de studie gebruikte groendefinitie is al het groen behalve overig agrarisch gebruik.
+
+- `Fractie`: geen groenklasse maar de tweede telwijze uit #717, met dezelfde drie indicatoren; zie De fractietak naast de klassetak hierboven;
+- `InDezeStudie`: een alias voor `TotaalExAgrarisch`, dus binnen de klassebenadering is de gebruikte groendefinitie al het groen behalve overig agrarisch gebruik. De alias wijst niet naar `Fractie` en zegt dus niets over welke tak in een levering meegaat.
 
 De BGT-variant heeft dit niveau niet, omdat het groen daar al een enkele continue m2-grootheid per cel is en niet in klassen uiteenvalt. De resultaten gaan daar rechtstreeks van de afstandsklasse naar de indicatoren.
 
 Een volledig pad ziet er daardoor per variant anders uit. BBG (met groenklasse-niveau):
 
 ```
-/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/BereikbaarheidGroen/obv_BBG/PerRegios/Totaal/Afstanden/Tot300m/AggrGroenKlassen/Totaal/Indicatoren/Drukte_gecorrigeerd_groenaanbod_per_woning/Indicator
+/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/BereikbaarheidGroen/obv_BBG/PerRegios/Nationaal/Afstanden/Tot300m/AggrGroenKlassen/Totaal/Indicatoren/Drukte_gecorrigeerd_groenaanbod_per_woning/Indicator
 ```
 
 BGT (zonder groenklasse-niveau):
 
 ```
-/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/BereikbaarheidGroen/obv_BGT/PerRegios/Totaal/Afstanden/Tot300m/Indicatoren/Drukte_gecorrigeerd_groenaanbod_per_woning/Indicator
+/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/BereikbaarheidGroen/obv_BGT/PerRegios/Nationaal/Afstanden/Tot300m/Indicatoren/Drukte_gecorrigeerd_groenaanbod_per_woning/Indicator
 ```
 
 ## Wat de indicator niet ziet
 
-Geen van beide varianten laat nieuwe natuur als nieuw groen zien. Dat is de belangrijkste beperking bij het lezen van deze cijfers.
+De klassebenadering laat in beide varianten nieuwe natuur niet als nieuw groen zien. Dat is de belangrijkste beperking bij het lezen van die cijfers. Voor de fractietak van de BBG-variant geldt de waarschuwing juist niet: die leest `LU_Mutatie`, het landgebruik van het zichtjaar waar dat van het basisjaar afwijkt, en daarin zitten zowel de gealloceerde als de exogeen opgelegde mutaties. Nieuwe natuur en nieuw water komen in die tak dus wel als groen terug.
 
 In de BBG-variant is het groen de klasse uit het basisjaar. Een cel die in de allocatie een subsector krijgt, valt uit het groen; een cel die exogeen natuur opgelegd krijgt, houdt haar oude klasse, en dat is bij omgezette landbouwgrond overig agrarisch gebruik, precies de klasse die `InDezeStudie` buitensluit. Gealloceerde natuur haalt het groen dus omlaag en opgelegde natuur verandert niets.
 
 In de BGT-variant verandert het groenoppervlak alleen op cellen waar wonen, werken of verblijfsrecreatie is gealloceerd. Alle overige cellen houden het BGT-groen van het basisjaar, ook waar het landgebruik naar natuur of water is gegaan.
 
-Langs beide routes kan de uitkomst dus wel dalen en niet stijgen door natuurontwikkeling. In varianten waarin op grote schaal natuur wordt aangelegd, is een gelijkblijvende of dalende groenbereikbaarheid daarom geen uitspraak over die natuur. Wie het effect van nieuwe natuur op de woonomgeving wil zien, kan beter kijken naar de natuurfractie in [[Woningwaarde agv groenveranderingen]] of naar de NDVI in [[Mortaliteit agv groenveranderingen]]; die twee rekenen wel met het landgebruik van het zichtjaar.
+Langs beide klasseroutes kan de uitkomst dus wel dalen en niet stijgen door natuurontwikkeling. In varianten waarin op grote schaal natuur wordt aangelegd, is een gelijkblijvende of dalende groenbereikbaarheid uit de klassetak daarom geen uitspraak over die natuur. Wie het effect van nieuwe natuur op de woonomgeving wil zien, neemt de fractietak, of kijkt naar de natuurfractie in [[Woningwaarde agv groenveranderingen]] of de NDVI in [[Mortaliteit agv groenveranderingen]]; die drie rekenen wel met het landgebruik van het zichtjaar.
 
 Een tweede punt zit in de BGT-variant. Het groenoppervlak van een woningcel komt uit het ontwikkelpakket dat de cel draagt, zonder toets of dat pakket er ook fysiek is ingericht. BAG-nieuwbouwcellen dragen sinds [#550](https://github.com/ObjectVision/RSopen/issues/550) een gematcht pakket terwijl ze deels bebouwd zijn, en krijgen hier dus de pakketinrichting toebedeeld. [[Verharding]] en de groenfracties in [[Woningwaarde agv groenveranderingen]] toetsen dat wel.
 

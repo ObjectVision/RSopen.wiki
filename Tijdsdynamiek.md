@@ -55,7 +55,7 @@ Binnen elk zichtjaar doorloopt het model twee geneste lussen: sequences (buitens
 
 Iteraties zijn nodig om concurrentie tussen subsectoren te simuleren. In elke iteratie wordt een deel van de regionale claim voor elke subsector toegewezen aan de meest geschikte beschikbare locaties. Na elke iteratie blijven er restlocaties (waar nog niet is gealloceerd) en restclaims (regionale vraag die nog niet is vervuld) over. In de volgende iteratie worden de restclaims toegewezen aan de restlocaties.
 
-Het aantal iteraties wordt ingesteld via `Default_NrOfIters` (standaard: 10). Een hoger aantal iteraties leidt tot fijnmaziger verdeling maar langere rekentijd. Voor de meeste toepassingen zijn 10 iteraties voldoende om claims nagenoeg volledig te realiseren.
+Het aantal iteraties wordt ingesteld via `Default_NrOfIters` in `ModelParameters.dms`, en dat staat op 15. Een hoger aantal iteraties leidt tot een fijnmaziger verdeling maar een langere rekentijd. De allocatietabel kan er per regel van afwijken: wonen en werken op NVM-niveau draaien in latere sequences op 5 iteraties in plaats van op de default.
 
 ### Sequences
 
@@ -65,13 +65,13 @@ Het minimale aantal sequences is 2 (`Default_NrOfSequences`, afgedwongen via Int
 
 ### Sectorvolgorde
 
-De volgorde waarin sectoren worden gealloceerd is vastgelegd in `VariantParameters/SectorAllocRegio`. De standaard volgorde is:
+De volgorde waarin sectoren worden gealloceerd is vastgelegd in de tabel `SectorAllocRegio` in `ModelParameters.dms`, niet bij de variantparameters. Elke regel noemt een sector, het regionale schaalniveau, of de sector in latere sequences opnieuw wordt doorlopen, en het aantal iteraties in de eerste en in de latere sequences. Sectoren die niet meedraaien staan als uitgecommentarieerde regel in dezelfde tabel, zodat aanzetten een kwestie is van de regel terugzetten en het rijtotaal ophogen. In de toepassing NL2120 zijn zeven regels actief:
 
-1. Wonen (op NVM-niveau, daarna Provincie)
-2. Werken (op NVM-niveau, daarna Provincie)
-3. Verblijfsrecreatie (op Provincie-niveau)
-4. Zon (op Provincie-niveau)
-5. Wind (op Provincie-niveau)
+1. Wonen op NVM-niveau, daarna COROP, daarna Provincie
+2. Werken op NVM-niveau, daarna COROP, daarna Provincie
+3. Waterberging op het niveau van de waterbergingsregio
+
+Verblijfsrecreatie, zon, wind en landbouw staan daar uitgecommentarieerd. Dat is een keuze van die toepassing en geen eigenschap van het model.
 
 Per sector wordt de allocatie op meerdere regionale schaalniveaus uitgevoerd, van fijn naar grof. Zo worden restclaims die op NVM-niveau niet konden worden vervuld, overgeheveld naar het provinciale niveau. De parameter `UseInLaterSequences` bepaalt per sector-regiocombinatie of de sector in latere sequences opnieuw wordt doorlopen bij verdringing.
 

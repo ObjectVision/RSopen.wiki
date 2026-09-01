@@ -45,7 +45,7 @@ Elke maatregel is een oppervlak maal een fractie maal een bergingscapaciteit in 
 | Maatregel | m3/m2 | Bij nieuwe ontwikkeling | In bestaand gebied |
 | --- | --- | --- | --- |
 | GroenDak | 0,01 | wonen, werken, verblijfsrecreatie | ja, op de bestaande daken |
-| BlauwDak | 0,10 | alleen wonen | nee |
+| BlauwDak | 0,10 | alleen wonen | ja, op de bestaande daken |
 | Halfverharding | 0,05 | wonen, werken, verblijfsrecreatie | ja, via de BGT |
 | Wadi | 0,30 | wonen, werken, verblijfsrecreatie | ja, via de BGT |
 | HolleWeg | 0,10 | nee | ja, via de BGT |
@@ -97,10 +97,11 @@ Welk deel van elk oppervlak daadwerkelijk als maatregel wordt uitgevoerd staat p
 | `FractieWadiNieuwbouwOpenbaarGras` | 0,10 | 0,10 | 0,50 | 0,50 |
 | `FractieDoorlatendGroenNieuwbouw` | 0,00 | 0,00 | 1,00 | 1,00 |
 | `FractieBergingOpWaterNieuwbouw` | 0,00 | 0,00 | 1,00 | 1,00 |
-| `FractieGroenDakBestaandeBouwIn2050` | 0,25 | 0,25 | 0,40 | 0,40 |
+| `FractieGroenDakBestaandeBouwIn2050` | 0,30 | 0,30 | 0,00 | 0,00 |
+| `FractieBlauwDakBestaandeBouwIn2050` | 0,00 | 0,00 | 1,00 | 0,70 |
 | `FractieWaterretentieCapaciteitHalfVerharding` | 0,01 | 0,01 | 0,50 | 0,50 |
 | `FractieWaterretentieCapaciteitHolleWeg` | 0,10 | 0,10 | 0,30 | 0,30 |
-| `FractieWaterretentieCapaciteitWadi` | 0,05 | 0,05 | 0,50 | 0,50 |
+| `FractieWaterretentieCapaciteitWadi` | 0,10 | 0,10 | 0,50 | 0,50 |
 | `FractieWaterretentieCapaciteitDoorlatendGroen` | 0,00 | 0,00 | 0,00 | 0,00 |
 | `FractieWaterretentieCapaciteitBergingOpWater` | 0,00 | 0,00 | 0,00 | 0,00 |
 
@@ -123,7 +124,7 @@ De begrenzing op nul heeft een gevolg dat bij het lezen van de kaart telt: aanbo
 
 ## Per provincie en voor heel Nederland
 
-`PerRegio` aggregeert het grid van 500 meter naar provincie (`SourceData/RegioIndelingen/Provincie`, via `poly2grid`) en `PerNL` telt het hele land op. Beide geven `Vraag`, `Restvraag`, `RestvraagPositief`, `Afname` en `Relatief`. Let op dat `Relatief` per regio uit de opgetelde vraag en afname wordt berekend en dus niet het gemiddelde is van de gridwaarden.
+`PerRegio` aggregeert het grid van 500 meter naar de regio-indeling die `ModelParameters/Advanced/IndicatorRegio_ref` aanwijst, en `PerNL` telt het hele land op. Elk blok van 500 meter krijgt sinds [#705](https://github.com/ObjectVision/RSopen/issues/705) de meest voorkomende regio van de onderliggende cellen (`modus`) in plaats van een eigen `poly2grid` op de regiogeometrie, zodat het blok dezelfde kaart volgt als de celaggregaties en ook een indeling zonder geometrie mee kan doen. Beide geven `Vraag`, `Restvraag`, `RestvraagPositief`, `Afname` en `Relatief`. Let op dat `Relatief` per regio uit de opgetelde vraag en afname wordt berekend en dus niet het gemiddelde is van de gridwaarden.
 
 ## Aannames en beperkingen
 
