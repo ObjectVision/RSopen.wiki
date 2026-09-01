@@ -8,7 +8,9 @@ Opslag is de staande koolstofvoorraad van een cel in een bepaald jaar, uitgedruk
 
 ## Concept en rekenregels
 
-Elke landgebruiksklasse heeft een jaarlijkse opbouwsnelheid van koolstof (Cseq, ton C per hectare per jaar) en een maximale voorraad die de klasse kan vasthouden (Cmax, ton C per hectare). De voorraad van een cel ontwikkelt zich in de tijd op basis van het landgebruik en de verstreken periode, begrensd door dat maximum.
+Elke landgebruiksklasse heeft een jaarlijkse opbouwsnelheid van koolstof (Cseq, ton C per hectare per jaar) en een maximale voorraad die de klasse kan vasthouden (Cmax, ton C per hectare). De voorraad van een cel ontwikkelt zich in de tijd op basis van het landgebruik en de verstreken tijd, begrensd door dat maximum.
+
+Die opbouwsnelheid beschrijft een overgang en geen basispad. De rekenregel die Deltares bij #483 heeft aangeleverd vermenigvuldigt de opbouw met het aantal jaren sinds de landgebruiksverandering, dus de klok begint pas te lopen als er iets verandert. Sinds #737 doet het model dat ook: een cel legt alleen vast als haar carbonklasse sinds het basisjaar is veranderd, of als er een ontwikkelpakket op is gealloceerd. Tot #737 telde het model gewoon de verstreken periode, waardoor elke cel met ruimte onder haar klassemaximum bleef aangroeien ook als er een eeuw lang niets gebeurde. Wat dat voor de uitkomst betekende staat onder Aannames en te bevestigen punten.
 
 ### De startvoorraad in het basisjaar
 
@@ -28,10 +30,13 @@ De eerdere aanname dat elke cel in het basisjaar op het maximum van zijn landgeb
 
 ![Hoe de koolstofvoorraad van een cel zich ontwikkelt](koolstof-voorraadtraject.png)
 
-Voor elk volgend zichtjaar volgt de nieuwe voorraad uit de vorige, de opbouwsnelheid en de lengte van de periode:
+Voor elk volgend zichtjaar volgt de nieuwe voorraad uit de vorige, de opbouwsnelheid en de tijd die als aanwas meetelt:
 
 ```
-Groei         = min(voorraad_vorig + Cseq * periode, Cmax)
+Aanwasduur    = klasse veranderd sinds basisjaar
+                ? (klasse veranderde in deze periode ? deel * periode : periode)
+                : 0
+Groei         = min(voorraad_vorig + Cseq * Aanwasduur, Cmax)
 NaGroei       = oxidatie_actief ? voorraad_vorig : max(Groei, voorraad_vorig)
 UitReserve    = min(oxidatievraag, veenreserve_vorig)
 Ondergrens    = min(minerale ondergrens, startvoorraad van de cel)
@@ -43,6 +48,13 @@ Voorraad      = RuimteNeemtAf ? min(Cmax, NaOxidatie) : NaOxidatie
 Veenreserve   = veenreserve_vorig - UitReserve
 Vastlegging   = (Voorraad - voorraad_vorig) + (Veenreserve - veenreserve_vorig)
 ```
+
+De aanwasduur staat als `Zichtjaar/Carbon/Aanwasduur` in het sjabloon en vervangt sinds #737 de kale periodelengte. Er is geen teller per cel nodig om vanaf de verandering te tellen: de carbonklasse wordt door de keten van zichtjaren meegedragen, dus zodra een cel is veranderd blijft dat zo en telt de aanwas vanzelf periode voor periode door vanaf dat moment. Twee schakelaars sturen hem:
+
+| Schakelaar | Standaard | Betekenis |
+|---|---|---|
+| `Koolstof_VastleggenAlleenNaVerandering` | TRUE | Alleen vastleggen waar de carbonklasse sinds het basisjaar is veranderd of waar een ontwikkelpakket is gealloceerd (#737). Op FALSE krijgt elke cel elk zichtjaar Cseq maal de periodelengte, ook zonder verandering; dat is het gedrag van voor #737. |
+| `Koolstof_VastleggingsdeelInWisselperiode` | 0,5 | Welk deel van de periode meetelt in het zichtjaar waarin de klasse wisselt. De verandering valt gemiddeld halverwege, dus de helft. Op 1 telt de volle periode, wat neerkomt op de aanname dat de verandering aan het begin viel. Dat maakt vooral in het eerste allocatiezichtjaar uit, want de eerste periode is langer dan een decennium wanneer het basisjaar en het eerste zichtjaar meer dan tien jaar uit elkaar liggen. |
 
 De regel `max(Groei, voorraad_vorig)` zorgt ervoor dat de voorraad zonder afboeking en zonder oxidatie niet kan dalen. Waar de startvoorraad boven het maximum van de klasse ligt en het landgebruik gelijk blijft, blijft de voorraad staan en is de vastlegging nul. De volgorde in de regels hierboven is niet vrijblijvend: eerst groeien, dan oxideren, en de vastlegging bevriezen waar oxidatie loopt. Zonder die bevriezing zou de oxidatie ruimte onder het klassemaximum vrijmaken en zou juist de cel waarvan SOMERS zegt dat het veen wegoxideert vastlegging toegekend krijgen.
 
@@ -274,7 +286,7 @@ De volledige vertaaltabel staat hieronder. De koolstofwaarden per doelklasse sta
 
 ## Berekening van opslag en vastlegging
 
-De berekening staat in het sjabloon `CarbonStorageSequestration_T`, dat per zichtjaar wordt geïnstantieerd. De lengte van de periode komt uit de Zichtjaar-classificatie. Per cel worden een maximum (`Carbon/Stock/Max_ha`) en een opbouwsnelheid (`Carbon/Max/Totaal/Flow_ha_jaar`) bepaald, uit de carbonklasse of, bij een ontwikkelpakket, uit de samenstelling van dat pakket. Daarna volgt de recursie uit de paragraaf Concept en rekenregels.
+De berekening staat in het sjabloon `CarbonStorageSequestration_T`, dat per zichtjaar wordt geïnstantieerd. De lengte van de periode komt uit de Zichtjaar-classificatie; hoeveel daarvan als aanwas meetelt staat per cel in `Carbon/Aanwasduur`. Per cel worden een maximum (`Carbon/Stock/Max_ha`) en een opbouwsnelheid (`Carbon/Max/Totaal/Flow_ha_jaar`) bepaald, uit de carbonklasse of, bij een ontwikkelpakket, uit de samenstelling van dat pakket. Daarna volgt de recursie uit de paragraaf Concept en rekenregels.
 
 De vorige voorraad komt uit `PrevZichtjaar`. Dat is het basisjaar in het eerste allocatiejaar, en anders het resultaat van het vorige zichtjaar. De keten loopt dus over de zichtjaren heen; wie alleen het eindjaar doorrekent, krijgt een andere uitkomst dan wie alle zichtjaren doorrekent.
 
@@ -305,6 +317,9 @@ Met kolom D als maximum staat hoogveen op 930 ton C per hectare, een waarde die 
 ## Aannames en te bevestigen punten
 
 - De startvoorraad uit de bodemkoolstofkaart meet de bovenste 30 centimeter bodem, terwijl Cmax uit de kengetallentabel ook de begroeiing omvat. Die twee zijn niet dezelfde grootheid; op ongeveer tweederde van het areaal ligt de kaartwaarde boven het klassemaximum. Daarom staat het begrenzen van de startvoorraad standaard uit en boekt het model alleen af bij een echte landgebruiksverandering.
+- Diezelfde mismatch werkt ook aan de opbouwkant, en dat is de reden voor `Koolstof_VastleggenAlleenNaVerandering`. Op een cel die van klasse verandert is het gat tussen de gemeten bodemvoorraad en het klassemaximum de begroeiing die nog moet groeien, en dan is aangroeien juist goed. Op een cel die niet verandert is datzelfde gat een verschil in afbakening, want de begroeiing staat er al; daar was de aanwas een boekhoudkundig verschijnsel. In de NL2120-toepassing, gemeten op de productierun van 1 september 2026, viel 80 procent van de bruto toename tot 2120 in de BAU-variant op cellen waarvan de landgebruiksklasse in 2120 gelijk was aan die in het basisjaar, en kwam 155 van de 215 Mton CO2 van vijf bosklassen die in geen enkele variant veranderen. Die getallen horen bij dat project en niet bij de indicator.
+- De indicator meet daarmee de verandering ten opzichte van het basisjaar en niet de absolute nationale koolstofbalans. Hij bevat sinds #737 geen staande opname meer van bestaand bos, terwijl het Nederlandse bos in werkelijkheid een bescheiden put is. Leg de uitkomst dus niet een op een naast de LULUCF-inventarisatie: het verschil tussen varianten is wat deze indicator beschrijft. Wie wel een absolute balans wil, heeft voor bestaand bos een leeftijdsafhankelijke bijgroei nodig en een startvoorraad die de staande biomassa meetelt in plaats van alleen de bovenste 30 centimeter bodem.
+- Binnen een cel die wel verandert dempt de aanwas niet met de leeftijd. Zij loopt met een constant tempo door tot het klassemaximum, zonder oogst en zonder sterfte. Voor nieuw bos is dat te verdedigen, want de biomassa moet er inderdaad nog helemaal komen; voor bodemkoolstof is een vaste overgangstermijn naar het nieuwe evenwicht eigenlijk passender.
 - De koolstoftabel is in ton koolstof; CO2 volgt uit 44/12.
 - Omdat meerdere carbonklassen dezelfde LGN-code delen, wijst de basisjaarvertaling per LGN-klasse een standaardklasse aan. Welke dat hoort te zijn, ligt nog bij Deltares en PBL.
 - De organischestofdichtheid en de koolstoffractie waarmee de veenreserve uit de veendikte volgt, zijn sinds #657 onderbouwd met de publicatie die Deltares heeft aangewezen. Ze bepalen rechtstreeks hoelang de reserve de oxidatie kan opvangen, en de publicatie geeft naast het gemiddelde van 0,103 ook een minimum- en een maximumscenario van 0,080 en 0,150.
