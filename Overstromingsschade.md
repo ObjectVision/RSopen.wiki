@@ -100,11 +100,23 @@ Tot #681 werd de schade van nieuwbouw op nul gezet zodra de overstromingsgevaarz
 
 Sinds #681 verschuift de schadefunctie langs de diepte-as. De schadefactor wordt afgelezen bij de waterdiepte min wat de gebouwde bouwwijze buiten de woning houdt, met een ondergrens van nul. Blijft het water onder de ontwerpdiepte, dan is de schade nul, precies zoals de drempel deed; komt het erboven, dan telt de restdiepte in plaats van de volle diepte. Daarmee is de klip weg die de drempel had, waar een centimeter extra water het verschil maakte tussen nul en alles.
 
-Die vorm is niet zelf bedacht. SSM2017 doet een hoger gelegen vloerpeil zelf ook zo: functie 395, meergezinswoning eerste verdieping, is functie 9, dezelfde woning op de begane grond, exact 2,50 meter opgeschoven. De aftrek gebeurt per watersysteem op dezelfde dieptekaart waarmee die categorie haar schade rekent, dus anders dan bij de oude toets komt er geen maximumkaart meer aan te pas.
+Die vorm is niet zelf bedacht. SSM2017 doet een hoger gelegen vloerpeil zelf ook zo: functie 395, meergezinswoning eerste verdieping, is functie 9, dezelfde woning op de begane grond, exact 2,50 meter opgeschoven.
 
-De verschuiving staat in `Grondgebruik/Zichtjaar/SchadevrijeDiepte_Nieuwbouw` en wordt toegepast in `Parameters/<watersysteem>/Diepte_Nieuwbouw`. Alleen de acht woningrijen lezen de verschoven diepte; de bedrijven, de infrastructuur en de categorie stedelijk gebied lezen de ongeschoven diepte, want een bouwwijze bestaat in het model alleen voor wonen. Die asymmetrie staat open in #727.
+Waar de maximumkaart nog wel binnenkomt. De aftrek gebeurt per watersysteem op dezelfde dieptekaart waarmee die categorie haar schade rekent, dus daar komt geen maximumkaart aan te pas. Maar hoeveel er wordt afgetrokken volgt uit de bouwwijzekeuze, en die leest wel het elementgewijze maximum van de drie LIWO-kaarten. Die drie kaarten zijn elkaar uitsluitende scenarios en geen gelijktijdige belastingen, dus wie de ontwerpdiepte op de unie bepaalt en van elk scenario apart aftrekt, geeft per scenario een ruimere korting dan dat scenario zelf rechtvaardigt. Fysisch is dat te verdedigen, want een pand dat op 2,5 meter is ontworpen blijft ook bij een regionale overstroming van 0,3 meter droog. De uitkomst per watersysteem is dan alleen niet meer te lezen als de schade wanneer alleen dat systeem beschouwd wordt.
+
+De verschuiving staat in `Grondgebruik/Zichtjaar/SchadevrijeDiepte_Nieuwbouw` en wordt toegepast in `Parameters/<watersysteem>/Diepte_Nieuwbouw`. De acht woningrijen lezen die verschuiving. De zeven bedrijvenrijen lezen sinds #727 hun eigen tegenhanger, `SchadevrijeDiepte_Werken` en `Diepte_Bedrijven`; zie de paragraaf hieronder. De infrastructuur en de categorie stedelijk gebied lezen de ongeschoven diepte, want die horen bij geen enkele sector die een bouwwijze kiest.
 
 Welke bouwwijze er staat volgt sinds #723 niet meer uit een vaste kolom bij het ontwikkelpakket, maar uit een keuze per cel: van de bouwwijzen die het pakket toelaat, de lichtste die aan de eisen van de plek voldoet. De schade en de kosten lezen dezelfde keuze, dus ze kunnen niet uit elkaar lopen.
+
+### Hetzelfde voor werken
+
+Tot #727 gold dit alles alleen voor wonen. Een nieuw bedrijfspand in dezelfde gevaarzone kreeg geen enkele korting en betaalde ook niets, terwijl de bedrijvencategorieen samen het grootste deel van de landelijke schade dragen.
+
+Werken heeft geen ontwikkelpakketten, dus de vraag welke bouwwijzen zijn toegestaan hangt daar aan de subsector. In `Classifications/Actor/Jobs6` staat een kolom `BouwwijzeToegestaan` met precies dezelfde vorm als de kolom bij de ontwikkelpakketten: een lijst met namen uit `BouwwijzeK` tussen puntkommas. Daarna is de keten identiek. Dezelfde keuzeregel uit `Bouwwijzekeuze_T` kiest per cel de lichtste toegestane bouwwijze die aan de eisen van de plek voldoet, de basisjaarzeef weert een subsector waar geen van zijn bouwwijzen de diepte haalt, de schadefunctie schuift op met wat de gekozen bouwwijze buiten het pand houdt, en de ophoging die daarvoor nodig is wordt beprijsd.
+
+Wat er per subsector is toegestaan komt uit een expertoordeel van Deltares en is geen berekening of waarneming. Waterbestendig bouwen en ophogen kunnen alle zes de subsectoren dragen. Bouwen op palen niet voor nijverheid en logistiek: dat zijn hallen op maaiveld met zware vloerbelasting en laaddocks. Drijvend bouwen voor geen enkele werksubsector. Elke subsector laat daarnaast bouwen zonder maatregel toe, om dezelfde reden als bij de ontwikkelpakketten: zonder maatregel bouwen is de normale gang van zaken en geen maatregel, en laat je die weg dan bouwt en betaalt het model een maatregel op plekken waar niets erom vraagt.
+
+Twee gevolgen om vast te houden. Werken komt in de gevaarzone tot 2,5 meter en wonen tot 6,0 meter, want een eengezinspakket mag wel drijvend en geen enkele werksubsector mag dat. In de diepe delen van de eiszone kan er dus wel gewoond maar niet gewerkt worden. En de zeeftoets weegt zwaarder dan de schadecorrectie: in de NL2120-toepassing, variant NbSGenuanceerd, gemeten op het basisjaar op 1 september 2026, sluit de toets 253.552 hectare voor nijverheid en logistiek en 181.191 hectare voor de vier andere subsectoren die op geen enkele andere grond al dicht zaten, ruim 17 procent van de beschikbare ruimte. Die getallen horen bij dat project en niet bij de indicator.
 
 ### De maatregel kost ook iets
 
@@ -113,6 +125,8 @@ Tot #681 verlaagde een maatregel de schade zonder iets te kosten. Landelijk ging
 Sinds #681 betaalt de ophoging mee, via de kengetallen uit #505. De benodigde ophoging is het maximum van wat de bodemdaling vraagt en wat nodig is om boven het water uit te komen, begrensd op wat de gekozen bouwwijze aankan, tegen 20,00 euro per m2 per meter. Het maximum en niet de som: wie tot de diepste van de twee eisen ophoogt voldoet aan allebei, dus optellen zou hetzelfde zand twee keer rekenen.
 
 Een basispadvariant is hier niet door geraakt: die ontwikkelpakketten dragen geen maatregel, dus de ophoging blijft er gelijk aan wat de bodemdaling alleen al vroeg.
+
+Voor werken staat die rekening sinds #727 in de aparte indicator `KostenWerklocaties`, en die is smaller. Wonen heeft een exploitatiesaldo waarin de hele doorrekening meedraait en de allocatie stuurt; werken heeft dat niet, alleen een geschiktheidskaart uit een logit. De post is daarom een verantwoordingsgetal en geen sturing, en hij bevat alleen de extra ophoging tegen het water. Dat is het enige kengetal uit bijlage E dat niet van de inrichting van een woonbuurt afhangt: zand per m2 terrein per meter ophoging is voor een bedrijventerrein hetzelfde als voor een woonwijk. De overige inrichtingselementen, dus verharding, riolering, groen en heipalen, zitten er niet in, want daarvoor is een verdeling van inrichtingselementen voor bedrijventerreinen nodig die het rapport niet geeft.
 
 ### Waar de getallen op rusten
 
@@ -148,7 +162,7 @@ De resultaten zijn bereikbaar onder `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>
 
 ## Aandachtspunten
 
-- De bruto-indirecte term `(1 - α_i) · SB_i` wordt, anders dan de netto-term, niet met het aantal eenheden `η_i` vermenigvuldigd. In de standaard SSM-methodiek schaalt ook de indirecte schade met het aantal getroffen eenheden. Dit is een afwijking van het SSM die nog gecontroleerd moet worden.
+- De bruto-indirecte term wordt inmiddels wel met het aantal eenheden vermenigvuldigd: in `PerCategorie_T` staat `(1f - α_i) * SB_i * η_i`. Deze pagina noemde dat tot 1 september 2026 als afwijking van het SSM; dat klopt niet meer.
 - Er wordt geen evacuatie-reductie toegepast (bruto schade).
-- De bestendigheidstoets is scenario-blind: hij leest het maximum van de drie LIWO-kaarten, terwijl de schade per categorie met de kaart van haar eigen watersysteem rekent. Dat is de conservatieve richting en het spoort met de zeef, die op dezelfde maximumkaart zeeft, maar het is een keuze.
+- De bouwwijzekeuze is scenario-blind: zij leest het maximum van de drie LIWO-kaarten, terwijl de schade per categorie met de kaart van haar eigen watersysteem rekent. Dat spoort met de zeef, die op dezelfde maximumkaart zeeft, maar het maakt de korting per watersysteem ruimer dan dat scenario zelf rechtvaardigt. Zie de paragraaf over wat een maatregel met de schade doet.
 - Slachtoffers en getroffenen worden nog niet berekend.

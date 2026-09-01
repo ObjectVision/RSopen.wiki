@@ -35,6 +35,7 @@ Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger
 - [[Sloop en nieuwbouw van woningen|Sloop-en-nieuwbouw-van-woningen]]
 - [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]]
 - [[Kosten woningbouw|Kosten-woningbouw]]
+- Kosten werklocaties: de extra ophoging tegen het water op gealloceerde werklocaties, zie [[Overstromingsschade (mbv HIS-SSM)|Overstromingsschade]]
 - [[Funderingsschade]]
 
 ## Klimaat, water en bodem
