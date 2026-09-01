@@ -13,7 +13,7 @@ De regio's worden begrensd door de gebieden die de teams zelf aanleveren, en nie
 | kust | de drie kustleveringen, duinen, Wadden en Zuidwestelijke Delta | 50.388 |
 | rivieren | de ecotopenlevering plus de behouden dijken | 88.480 |
 | veen | de peilvakkenlaag van de veenlevering | 519.783 |
-| zand | de beekdal- en droogdallevering | 220.746 |
+| zand | de beekdal- en droogdallevering, aangevuld met vier hoofdklassen | 1.621.050 |
 
 Wat buiten alle vier valt is de regio overig. Die is daardoor de grootste van de vijf, en dat is een bewuste uitkomst: het is vooral het kleigebied, plus het zandige land langs de kust waar geen team een ingreep heeft.
 
@@ -31,22 +31,28 @@ De berekening staat op 100 meter en niet op de 25 meter van het `AdminDomain`, o
 
 Dit is wat de straal doet, in hectares:
 
-| straal m | kust | rivieren | veen | zand | overig | verschoven |
-|---|---|---|---|---|---|---|
-| 0 | 54.279 | 93.312 | 543.907 | 335.263 | 2.469.959 | 548 |
-| 250 | 65.425 | 112.512 | 594.343 | 592.452 | 2.131.988 | 1.530 |
-| 500 | 77.948 | 132.923 | 630.675 | 750.933 | 1.904.242 | 3.736 |
-| 700 | 86.319 | 145.676 | 650.333 | 819.374 | 1.795.018 | 5.641 |
-| 1.000 | 100.419 | 167.017 | 678.621 | 903.473 | 1.647.190 | 8.336 |
-| 1.500 | 120.874 | 197.134 | 713.169 | 985.533 | 1.480.009 | 11.634 |
-| 2.000 | 139.579 | 223.656 | 742.839 | 1.040.736 | 1.349.910 | 14.714 |
-| 2.500 | 157.203 | 247.612 | 769.282 | 1.073.317 | 1.249.306 | 17.617 |
-| 3.250 | 180.378 | 280.796 | 805.645 | 1.107.783 | 1.122.118 | 20.570 |
-| 5.000 | 216.722 | 336.946 | 877.203 | 1.152.748 | 913.102 | 28.697 |
+| straal m | kust | rivieren | veen | zand | overig |
+|---|---|---|---|---|---|
+| 0 | 54.249 | 91.018 | 539.380 | 1.545.506 | 1.267.110 |
+| 250 | 65.275 | 108.189 | 577.955 | 1.584.262 | 1.161.581 |
+| 500 | 77.695 | 125.848 | 604.760 | 1.605.170 | 1.083.789 |
+| 700 | 86.004 | 136.625 | 619.148 | 1.615.013 | 1.040.473 |
+| 1.000 | 99.964 | 153.956 | 639.926 | 1.628.927 | 974.489 |
+| 1.500 | 120.124 | 176.265 | 665.874 | 1.647.572 | 887.427 |
+| 2.000 | 138.444 | 191.911 | 687.296 | 1.662.449 | 817.163 |
+| 2.500 | 155.625 | 203.329 | 707.480 | 1.676.362 | 754.466 |
+| 3.250 | 177.749 | 214.617 | 733.405 | 1.699.335 | 672.156 |
+| 5.000 | 210.005 | 209.587 | 784.205 | 1.760.616 | 532.849 |
 
-De laatste kolom is hoeveel hectare er een ander landschap krijgt dan in de onvereenvoudigde kaart. Dat blijft klein: zelfs op 5 kilometer is het 28.697 ha, nog geen procent. De vereenvoudiging vult dus vooral de regio overig op en herverdeelt nauwelijks tussen de landschappen onderling.
+De vereenvoudiging vult vooral de regio overig op en herverdeelt nauwelijks tussen de landschappen onderling. Sinds de zandvulling hieronder is zand bovendien bijna straalonafhankelijk; de straal bepaalt nu vooral hoeveel kust, rivieren en veen uit overig oppakken. Dat rivieren tussen 3.250 en 5.000 meter krimpt is geen fout maar de volgorde die zichtbaar wordt: zand groeit daar sneller en zand gaat voor.
 
-Het zandlandschap laat zien waarom de vereenvoudiging niet cosmetisch is. De dalenlevering beslaat 220.746 ha aan verspreide polygonen; op een straal van 2 kilometer is de regio zand 1.040.736 ha. De losse dalen lopen samen tot een landschap, en de hoogveenkoppen ertussen worden als enclave opgenomen.
+## De vulling van het zandlandschap
+
+De beekdallevering laat gaten op droge kernen, het duidelijkst midden op de Veluwe, waar geen beekdalen liggen. Meer straal lost dat niet op, want daar valt niets uit te smeren. Op verzoek van de opdrachtgever zijn die gaten gevuld met vier hoofdklassen uit de Basiskaart Natuurlijk Systeem: Stuwwallen, Kleileemgebied, Dekzandgebied en Voormalige hoogvenen. Rivierterrassen hoort daar niet bij. De klassen staan als `IsZandvulling` in `Classifications/Landschap`, achter de schakelaar `ZandVultUitBNSN`.
+
+Die vulling doet meer dan gaten dichten: ze voegt 1.400.304 ha aan de zandbegrenzing toe, want de klassen houden bij de rand van het zandgebied niet op. De regio zand gaat daarmee op 2 kilometer van 1.040.736 naar 1.662.449 ha, en overig van 1.349.910 naar 817.163 ha. Er is een onafhankelijke aanwijzing dat die uitkomst klopt: 1.662.449 ha ligt binnen een half procent van de eigen begrenzing van team Zand, die 1.618.033 ha hoge zandgronden plus 50.948 ha Heuvelland telt.
+
+Een gevolg voor de volgorde: veen en zand overlappen elkaar sinds de vulling 95.048 ha in plaats van 6.011 ha, dus de keuze wie voorgaat is minder vrijblijvend geworden. Nu gaat veen voor.
 
 ## Grote wateren en de bestaande stad
 
