@@ -204,12 +204,24 @@ Zie [Dichtheid](Dichtheid) voor de relatie met dichtheidsparameters.
 
 ## Sloopbescherming
 
-De zeef bevat een sloopbescherming op basis van de leeftijd van bestaande panden. Twee parameters regelen dit:
+De zichtjaarzeef bevat een sloopbescherming op basis van de leeftijd van bestaande panden. De pandleeftijd is het zichtjaar min `BouwjaarPand`, het met de pandtoedeling gewogen gemiddelde bouwjaar van de BAG-panden in de cel. Twee parameters regelen de bescherming, en ze sluiten elkaar uit:
 
-* `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (vast, in `ModelParameters/Wonen`, 25 jaar): minimale pandleeftijd waarbinnen sloop nergens is toegestaan, ook niet binnen harde plancapaciteit.
-* `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (in `VariantK.dms`, standaard 30 tot 55 jaar): strengere drempel die alleen buiten harde plancapaciteit geldt.
+* `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (vast, in `ModelParameters/Wonen`, 25 jaar): geldt op locaties met harde plancapaciteit voor de betreffende subsector.
+* `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (in `VariantK.dms`, in alle vier de NL2120-varianten 55 jaar): de strengere drempel, die daarbuiten geldt.
 
-De strenge drempel is sinds augustus 2026 gemaskeerd op harde plancapaciteit; daarvoor gold hij feitelijk overal en bestond de soepelere regel binnen harde plannen niet. Cellen zonder panden hebben geen pandleeftijd en vallen bij beide toetsen buiten de bescherming.
+Ondanks de plek in `ModelParameters/Wonen` geldt de eerste parameter voor elke sector die de zichtjaarzeef doorloopt, niet alleen voor wonen.
+
+Beide toetsen zijn op harde plancapaciteit gemaskeerd, de strenge sinds #639 en de soepele sinds #586. Tot #639 gold de strenge drempel feitelijk overal en bestond de soepelere regel binnen harde plannen niet. Tot #586 gold de soepele drempel ook buiten harde plannen, waar de strenge hem overstemde zolang hij de laagste van de twee was; dat werkte, maar het leunde op een invariant die nergens werd bewaakt. Cellen zonder panden hebben geen pandleeftijd en vallen bij beide toetsen buiten de bescherming.
+
+De bescherming binnen harde plancapaciteit werkt alleen zolang die plancapaciteit geldig is. `HeeftHardePlannenDezeSector` draagt `IsPlancapaciteitNogGeldig`, dus na `ModelParameters/Advanced/PlancapaciteitGeldigTotEnMet` valt in deze zeef alles onder de buitendrempel.
+
+### De bescherming dooft uit met de horizon
+
+`BouwjaarPand` is statische basisjaardata en de zichtjaarzeef ziet niet wat het model zelf bouwt, dus de pandleeftijd loopt alleen maar op. De toets wordt daardoor elk zichtjaar soepeler en houdt op te bestaan zodra het zichtjaar het hoogste celgemiddelde bouwjaar plus de drempel passeert. Dat is geen ontwerpkeuze maar een bijwerking van de lengte van de zichtjarenreeks.
+
+In de NL2120-toepassing, gemeten in BAU voor het ontwikkelpakket eengezins vrije sector, zeeft de buitendrempel achtereenvolgens 2.245.666, 1.509.788, 832.234 en 335.140 cellen weg in Y2040 tot en met Y2070, en vanaf Y2080 nul. Die getallen horen bij dat project en niet bij de methode. Wat wel bij de methode hoort is dat de reeks monotoon naar nul loopt, en dat een hogere drempel alleen het zichtjaar verplaatst waarin dat gebeurt.
+
+Wat het model zelf bouwt is niet onbeschermd, maar dat loopt langs een andere weg: `IterSubsector_T/Beschikbaar_Init` sluit cellen met een gealloceerde subsector permanent uit van verdere allocatie. De bestaande voorraad kent dus een aflopende bescherming en de nieuwbouw van het model een onbeperkte. Zie #586 voor die vergelijking en voor de vraag wat er structureel voor de leeftijdsregel in de plaats hoort.
 
 Voor zakelijke dienstverlening vervallen beide leeftijdstoetsen en de IBIS-vol-toets op cellen waar kantoor in het basisjaar de werkstand domineert, zolang `ModelParameters/Werken/KantoorVerdikkingInBestaand` aanstaat. Toewijzing aan kantoor is daar verdikking van de bestaande voorraad en geen sloop-nieuwbouw: het pand blijft staan en vult verder, dus een sloopwacht is er niet op zijn plaats. De overige toetsen, waaronder de restricties en de milieuzonering in de basisjaarzeef, blijven daar gewoon gelden. Zie ObjectVision/RSopen#668 en de pagina [Dichtheid](Dichtheid) voor het volledige mechanisme.
 
