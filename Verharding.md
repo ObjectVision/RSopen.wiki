@@ -1,4 +1,4 @@
-Deze indicator geeft de verhardingsgraad per cel: de fractie van het celoppervlak die verhard is (gebouwen + bestrating/overig verhard), tussen 0 en 1. De verharding bepaalt mede hoeveel hemelwater niet kan infiltreren en is daarmee een belangrijke invoer voor o.a. [[waterberging in bebouwd gebied|Waterberging-in-bebouwd-gebied]] en hittestress.
+Deze indicator geeft de verhardingsgraad per cel: de fractie van het celoppervlak die verhard is (gebouwen + bestrating/overig verhard), tussen 0 en 1. De verharding bepaalt mede hoeveel hemelwater niet kan infiltreren en is daarmee een belangrijke invoer voor o.a. [[piekbuiberging in bebouwd gebied|Piekbuiberging]] en hittestress.
 
 ## Rekenwijze per sector
 
@@ -70,7 +70,7 @@ De uitkomst is een fractie (0-1) per cel en wordt als tif weggeschreven (`Verhar
 
 - Default- vs OP-verharding: gealloceerde nieuwbouw gebruikt de stedenbouwkundige verharding van het ontwikkelpakket; bestaande/BAG-voorraad gebruikt de werkelijke pandfootprint plus een grove default-fractie.
 - Variant-afhankelijk: de default-verhardingsfractie schaalt met `VerhardingTovDefault` per variant (bv. klimaatadaptieve varianten met minder verharding).
-- Halfverharding/wadi's (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[indicator waterberging in bebouwd gebied|Waterberging-in-bebouwd-gebied]] verrekend.
+- Halfverharding/wadi's (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[indicator piekbuiberging in bebouwd gebied|Piekbuiberging]] verrekend.
 - Landgebruiksgemiddelden voor onbebouwde en onveranderde cellen zijn basisjaargemiddelden per NVM-regio per landgebruikstype. De regionale gemiddelden die de indicator daarnaast levert horen bij werken en verblijfsrecreatie, volgen de instelling `IndicatorRegio_ref` en spelen in deze route geen rol. De NVM-indeling van de landgebruiksgemiddelden staat daar los van en verandert niet mee.
 - Waterberging heeft in het basisjaar geen cellen, dus het gemiddelde van dat type is nul. Een cel die voor waterberging in het veen wordt geleegd komt daarmee op nul verharding uit. Het getal volgt dus uit een leeg type en niet uit een aparte keuze, maar het is wel de bedoelde uitkomst: Deltares heeft in #697 bevestigd dat het om zachte bodems gaat en niet om verharde bassins.
 - Waar sloop en typewisseling samenvallen wint de sloop, ook als het nieuwe type meer verharding zou toestaan dan er stond. Dat is met opzet zo: het model legt op zo'n cel niets nieuws aan, het maakt haar leeg.
