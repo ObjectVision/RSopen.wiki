@@ -6,7 +6,7 @@ Deze pagina beschrijft de gekozen aanpak voor zoutschade. De bijbehorende datase
 
 ## Databron en implementatie in de Ruimtescanner
 
-Voor het meenemen van zoutschade in de Ruimtescanner wordt gebruikgemaakt van de tabel van de Waterwijzer Landbouw (WWL) versie 1.0.0. Deze tabel bevat relaties tussen de zoutconcentratie van beregeningswater (g chloride per liter) en de bijbehorende opbrengstderving. De relaties zijn afhankelijk van bodemtype, grondwaterstand (GHG en GLG) en meteostation. De WWL-tabel wordt vooraf via een script ingelezen en verwerkt tot relaties die binnen de Ruimtescanner kunnen worden toegepast.
+Voor het meenemen van zoutschade in de Ruimtescanner wordt gebruikgemaakt van de tabel van de Waterwijzer Landbouw (WWL) versie 1.0.0. Deze tabel bevat relaties tussen de zoutconcentratie van beregeningswater (g chloride per liter) en de bijbehorende opbrengstderving. De relaties zijn beschikbaar voor veelvoorkomende gewastypen en zijn afhankelijk van bodemtype, grondwaterstand (GHG en GLG) en meteostation. De WWL-tabel wordt vooraf via een script ingelezen en verwerkt tot relaties die binnen de Ruimtescanner kunnen worden toegepast.
 
 Bron: [waterwijzerlandbouw.wur.nl](https://waterwijzerlandbouw.wur.nl/)
 
