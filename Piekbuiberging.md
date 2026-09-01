@@ -24,9 +24,32 @@ De opgave is de bergingsopgave bij een hevige neerslaggebeurtenis. Hij wordt een
 Opgave = WaterdiepteBijHevigeNeerslag x NrMeter2PerCell x BestaandBebouwdGebied
 ```
 
-De waterdieptekaart komt van Deltares en staat in `SourceData/Water`. Welke kaart wordt gebruikt bepaalt de parameter `Kans_ref`: die stond tot augustus 2026 op 100 en staat sindsdien op 1000, dus de indicator rekent nu met `WaterdiepteBijHevigeNeerslag_T1000` in plaats van de T100-kaart. Beide zijn rasters van 25 meter; de T100-kaart is van december 2025, de T1000-kaart van januari 2026. Bij een zwaardere bui staat er meer water, dus de opgave is met die omzetting groter geworden en de ingevulde fractie navenant kleiner. Een openstaand punt daarbij: de omschrijving in de configuratie noemt bij allebei de kaarten een bui van 70 mm in twee uur, en dat kan voor een 1/1000-gebeurtenis niet kloppen. De kaartinhoud zelf is niet nagerekend.
+De waterdieptekaart komt van Deltares en staat in `SourceData/Water`. Welke kaart wordt gebruikt bepaalt de parameter `Kans_ref`: die stond tot augustus 2026 op 100 en staat sindsdien op 1000, dus de indicator rekent nu met `WaterdiepteBijHevigeNeerslag_T1000` in plaats van de T100-kaart. Beide zijn rasters van 25 meter; de T100-kaart is van december 2025, de T1000-kaart van januari 2026. Bij een zwaardere bui staat er meer water, dus de opgave is met die omzetting groter geworden en de ingevulde fractie navenant kleiner: over bebouwd gebied geeft de T100-kaart 347,3 mln m3 en de T1000-kaart 497,0.
 
-Het masker `BestaandBebouwdGebied` is de eigen begrenzing bebouwd gebied (`BaseData/Omgeving/BBGSamengesteld`), met het peiljaar uit `ModelParameters/BegrenzingBebouwdGebied_jaar`. Dat zijn vlakken op volle resolutie, dus dorpen en dorpsranden vallen erbinnen en verspreide bebouwing erbuiten. Buiten die begrenzing is de opgave nul.
+### Wat de bronkaart voorstelt
+
+Beide kaarten komen uit de reeks waterdiepte bij kortdurende hevige neerslag van de Klimaateffectatlas. Die reeks is doorgerekend voor drie bui-intensiteiten, 35, 70 en 140 mm in twee uur, met herhalingstijden van ongeveer 10, 100 en 1000 jaar. De kaart die RSopen gebruikt hoort dus bij 140 mm in twee uur. Tot [#741](https://github.com/ObjectVision/RSopen/issues/741) noemde de configuratie bij allebei de kaarten 70 mm, wat voor een 1/1000-gebeurtenis niet kan; dat is gecorrigeerd.
+
+Vier aannames uit de bijsluiter bepalen wat de kaart wel en niet vertelt, en ze komen alle vier verderop op deze pagina terug.
+
+- Riool. De bergings- en afvoercapaciteit is 20 mm per uur, dus over de twee bui-uren verdwijnt tot 40 mm voordat er iets blijft staan. Aangenomen is daarbij dat de verharde buitenruimte in de bebouwde kom optimaal op het riool is aangesloten.
+- Simulatieduur. De kaart geeft de maximaal opgetreden waterdiepte over een bui van twee uur plus vier droge uren. Het maximum treedt per cel op een eigen moment op.
+- Oppervlaktewater. De interactie met het oppervlaktewatersysteem is verwaarloosd en oppervlaktewater heeft een onbeperkte bergingscapaciteit. Dat is aan de kaart te zien: cellen die binnen bebouwd gebied voor minstens 99 procent uit water bestaan staan gemiddeld op 2,4 mm.
+- Hoogtemodel. AHN2, ingemeten tussen 2007 en 2012, met de expliciete kanttekening dat de kaart niet bruikbaar is voor bebouwing van na 2012. Van de begrenzing bebouwd gebied van 2022 was 56.813 ha in 2012 nog geen bebouwd gebied, 12,3 procent van het oppervlak en 9,3 procent van de opgave.
+
+De kaart is aan twee kanten afgekapt, gemeten op het geleverde raster in september 2026. Onderaan op 0,05 m, de klassegrens waaronder de Klimaateffectatlas een locatie als droog toont: er is geen enkele cel met een waarde tussen 0 en 0,05 m, en binnen bebouwd gebied staan 791.483 cellen op exact 0,05 m, samen 24,7 van de 497,0 mln m3. Bovenaan op precies 0,30 m: 63.986 cellen binnen bebouwd gebied, samen 12,0 mln m3, dus de diepe plekken zijn afgesneden. Daartussen is de kaart continu en niet in klassen geleverd, ruim vijftien miljoen unieke waarden. Wat er onder de ondergrens is gebeurd, op nul zetten of ophogen naar 0,05, is uit het raster niet te zien.
+
+### Is de opgave een gelijktijdig volume
+
+Niet per cel, en dat is een eigenschap van de bronkaart en niet van RSopen. Een optelling van celmaxima is geen volume dat ergens tegelijk op straat staat.
+
+Er is wel een plafond om het totaal aan af te meten. De maaiveldberging van een gebied piekt aan het einde van de bui: daarna is er geen bron meer en zijn er twee putten, riool en bodem. Het grootste gelijktijdige volume is dus de neerslag min wat riool en bodem in die twee uur hebben weggenomen, ongeacht waar het water staat.
+
+De 497,0 mln m3 komt over de 460.880 ha bebouwd gebied neer op een gebiedsgemiddelde waterschijf van 107,8 mm. Bij 140 mm bruto en een riool van 20 mm per uur over het hele oppervlak is het plafond 100 mm en ligt de opgave er 7,8 procent boven. Werkt die 20 mm per uur alleen op het aangesloten verharde deel, dat binnen bebouwd gebied 54,4 procent van het oppervlak is, dan is het plafond 118 mm en zit de opgave er comfortabel onder. De bijsluiter laat beide lezingen toe. De verhouding tussen de som van celmaxima en het werkelijke gelijktijdige volume ligt daarmee tussen ongeveer 1,0 en 1,5, met de rioollezing en de infiltratiecapaciteit als de twee onbekenden. Als landelijke bergingsopgave is het getal dus bruikbaar, met die marge erbij.
+
+Lokaal is het effect groter. Over de 125 blokken van 2 km die voor minstens 95 procent uit bebouwd gebied bestaan is het gemiddelde 113,9 mm, de mediaan 113,8 en het maximum 161,9 mm. Dat maximum ligt boven de bruto neerslag, en zo'n blok is voor een bui van twee uur bijna gesloten, dus instroom van buiten kan de verklaring niet zijn. De niet-gelijktijdigheid is dus reëel en zit vooral in de ruimtelijke verdeling. Zie [[Piekbuiberging#aanbod-boven-de-blokopgave|Aanbod boven de blokopgave]].
+
+Het masker `BestaandBebouwdGebied` is de eigen begrenzing bebouwd gebied (`BaseData/Omgeving/BBGSamengesteld`), met het peiljaar uit `ModelParameters/BegrenzingBebouwdGebied_jaar`. Dat zijn vlakken op volle resolutie, dus dorpen en dorpsranden vallen erbinnen en verspreide bebouwing erbuiten. Buiten die begrenzing is de opgave nul. Sinds [#741](https://github.com/ObjectVision/RSopen/issues/741) geldt datzelfde masker ook voor het aanbod, zodat opgave en aanbod op hetzelfde gebied slaan.
 
 In het basisjaar geldt `Restopgave = Opgave`. Dat is een bewuste aanname: eventueel al aanwezige bergingscapaciteit telt als verbruikt, en alles wat de indicator in een zichtjaar aan aanbod optelt komt daar bovenop.
 
@@ -71,7 +94,15 @@ Voor cellen waar wonen, werken of verblijfsrecreatie is gealloceerd wordt het aa
 - Doorlatend groen op het deel van het gras dat geen wadi wordt, en op het overige groen, dus het niet-gras deel.
 - Berging op het wateroppervlak van het ontwikkelpakket, via peilopzet.
 
-De terreinaandelen komen uit het ontwikkelpakket van de cel (`OP_Buurt/Terreinoppervlakte`, uitgesplitst naar uitgeefbaar en openbaar en naar verhard, gras, overig groen en water). Voor gealloceerde BAG-nieuwbouw is er geen ontwikkelpakkettypologie om op te steunen en valt de berekening terug op de werkelijke pandfootprint plus de standaardaannames uit `ModelParameters/Wonen`: de helft van het restterrein is uitgeefbaar, tien procent daarvan is verhard en veertig procent van het groen is gras. BAG-nieuwbouwcellen worden herkend aan de expliciete vlag `IsBAGnieuwbouwWonen` en niet meer aan een lege `OP_rel`, want sinds [#550](https://github.com/ObjectVision/RSopen/issues/550) hebben ook BAG-cellen een gematchte OP. In de BAG-tak zit geen water; dat staat als aandachtspunt in de code.
+De terreinaandelen komen uit het ontwikkelpakket van de cel (`OP_Buurt/Terreinoppervlakte`, uitgesplitst naar uitgeefbaar en openbaar en naar verhard, gras, overig groen en water). Voor gealloceerde BAG-nieuwbouw is er geen ontwikkelpakkettypologie om op te steunen en valt de berekening terug op de werkelijke pandfootprint plus de standaardaannames uit `ModelParameters/Wonen`: de helft van het restterrein is uitgeefbaar, tien procent daarvan is verhard en veertig procent van het groen is gras. BAG-nieuwbouwcellen worden herkend aan de expliciete vlag `IsBAGnieuwbouwWonen` en niet meer aan een lege `OP_rel`, want sinds [#550](https://github.com/ObjectVision/RSopen/issues/550) hebben ook BAG-cellen een gematchte OP. In de BAG-tak zit geen water, en dat is een aanname en geen meting.
+
+Zes van de zeven termen hadden die tak op BAG-nieuwbouw en de zevende, berging op water, niet: die zocht altijd op `OP_rel` op. Sinds [#741](https://github.com/ObjectVision/RSopen/issues/741) volgen alle zeven dezelfde tak. Dat kost 12,9 mln m3 aan wateraanbod in de NL2120-toepassing, variant NbSGenuanceerd, zichtjaar 2120, en het meeste daarvan lag buiten bestaand bebouwd gebied.
+
+### De optelling van de zeven termen
+
+De zeven maatregelen worden sinds #741 elk met `MakeDefined` opgeteld en niet meer als kale som. Dat is geen stijlkwestie. Een float-null propageert door een optelling heen, dus een enkele ontbrekende term maakte het hele celtotaal null, waarna een `MakeDefined` een laag hoger er stil nul van maakte. Zo'n cel leverde dan niets, ook niet de zes termen die er wel stonden. Nu betekent een ontbrekende term alleen dat die maatregel daar nul oplevert, wat op elk van de zeven de bedoelde uitleg is. De diagnose-uitdraai telt de cellen met een ontbrekende term als `nb_cellen_termnull`, zodat een toename opvalt.
+
+Wat die nullen veroorzaakte staat onder [[Piekbuiberging#historie|Historie]]: een schrijffout die twee van de zeven termen op elkaar deelde in plaats van ze op te tellen.
 
 Twee begrenzingen zitten in de wonen-tak zelf. Doorlatend groen telt alleen op de hoge gronden (`NbSOPToepassingsgebied/Hoog_NL`, sinds [#698](https://github.com/ObjectVision/RSopen/issues/698) de pleistocene helft van de Basiskaart Natuurlijk Systeem Nederland en niet langer de cellen zonder overstromingsdiepte, zie [[Beschikbaarheid]] onder Hoge en lage gronden), want infiltreren in de laaggelegen delen levert geen berging op. En de fractie doorlatend groen wordt begrensd op wat er na de wadi-fractie overblijft, zodat hetzelfde gras niet twee keer wordt ingezet.
 
@@ -115,6 +146,9 @@ Op het grid van 500 meter worden opgave en aanbod tegen elkaar weggestreept. De 
 
 | Attribuut | Formule | Betekenis |
 | --- | --- | --- |
+| `Aanbod` | aanbod in het blok, gemaskeerd op bestaand bebouwd gebied | de capaciteit die tegen de opgave mag worden weggestreept |
+| `AanbodBuitenBBG` | `AanbodOngemaskeerd` min `Aanbod` | capaciteit buiten de begrenzing, telt niet mee |
+| `AanbodOngemaskeerd` | alle capaciteit in het blok | alleen als controlesom, de twee erboven tellen hiertoe op |
 | `Restopgave` | Opgave min Aanbod | resterende opgave, kan negatief zijn bij overcapaciteit |
 | `Ongedekt` | max(Restopgave, 0) | nog niet ingevulde opgave |
 | `AanbodZonderOpgave` | max(Aanbod min Opgave, 0) | aanbod dat in zijn blok geen opgave tegenkomt en dus uit de dekkingsgraad valt |
@@ -122,23 +156,48 @@ Op het grid van 500 meter worden opgave en aanbod tegen elkaar weggestreept. De 
 | `Dekkingsgraad` | Gedekt gedeeld door Opgave | fractie van de opgave die is ingevuld, 0 tot 1 |
 | `Dekkingsgraad_Ongeklemd` | min(Aanbod, Opgave) gedeeld door Opgave | dezelfde fractie zonder de klemming per blok, alleen op regio- en NL-niveau |
 
-De begrenzing op nul is de zwaarste keuze in deze indicator, en hij werkt twee kanten op.
+### De maskering van het aanbod
 
-Aanbod boven de opgave in hetzelfde blok vervalt. Het kan niet naar een naburig blok stromen, want er zit geen afstroming in het model. Die post is groot: in de NL2120-toepassing, variant NbSGenuanceerd, zichtjaar 2120, valt 176,0 van 361,3 miljoen m3 weg, oftewel 48,7 procent van het aanbod. Het aandeel groeit met het aanbod, dus de indicator beoordeelt latere zichtjaren stelselmatig strenger dan vroege. Daarom staat de post sinds #720 als `AanbodZonderOpgave` in de uitdraai, met de ongeklemde dekkingsgraad ernaast.
+Tot [#741](https://github.com/ObjectVision/RSopen/issues/741) was de opgave op celniveau op bestaand bebouwd gebied gemaskeerd en het aanbod niet. Binnen een blok telde daarna alles mee, dus een uitleglocatie tegen de dorpsrand streepte de plassen in de oude kern weg. Dat lek groeide bovendien met de tijd, want het model bouwt aan de stadsrand terwijl de begrenzing op het basisjaar bevroren staat. Sinds #741 draagt het aanbod hetzelfde masker als de opgave.
 
-Andersom telt aanbod dat buiten bestaand bebouwd gebied ligt wel degelijk mee, zolang het in hetzelfde blok van 500 meter valt als een cel met opgave. De opgave is namelijk op bebouwd gebied gemaskeerd en het aanbod niet. In dezelfde run is de gedekte opgave in BAU 26,0 miljoen m3 terwijl er binnen bebouwd gebied maar 17,1 miljoen m3 aanbod ligt; minstens 8,9 miljoen m3 van de dekking komt dus van maatregelen buiten de begrenzing. Dat is 34 procent van de gemelde dekking in die variant, en het is een ondergrens. Een uitleglocatie tegen de dorpsrand streept zo de plassen in de oude kern weg. Tot #720 stond hier het omgekeerde, namelijk dat nieuwbouw buiten bebouwd gebied geen zichtbare afname oplevert; dat was onjuist.
+Gemeten in de NL2120-toepassing, variant NbSGenuanceerd, zichtjaar 2120, op de standen van 1 september 2026, met de aanbodkant in beide kolommen op de code van vóór de reparatie uit [[Piekbuiberging#historie|Historie]], zodat alleen de maskering verschilt:
+
+| | zonder maskering | met maskering |
+| --- | --- | --- |
+| aanbod (mln m3) | 361,3 | 146,1 |
+| aanbod buiten bebouwd gebied (mln m3) | niet geteld | 215,3 |
+| gedekte opgave (mln m3) | 185,3 | 145,5 |
+| dekkingsgraad | 37,3 procent | 29,3 procent |
+
+Met die reparatie erbij komt het aanbod op 145,5 mln m3 en de dekkingsgraad op 29,1 procent. Het aanbod buiten bebouwd gebied stijgt dan naar 234,9, want de teruggekomen grastermen liggen grotendeels aan de stadsrand.
+
+Er hangt een gevolg aan dat bij het lezen van de kaart telt: nieuwbouw die net buiten de basisjaarbegrenzing landt is in het zichtjaar wel degelijk stad en bergt daar echt water, maar levert in deze indicator noch opgave noch aanbod. Dat is de prijs van symmetrie zolang de dieptekaart een basisjaargrootheid op AHN2 is. Een dieptekaart die met de stad meebeweegt zou dat oplossen; die is er niet.
+
+En de post die eruit valt is niet nul waard. Bebouwd gebied is geen gesloten systeem: het is 13,7 procent van het land en de grens loopt dwars door stroomgebieden heen. Een deel van de plassen binnen de kom bestaat uit water dat van buiten kwam, naar schatting 7 tot 30 procent van de opgave, afhankelijk van dezelfde rioollezing en infiltratiecapaciteit als hierboven. Berging bovenstrooms van de kom zou dat echt verkleinen. De juiste variabele is dus niet binnen of buiten de bebouwde kom maar bovenstrooms of benedenstrooms, en die is er niet. Maskeren op de begrenzing heeft het teken goed en de geometrie fout: het gooit de nuttige bovenstroomse rand weg samen met de nutteloze benedenstroomse. De oude regel deed het omgekeerde, en veel erger, want die schreef aan beide soorten volledig krediet toe over de 500.851 ha niet-bebouwd gebied die in de blokken met opgave lag.
+
+### Aanbod boven de blokopgave
+
+Aanbod boven de opgave in hetzelfde blok vervalt. Het kan niet naar een naburig blok stromen, want er zit geen afstroming in het model. Tot #741 was dit de grootste enkele post van de indicator: 176,0 van 361,3 mln m3, oftewel 48,7 procent van het aanbod. Met de maskering hierboven is er 0,777 mln m3 van over, 0,5 procent van het aanbod.
+
+Dat overschot bestond dus vrijwel geheel uit aanbod buiten bebouwd gebied dat in een randblok tegen een kleine opgave aanliep, en niet uit een echte overmaat aan berging op de plek van de opgave. Sinds de maskering ligt het aanbod vrijwel overal ruim onder de blokopgave. De post staat als `AanbodZonderOpgave` in de uitdraai, met de ongeklemde dekkingsgraad ernaast, zodat per run te zien is of dat zo blijft.
 
 ## Wat de blokmaat doet met de uitkomst
 
-`Grid_ref` heeft twee standen, 100m en 500m, en staat op 500m. Deltares zette hem in januari 2026 van 100 naar 500 meter. Er is geen onderbouwing in de configuratie voor welke afstand de goede is, en de keuze bepaalt een groot deel van de uitkomst. Gemeten op dezelfde stand, NL2120, NbSGenuanceerd, zichtjaar 2120:
+`Grid_ref` heeft twee standen, 100m en 500m, en staat op 500m. Deltares zette hem in januari 2026 van 100 naar 500 meter. Er is geen onderbouwing in de configuratie voor welke afstand de goede is. Gemeten in de NL2120-toepassing, variant NbSGenuanceerd, zichtjaar 2120, na de maskering van [#741](https://github.com/ObjectVision/RSopen/issues/741):
 
 | blokmaat | gedekt (mln m3) | aanbod zonder opgave (mln m3) | dekkingsgraad |
 | --- | --- | --- | --- |
-| 100 meter | 148,3 | 213,0 | 29,8 procent |
-| 500 meter | 185,3 | 176,0 | 37,3 procent |
-| geen klemming, heel Nederland | 361,3 | 0,0 | 72,7 procent |
+| 100 meter | 137,3 | 8,196 | 27,6 procent |
+| 500 meter | 144,7 | 0,777 | 29,1 procent |
+| geen klemming, heel Nederland | 145,5 | 0,0 | 29,3 procent |
 
-De opgave (497,0 mln m3) en het aanbod (361,3 mln m3) zijn in alle drie de regels dezelfde getallen; alleen de afstand waarover ze elkaar mogen vinden verschilt. Lees de dekkingsgraad daarom als een bandbreedte en niet als een puntgetal, en vergelijk varianten onderling in plaats van het niveau te citeren. De klemming pakt bovendien meer van een ambitieuze variant dan van een terughoudende, dus ze maakt het verschil tussen varianten kleiner en niet groter.
+De opgave (497,0 mln m3) en het aanbod (145,5 mln m3) zijn in alle drie de regels dezelfde getallen; alleen de afstand waarover ze elkaar mogen vinden verschilt. De hele spreiding is nu 1,7 procentpunt.
+
+Vóór #741 was dat anders. Gemeten op dezelfde standen met het aanbod nog ongemaskeerd stond er 29,8 procent op 100 meter, 37,3 procent op 500 meter en 72,7 procent ongeklemd, met 213,0, 176,0 en 0,0 mln m3 aanbod zonder opgave. De blokmaat leek daarmee de op een na grootste knop van de indicator. Dat was hij niet: wat de blokmaat wegstreepte was vooral aanbod buiten bebouwd gebied dat in een randblok tegen een kleine opgave aanliep. Zodra opgave en aanbod op hetzelfde gebied slaan houdt de klemming nauwelijks nog iets tegen. De twee knoppen hingen ook meetbaar samen: in de blokken met opgave ligt op 500 meter 500.851 ha buiten de begrenzing en op 100 meter 89.742 ha.
+
+Lees de dekkingsgraad nog steeds als een uitkomst met een marge en niet als een puntgetal, en vergelijk varianten onderling in plaats van het niveau te citeren. De grootste marge zit sinds #741 niet meer in de blokmaat maar in de bronkaart, zie hierboven.
+
+De hydrologische argumenten wijzen overigens naar 100 meter als werkmaat. Alle maatregelen die het model gebruikt werken aan de bron: op het dak, op het eigen terrein of in de eigen straat, met koppelafstanden van tientallen meters. De drie maatregelen met een wijkbereik, waterplein, infiltratieveld met opslag en infiltratiekratten, hebben `HeeftBenodigdeVelddata` op false en worden nergens toegepast. Daar komt bij dat het riool met 20 mm per uur al in de opgavekaart zit, dus transport over afstand is aan die kant al verrekend en een koppelafstand van 500 meter telt dat een tweede keer. Tegenover die argumenten staat de positionele onzekerheid van AHN2, en die raakt orde tien procent van de opgave. Nu de keuze nog maar 1,7 procentpunt waard is, is `Grid_ref` op 500m blijven staan.
 
 ## Kaarten
 
@@ -169,6 +228,10 @@ Lees een blok niet als een uitspraak over een wijk. Een blok op nul betekent nie
 Tot augustus 2026 telde de dakensom in de bestaand-gebied-tak ook de footprint van verblijfsrecreatie mee, boven op wonen en werken. Logiespanden zaten daardoor twee keer in het dakoppervlak. Landelijk ging het in basisjaar 2023 om 10,8 miljoen m2 op een dakensom van 971 miljoen m2, oftewel 1,11 procent, verspreid over ruim 96.000 cellen van 25 bij 25 meter. Omdat de restopgave per gridcel op nul wordt afgekapt, woog die overschatting lokaal zwaarder dan het landelijke percentage suggereert. De achtergrond staat bij [#364](https://github.com/ObjectVision/RSopen/issues/364).
 
 In dezelfde maand is de vraagkant van de 1/100-bui naar de 1/1000-bui gegaan, zie hierboven.
+
+Van 7 januari 2026 tot [#741](https://github.com/ObjectVision/RSopen/issues/741) zaten de wadi's en het doorlatend groen op gras niet in het aanbod van wonen. In de optelling van de zeven maatregelen droeg `OpGrasUitgeefbaar/Resultaat` een slash aan het eind, en GeoDMS leest `a/ + b` als `a` gedeeld door `b`. De twee grastermen werden dus niet opgeteld maar op elkaar gedeeld, en wat in de som terechtkwam was hun verhouding. Het wonen-aanbod komt op zichtjaar 2120 in NbSGenuanceerd daardoor uit op 121,1 in plaats van 140,2 mln m3. De deling had een tweede gevolg: waar het openbaar gras nul is deelde hij door nul, en die null nam via de kale optelling de hele cel mee, inclusief daken en halfverharding. Dat raakte 11.257 van 1.296.044 wonencellen. De werken-tak had dezelfde optelling zonder de slash en was in orde, en juist dat verschil maakte de fout zichtbaar toen het aanbod per maatregel werd uitgesplitst.
+
+Wie leveringen over die periode vergelijkt moet dit weten: het aanbod van wonen springt bij deze reparatie omhoog zonder dat er aan een aanname iets is veranderd.
 
 ## Configuratie
 
