@@ -116,7 +116,11 @@ Een basispadvariant is hier niet door geraakt: die ontwikkelpakketten dragen gee
 
 ### Waar de getallen op rusten
 
-De vijf diepteklassen in `DieptevermogenK` lopen van 0,2 meter voor een gewoon huis tot 5,5 meter voor drijvend bouwen. Behandel ze als aanname en niet als kental. De enige bron die eronder ligt, het Kennisportaal Klimaatadaptatie, dekt er een van de vijf: dat je bij een overstroming tot 2 meter op palen of op opgehoogde grond kunt bouwen. De 3,0 meter voor palen staat er niet, drijvend bouwen komt er niet in voor, en de 0,2 en 0,5 meter komen uit zinnen over het bereik van een drempel en over de aanleghoogte van elektra. Er is geen gepubliceerde standaard gevonden die een dieptegrens per bouwwijze geeft. Die vraag staat uit bij Deltares in #726.
+De vijf diepteklassen in `DieptevermogenK` lopen van 0,2 meter voor een gewoon huis tot 6,0 meter voor drijvend bouwen. Behandel ze als aanname en niet als kental.
+
+Het Kennisportaal Klimaatadaptatie, de bron die er bij de invoering onder lag, dekt er een van de vijf: dat je bij een overstroming tot 2 meter op palen of op opgehoogde grond kunt bouwen. Drijvend bouwen komt er niet in voor, en de 0,2 en 0,5 meter kwamen uit zinnen over het bereik van een drempel en over de aanleghoogte van elektra. Er is geen gepubliceerde standaard gevonden die een dieptegrens per bouwwijze geeft.
+
+Vanuit Deltares kwam in [#726](https://github.com/ObjectVision/RSopen/issues/726) een overzicht per bouwmethode, met een maximale diepte voor restschade nul: 0,5 meter waterbestendig, 1,5 meter ophogen, 2,5 meter op palen en 6,0 meter drijvend. Dat overzicht is met een AI-assistent opgesteld en de verwijzingen erbij zijn niet na te lopen, dus het is een expertinschatting en geen kental. Per klasse is daarom de meest specifieke uitspraak aangehouden, en waar er twee tegenover elkaar staan de na te lopen publieke bron. Zo bleef ophogen op 2,0 meter staan, ging op palen van 3,0 naar 2,5 meter en drijvend van 5,5 naar 6,0. Let daarbij op dat de grenzen in dat overzicht economische knikken zijn en geen technische onmogelijkheden: de methode werkt dieper door, alleen tegen een sprong in de kosten. Het model kent maar een plafond per bouwwijze en gebruikt dat als haalbaarheidsgrens.
 
 Drie punten uit [issue #609](https://github.com/ObjectVision/RSopen/issues/609) zijn hierin verwerkt:
 
