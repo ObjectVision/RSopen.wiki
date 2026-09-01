@@ -67,6 +67,37 @@ De peiljaren verschillen ook tussen de bronnen. LISA levert de banen op een rece
 
 Twee ingrepen volgen hieruit. Het eerste zichtjaar staat sinds [#658](https://github.com/ObjectVision/RSopen/issues/658) op 2040 in plaats van 2030, juist omdat de claim voor 2030 in veel regio's onder de stand van het basisjaar lag en er dus alleen overrealisatie uit kon komen. En de claims houden na 2060 op: TIGRIS levert niet verder, en `FromWhichDoWeKeepTIGRISconstant` laat elk zichtjaar daarna dezelfde claimmap lezen. In de zichtjaren 2070 tot en met 2120 blijft de opgave dus staan op het niveau van 2060, waardoor de realisatiegraad daar vanzelf naar 1 of hoger loopt zodra de claim gehaald is. Dat is geen uitspraak over de allocatie. Zie [[Tijdsdynamiek]].
 
+## Op welk schaalniveau je de indicator afleest
+
+Omdat tekorten omhoog schuiven en overschotten blijven staan, zegt de realisatiegraad op het laagste
+niveau weinig over de vraag of de claim is gehaald. Hij zegt iets over hoe sterk een variant de vraag
+over regiogrenzen herverdeelt. De maat om te beoordelen of de claim landelijk is ingevuld is het
+hoogste niveau; de maat om te zien hoeveel er is verschoven is het verschil tussen de niveaus.
+
+Gemeten op zichtjaar 2120 van de NL2120-casus, run van 1 september 2026 (tag
+`oplevering_NL2120_20260901`), wonen totaal:
+
+| Niveau | n | minimum | maximum | onder 0,95 | boven 1,01 |
+| --- | --- | --- | --- | --- | --- |
+| BAU, NVM | 76 | 0,8789 | 1,1438 | 4 | 15 |
+| BAU, COROP | 40 | 0,9616 | 1,0672 | 0 | 4 |
+| BAU, provincie | 12 | 0,9856 | 1,0077 | 0 | 0 |
+| BAU, Nederland | 1 | 0,9953 | 0,9953 | 0 | 0 |
+| NbSGenuanceerd, NVM | 76 | 0,7327 | 1,7492 | 17 | 29 |
+| NbSGenuanceerd, COROP | 40 | 0,8796 | 1,3165 | 6 | 12 |
+| NbSGenuanceerd, provincie | 12 | 0,9637 | 1,0046 | 0 | 0 |
+| NbSGenuanceerd, Nederland | 1 | 0,9948 | 0,9948 | 0 | 0 |
+
+De spreiding klapt in beide varianten in naarmate je de ladder opgaat, en op provincieniveau ligt
+alles tussen 0,96 en 1,01. Dat is het overflowmechanisme dat zichtbaar wordt: wat een NVM-regio niet
+kwijt kan, wordt een niveau hoger bij een buurregio ingevuld.
+
+Het verschil tussen de varianten zit in de mate van herverdeling en niet in de realisatie. NbSGenuanceerd
+laat 17 NVM-regio's onder 0,95 achter tegen 4 bij BAU, en aan de ontvangende kant een regio op 1,75
+tegen 1,14. Die variant legt meer natuur op en bouwt minder dicht, dus de woningvraag wijkt vaker uit
+naar een andere regio binnen dezelfde COROP of provincie. Wie alleen naar de NVM-kolom kijkt leest dat
+als een tekort, terwijl de claim wel degelijk wordt ingevuld.
+
 ## Aannames en beperkingen
 
 - Geen sloop die uit de allocatie zelf volgt: hierdoor is `MaxClaim_realisatie` doorgaans de meest betrouwbare maat; de reguliere claimrealisatie kan in eindzichtjaren misleidend hoog zijn. Exogeen opgelegde ontwikkeling sloopt wel, zie [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]]; die sloop komt als restclaim terug en wordt elders herbouwd.
