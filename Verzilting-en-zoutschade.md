@@ -30,5 +30,4 @@ Er loopt momenteel veel onderzoek naar verzilting en zoutschade. Het verdient aa
 
 - meenemen van zoute kwel als aanvullende verziltingsroute;
 - onderscheid maken tussen groeistadia van gewassen;
-- verbeteren van kennis over zouttransport naar de wortelzone;
 - benutten van nieuwe inzichten uit lopende onderzoeken, waaronder een promotieonderzoek en een nieuw gestart onderzoeksprogramma over zouttransport.
