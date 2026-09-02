@@ -4,9 +4,9 @@ In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature bas
 
 De indeling is een van de opties van `ModelParameters/Advanced/IndicatorRegio_ref`, de schakelaar die bepaalt op welke regio-indeling alle indicatorentabellen aggregeren; zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]]. Met de waarde `Landschap` krijgt elke tabel een regel per landschap. De keuze raakt alleen de tabellen: de kaarten blijven op celniveau en de landelijke totalen met achtervoegsel `_Per_NL` staan er los van.
 
-## De teamgebieden bepalen de grenzen
+## De aangeleverd bouwstenen van de landschapsteams bepalen de grenzen
 
-De regio's worden begrensd door de gebieden die de teams zelf aanleveren, en niet door een fysische landschapskaart. Dat is een keuze van de opdrachtgever: een landschap is hier het gebied waarover een team iets zegt.
+De regio's worden begrensd door de gebieden die de teams zelf aanleveren, en niet door een fysische landschapskaart. Dat is een keuze van de opdrachtgever: een landschap is hier het gebied waarover een team iets zegt qua NbS bouwstenen.
 
 | regio | buitengrens | ha |
 |---|---|---|
@@ -15,11 +15,11 @@ De regio's worden begrensd door de gebieden die de teams zelf aanleveren, en nie
 | veen | de peilvakkenlaag van de veenlevering | 519.783 |
 | zand | de beekdal- en droogdallevering, aangevuld met vier hoofdklassen | 1.621.050 |
 
-Wat buiten alle vier valt is de regio overig. Die is daardoor de grootste van de vijf, en dat is een bewuste uitkomst: het is vooral het kleigebied, plus het zandige land langs de kust waar geen team een ingreep heeft.
+Wat buiten alle vier valt is de regio overig. Die is daardoor de grootste van de vijf, en dat is een bewuste uitkomst. Het is vooral het kleigebied, plus het zandige land langs de kust waar geen team een ingreep heeft.
 
-Waar twee teamgebieden elkaar raken geldt een vaste volgorde: eerst kust, dan veen, dan zand, dan rivieren. Rivieren staat achteraan omdat zowel veen als zand voorrang kreeg.
+Waar twee gebieden elkaar raken geldt een vaste volgorde: eerst kust, dan veen, dan zand, dan rivieren.
 
-Twee van de vier begrenzingen kennen een alternatief, en dat staat als schakelaar in de configuratie met de afweging in de `Descr`. Bij veen is dat de vraag of ook de laag zonder peilvak meetelt; die dekt de Veluwe en de Utrechtse Heuvelrug, hoge zandgrond zonder polderpeil, en hoort in deze indeling bij zand. Het gaat om 10.889 ha, 2,1 procent van het veengebied. Bij zand is het alternatief de grove landschapsomhullende van ruim 3 miljoen ha, die na kust en veen alles zou opslokken wat juist overig moet worden.
+Twee van de vier begrenzingen kennen een alternatief, en dat staat als schakelaar in de RSOpen configuratie met de afweging in de `Descr`. Bij veen is dat de vraag of ook de laag zonder peilvak meetelt; die dekt de Veluwe en de Utrechtse Heuvelrug, hoge zandgrond zonder polderpeil, en hoort in deze indeling bij zand. Het gaat om 10.889 ha, 2,1 procent van het veengebied. Bij zand is het alternatief de grove landschapsomhullende van ruim 3 miljoen ha, die na kust en veen alles zou opslokken wat juist overig moet worden.
 
 ## De vereenvoudiging
 
