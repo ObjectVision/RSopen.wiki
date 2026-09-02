@@ -16,6 +16,8 @@ Een run levert sinds [#705](https://github.com/ObjectVision/RSopen/issues/705) t
 
 Let op bij het lezen van die csv. De bestandsnaam `RegionaleIndicatoren` is niet veranderd maar de inhoud wel, van een regel naar vijf. Een leesregel die de landelijke waarde op een vaste positie zoekt pakt vanaf nu stil een landschapsregio; de landelijke waarden staan in het andere bestand.
 
+De twee tabellen tellen niet tot op de cent gelijk op, en dat hoort zo. De landelijke tabel telt het hele studiegebied, de regionale alleen de cellen die een regio kregen, en de grote wateren krijgen er geen. Gemeten op WLO_hoog_BAU in Y2040: van de 63 optelbare kolommen komt de landelijke regel in 42 gevallen exact overeen met de som over de vijf landschappen, en de overige 21 wijken minder dan een procent af, met een mediaan van 0,002 procent. De grootste post is de buitendijkse overstromingsschade met 0,91 procent, die deels op water ligt.
+
 ## De aangeleverd bouwstenen van de landschapsteams bepalen de grenzen
 
 De regio's worden begrensd door de gebieden die de teams zelf aanleveren, en niet door een fysische landschapskaart. Dat is een keuze van de opdrachtgever: een landschap is hier het gebied waarover een team iets zegt qua NbS bouwstenen.
