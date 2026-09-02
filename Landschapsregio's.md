@@ -1,6 +1,6 @@
 In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature based Nederland in 2120 op kaart. Om uitkomsten per landschap te kunnen rapporteren is er een landsdekkende regio-indeling nodig. De regio's mogen niet overlappen, en moeten samen heel Nederland afdekken, behalve de grote wateren. In RSOpen staat de indeling in `SourceData/Landschap.dms` als `LandschapsRegio`.
 
-## Gebruik
+## Gebruik in RSOpen
 
 De indeling is een van de opties van `ModelParameters/Advanced/IndicatorRegio_ref`, de schakelaar die bepaalt op welke regio-indeling alle indicatorentabellen aggregeren; zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]]. Met de waarde `Landschap` krijgt elke tabel een regel per landschap. De keuze raakt alleen de tabellen: de kaarten blijven op celniveau en de landelijke totalen met achtervoegsel `_Per_NL` staan er los van.
 
