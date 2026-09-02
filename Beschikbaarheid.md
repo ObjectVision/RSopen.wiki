@@ -154,6 +154,12 @@ Plancapaciteit speelt een bijzondere rol in de zeef: locaties mét plancapacitei
 
 De parameter `RestrictiesOokGeldigBinnenHardePlancapaciteit` (standaard: FALSE) kan deze bescherming opheffen, waardoor restricties ook binnen de harde plancapaciteit gelden.
 
+### De bescherming heeft een houdbaarheidsdatum
+
+Plannen hebben een beperkte looptijd, en `ModelParameters/Advanced/PlancapaciteitGeldigTotEnMet` legt vast tot en met welk zichtjaar de bescherming geldt. In zichtjaren daarna gelden de restricties ook binnen plancapaciteit.
+
+Dat vroeg een omweg in de opbouw. De zeef bestaat uit twee lagen: een basisjaarzeef die eenmaal per variant wordt opgebouwd, en een zichtjaarzeef daarbovenop. De inhoudelijke restricties zitten in de eerste, en die kan het zichtjaar structureel niet kennen. Sinds #682 levert de basisjaarzeef daarom twee uitkomsten, met en zonder planvrijstelling, en kiest de zichtjaarzeef er per zichtjaar een van. Tot dat issue raakte de vervaldatum alleen twee vlaggen in de zichtjaarzeef, en die voeden daar sinds #670 nog maar een enkele toets, zodat de vrijstelling op de restrictiekaarten, de milieuzonering, de Natura 2000-buffer, de bodemtoetsen, het landschapsregime, de zeehaven, het energielabel en evident benut in de praktijk nooit verviel.
+
 Zie [Plancapaciteit](Plancapaciteit) voor meer details.
 
 ## Werken-specifieke toetsen

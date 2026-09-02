@@ -32,7 +32,7 @@ De geschiktheid voor wonen is gebaseerd op een exploitatiesaldo: het verschil tu
 
 ### Opbrengsten
 
-De verwachte opbrengst is afgeleid uit een hedonische prijsanalyse van NVM-transactiedata (2000–2023). Deze analyse schat de woningwaarde per woningtype (WP4) als functie van woningkenmerken (oppervlak, kamers, onderhoud, hoogbouw) en locatiekenmerken: bereikbaarheid (reistijd naar 500k inwoners en naar OV-knooppunten), stedelijke aantrekkelijkheid (UAI, netwerkgebaseerd) en — sinds [issue #566](https://github.com/ObjectVision/RSopen/issues/566) — de natuur- en waterfracties in de omgeving (`fr_natuur_tot2500m`: aandeel natuur binnen 2,5 km; `fr_water_500m`: aandeel water binnen 500 m, beide uit LGN2024). De opbrengsten per ontwikkelpakket worden gerekend met de natuur- en waterfracties van het basisjaar. Sinds [issue #637](https://github.com/ObjectVision/RSopen/issues/637) corrigeert de allocatie die opbrengsten per zichtjaar voor de natuur en het water die er aan het begin van dat zichtjaar liggen; zie de paragraaf Dynamische groennabijheid hieronder. De verandering ten opzichte van het basisjaar wordt achteraf gewaardeerd in [[Woningwaarde agv groenveranderingen]]. De coefficienten worden extern geschat ([PriceIndices](https://github.com/jipclaassens/PriceIndices/wiki), spec `rs_groen`) en ingelezen via `NVM_filedate` en `NVM_coeff_Year`. De volledige prijsfunctie, de variabelenkeuze en de aannames per toepassing staan op [[Hedonisch woningprijsmodel]].
+De verwachte opbrengst is afgeleid uit een hedonische prijsanalyse van NVM-transactiedata (2000 tot en met 2023). Deze analyse schat de woningwaarde per woningtype (WP4) als functie van woningkenmerken (oppervlak, kamers, onderhoud, hoogbouw) en locatiekenmerken: bereikbaarheid (reistijd naar 500k inwoners en naar OV-knooppunten), stedelijke aantrekkelijkheid (UAI, netwerkgebaseerd) en, sinds [issue #566](https://github.com/ObjectVision/RSopen/issues/566), de natuur- en waterfracties in de omgeving (`fr_natuur_tot2500m`: aandeel natuur binnen 2,5 km; `fr_water_500m`: aandeel water binnen 500 m, beide uit LGN2024). De opbrengsten per ontwikkelpakket worden gerekend met de natuur- en waterfracties van het basisjaar. Sinds [issue #637](https://github.com/ObjectVision/RSopen/issues/637) corrigeert de allocatie die opbrengsten per zichtjaar voor de natuur en het water die er aan het begin van dat zichtjaar liggen; zie de paragraaf Dynamische groennabijheid hieronder. De verandering ten opzichte van het basisjaar wordt achteraf gewaardeerd in [[Woningwaarde agv groenveranderingen]]. De coefficienten worden extern geschat ([PriceIndices](https://github.com/jipclaassens/PriceIndices/wiki), spec `rs_groen`) en ingelezen via `NVM_filedate` en `NVM_coeff_Year`. De volledige prijsfunctie, de variabelenkeuze en de aannames per toepassing staan op [[Hedonisch woningprijsmodel]].
 
 Per ontwikkelpakket wordt de verwachte opbrengst berekend als de gesommeerde waarde van de woningen in dat pakket, vermenigvuldigd met het aantal woningen per hectare.
 
@@ -228,13 +228,25 @@ De geschiktheid voor windenergie combineert de (geinverteerde) belevingskaart la
 
 De tredes worden per sector, per subsector en per variant gedefinieerd in `VariantParameters/Tredes/`. De structuur is een combinatie (cartesisch product) van meerdere classificatiedimensies. Voor wonen in de BAU-variant zijn de dimensies bijvoorbeeld:
 
-1. Plancapaciteit + stimuli: binnen harde plannen + stimuli / binnen harde plannen / binnen zachte plannen + stimuli / etc.
+1. Plancapaciteit en stimuli: binnen hard plan / binnen zacht plan / binnen stimuli / daarbuiten
 2. Bestaand bebouwd gebied (BBG): binnen BBG / buiten BBG
 3. OV-bereikbaarheid: zeer nabij OV / nabij OV / niet nabij OV
 4. Eigendom: ontwikkelende partij / niet-ontwikkelende partij
 5. Grondgebruik: bouwterrein / overig
 
-Het cartesisch product van deze dimensies levert een groot aantal combinaties op, die elk een unieke trede vormen. De volgorde van de dimensies bepaalt de hierarchie: de eerste dimensie (plancapaciteit) weegt het zwaarst. Een locatie binnen harde plancapaciteit, buiten BBG, zonder OV krijgt daarmee nog steeds een lagere trede (hogere voorrang) dan een locatie buiten plancapaciteit, binnen BBG, nabij OV.
+Let op dat de eerste dimensie geen kruisproduct van plan en stimuli is, maar een aaneenschakeling van vier klassen op volgorde: een cel valt in de eerste klasse die op haar van toepassing is. Deze pagina beschreef hem tot september 2026 als kruisproduct, en dat leidt tot een verkeerd beeld van de ladder.
+
+Het cartesisch product van deze dimensies levert een groot aantal combinaties op, die elk een unieke trede vormen. Voor wonen zijn dat er 144 in de BAU-ladder. De volgorde van de dimensies bepaalt de hierarchie: de eerste dimensie weegt het zwaarst, want in een `combine` varieert het eerste argument het langzaamst en de toewijzing kiest met `ArgMin` de laagst genummerde klasse die van toepassing is. Harde plannen bezetten daarmee de bovenste 36 van de 144 treden. Een locatie binnen harde plancapaciteit, buiten BBG, zonder OV krijgt daarmee nog steeds een lagere trede (hogere voorrang) dan een locatie buiten plancapaciteit, binnen BBG, nabij OV.
+
+### Welke assen met de tijd meebewegen
+
+De ladder is van oorsprong volledig op het basisjaar geankerd: geen van de assen werd bijgewerkt met wat het model zelf bouwt, zodat een wijk uit een vroeg zichtjaar in een laat zichtjaar nog steeds als uitbreiding telde. Sinds #739 en #749 bewegen er drie van de vijf mee, elk achter een eigen schakelaar in `ModelParameters/Advanced`.
+
+De plancapaciteit-as vervalt na `PlancapaciteitGeldigTotEnMet`, net als de vrijstelling in de zeef: een cel binnen een plan zakt daarna naar de stimuli-trede of de restcategorie. De eigendom-as kan met een eigen jaartal vervallen, `EigendomGeldigTotEnMet`, omdat grondeigendom in het basisjaar weinig zegt over een zichtjaar decennia later; elke cel valt dan in de restklasse van die as. De BBG-as kan per zichtjaar opnieuw worden opgebouwd, als het bestaand bebouwd gebied van het basisjaar verenigd met een schijf van 100 meter rond de cellen die het model in eerdere zichtjaren voor wonen of werken heeft gealloceerd, zodat nieuwbouw aankoekt tegen wat er net is gebouwd.
+
+Die laatste ingreep moest om de omgeving van gebouwde cellen gaan en niet om die cellen zelf. Een cel die het model eenmaal alloceert komt de rest van de reeks niet meer in de allocatie, dus haar aan het bebouwd gebied toevoegen verandert niets; alleen de schijf eromheen doet iets.
+
+De OV-bereikbaarheid en het bouwterrein bewegen niet mee. Voor de eerste is er geen bron die zegt hoe die zich ontwikkelt, en dat is een aanname die bij de resultaten hoort te worden benoemd. Voor de tweede hoeft het niet, om dezelfde reden als hierboven.
 
 De trede-variant bepaalt welke dimensies worden meegenomen en hoe ze zijn geordend:
 - BAU: plancapaciteit plus stimuli, BBG, OV-bereikbaarheid, eigendom, grondgebruik
