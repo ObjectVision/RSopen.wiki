@@ -1,4 +1,4 @@
-In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature based Nederland in 2120 op kaart. Om uitkomsten per landschap te kunnen rapporteren is er een landsdekkende regio-indeling nodig voor vijf regio's: kust, rivieren, veen, zand en overig ([#705](https://github.com/ObjectVision/RSopen/issues/705)). De regio's overlappen niet, en samen dekken ze heel Nederland behalve de grote wateren. De indeling staat in `SourceData/Landschap.dms` als `LandschapsRegio`.
+In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature based Nederland in 2120 op kaart. Om uitkomsten per landschap te kunnen rapporteren is er een landsdekkende regio-indeling nodig. De regio's mogen niet overlappen, en moeten samen heel Nederland afdekken, behalve de grote wateren. In RSOpen staat de indeling in `SourceData/Landschap.dms` als `LandschapsRegio`.
 
 ## Gebruik
 
