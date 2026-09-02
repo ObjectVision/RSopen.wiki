@@ -1,8 +1,20 @@
 In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature based Nederland in 2120 op kaart. Om uitkomsten per landschap te kunnen rapporteren is er een landsdekkende regio-indeling nodig. De regio's mogen niet overlappen, en moeten samen heel Nederland afdekken, behalve de grote wateren. In RSOpen staat de indeling in `SourceData/Landschap.dms` als `LandschapsRegio`.
 
+## De gekozen kaart
+
+De projectgroep heeft voorlopig gekozen voor een vereenvoudigingsstraal van 2.500 meter. Zo ziet de indeling er dan uit.
+
+![Landschapsregio's bij een vereenvoudigingsstraal van 2500 meter](landschapsregio-kaart-2500m.png)
+
+Geel is kust, blauw rivieren, groen veen, bruin zand en grijs overig. Wit is groot water of buitenland en draagt geen regio. De keuze is voorlopig: de straal is een parameter, dus een andere waarde is een run en geen verbouwing.
+
 ## Gebruik in RSOpen
 
-De indeling is een van de opties van `ModelParameters/Advanced/IndicatorRegio_ref`, de schakelaar die bepaalt op welke regio-indeling alle indicatorentabellen aggregeren; zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]]. Met de waarde `Landschap` krijgt elke tabel een regel per landschap. De keuze raakt alleen de tabellen: de kaarten blijven op celniveau en de landelijke totalen met achtervoegsel `_Per_NL` staan er los van.
+De indeling is een van de opties van `ModelParameters/Advanced/IndicatorRegio_ref`, de schakelaar die bepaalt op welke regio-indeling de indicatorentabel aggregeert; zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]]. Met de waarde `Landschap` krijgt die tabel een regel per landschap. De keuze raakt alleen de tabellen: de kaarten blijven op celniveau.
+
+Een run levert sinds [#705](https://github.com/ObjectVision/RSopen/issues/705) twee tabellen op in plaats van een. `RegionaleIndicatoren` volgt de schakelaar en heeft dus een regel per landschap. `NationaleIndicatoren` staat er altijd naast, hard op heel Nederland en onafhankelijk van welke indeling gekozen is. Dat was een verzoek van de opdrachtgever: de landelijke getallen moeten er hoe dan ook zijn.
+
+Let op bij het lezen van die csv. De bestandsnaam `RegionaleIndicatoren` is niet veranderd maar de inhoud wel, van een regel naar vijf. Een leesregel die de landelijke waarde op een vaste positie zoekt pakt vanaf nu stil een landschapsregio; de landelijke waarden staan in het andere bestand.
 
 ## De aangeleverd bouwstenen van de landschapsteams bepalen de grenzen
 
@@ -29,7 +41,7 @@ Per cel wordt van elk van de vier landschappen bepaald welk aandeel van de omgev
 
 De berekening staat op 100 meter en niet op de 25 meter van het `AdminDomain`, omdat een straal van een kilometer op 25 meter een kern van 81 bij 81 cellen over negen miljoen cellen vraagt. Dat is dezelfde afweging als bij de afstandsringen rond het Natuurnetwerk.
 
-Dit is wat de straal doet, in hectares:
+De voorlopig gekozen waarde is 2.500 meter. Dit is wat de straal doet, in hectares:
 
 | straal m | kust | rivieren | veen | zand | overig |
 |---|---|---|---|---|---|
