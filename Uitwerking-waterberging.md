@@ -88,6 +88,18 @@ De regionale opgave per waterbergingsregio stuurt hoeveel waterberging wordt aan
 
 Of de opgave gehaald wordt is te volgen via de claimrealisatie per waterbergingsregio (zie [[Claimrealisatie]]). Het diagnoseharnas in `cfg/main/Diagnose.dms` heeft daarnaast drie containers die specifiek over deze sector gaan: `waterberging_perregio` (opgave naast gerealiseerd volume, met de regionaam erbij), `WaterbergingVolume` (past de opgave uberhaupt in het beschikbare bergingsvolume) en `WaterbergingClusters` (aaneengesloten beschikbaar areaal, met dezelfde `district_8`-methode als de allocatie maar zonder die te herrekenen).
 
+### Wat er over onder- en overrealisatie wordt gerapporteerd
+
+De vraag van [#761](https://github.com/ObjectVision/RSopen/issues/761), en het antwoord is deels ja.
+
+Wat er automatisch uit een run komt is `claimreal_Waterberging`. Dat is een rij in de tabel `Checks`, dus elke productierun schrijft hem per zichtjaar. Het getal is de stand gedeeld door de claim per regio, dus onder de een is onderrealisatie en boven de een overrealisatie; beide zijn eruit te lezen, ze worden alleen niet als zodanig benoemd.
+
+Die uitdraai is wel slecht leesbaar. Hij gebruikt `AsList`, en dat slaat null-waarden over, dus een regio zonder opgave verschijnt er niet in en alle posities schuiven op. Daarom staat er een aparte uitdraai `waterbergingsregio_namen` naast, die de regio's in de volgorde van de unit noemt met de vlag welke de restregio is. En er staat alleen een verhouding in, geen kubieke meters, dus je ziet niet of een tekort van een procent over 48.000 of over 28 miljoen m3 gaat.
+
+De uitdraai die dat wel geeft is `waterberging_perregio`, met opgave en gerealiseerd volume in m3 en de naam erbij. Die staat niet in `GenerateAll` en wordt dus alleen geschreven als iemand hem met de hand opvraagt; `batch/Run2120.ps1` draait per zichtjaar uitsluitend `GenerateAll`.
+
+Van een restclaim die blijft liggen houdt het model geen aparte administratie bij, en dat hoeft ook niet: de opgave is cumulatief per zichtjaar en de stand loopt mee, dus wat een regio in het ene zichtjaar niet haalt kan in het volgende alsnog gevuld worden. Het allocatiedoel per iteratie is de claim min de stand, geklemd op nul, precies zoals bij de andere sectoren. Een regio die boven haar opgave uitkomt wordt dus niet teruggebracht en het overschot wordt nergens gecompenseerd.
+
 ## Doorwerking
 
 In de landgebruikskaart landt waterberging via het gewone allocatieresultaat: een cel die aan de sector is toegewezen krijgt het bijbehorende `LU_ModelType` uit de stand. Dat gaat dus niet via de exogene oplegging; die route is er voor natuur en water uit de landschapstyperingen. Wel geldt de voorrangsregel van de kaart: bestaand wonen, bestaand water, verblijfsrecreatie en exogeen grondgebruik schermen de cel af, en de exogene oplegging gaat voor. Zie [[Landgebruikskaart]].
@@ -104,4 +116,5 @@ Dat waterberging gealloceerd wordt en niet opgelegd, bepaalt ook hoe de indicato
 - De opgave per deelgebied is geleverd voor 2050 en 2100. De zichtjaren daartussen worden geinterpoleerd en 2110 en 2120 geextrapoleerd. Enkele detaileisen uit de issue-uitwerking (waterschijf tussen 1 en 2 m, maximale gebiedsomvang) zijn voorlopig geparkeerd.
 - De dieptekaart als maat voor de bergbare schijf is een proxy. Is er een betere maat voor het bergbare volume, dan is dat de plek om die in te hangen.
 - Een minimale beukmaat (breedte) is als eis benoemd maar niet als aparte toets ingebouwd; samenhang wordt nu via clustergrootte en morfologische opschoning afgedwongen.
+- Het bergingsvolume van de waterbouwstenen 9a en 9b uit de veenlevering is geen aparte grootheid in het model. De cellen dienen als voorkeurslocatie voor deze sector, maar hoeveel m3 die bouwstenen zelf vertegenwoordigen en hoe dat zich verhoudt tot de opgave per deelgebied wordt niet berekend. Dat is een vraag vanuit team Stad in [#761](https://github.com/ObjectVision/RSopen/issues/761).
 - De meetreeks uit [#575](https://github.com/ObjectVision/RSopen/issues/575) is gedaan op zichtjaar 2030. Sinds [#658](https://github.com/ObjectVision/RSopen/issues/658) begint de allocatie in 2040 en loopt hij door tot 2120, dus die getallen zijn een momentopname van het mechanisme en niet van de huidige productiereeks.

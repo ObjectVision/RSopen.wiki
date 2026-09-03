@@ -38,7 +38,7 @@ Elke variant legt in beginsel alleen op wat er verandert. Dat is niet altijd zo 
 
 Bestaande natuur niet opleggen kan omdat er niets van die oplegging afhangt om natuur natuur te laten blijven. De landgebruikskaart valt zonder oplegging terug op het basisjaar, de koolstofklasse valt via het vorige zichtjaar terug op het basisjaar, en bos en open natuurlijk terrein zijn in de NbS-varianten al evident benut voor wonen en werken. Bestaande natuur gaat daarmee niet op slot: waar geen restrictie op ligt mag de allocatie er terecht, en wat dat kost is meetbaar via de indicator `VerdwenenNatuur`.
 
-Sinds het besluit in [#660](https://github.com/ObjectVision/RSopen/issues/660) geldt voor het veen in NbSGenuanceerd een uitzondering. De bouwstenenlevering beschrijft de eindtoestand van elk peilgebied in 2120, waarin al het grondgebruik vervangen wordt behalve de bekende uitzonderingen zoals panden en bestaand bebouwd gebied. De oplegging overschrijft daar dus ook bestaande natuur met het aangeleverde beheertype; gemeten gaat het om 17.453 ha die van beheertype wisselt. Bestaande natuur die de allocatie overslaat houdt haar huidige type, en bestaand open water blijft water.
+Sinds het besluit in [#660](https://github.com/ObjectVision/RSopen/issues/660) geldt voor het veen in NbSGenuanceerd een uitzondering. De bouwstenenlevering beschrijft de eindtoestand van elk peilgebied in 2120, waarin al het grondgebruik vervangen wordt behalve de bekende uitzonderingen zoals panden en bestaand bebouwd gebied. De oplegging overschrijft daar dus ook bestaande natuur met het aangeleverde beheertype; gemeten in NbSGenuanceerd op zichtjaar 2040, stand 3 september 2026, gaat het om 11.486 ha die van beheertype wisselt. Bestaande natuur die de allocatie overslaat houdt haar huidige type, en bestaand open water blijft water.
 
 ## Wat elke variant oplegt
 
@@ -46,9 +46,11 @@ Sinds het besluit in [#660](https://github.com/ObjectVision/RSopen/issues/660) g
 |---|---|---|
 | BAU en BAU2 | De MNP-kaart met planpotentieel | Het plandeel daarvan, dus wat vigerend natuurbeleid volgens die kaart nog realiseert |
 | NbSMax | De rivierenkaart NbSMax, plus het plandeel uit BAU | Beide, waarbij de levering voorgaat waar ze dezelfde cel raken |
-| NbSGenuanceerd | Veen, kust, zand en rivieren | De vier samen, in die volgorde waar ze elkaar raken |
+| NbSGenuanceerd | Veen, kust, zand en rivieren | De vier samen, met een vaste voorrang waar ze elkaar raken |
 
 NbSMax neemt het BAU-plandeel over omdat er voor die variant maar een landschapstype heeft geleverd. Dat is een gat in de invoer en geen modelkeuze. NbSGenuanceerd doet dat niet: daar leveren alle vier de landschappen zelf, en die leveringen vervangen het vigerende plan in plaats van er bovenop te komen.
+
+De voorrang waar twee leveringen dezelfde cel raken staat in `Natuur_Totaal` en `Water_Totaal` en is kust, natte zandnatuur, veen, rivieren, droge zandnatuur. De zandlevering is daarvoor in twee stromen gesplitst: de natte zandnatuur, het beekdalherstel, gaat voor op het veen omdat een beekdal een watersysteem is dat de veenbouwsteen niet kent, en de droge zandnatuur komt achteraan omdat die het minst aan een specifieke plek gebonden is.
 
 De vier leveringen overlappen elkaar nauwelijks: samen 8.562 ha op een gezamenlijk ruimtebeslag van 752.375 ha, en vrijwel alles daarvan is beekdal dat ook in het veengebied ligt.
 
@@ -92,11 +94,21 @@ De taakverdeling tussen die twee termen volgt uit de wiskunde van de allocator. 
 
 Het rekenwerk aan die twee termen gebeurt op 100 meter en niet op de 25 meter van het AdminDomain, om dezelfde reden als bij de afstandsringen: een schijf van 500 meter vraagt op 25 meter een kern van 41 bij 41 cellen over ruim 27 miljoen cellen. De rand van een natuurvlek verspringt daardoor op 100 meter, ruim binnen de nauwkeurigheid van een opgave die alleen hectares per claimregio geeft.
 
-De veenopgave draait door hetzelfde sjabloon, met drie verschillen. De claimregio is het peilgebied, 7.689 gebieden van gemiddeld 69 ha. De zeef is het aangeleverde veengebied minus de categorie zoals huidig van de bebouwingstypekaart, en minus bestaand open water voor de terrestrische typen; bestaande natuur zit sinds [#660](https://github.com/ObjectVision/RSopen/issues/660) juist wel in de zeef, want de opgave is een eindtoestand. En er zijn negentien typen in plaats van drie, elk met een eigen ruistrekking, zodat de typen als vlekken naast elkaar landen.
+De veenopgave draait door hetzelfde sjabloon, maar niet meer op de natuurbeheertypen. Sinds [#684](https://github.com/ObjectVision/RSopen/issues/684) alloceert het model de bouwstenen zelf, met het peilgebied als claimregio: 7.689 gebieden van gemiddeld 69 ha. De zeef is daar het hele aangeleverde veengebied; alleen het opleggingsmasker blijft eraf, dus bestaand bebouwd gebied en exogeen grondgebruik. Bestaande natuur en bestaand open water zitten er juist in, want de opgave beschrijft een eindtoestand. Wat een cel binnen zijn bouwsteen wordt volgt daarna uit de rangordemethode die verderop bij rivieren staat beschreven, met het peilgebied maal de bouwsteen als regio.
 
-Omdat de opgave vaak vrijwel het hele peilgebied beslaat terwijl panden, bestaand bebouwd gebied en de categorie zoals huidig buiten de zeef blijven, past zij niet overal. Wat een peilgebied zelf niet kan bergen gaat daarom door naar een tweede allocatietrap, die het restant neerzet binnen het eigen deelgebied, de kolom deelgebied uit de levering met acht gebieden. Zo blijft de samenstelling per peilgebied leidend en schuift alleen het overschot, conform het besluit in [#660](https://github.com/ObjectVision/RSopen/issues/660) dat overschotten overgeheveld mogen worden. De overloop mag niet op bestaande natuur of bestaand water landen: daar zou de opgave op papier gehaald worden zonder dat er iets verandert.
+Sinds [#768](https://github.com/ObjectVision/RSopen/issues/768) staat ook de pandentoets uit: een bouwsteen komt over bestaande bebouwing heen te liggen, want de leveringen die slopen vragen dat juist. Daarmee is het opleggingsmasker de enige uitsluiting die overblijft.
 
-Gemeten in NbSGenuanceerd: van de 213.663 ha opgave landt 208.567 ha in het eigen peilgebied en 5.092 ha via de overloop, en landelijk blijft 4 ha liggen. De onderrealisatie per peilgebied van de eerste trap staat in de uitdraai `veennatuur_terugkoppeling`, met GPGIDENT als sleutel, voor de terugkoppeling aan de aanleverende partij.
+De allocatie per natuurbeheertype bestaat nog wel en wordt nog doorgerekend, maar zij bepaalt sinds [#684](https://github.com/ObjectVision/RSopen/issues/684) niet meer wat er op de kaart komt. Wie de veenrealisatie meet moet dus naar de bouwsteenallocatie kijken en niet naar die route; de twee komen op heel verschillende getallen uit.
+
+De opgave beslaat vrijwel het hele peilgebied, en dat maakt het uit waarop de aangeleverde percentages betrokken worden. Sinds [#761](https://github.com/ObjectVision/RSopen/issues/761) is dat het deel van het peilgebied dat het model mag omzetten en niet het hele peilgebied. Dat is de afspraak met de aanleverende partij: zij hebben woon- en werkgebied met verharding van het beschikbare areaal afgehaald voordat zij de percentages berekenden. Tot die keuze lag de landelijke opgave 23.593 ha boven alles wat er aan kandidaatruimte was, en dat deel was met geen enkele allocatieregel te halen.
+
+Daarmee past de opgave per constructie. De twaalf aangeleverde bouwstenen tellen per peilgebied op tot ongeveer 0,907 en het oppervlak waarover die fracties gelden loopt langs dezelfde afbakening als de zeef. Wat er dan nog aan tekort overblijft is afrondingsgruis: de opgave wordt per peilgebied per bouwsteen afgekapt op hele cellen van 0,0625 ha.
+
+Er is bewust geen tweede trap die de opgave van een vol peilgebied elders laat landen. Zo'n overheveling naar het eigen deelgebied heeft er van augustus tot 3 september 2026 gestaan, op het besluit in [#660](https://github.com/ObjectVision/RSopen/issues/660) dat overschotten overgeheveld mochten worden. De aanleverende partij heeft dat teruggedraaid met een argument dat sterker is dan het oorspronkelijke: de verdeling van bouwstenen binnen een peilgebied volgt uit de water- en bodemkundige eigenschappen van dat gebied, dus een opgave die daar niet past hoort niet in een buurgebied te gaan liggen. Wat niet past blijft liggen en is een modeluitkomst.
+
+Gemeten in NbSGenuanceerd op zichtjaar 2040, stand 3 september 2026: van de 441.809 ha opgave over alle bouwstenen landt 441.497 ha op de kaart en blijft 311 ha liggen, oftewel 0,07 procent. De kandidaatruimte is 476.793 ha van de 530.670 ha veengebied, dus er blijft 35.295 ha kandidaatruimte onbenut; dat is het deel van de levering dat niet is aangeleverd, de bouwstenen 0a, 0b, 1 en 10b, en die cellen houden hun huidige grondgebruik.
+
+De onderrealisatie per peilgebied staat in de uitdraai `veenbouwstenen_terugkoppeling`, met GPGIDENT als sleutel, voor de terugkoppeling aan de aanleverende partij. Die uitdraai loopt sinds [#761](https://github.com/ObjectVision/RSopen/issues/761) mee in elke productierun, samen met een landelijke regel en een tabel per deelgebied.
 
 ## Een verdeling op de kaart zetten: rivieren
 
