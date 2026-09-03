@@ -49,7 +49,7 @@ De 497,0 mln m3 komt over de 460.880 ha bebouwd gebied neer op een gebiedsgemidd
 
 Lokaal is het effect groter. Over de 125 blokken van 2 km die voor minstens 95 procent uit bebouwd gebied bestaan is het gemiddelde 113,9 mm, de mediaan 113,8 en het maximum 161,9 mm. Dat maximum ligt boven de bruto neerslag, en zo'n blok is voor een bui van twee uur bijna gesloten, dus instroom van buiten kan de verklaring niet zijn. De niet-gelijktijdigheid is dus reëel en zit vooral in de ruimtelijke verdeling. Zie [[Piekbuiberging#aanbod-boven-de-blokopgave|Aanbod boven de blokopgave]].
 
-Het masker `BestaandBebouwdGebied` is de eigen begrenzing bebouwd gebied (`BaseData/Omgeving/BBGSamengesteld`), met het peiljaar uit `ModelParameters/BegrenzingBebouwdGebied_jaar`. Dat zijn vlakken op volle resolutie, dus dorpen en dorpsranden vallen erbinnen en verspreide bebouwing erbuiten. Buiten die begrenzing is de opgave nul. Sinds [#741](https://github.com/ObjectVision/RSopen/issues/741) geldt datzelfde masker ook voor het aanbod, zodat opgave en aanbod op hetzelfde gebied slaan.
+Het masker `BestaandBebouwdGebied` is de eigen begrenzing bebouwd gebied (`BaseData/Omgeving/UrbanContour`, tot september 2026 `BBGSamengesteld`), met het peiljaar uit `ModelParameters/BegrenzingBebouwdGebied_jaar`. Dat zijn vlakken op volle resolutie, dus dorpen en dorpsranden vallen erbinnen en verspreide bebouwing erbuiten. Buiten die begrenzing is de opgave nul. Sinds [#741](https://github.com/ObjectVision/RSopen/issues/741) geldt datzelfde masker ook voor het aanbod, zodat opgave en aanbod op hetzelfde gebied slaan.
 
 In het basisjaar geldt `Restopgave = Opgave`. Dat is een bewuste aanname: eventueel al aanwezige bergingscapaciteit telt als verbruikt, en alles wat de indicator in een zichtjaar aan aanbod optelt komt daar bovenop.
 
@@ -74,16 +74,34 @@ Elke maatregel is een oppervlak maal een fractie maal een bergingscapaciteit in 
 | GroenDakSchuin | 0,00 | het schuine deel van een groen dak | het schuine deel van een groen dak |
 | Halfverharding | 0,05 | wonen, werken, verblijfsrecreatie | ja, via de BGT |
 | Wadi | 0,30 | wonen, werken, verblijfsrecreatie | ja, via de BGT |
-| HolleWeg | 0,10 | nee | ja, via de BGT |
+| HolleWeg | 0,10 | wonen, werken, verblijfsrecreatie, op het wijkwegdeel van de openbare verharding | ja, via de BGT |
+| HalfverhardingWijkweg | 0,05 | nee, daar dekt Halfverharding de hele openbare verharding | ja, via de BGT |
+| HalfverhardingWoonerf | 0,05 | nee, idem | ja, via de BGT |
+| HalfverhardingInrit | 0,05 | nee, idem | ja, via de BGT |
 | DoorlatendGroen | 0,05 | alleen wonen, alleen op hoge gronden | ingebouwd, bron nog leeg |
 | BergingOpWater | 0,50 | alleen wonen | ingebouwd, bron nog leeg |
 | Waterplein | 0,75 | nee | nee |
 | InfiltratieveldMetOpslag | 0,80 | nee | nee |
 | Infiltratiekratten | 0,40 | nee | nee |
 
-De onderste drie staan in de klassificatie maar worden nergens toegepast: er is geen kaart die zegt waar ze liggen of kunnen liggen. Dat is precies wat de vlag `HeeftBenodigdeVelddata` regelt. De subset `MetBenodigdeVelddata` bevat de vijf maatregelen die in bestaand gebied uit een oppervlaktekaart kunnen worden afgeleid, en de bestaand-gebied-tak loopt daaroverheen. De klassificatie draagt ook aanleg- en onderhoudskosten per m2; die worden door deze indicator niet gebruikt, want er is nog geen kostenindicator voor waterberging.
+De onderste drie staan in de klassificatie maar worden nergens toegepast: er is geen kaart die zegt waar ze liggen of kunnen liggen. Dat is precies wat de vlag `HeeftBenodigdeVelddata` regelt. De subset `MetBenodigdeVelddata` bevat de acht maatregelen die in bestaand gebied uit een oppervlaktekaart kunnen worden afgeleid, en de bestaand-gebied-tak loopt daaroverheen. De klassificatie draagt ook aanleg- en onderhoudskosten per m2; die worden door deze indicator niet gebruikt, want er is nog geen kostenindicator voor waterberging.
 
 Naast `WaterretentieK` staat er een ongebruikte `WaterretentieKOrg` in de configuratie: de oorspronkelijke aanlevering van acht maatregelen, in 2025 door Deltares geleverd voor het PBL-project Herijking klimaatrisico's NAS. Verschil met de reeks die nu gebruikt wordt: DoorlatendGroen en BergingOpWater zijn erbij gekomen, en de wadi is van 0,35 naar 0,30 m3/m2 gegaan.
+
+### Waarom de halfverharding in vier klassegroepen uiteenvalt
+
+`Halfverharding`, `HalfverhardingWijkweg`, `HalfverhardingWoonerf` en `HalfverhardingInrit` dragen alle vier hetzelfde kental van 0,05 m3/m2. Ze bestaan sinds [#757](https://github.com/ObjectVision/RSopen/issues/757) los van elkaar omdat het aandeel dat werkelijk halfverhard wordt per variant kan verschillen per soort oppervlak, en dat aandeel is een variantparameter. De BGT-klassenkaart wordt weggeschreven voordat de variant bekend is, dus een aandeel per variant kan alleen als een eigen kaart met een eigen fractie. Welke BGT-klassen in welke groep vallen staat in `Classifications/Grondgebruik/BGT.dms`:
+
+| Groep | BGT-klassen | Oppervlak landelijk |
+| --- | --- | --- |
+| Halfverharding | fietspad, parkeervlak, voetgangersgebied, voetpad, de onbegroeide terreindelen met open of gesloten verharding en enkele functionele gebieden zoals sportterrein en begraafplaats | 383,6 mln m2 |
+| HalfverhardingWijkweg | rijbaan lokale weg, OV-baan | 391,8 mln m2 |
+| HalfverhardingWoonerf | woonerf | 2,3 mln m2 |
+| HalfverhardingInrit | inrit | 22,6 mln m2 |
+
+Twee dingen vallen daaraan op. De wijkweg is in oppervlak de grootste van de vier, en het woonerf is verwaarloosbaar: de BGT registreert het overgrote deel van wat in het spraakgebruik een woonerf is als rijbaan lokale weg. De rijbaan van een regionale weg valt in geen enkele groep en krijgt dus nooit een maatregel.
+
+De wijkwegklassen staan ook in de kaart van de holle weg. Dat is bedoeld: een straat kan tegelijk een doorlatende verharding en een hol profiel hebben, en dan tellen de twee kentallen op tot 0,15 m3/m2 op het deel waar beide liggen. Deltares gaf in #757 voor de bestaande stad aan dat in de NbS-varianten alle wijkwegen halfverhard zijn en dat daarvan 30 procent hol is; dat is alleen te lezen als twee lagen op hetzelfde oppervlak, want als verdeling zouden de twee percentages elkaar tegenspreken.
 
 ### Platte en schuine daken
 
@@ -101,6 +119,7 @@ Voor cellen waar wonen, werken of verblijfsrecreatie is gealloceerd wordt het aa
 
 - Groene en blauwe daken op het platte deel van de nieuwe panden, over de pandfootprint uit de stand, afgekapt op het celoppervlak. Het platte aandeel komt uit het woningtype van het ontwikkelpakket, zie Platte en schuine daken hierboven.
 - Halfverharding op het verharde uitgeefbare terrein en, met een eigen fractie, op het verharde openbare terrein.
+- De holle weg op het wijkwegdeel van het verharde openbare terrein, sinds [#757](https://github.com/ObjectVision/RSopen/issues/757). Het ontwikkelpakket kent geen rijbaan apart, dus welk deel van de openbare verharding rijbaan is staat als `AandeelWijkwegInOpenbareVerharding` in `ModelParameters/Piekbuiberging`. De fractie in `VariantK` slaat daardoor op de wijkweg zelf, net als in bestaand gebied, en de twee zijn onderling vergelijkbaar. Op uitgeefbaar terrein komt geen holle weg, want daar ligt geen straat.
 - Wadi's op het uitgeefbare en het openbare gras.
 - Doorlatend groen op het deel van het gras dat geen wadi wordt, en op het overige groen, dus het niet-gras deel.
 - Berging op het wateroppervlak van het ontwikkelpakket, via peilopzet.
@@ -117,7 +136,7 @@ Wat die nullen veroorzaakte staat onder [[Piekbuiberging#historie|Historie]]: ee
 
 Twee begrenzingen zitten in de wonen-tak zelf. Doorlatend groen telt alleen op de hoge gronden (`NbSOPToepassingsgebied/Hoog_NL`, sinds [#698](https://github.com/ObjectVision/RSopen/issues/698) de pleistocene helft van de Basiskaart Natuurlijk Systeem Nederland en niet langer de cellen zonder overstromingsdiepte, zie [[Beschikbaarheid]] onder Hoge en lage gronden), want infiltreren in de laaggelegen delen levert geen berging op. En de fractie doorlatend groen wordt begrensd op wat er na de wadi-fractie overblijft, zodat hetzelfde gras niet twee keer wordt ingezet.
 
-Werken en verblijfsrecreatie lopen via een gedeeld sjabloon (`WerkenEnVerblijfsrecreatie`) en kennen vier termen: groene en blauwe daken, halfverharding op uitgeefbaar en openbaar verhard terrein, en wadi's op uitgeefbaar en openbaar gras. Geen doorlatend groen en geen berging op water. De blauwe dakterm is er sinds [#746](https://github.com/ObjectVision/RSopen/issues/746): niet-woonpanden zijn onder de dakvormproxy juist plat, en tot dan leverden nieuwe werkdaken in een variant met een groene fractie van nul niets. Zij hebben geen ontwikkelpakketten, dus de terreinaandelen komen uit `VariantParameters/FractiesGroenInWerken` en `FractiesGroenInVerblijfsrecreatie`. Verblijfsrecreatie telt alleen mee wanneer die sector in `ModelParameters/SectorAllocRegio` actief is; staat hij uit, dan valt de term uit de som.
+Werken en verblijfsrecreatie lopen via een gedeeld sjabloon (`WerkenEnVerblijfsrecreatie`) en kennen vier containers met vijf maatregelen: groene en blauwe daken, halfverharding op uitgeefbaar en openbaar verhard terrein, de holle weg op het wijkwegdeel van dat openbare terrein, en wadi's op uitgeefbaar en openbaar gras. Geen doorlatend groen en geen berging op water. De blauwe dakterm is er sinds [#746](https://github.com/ObjectVision/RSopen/issues/746): niet-woonpanden zijn onder de dakvormproxy juist plat, en tot dan leverden nieuwe werkdaken in een variant met een groene fractie van nul niets. Zij hebben geen ontwikkelpakketten, dus de terreinaandelen komen uit `VariantParameters/FractiesGroenInWerken` en `FractiesGroenInVerblijfsrecreatie`. Verblijfsrecreatie telt alleen mee wanneer die sector in `ModelParameters/SectorAllocRegio` actief is; staat hij uit, dan valt de term uit de som.
 
 ### Waar geen (her)ontwikkeling heeft plaatsgevonden
 
@@ -127,7 +146,7 @@ Groene en blauwe daken op de bestaande bebouwing: het platte deel van het dakopp
 
 Beide termen kunnen een tijdprofiel krijgen. De fracties dragen 2050 in hun naam, maar zonder profiel gelden ze al volledig in het eerste zichtjaar en veranderen ze daarna niet meer, zodat de dekkingsgraad in bestaand gebied een vlakke lijn is. De schakelaar `OpbouwBestaandGebied` in `ModelParameters/Piekbuiberging` laat het aanbod in bestaand gebied lineair oplopen van nul in het basisjaar naar de volle fractie in `OpbouwEindjaar` (2050); met zichtjaren in stappen van tien jaar raakt dat alleen het eerste zichtjaar, waar de factor 17/27 is. De schakelaar staat aan sinds 3 september 2026, op verzoek van Deltares in [#746](https://github.com/ObjectVision/RSopen/issues/746); FALSE is de stand van daarvoor. Gemeten op de standen van 2040 in de NL2120-toepassing (3 september 2026): het aanbod in bestaand gebied gaat in het eerste zichtjaar met factor 17/27 omlaag, in NbSGenuanceerd van 199,3 naar 125,5 mln m3, en de dekkingsgraad daar van 23,1 naar 15,9 procent; vanaf 2050 is er geen verschil meer. Nieuwe ontwikkeling heeft dit profiel niet nodig, want die komt mee met de allocatie.
 
-Maatregelen op overig terrein: voor elk van de vijf maatregelen met velddata levert de BGT een capaciteitskaart in m2 (`SourceData/Grondgebruik/BGT`), die maal de variantfractie en maal de bergingscapaciteit gaat. De kaarten voor halfverharding, wadi en holle weg worden op 2,5 meter uit de BGT-vlakken afgeleid en naar 25 meter opgeteld. De kaarten voor doorlatend groen en berging op water staan nog op nul, in afwachting van de invoer voor de bestaande stad; hun variantfracties staan op dit moment ook op nul, dus die twee maatregelen zijn nu alleen in nieuwe ontwikkeling actief.
+Maatregelen op overig terrein: voor elk van de acht maatregelen met velddata levert de BGT een capaciteitskaart in m2 (`SourceData/Grondgebruik/BGT`), die maal de variantfractie en maal de bergingscapaciteit gaat. De zes kaarten voor halfverharding, wadi, holle weg, wijkweg, woonerf en inrit worden op 2,5 meter uit de BGT-vlakken afgeleid en naar 25 meter opgeteld. Ze worden weggeschreven door `WriteBaseData/Impl/WaterbergingCapaciteit`; die stap stond van augustus 2026 tot #757 uitgeschakeld op de aanname dat de lagen geen lezer hadden, terwijl juist deze tak ze leest. Ontbreken ze, dan meldt de keten per kaart een leesfout zonder dat de run omvalt, en komt het aanbod te laag uit. De kaarten voor doorlatend groen en berging op water staan nog op nul, in afwachting van de invoer voor de bestaande stad; hun variantfracties staan op dit moment ook op nul, dus die twee maatregelen zijn nu alleen in nieuwe ontwikkeling actief.
 
 ### Fracties per variant
 
@@ -138,20 +157,28 @@ Welk deel van elk oppervlak daadwerkelijk als maatregel wordt uitgevoerd staat p
 | `FractieGroenDakNieuwbouw` | 0,30 | 0,30 | 0,00 | 0,00 |
 | `FractieBlauwDakNieuwbouw` | 0,00 | 0,00 | 1,00 | 0,70 |
 | `FractieHalfverhardingNieuwbouwUitgeefbaar` | 0,10 | 0,10 | 0,30 | 0,30 |
-| `FractieHalfverhardingNieuwbouwOpenbaar` | 0,10 | 0,10 | 0,50 | 0,50 |
+| `FractieHalfverhardingNieuwbouwOpenbaar` | 0,00 | 0,00 | 1,00 | 1,00 |
+| `FractieHolleWegNieuwbouwWijkweg` | 0,10 | 0,10 | 0,30 | 0,30 |
 | `FractieWadiNieuwbouwUitgeefbaarGras` | 0,05 | 0,05 | 0,30 | 0,30 |
 | `FractieWadiNieuwbouwOpenbaarGras` | 0,10 | 0,10 | 0,50 | 0,50 |
 | `FractieDoorlatendGroenNieuwbouw` | 0,00 | 0,00 | 1,00 | 1,00 |
 | `FractieBergingOpWaterNieuwbouw` | 0,00 | 0,00 | 1,00 | 1,00 |
 | `FractieGroenDakBestaandeBouwIn2050` | 0,30 | 0,30 | 0,00 | 0,00 |
 | `FractieBlauwDakBestaandeBouwIn2050` | 0,00 | 0,00 | 1,00 | 0,70 |
-| `FractieWaterretentieCapaciteitHalfVerharding` | 0,01 | 0,01 | 0,50 | 0,50 |
+| `FractieWaterretentieCapaciteitHalfVerharding` | 0,00 | 0,00 | 1,00 | 1,00 |
 | `FractieWaterretentieCapaciteitHolleWeg` | 0,10 | 0,10 | 0,30 | 0,30 |
+| `FractieWaterretentieCapaciteitHalfverhardingWijkweg` | 0,00 | 0,00 | 1,00 | 1,00 |
+| `FractieWaterretentieCapaciteitHalfverhardingWoonerf` | 0,00 | 0,00 | 1,00 | 1,00 |
+| `FractieWaterretentieCapaciteitHalfverhardingInrit` | 0,00 | 0,00 | 0,00 | 1,00 |
 | `FractieWaterretentieCapaciteitWadi` | 0,10 | 0,10 | 0,50 | 0,50 |
 | `FractieWaterretentieCapaciteitDoorlatendGroen` | 0,00 | 0,00 | 0,00 | 0,00 |
 | `FractieWaterretentieCapaciteitBergingOpWater` | 0,00 | 0,00 | 0,00 | 0,00 |
 
-De bovenste acht gelden bij nieuwe ontwikkeling, de onderste zes in bestaand gebied. Groen en blauw dak wisselen elkaar af: in de NbS-varianten gaat het nieuwbouwdak van groen naar blauw, en dat is een tienvoudige bergingscapaciteit per m2. De laatste twee regels horen bij de kaarten die nog op nul staan.
+De bovenste negen gelden bij nieuwe ontwikkeling, de onderste negen in bestaand gebied. Groen en blauw dak wisselen elkaar af: in de NbS-varianten gaat het nieuwbouwdak van groen naar blauw, en dat is een tienvoudige bergingscapaciteit per m2. De laatste twee regels horen bij de kaarten die nog op nul staan.
+
+De waarden voor de halfverharding en voor de klassegroepen komen sinds #757 van team Stad van Deltares en zijn geen inschatting van het model: geen infiltratie in de BAU-varianten, en in beide NbS-varianten wordt alles wat halfverhard kan worden dat ook. De inrit is het enige dat de twee NbS-varianten onderscheidt, omdat NbSMax geen voortuinen met inritten meer kent en een inrit die er niet is ook niet halfverhard kan zijn. Het woonerf staat in beide op 1,00, want dat is openbare ruimte en staat los van de tuinindeling.
+
+Ter illustratie de meting op de standen van zichtjaar 2040 in de ontwikkelomgeving van de NL2120-toepassing (3 september 2026, geen eigenschap van de indicator): in NbSGenuanceerd gaat het aanbod binnen bestaand bebouwd gebied door deze reeks wijzigingen van 79,4 naar 90,3 mln m3 en de dekkingsgraad van ongeveer 15,9 naar 18,1 procent. De wijkweg levert daarvan 6,2 mln m3, de verhoging van de halfverharding 3,9, en woonerf en inrit samen 0,3. In BAU werkt het andersom, want daar valt de halfverharding weg: het aanbod gaat van 10,9 naar 10,7 mln m3 en de dekkingsgraad van 2,20 naar 2,15 procent.
 
 ## Wegstrepen per blok
 
