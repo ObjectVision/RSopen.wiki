@@ -69,8 +69,9 @@ Elke maatregel is een oppervlak maal een fractie maal een bergingscapaciteit in 
 
 | Maatregel | m3/m2 | Bij nieuwe ontwikkeling | In bestaand gebied |
 | --- | --- | --- | --- |
-| GroenDak | 0,01 | wonen, werken, verblijfsrecreatie | ja, op de bestaande daken |
-| BlauwDak | 0,10 | alleen wonen | ja, op de bestaande daken |
+| GroenDak | 0,01 | wonen, werken, verblijfsrecreatie, op het platte deel van het dak | ja, op het platte deel van de bestaande daken |
+| BlauwDak | 0,10 | wonen, werken, verblijfsrecreatie, alleen op het platte deel van het dak | ja, alleen op het platte deel van de bestaande daken |
+| GroenDakSchuin | 0,00 | het schuine deel van een groen dak | het schuine deel van een groen dak |
 | Halfverharding | 0,05 | wonen, werken, verblijfsrecreatie | ja, via de BGT |
 | Wadi | 0,30 | wonen, werken, verblijfsrecreatie | ja, via de BGT |
 | HolleWeg | 0,10 | nee | ja, via de BGT |
@@ -84,11 +85,21 @@ De onderste drie staan in de klassificatie maar worden nergens toegepast: er is 
 
 Naast `WaterretentieK` staat er een ongebruikte `WaterretentieKOrg` in de configuratie: de oorspronkelijke aanlevering van acht maatregelen, in 2025 door Deltares geleverd voor het PBL-project Herijking klimaatrisico's NAS. Verschil met de reeks die nu gebruikt wordt: DoorlatendGroen en BergingOpWater zijn erbij gekomen, en de wadi is van 0,35 naar 0,30 m3/m2 gegaan.
 
+### Platte en schuine daken
+
+Sinds [#746](https://github.com/ObjectVision/RSopen/issues/746) maakt de indicator onderscheid tussen het platte en het schuine deel van een dak. Team Stad van Deltares stelde dat een blauw dak alleen op een plat dak kan, in bestaande en nieuwe stad, en dat een groen dak op een schuin dak niets bergt. Dat besluit is naar de letter doorgevoerd, met twee mechanismen. Het groene dak ligt op het hele dak en krijgt op het schuine deel het kental van de rij `GroenDakSchuin` in `WaterretentieK`, en dat is nul: het schuine deel wordt wel groen maar bergt niets. Het blauwe dak ligt alleen op het platte deel, dus de blauwe fractie per variant is een aandeel van de platte daken. In m3 komen beide vormen op hetzelfde neer; in m2 niet, en het aangelegde oppervlak per dakvorm blijft in de items zichtbaar.
+
+De BAG kent geen dakvorm. De container `ModelParameters/Piekbuiberging/Dakvorm` draagt daarom een proxy op basis van het pandtype van het model: een meergezinspand (appartementen) en een werkpand gelden als plat, een eengezinspand en een verblijfsrecreatiepand als schuin. Dat is een aanname en geen zuivere boven- of ondergrens: onder appartementen en werkpanden zit schuin gedekte bebouwing, onder eengezinswoningen zitten bungalows en andere platte daken, en de pandtypering rekent een gesplitst pand met meer dan een woning tot de appartementen. De fracties staan als getal in die container (`FractiePlatDak` per WP2, `FractiePlatDakWerken` en `FractiePlatDakVerblijfsrecreatie`), zodat een betere bron, bijvoorbeeld het daktype per pand uit 3D BAG, alleen een getal verandert en geen code. In dezelfde container staan sinds #746 ook de blokmaat, de keuze van de dieptekaart en het tijdprofiel, zodat alle parameters van de indicator in de metadata van een levering verschijnen.
+
+Waar het platte aandeel vandaan komt verschilt per tak. In bestaand gebied levert `BaseData/StateBasisjaar/Wonen/Footprint_WP2` de woonfootprint per cel per woningtype, rechtstreeks uit de BAG-panden van het basisjaar via dezelfde toedelingsmatrix als de stand; de verhouding daarvan wordt op de standfootprint gezet, zodat het totale dak precies de stand blijft, en een controle toetst dat de twee delen samen op de stand uitkomen; de werkfootprint telt geheel als plat. In nieuwe ontwikkeling volgt het aandeel uit het woningtype van het ontwikkelpakket van de cel, en bij BAG-nieuwbouw uit de woningtelling van de cel; nieuwe werkpanden zijn plat, nieuwe verblijfsrecreatie schuin.
+
+Ter illustratie de meting op de standen van zichtjaar 2040 in de ontwikkelomgeving van de NL2120-toepassing (3 september 2026, geen eigenschap van de indicator): het platte aandeel van de bestaande daken komt op 48,9 procent, het dakenaanbod in bestaand gebied halveert daardoor in elke variant, en in NbSGenuanceerd krijgen nieuwe werkpanden 3,9 mln m3 blauw dak dat er tot dan niet was. De dekkingsgraad ging in die variant van 28,4 naar 23,0 procent.
+
 ### Waar (her)ontwikkeling heeft plaatsgevonden
 
 Voor cellen waar wonen, werken of verblijfsrecreatie is gealloceerd wordt het aanbod uit het ontwikkelpakket afgeleid. Bij wonen telt het aanbod op uit zeven onderdelen:
 
-- Groene en blauwe daken op de nieuwe panden, over de pandfootprint uit de stand, afgekapt op het celoppervlak.
+- Groene en blauwe daken op het platte deel van de nieuwe panden, over de pandfootprint uit de stand, afgekapt op het celoppervlak. Het platte aandeel komt uit het woningtype van het ontwikkelpakket, zie Platte en schuine daken hierboven.
 - Halfverharding op het verharde uitgeefbare terrein en, met een eigen fractie, op het verharde openbare terrein.
 - Wadi's op het uitgeefbare en het openbare gras.
 - Doorlatend groen op het deel van het gras dat geen wadi wordt, en op het overige groen, dus het niet-gras deel.
@@ -106,13 +117,15 @@ Wat die nullen veroorzaakte staat onder [[Piekbuiberging#historie|Historie]]: ee
 
 Twee begrenzingen zitten in de wonen-tak zelf. Doorlatend groen telt alleen op de hoge gronden (`NbSOPToepassingsgebied/Hoog_NL`, sinds [#698](https://github.com/ObjectVision/RSopen/issues/698) de pleistocene helft van de Basiskaart Natuurlijk Systeem Nederland en niet langer de cellen zonder overstromingsdiepte, zie [[Beschikbaarheid]] onder Hoge en lage gronden), want infiltreren in de laaggelegen delen levert geen berging op. En de fractie doorlatend groen wordt begrensd op wat er na de wadi-fractie overblijft, zodat hetzelfde gras niet twee keer wordt ingezet.
 
-Werken en verblijfsrecreatie lopen via een gedeeld sjabloon (`WerkenEnVerblijfsrecreatie`) en kennen vier termen: groene daken, halfverharding op uitgeefbaar en openbaar verhard terrein, en wadi's op uitgeefbaar en openbaar gras. Geen blauwe daken, geen doorlatend groen en geen berging op water. Zij hebben geen ontwikkelpakketten, dus de terreinaandelen komen uit `VariantParameters/FractiesGroenInWerken` en `FractiesGroenInVerblijfsrecreatie`. Verblijfsrecreatie telt alleen mee wanneer die sector in `ModelParameters/SectorAllocRegio` actief is; staat hij uit, dan valt de term uit de som.
+Werken en verblijfsrecreatie lopen via een gedeeld sjabloon (`WerkenEnVerblijfsrecreatie`) en kennen vier termen: groene en blauwe daken, halfverharding op uitgeefbaar en openbaar verhard terrein, en wadi's op uitgeefbaar en openbaar gras. Geen doorlatend groen en geen berging op water. De blauwe dakterm is er sinds [#746](https://github.com/ObjectVision/RSopen/issues/746): niet-woonpanden zijn onder de dakvormproxy juist plat, en tot dan leverden nieuwe werkdaken in een variant met een groene fractie van nul niets. Zij hebben geen ontwikkelpakketten, dus de terreinaandelen komen uit `VariantParameters/FractiesGroenInWerken` en `FractiesGroenInVerblijfsrecreatie`. Verblijfsrecreatie telt alleen mee wanneer die sector in `ModelParameters/SectorAllocRegio` actief is; staat hij uit, dan valt de term uit de som.
 
 ### Waar geen (her)ontwikkeling heeft plaatsgevonden
 
 Voor de overige cellen zijn er twee termen.
 
-Groene daken op de bestaande bebouwing: het dakoppervlak maal `FractieGroenDakBestaandeBouwIn2050` maal de bergingscapaciteit van een groen dak. Het dakoppervlak is de som van de pandfootprint van wonen en werken in het basisjaar. De footprint van verblijfsrecreatie telt daar niet bovenop, ook al bestaat die uit echte panden. Logiespanden vallen via `vbo_gebruiksdoel_plus_ref` onder de Jobs6-subsector Ov_consumentendiensten en zitten daarmee al in de werken-footprint. Wonen plus werken dekt zo de hele BAG-pandfootprint, op de restcategorie overige gebruiksfunctie na.
+Groene en blauwe daken op de bestaande bebouwing: het platte deel van het dakoppervlak maal `FractieGroenDakBestaandeBouwIn2050` en `FractieBlauwDakBestaandeBouwIn2050` maal de bergingscapaciteit van een groen respectievelijk blauw dak; het schuine deel bergt niets, zie Platte en schuine daken hierboven. Het dakoppervlak is de som van de pandfootprint van wonen en werken in het basisjaar. De footprint van verblijfsrecreatie telt daar niet bovenop, ook al bestaat die uit echte panden. Logiespanden vallen via `vbo_gebruiksdoel_plus_ref` onder de Jobs6-subsector Ov_consumentendiensten en zitten daarmee al in de werken-footprint. Wonen plus werken dekt zo de hele BAG-pandfootprint, op de restcategorie overige gebruiksfunctie na.
+
+Beide termen kunnen een tijdprofiel krijgen. De fracties dragen 2050 in hun naam, maar zonder profiel gelden ze al volledig in het eerste zichtjaar en veranderen ze daarna niet meer, zodat de dekkingsgraad in bestaand gebied een vlakke lijn is. De schakelaar `OpbouwBestaandGebied` in `ModelParameters/Piekbuiberging` laat het aanbod in bestaand gebied lineair oplopen van nul in het basisjaar naar de volle fractie in `OpbouwEindjaar` (2050); met zichtjaren in stappen van tien jaar raakt dat alleen het eerste zichtjaar, waar de factor 17/27 is. De schakelaar staat uit zolang Deltares er niet voor kiest ([#746](https://github.com/ObjectVision/RSopen/issues/746)). Nieuwe ontwikkeling heeft dit profiel niet nodig, want die komt mee met de allocatie.
 
 Maatregelen op overig terrein: voor elk van de vijf maatregelen met velddata levert de BGT een capaciteitskaart in m2 (`SourceData/Grondgebruik/BGT`), die maal de variantfractie en maal de bergingscapaciteit gaat. De kaarten voor halfverharding, wadi en holle weg worden op 2,5 meter uit de BGT-vlakken afgeleid en naar 25 meter opgeteld. De kaarten voor doorlatend groen en berging op water staan nog op nul, in afwachting van de invoer voor de bestaande stad; hun variantfracties staan op dit moment ook op nul, dus die twee maatregelen zijn nu alleen in nieuwe ontwikkeling actief.
 
@@ -221,6 +234,7 @@ Lees een blok niet als een uitspraak over een wijk. Een blok op nul betekent nie
 - Opgave en aanbod worden pas op 500 meter tegen elkaar weggestreept. Binnen die 500 meter doet de ligging van maatregel en plas niet mee, en er is geen afstroming tussen gridcellen. Zie hierboven wat die keuze met de uitkomst doet.
 - Het aanbod is een rekensom van oppervlakken maal fracties maal kentallen, geen hydrologische berekening. Er zit geen leegloop, geen verzadiging en geen buiverloop in.
 - Een cel die aan de sector waterberging wordt toegewezen valt in geen van beide takken: hij telt niet als nieuwe stedelijke ontwikkeling en niet meer als onaangeroerd bestaand gebied. In bebouwd gebied komt dat zelden voor, want de bergingsclaim landt in het veen.
+- De dakvorm is een proxy op het pandtype en geen waarneming: onder appartementen en werkpanden zit ook schuin gedekte bebouwing, onder eengezinswoningen zitten ook platte daken. Een betere bron is het daktype per pand uit 3D BAG; die zit niet in de brondata.
 - Doorlatend groen en berging op water zijn wel ingebouwd maar in bestaand gebied nog niet gevuld. Zolang die kaarten leeg zijn is het verschil tussen de varianten in bestaand gebied kleiner dan de parameters suggereren.
 
 ## Historie
@@ -232,6 +246,8 @@ In dezelfde maand is de vraagkant van de 1/100-bui naar de 1/1000-bui gegaan, zi
 Van 7 januari 2026 tot [#741](https://github.com/ObjectVision/RSopen/issues/741) zaten de wadi's en het doorlatend groen op gras niet in het aanbod van wonen. In de optelling van de zeven maatregelen droeg `OpGrasUitgeefbaar/Resultaat` een slash aan het eind, en GeoDMS leest `a/ + b` als `a` gedeeld door `b`. De twee grastermen werden dus niet opgeteld maar op elkaar gedeeld, en wat in de som terechtkwam was hun verhouding. Het wonen-aanbod komt op zichtjaar 2120 in NbSGenuanceerd daardoor uit op 121,1 in plaats van 140,2 mln m3. De deling had een tweede gevolg: waar het openbaar gras nul is deelde hij door nul, en die null nam via de kale optelling de hele cel mee, inclusief daken en halfverharding. Dat raakte 11.257 van 1.296.044 wonencellen. De werken-tak had dezelfde optelling zonder de slash en was in orde, en juist dat verschil maakte de fout zichtbaar toen het aanbod per maatregel werd uitgesplitst.
 
 Wie leveringen over die periode vergelijkt moet dit weten: het aanbod van wonen springt bij deze reparatie omhoog zonder dat er aan een aanname iets is veranderd.
+
+Tot [#746](https://github.com/ObjectVision/RSopen/issues/746) (september 2026) lagen groene en blauwe daken op het hele dakoppervlak, dus ook op schuine daken, en kende de nieuwbouwtak van werken en verblijfsrecreatie geen blauwe term. Gemeten op de standen van 2040 in de NL2120-toepassing halveerde het dakenaanbod in bestaand gebied bij die wijziging, en de dekkingsgraad in NbSGenuanceerd ging van 28,4 naar 23,0 procent; ook hier springt de uitkomst zonder een verandering van aanname.
 
 ## Configuratie
 
