@@ -21,14 +21,15 @@
 * [Dichtheid](Dichtheid)
 * [Allocatie procedure in formules](Allocatie-procedure-in-formules)
   * [Overflow](overflow)
-* [Uitwerking wonen](Uitwerking-wonen)
-* [Uitwerking werken](Uitwerking-werken)
-* [Uitwerking overige sectoren](Uitwerking-overige-sectoren)
-* [Uitwerking waterberging](Uitwerking-waterberging)
-* [Uitwerking natuur](Uitwerking-natuur)
-* [[Uitwerking landbouw|Landbouw methode]]
-  * [[Droogteschade en natschade|Droogteschade-en-natschade]]
-  * [[Verzilting en zoutschade|Verzilting-en-zoutschade]]
+* Allocatieprocedure per sector:
+  * [Uitwerking wonen](Uitwerking-wonen)
+  * [Uitwerking werken](Uitwerking-werken)
+  * [Uitwerking overige sectoren](Uitwerking-overige-sectoren)
+  * [Uitwerking waterberging](Uitwerking-waterberging)
+  * [Uitwerking natuur](Uitwerking-natuur)
+  * [[Uitwerking landbouw|Landbouw methode]]
+    * [[Droogteschade en natschade|Droogteschade-en-natschade]]
+    * [[Verzilting en zoutschade|Verzilting-en-zoutschade]]
 * [Landgebruikskaart](Landgebruikskaart)
   * [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]]
 * [Effectmodules en indicatoren](Effectmodules-en-indicatoren)
