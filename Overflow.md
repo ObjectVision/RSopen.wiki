@@ -21,11 +21,17 @@ De allocatie per sector wordt uitgevoerd op meerdere regionale schaalniveaus, va
 2. Daarna op COROP-niveau
 3. Daarna op provincieniveau
 
-Na de allocatie op NVM-niveau worden per NVM-regio de restclaims bepaald: het verschil tussen de oorspronkelijke claim en het gerealiseerde aantal woningen (of banen, MW, etc.). Deze restclaims worden geaggregeerd naar het volgende schaalniveau en daar opnieuw gealloceerd.
+Elk schaalniveau rekent zelfstandig opnieuw. Op COROP-niveau wordt de claim van de COROP genomen en daarvan de stand aan het begin van die stap afgetrokken, en hetzelfde gebeurt daarna op provincieniveau. Er wordt dus geen restclaim per NVM-regio doorgegeven en opgeteld naar het grovere niveau.
+
+Dat onderscheid bepaalt wat een tekortregio kan verwachten. Een NVM-regio die zijn claim niet haalt krijgt op COROP-niveau alleen ruimte als die COROP als geheel nog een restclaim heeft. Komt een buurregio binnen dezelfde COROP boven zijn claim uit, dan streept dat overschot het tekort weg voordat de grovere stap begint, en krijgt de krappe regio geen tweede kans.
+
+Deze pagina beschreef tot september 2026 het andere beeld, waarin restclaims per NVM-regio omhoog worden geaggregeerd. Dat is in [#689](https://github.com/ObjectVision/RSopen/issues/689) tegen de code gelegd en klopte niet. Het gedrag is daar beoordeeld als bedoeld, en deze pagina is erop bijgewerkt.
 
 ![Overflow op de kaart](overflow-ruimtelijk.png)
 
-Op provincieniveau zijn meer locaties beschikbaar (de provincie omvat meerdere NVM-regio's), waardoor restclaims uit krappe NVM-regio's kunnen worden opgevangen door locaties in ruimere NVM-regio's binnen dezelfde provincie. Het model houdt hierbij de sectorvolgorde in stand: er wordt niet teruggegaan naar een eerder gealloceerde sector.
+Op provincieniveau zijn meer locaties beschikbaar, want de provincie omvat meerdere NVM-regio's. Een tekort in een krappe NVM-regio kan daar dus alsnog landen, mits de provincie als geheel nog een restclaim overhoudt. Het model houdt hierbij de sectorvolgorde in stand: er wordt niet teruggegaan naar een eerder gealloceerde sector.
+
+Wat dit voor de uitkomsten betekent is zichtbaar in de spreiding tussen regio's. Gemeten in de toetsronde van [#753](https://github.com/ObjectVision/RSopen/issues/753), variant NbSGenuanceerd zichtjaar 2060: 22 van de 76 NVM-regio's halen de woningclaim niet en 30 zitten erboven, terwijl de landelijke realisatie op 0,998 uitkomt. Die getallen horen bij dat project en niet bij het mechanisme, maar de vorm is algemeen: een landelijke realisatie die klopt zegt niets over de verdeling eronder, juist omdat tekorten en overschotten bij het aggregeren tegen elkaar wegvallen.
 
 ## De restclaim wordt op nul geknipt
 
