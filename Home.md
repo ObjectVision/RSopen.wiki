@@ -37,17 +37,14 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 
 - [[Allocatie procedure in formules]] — De formele beschrijving van het allocatieproces
   - [[Overflow]] — Wat er gebeurt wanneer regionale claims niet lokaal passen
-
-### Sectoruitwerkingen
-
-- [[Uitwerking wonen]]
-- [[Uitwerking werken]]
-- [[Uitwerking overige sectoren]] — Zon, wind en verblijfsrecreatie
-- [[Uitwerking waterberging|Uitwerking-waterberging]] — De sector die gebieden aanwijst om water vast te houden
-- [[Uitwerking natuur|Uitwerking-natuur]] — Nieuwe natuur uit kaarten die per variant worden opgelegd
-- [[Uitwerking landbouw|Landbouw methode]]
-  - [[Droogteschade en natschade|Droogteschade-en-natschade]]
-  - [[Verzilting en zoutschade|Verzilting-en-zoutschade]]
+  - [[Uitwerking wonen]]
+  - [[Uitwerking werken]]
+  - [[Uitwerking overige sectoren]] — Zon, wind en verblijfsrecreatie
+  - [[Uitwerking waterberging|Uitwerking-waterberging]] — De sector die gebieden aanwijst om water vast te houden
+  - [[Uitwerking natuur|Uitwerking-natuur]] — Nieuwe natuur uit kaarten die per variant worden opgelegd
+  - [[Uitwerking landbouw|Landbouw methode]]
+    - [[Droogteschade en natschade|Droogteschade-en-natschade]]
+    - [[Verzilting en zoutschade|Verzilting-en-zoutschade]]
 
 ### Resultaten
 
