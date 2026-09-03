@@ -96,7 +96,25 @@ Wat er automatisch uit een run komt is `claimreal_Waterberging`. Dat is een rij 
 
 Die uitdraai is wel slecht leesbaar. Hij gebruikt `AsList`, en dat slaat null-waarden over, dus een regio zonder opgave verschijnt er niet in en alle posities schuiven op. Daarom staat er een aparte uitdraai `waterbergingsregio_namen` naast, die de regio's in de volgorde van de unit noemt met de vlag welke de restregio is. En er staat alleen een verhouding in, geen kubieke meters, dus je ziet niet of een tekort van een procent over 48.000 of over 28 miljoen m3 gaat.
 
-De uitdraai die dat wel geeft is `waterberging_perregio`, met opgave en gerealiseerd volume in m3 en de naam erbij. Die staat niet in `GenerateAll` en wordt dus alleen geschreven als iemand hem met de hand opvraagt; `batch/Run2120.ps1` draait per zichtjaar uitsluitend `GenerateAll`.
+De uitdraai die dat wel geeft is `waterberging_perregio`, en die staat sinds [#761](https://github.com/ObjectVision/RSopen/issues/761) in `GenerateAll`, dus elke productierun schrijft hem. Hij noemt per waterbergingsregio de naam en vijf getallen:
+
+| kolom | wat er staat |
+|---|---|
+| `benodigde_berging_m3` | de aangeleverde opgave voor de maand juli, opgebouwd tot en met dit zichtjaar |
+| `berging_uit_nieuw_water_9a_m3` | het bergingspotentieel van bouwsteen 9a, nieuw open water voor waterbuffering |
+| `nieuw_water_9a_min_benodigd_m3` | het verschil van die twee; positief betekent dat het plan van team Veen de opgave alleen al zou dekken |
+| `aangewezen_berging_m3` | het volume van de cellen die het model aan de sector heeft toegewezen |
+| `aangewezen_min_benodigd_m3` | het saldo, negatief bij onderrealisatie en positief bij overrealisatie |
+
+Daarnaast staan het areaal van 9a en de twee kolommen voor bouwsteen 9b in de uitdraai. De naam van elke verschilkolom is de formule, zodat er over de richting geen twijfel kan bestaan.
+
+Bouwsteen 9b hoort daarbij apart gelezen te worden en mag niet bij 9a worden opgeteld om met de opgave te vergelijken. 9b is bestaand open water waarvan het peil 15 cm wordt opgezet, en dat effect zit al aan de vraagkant verwerkt: een variant die `WaterbergingOpBestaandWater` aan heeft staan leest de aangeleverde kolommen `OokBestaand_*`, waarin de opgave met precies die peilopzet is verlaagd. Wie 9b er als aanbod naast legt telt hem twee keer, en in drie van de acht deelgebieden is de resterende opgave door die verlaging nul.
+
+Hoe groot die verlaging is, is uit de claimtabel zelf af te lezen. Voor BAU2 in 2050 staat de opgave zonder peilopzet op 190.585.751 m3 en met peilopzet op 112.242.876 m3; het verschil van 78.342.875 m3 is dus wat de peilopzet volgens de levering oplevert, ruim veertig procent van de onverminderde opgave. Bij 15 cm komt dat neer op ongeveer 52.000 ha bestaand open water waarop de levering rekent.
+
+Het bergingspotentieel van 9a is een potentieel en geen geleverde berging: het is de bergbare waterschijf maal het celoppervlak op de cellen waar 9a is gealloceerd, gesommeerd over het hele voetspoor van die bouwsteen. Volgens de brontabel wordt 93 procent van dat voetspoor water, dus het getal ligt ruwweg zeven procent te hoog.
+
+Ter illustratie, gemeten in de toepassing NL2120 op NbSGenuanceerd zichtjaar 2040, stand 3 september 2026. Van de vijf deelgebieden met een opgave dekt het potentieel van 9a er drie ruimschoots: Noord-Holland 73,8 mln m3 tegen een opgave van 3,2 mln, Rivierengebied 50,5 tegen 27,9 en Randstad-Groene Hart 35,8 tegen 17,3. Twee halen het niet: Friesland-Groningen komt op 5,2 mln m3 tegen 18,9 mln, en in 3.2 Veluwe ligt geen 9a terwijl daar 3,4 mln m3 wordt gevraagd. In beide gevallen wordt de opgave wel gerealiseerd, op 15.228 en 785 m3 na; de berging komt daar dus wel, maar buiten het plan van team Veen om. Die getallen horen bij dit project en niet bij de indicator.
 
 Van een restclaim die blijft liggen houdt het model geen aparte administratie bij, en dat hoeft ook niet: de opgave is cumulatief per zichtjaar en de stand loopt mee, dus wat een regio in het ene zichtjaar niet haalt kan in het volgende alsnog gevuld worden. Het allocatiedoel per iteratie is de claim min de stand, geklemd op nul, precies zoals bij de andere sectoren. Een regio die boven haar opgave uitkomt wordt dus niet teruggebracht en het overschot wordt nergens gecompenseerd.
 
@@ -116,5 +134,5 @@ Dat waterberging gealloceerd wordt en niet opgelegd, bepaalt ook hoe de indicato
 - De opgave per deelgebied is geleverd voor 2050 en 2100. De zichtjaren daartussen worden geinterpoleerd en 2110 en 2120 geextrapoleerd. Enkele detaileisen uit de issue-uitwerking (waterschijf tussen 1 en 2 m, maximale gebiedsomvang) zijn voorlopig geparkeerd.
 - De dieptekaart als maat voor de bergbare schijf is een proxy. Is er een betere maat voor het bergbare volume, dan is dat de plek om die in te hangen.
 - Een minimale beukmaat (breedte) is als eis benoemd maar niet als aparte toets ingebouwd; samenhang wordt nu via clustergrootte en morfologische opschoning afgedwongen.
-- Het bergingsvolume van de waterbouwstenen 9a en 9b uit de veenlevering is geen aparte grootheid in het model. De cellen dienen als voorkeurslocatie voor deze sector, maar hoeveel m3 die bouwstenen zelf vertegenwoordigen en hoe dat zich verhoudt tot de opgave per deelgebied wordt niet berekend. Dat is een vraag vanuit team Stad in [#761](https://github.com/ObjectVision/RSopen/issues/761).
+- Hoeveel van het aangewezen volume op de cellen van 9a en 9b ligt is niet uit te splitsen. De uitdraai zet het potentieel van de bouwstenen naast het aangewezen volume per regio, maar de overlap tussen die twee vraagt de stand per cel in plaats van per regio.
 - De meetreeks uit [#575](https://github.com/ObjectVision/RSopen/issues/575) is gedaan op zichtjaar 2030. Sinds [#658](https://github.com/ObjectVision/RSopen/issues/658) begint de allocatie in 2040 en loopt hij door tot 2120, dus die getallen zijn een momentopname van het mechanisme en niet van de huidige productiereeks.
