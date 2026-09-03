@@ -1,3 +1,5 @@
+De landschapsteams leveren sinds september 2026 hun eigen begrenzingen aan, en die zijn voor de rapportage leidend ([#760](https://github.com/ObjectVision/RSopen/issues/760)). De indeling die hieronder wordt beschreven is in RSopen gebouwd toen die begrenzingen er nog niet waren; ze staat nog in de configuratie maar wordt niet meer voor de indicatorentabellen gebruikt. Zie eerst [[Landschapsgebieden]].
+
 In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature based Nederland in 2120 op kaart. Om uitkomsten per landschap te kunnen rapporteren is er een landsdekkende regio-indeling nodig. De regio's mogen niet overlappen, en moeten samen heel Nederland afdekken, behalve de grote wateren. In RSOpen staat de indeling in `SourceData/Landschap.dms` als `LandschapsRegio`.
 
 ## De gekozen kaart
