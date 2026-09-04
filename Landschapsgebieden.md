@@ -9,9 +9,9 @@ Dit is het wezenlijke verschil met de indeling van #705. Die is een partitie: el
 | paar | overlap |
 |---|---|
 | kust en zand | 113.646 ha |
-| kust en veen | 68.805 ha |
-| rivieren en veen | 34.464 ha |
-| veen en zand | 33.331 ha |
+| kust en veen | 139.216 ha |
+| rivieren en veen | 69.919 ha |
+| veen en zand | 97.372 ha |
 
 Kust en rivieren raken elkaar niet, rivieren en zand vrijwel niet.
 
@@ -29,22 +29,24 @@ Elke run schrijft twee tabellen: `Indicatoren_<indeling>` voor het gekozen lands
 |---|---|---|---|
 | kust | Landschap_Kust_20260903.shp | 1.811.344 ha | 901.219 ha |
 | rivieren | Landschap_Rivieren_20260903.shp | 351.657 ha | 351.338 ha |
-| veen | Landschap_Veen_Peilvakken_20260903.gpkg | 356.970 ha | 356.969 ha |
+| veen | Landschap_Veen_20260904.gpkg | 609.570 ha | 609.549 ha |
 | zand | Zand_Claimregios_20260708.shp | 1.668.976 ha | 1.667.916 ha |
 
 Kust is een begrenzing van het kustsysteem en niet van de kustzone op land: de helft ervan ligt op zee. De levering is 1.836.437 ha; het verschil met de 1.811.344 hierboven is de 25.094 ha die ten oosten van x 280.000 buiten het modelraster valt.
 
 Zand heeft geen eigen bestand gekregen. De levering van #760 is geometrisch identiek aan `Zand_Claimregios_20260708.shp` die al op de share stond, dus de configuratie wijst daarnaar.
 
-## Veen: de peilvakversie, met de kleine gaten gedicht
+## Veen: de peilvakken plus de gebieden zonder peilvak
 
-De veenlevering bevat twee bestanden die een factor twee schelen. Aangehouden is de peilvakversie van 354.173 ha, want daarop aggregeert het veenteam zelf. Het andere bestand is de deelgebiedenshape van 732.079 ha, geometrisch gelijk aan wat de waterbergingsregio al leest.
+De veenbegrenzing is `Afbakening_veen_inclzonderpv.gpkg` van 4 september 2026, 608.567 ha als vereniging. Die verving een dag na aanlevering de eerste versie, die met 354.143 ha alleen de peilvakken bevatte; de gebieden zonder peilvak zaten daar niet in. De oude begrenzing valt voor 96,2 procent binnen de nieuwe, en het geheel ligt volledig binnen de acht deelgebieden van samen 732.022 ha.
 
-Die peilvakversie heeft 2.459 gaten, samen 30.238 ha oftewel 8,5 procent. Dat zijn deels slivers tussen aangrenzende peilvakken en deels echte uitsparingen, tot 3.072 ha. Ze worden daarom niet allemaal gedicht: `district_8` op het complement zoekt de aaneengesloten stukken buiten de begrenzing, en alleen stukken kleiner dan `Veen_GatenDrempel` worden opgevuld. De rest van Nederland is een district van miljoenen hectares en valt daar nooit onder. Op 10 ha levert dat 2.826 ha op.
+De 11.336 polygonen overlappen elkaar onderling: hun oppervlakken tellen op tot 713.285 ha terwijl de vereniging 608.567 is. Voor een masker maakt dat niet uit, want daar telt alleen of een cel erin ligt.
+
+De laag heeft 2.111 gaten, samen 140.134 ha, met een mediaan van 0,31 ha en een grootste van 18.233 ha. Ze worden niet allemaal gedicht: `district_8` op het complement zoekt de aaneengesloten stukken buiten de begrenzing, en alleen stukken kleiner dan `Veen_GatenDrempel` worden opgevuld. Op 10 ha vallen 1.604 gaten binnen de drempel, samen 1.889 ha op de vector en 1.000 ha op het raster. Dat het raster lager uitkomt is het verschil tussen een binnenring en een aaneengesloten stuk van 25 meter: een gat dat via een smalle opening met de buitenwereld verbonden is telt daar niet als gat.
 
 ## Wat er buiten valt
 
-Van Nederland valt 469.871 ha buiten alle vier de landschappen. Anders dan bij de indeling van #705 is dat geen restklasse maar gebied waarover geen enkel team iets zegt. Die hectares komen in de landelijke tabel terug en in geen enkele landschapstabel. Vier landschapstabellen naast elkaar geven dus niet heel Nederland, in twee richtingen niet: er ontbreekt gebied en er is dubbeltelling.
+Van Nederland valt 359.905 ha buiten alle vier de landschappen. Anders dan bij de indeling van #705 is dat geen restklasse maar gebied waarover geen enkel team iets zegt. Die hectares komen in de landelijke tabel terug en in geen enkele landschapstabel. Vier landschapstabellen naast elkaar geven dus niet heel Nederland, in twee richtingen niet: er ontbreekt gebied en er is dubbeltelling.
 
 ## Controle
 
