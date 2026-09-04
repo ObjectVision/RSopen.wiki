@@ -73,7 +73,7 @@ Voor het gebruik in de allocatie zijn er drie schakelaars in `ModelParameters/We
 - `GeschiktheidAlsRaw` rangschikt binnen een subsector op het raw-nut in plaats van op de genormaliseerde kans, omdat de kansdeling cellen die voor meerdere sectoren aantrekkelijk zijn ten onrechte omlaag drukt;
 - `TredePrioriteitInSubsectorKeuze` laat bij een botsing tussen subsectoren eerst de plancapaciteit- en stimuliprioriteit gelden en pas daarbinnen de kans.
 
-Daarnaast dragen twee voorrangstredes de plek waar nieuwe werkgelegenheid landt, allebei als hoogste as in een eigen tredetabel: bestaand kantoorgebied voor zakelijke dienstverlening en de kom of de wijkrand voor de drie verzorgende subsectoren. Zie [[Geschiktheid]] voor beide, en de paragraaf hieronder voor de tweede.
+Daarnaast dragen twee voorrangstredes de plek waar nieuwe werkgelegenheid landt, allebei als hoogste as in een eigen tredetabel: bestaand kantoorgebied voor zakelijke dienstverlening en de kom of de wijkrand voor de drie verzorgende subsectoren. Nijverheid en logistiek hebben die extra as niet; hun ladder telt acht klassen, waarin plancapaciteit de enige inhoudelijke as is. Zie [[Tredes]] voor de opbouw en de paragraaf hieronder voor de verzorgende kant.
 
 ## Dichtheid
 

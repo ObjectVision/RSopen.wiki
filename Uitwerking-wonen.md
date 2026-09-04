@@ -21,7 +21,7 @@ De standvariabele is de woning. Een cel draagt daarnaast de pandvoetafdruk van w
 
 De vier subsectoren concurreren onderling om dezelfde cel. De allocatieregio is de NVM-woningmarktregio (76 regio's, herbouwd uit de NVM-indeling van 2011 op de gemeentegrenzen van de gekozen CBS-jaargang). Blijft er in een regio een restclaim over, dan komt die op COROP-niveau (40 regio's) opnieuw aan bod en daarna op provincieniveau (12). Zie [[Overflow]] voor die trap. De volgorde staat in `ModelParameters/SectorAllocRegio`; alleen de fijnste regel per sector doet mee in vervolgsequenties, zodat verdringing zo lokaal mogelijk wordt opgelost.
 
-Het model kiest de cel op 25 meter (`CompactedAdminDomain`); een deel van de toetsen, waaronder de dichtheidszeef, staat op 100 meter. Zie [[Allocatie procedure in formules|Allocatie-procedure-in-formules]].
+Het model kiest de cel op 25 meter (`CompactedAdminDomain`). Sinds [#759](https://github.com/ObjectVision/RSopen/issues/759) en [#770](https://github.com/ObjectVision/RSopen/issues/770) beslissen ook de trede en de zeef op diezelfde cellen, in plaats van op 100 meter met het antwoord uitgesmeerd over de zestien cellen eronder. Wat als blokgrootheid op 100 meter blijft staan is de maximale woningdichtheid, en dat is opzet: die is een eigenschap van de omgeving en niet van de cel. Zie [[Allocatie procedure in formules|Allocatie-procedure-in-formules]] en [[Tredes]].
 
 ## De opgave
 
@@ -153,7 +153,7 @@ Daarbovenop kent wonen als enige sector een tweede zeef, per ontwikkelpakket (`T
 | tiny houses en superstedelijk | twee pakketfamilies die per variant in hun geheel aan of uit kunnen |
 | maximale woningdichtheid | de dichtheid van het pakket moet onder de lokale maximumdichtheid blijven, zie [[Dichtheid]] |
 | dichtheid in mooi en zeer mooi landschap | een lagere maximumdichtheid waar de belevingskaart hoog of zeer hoog scoort |
-| minimale dichtheidstoename | op een cel die al woningen draagt moet het pakket de dichtheid met meer dan de drempel verhogen; op onbebouwde grond geldt de toets niet |
+| minimale dichtheidstoename | op een cel die al woningen draagt moet het pakket de dichtheid met meer dan de drempel verhogen; op onbebouwde grond geldt de toets niet. Sinds [#770](https://github.com/ObjectVision/RSopen/issues/770) per cel van 25 meter en niet meer per hectare |
 | minimaal exploitatiesaldo | een pakket met een saldo onder `MinimumExploitatieSaldo` valt af |
 | toepassingsgebied | een pakket voor hoog of laag Nederland valt buiten zijn gebied af |
 | variantset | in een variant met natuurlijke maatregelen mogen de reguliere pakketten alleen binnen plancapaciteit voor wonen landen |
@@ -171,7 +171,7 @@ De opbrengsten worden per zichtjaar gecorrigeerd voor de natuur en het water die
 
 Cellen zonder saldo blijven ongedefinieerd en doen niet mee. De uitzondering is de zone van nieuw land in het IJmeer, waar brondata per definitie ontbreekt: die cellen krijgen het mediane saldo van de bebouwde buurzone als proxy, met een deterministische tie-break die de gelijkstand tussen die cellen breekt ([#598](https://github.com/ObjectVision/RSopen/issues/598)).
 
-De vier subsectoren strijden vervolgens om dezelfde cel op de hoogte van hun geschiktheid, nadat de trede de grofmazige volgorde al heeft bepaald. Voor wonen is dat de kale geschiktheid, zonder de plancapaciteitsprioriteit die werken sinds augustus 2026 kent.
+De vier subsectoren strijden vervolgens om dezelfde cel op de hoogte van hun geschiktheid, nadat de trede de grofmazige volgorde al heeft bepaald; zie [[Tredes]]. Voor wonen is dat de kale geschiktheid, zonder de plancapaciteitsprioriteit die werken sinds augustus 2026 kent.
 
 ## Van keuze naar stand
 

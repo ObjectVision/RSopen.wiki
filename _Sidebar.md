@@ -18,6 +18,7 @@
   * [Plancapaciteit](Plancapaciteit)
 * [Geschiktheid](Geschiktheid)
   * [[Hedonisch woningprijsmodel]]
+  * [[Tredes]]
 * [Dichtheid](Dichtheid)
 * [Allocatie procedure in formules](Allocatie-procedure-in-formules)
   * [Overflow](overflow)

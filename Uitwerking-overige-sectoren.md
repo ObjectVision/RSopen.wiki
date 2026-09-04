@@ -1,6 +1,10 @@
 [[Terug|Modelstructuur-op-hoofdlijnen#uitwerking-per-sector]]
 
-Standaard wordt de allocatie van wonen en werken gevolgd door die van respectievelijk zonne-energie, verblijfsrecreatie en windenergie. Deze sectoren hebben geen subsectoren. Er vindt binnen deze sectoren dus geen concurrentie plaats. De regionale opgaven worden simpelweg toegewezen aan de beschikbare locaties met de hoogste geschiktheden voor deze sectoren. Voor alle drie geldt dezelfde opzet: de opgave komt binnen als een regionale claim, de stand in het basisjaar wordt uit brongegevens afgeleid, en de allocatie verloopt greedy vanaf de meest geschikte plek totdat de restclaim is ingevuld.
+Deze pagina beschrijft drie sectoren die het model kent maar die geen subsectoren hebben en dus geen onderlinge concurrentie: zonne-energie, verblijfsrecreatie en windenergie. Voor alle drie geldt dezelfde opzet: de opgave komt binnen als een regionale claim, de stand in het basisjaar wordt uit brongegevens afgeleid, en de allocatie verloopt greedy vanaf de meest geschikte plek totdat de restclaim is ingevuld. Kwam een sector aan de beurt na wonen en werken, dan zijn de cellen die die twee hebben gewonnen niet meer beschikbaar.
+
+> Let op: alle drie staan in de allocatietabel `ModelParameters/SectorAllocRegio` als uitgeschakelde regel. In de configuratie zoals die nu staat draaien alleen wonen, werken en waterberging, en alloceren deze drie sectoren dus niets. Wat hieronder staat beschrijft de machinerie zoals die klaarstaat, niet een uitkomst die het model vandaag oplevert. Zie [[Toepassing NL2120|Toepassing-NL2120]] voor welke sectoren een toepassing aanzet.
+
+De naam van deze pagina is ouder dan de sectorenlijst. Waterberging, natuur en landbouw waren ooit ook overige sectoren en hebben inmiddels een eigen pagina: [[Uitwerking waterberging|Uitwerking-waterberging]], [[Uitwerking natuur|Uitwerking-natuur]] en [[Uitwerking landbouw|Landbouw-methode]].
 
 ## Zonne-energie
 
@@ -20,13 +24,37 @@ Door het beperkte voorkomen van zonne-energie in Nederland ontbreekt de empirisc
 
 Bovenop de geschiktheid legt het model een voorkeursvolgorde op via de constructieve zonneladder [(GNMF, 2019)](https://www.gnmf.nl/wp-content/uploads/2019/01/Constructieve-Zonneladder-NMFs-januari-2019.pdf). De zonneladder ordent locatietypen van meest naar minst wenselijk, zodat cellen in een hogere trede altijd vóór cellen in een lagere trede worden ingevuld, ongeacht hun onderlinge geschiktheid. De in het model geoperationaliseerde treden zijn achtereenvolgens: onbenutte bebouwde locaties (overkappingen, parkeerterreinen, oude vuilstortplaatsen, gietwaterbassins) en locaties op infrastructurele werken (geluidsschermen, vliegvelden) onder de noemer no regret; wegbermen en industriële plassen onder zorgvuldig inpassen; andere plassen (recreatieplassen, waterberging zonder belangrijke natuurfunctie) onder combineren met gevoelige locaties; en tot slot productieve landbouwgrond als grootschalig enkelvoudig gebruik. Daken vallen buiten de resolutie en scope van deze studie en worden uit andere bronnen ingelezen. Per trede geldt een benuttingsfractie die aangeeft welk deel van het oppervlak feitelijk voor panelen beschikbaar is (bijvoorbeeld 0,8 voor parkeerterreinen en 0,9 voor landbouwgrond).
 
+Van die tien treden sturen er vier daadwerkelijk. De klassentabel draagt per trede twee vlaggen, `TeAlloceren` en `DoetHetNiet`, en alleen de treden waarvoor de eerste waar is en de tweede niet komen in de ladder terecht: parkeerterreinen, industriele plassen, andere plassen en productieve landbouwgrond. Overkappingen doen niet mee omdat ze niet als te alloceren zijn aangemerkt; vuilstortplaatsen, gietwaterbassins, geluidsschermen, vliegvelden en wegbermen staan op `DoetHetNiet`, doorgaans omdat de bronkaart te weinig oppervlak oplevert. De ladder telt daarmee vijf klassen, de vier treden plus een restklasse.
+
+De zonneladder is een as in de trede voor zon, naast plancapaciteit met stimuli en een grondgebruiksas voor rijkswegen en primaire waterkeringen; zie [[Tredes]]. De ladderkaarten zelf zijn ontkoppelde bestanden en staan sinds [#759](https://github.com/ObjectVision/RSopen/issues/759) op 25 meter.
+
 ### Dichtheid
 
 De dichtheid waarin de gigawatts kunnen worden ingepast in de ruimte is voor elke beschikbare locatie gelijk voorondersteld en gebaseerd op kentallen [(RVO, 2016)](https://www.rvo.nl/files/file/2016/09/Grondgebonden%20Zonneparken%20-%20verkenning%20afwegingskadersmetbijlagen.pdf). Deze kentallen lopen van 0,6 tot 1,2 MW per hectare; standaard rekent het model met de bovengrens van 1,2 MW per hectare, maar dit is instelbaar.
 
 ## Verblijfsrecreatie
 
-In het geval van verblijfsrecreatie is de regionale opgave uitgedrukt in aantallen recreatiewoningen. De aantallen zijn in de huidige implementatie gebaseerd op trends. De stand in het basisjaar wordt bepaald op basis van het aantal BAG objecten met een logies gebruiksdoel per 25-meter cel, verdeeld over een pand en gecorrigeerd voor het pand-is-groter-dan-cel-probleem zoals bij de sector werken is beschreven. De manier waarop beschikbaarheid wordt bepaald volgt dezelfde logica als voor wonen en werken. De geschiktheid van locaties voor verblijfsrecreatie is in deze implementatie afgeleid uit een statistische analyse van het huidig voorkomen van verblijfsrecreatie objecten [(Koomen et al., 2021)](https://research.vu.nl/en/publications/ruimte-voor-recreatie-trends-en-mogelijke-ontwikkelingen-in-ruimt). De lokale dichtheid is gespecificeerd op basis van waargenomen dichtheden in het basisjaar.
+### Regionale opgave
+
+De opgave is uitgedrukt in aantallen recreatiewoningen en komt niet uit een regionaal model maar uit een trendanalyse. Per regio wordt een lineaire trend geschat op het aantal logiesobjecten en op het bruto terreinoppervlak, en die trend wordt doorgetrokken naar het zichtjaar. Een variant kan die groei met een eigen factor temperen of versterken, apart voor de objecten en voor de hectares.
+
+### Stand in het basisjaar
+
+De stand wordt bepaald uit het aantal BAG-objecten met een logiesgebruiksdoel per cel van 25 meter, verdeeld over het pand en gecorrigeerd voor panden die groter zijn dan een cel, net als bij de sector werken.
+
+Sinds [#364](https://github.com/ObjectVision/RSopen/issues/364) telt die stand alleen de logiesobjecten binnen de verblijfsrecreatiegebieden van het CBS (`StandAlleenInCBSGebied`). Dat is nodig omdat de claim uit een trendanalyse komt die alleen naar diezelfde gebieden kijkt. Telt de stand daarentegen alle logies mee, dus ook hotels midden in de stad, dan staat de stand structureel boven de claim voordat er iets is gealloceerd en meldt de claimrealisatie overrealisatie.
+
+Let op dat dezelfde logiesobjecten ook meetellen in de pandvoetafdruk van de werksubsector overige consumentendiensten. Elke indicator die beide optelt, telt verblijfsrecreatie dan twee keer; zie [[Uitwerking werken|Uitwerking-werken]].
+
+### Geschiktheid
+
+De geschiktheid komt uit een binair logitmodel op het huidige voorkomen van verblijfsrecreatieobjecten. Sinds [#649](https://github.com/ObjectVision/RSopen/issues/649) rekent het model standaard met in het model herschatte coefficienten in plaats van met de aangeleverde csv uit 2021 (`GebruikHerschatteLogitCoefficienten`). De reden is dat die csv met 22 termen is geschat terwijl de toepassing er 15 gebruikt, met de constante van het volledige model; dat verschuift de rangschikking van cellen. De herschatting gebruikt exact de toegepaste termen en transformaties, zodat schatting en toepassing per constructie bij elkaar horen. Cellen met ontbrekende data krijgen sinds augustus 2026 kans 0 in plaats van 0,5, dezelfde nodata-afhandeling die voor werken in [#599](https://github.com/ObjectVision/RSopen/issues/599) is ingevoerd.
+
+De ladder voor verblijfsrecreatie is de kortste van het model: alleen plancapaciteit met stimuli, vier klassen. Zie [[Tredes]].
+
+### Dichtheid
+
+Een nieuw gealloceerde cel wordt sinds kort omgerekend tegen de marginale trenddichtheid en niet meer tegen de gemiddelde dichtheid van de bestaande voorraad (`NieuweCellenOpMarginaleDichtheid`). Die twee lopen ver uiteen: landelijk circa 12,9 objecten per hectare marginaal tegen circa 5,7 gemiddeld. De trends zeggen dat nieuw terrein ongeveer twee keer zo dicht bebouwd raakt als de bestaande voorraad gemiddeld is, en wie nieuwe cellen tegen het gemiddelde vult heeft bijna twee keer zoveel hectare nodig als de eigen oppervlaktetrend voorschrijft. De pandvoetafdruk die een gealloceerde cel meekrijgt is 4,3 procent van het celoppervlak, de landelijke bruto-nettoverhouding voor 2050 uit dezelfde bron.
 
 ## Windenergie
 
@@ -42,6 +70,8 @@ Om de stand in het basisjaar te bepalen wordt een veldsituatie van windturbines 
 
 De geschiktheid voor wind is opgebouwd uit de inverse van de belevingskaart van het Nederlandse Landschap (CBS et al., 2009), aangevuld met de gemiddelde windsnelheid op 100 meter hoogte uit de [PDOK windkaart](https://www.pdok.nl/introductie/-/article/windsnelheden-100m-hoogte). Plekken met een aantrekkelijker landschap en een lagere windsnelheid krijgen zo een lagere geschiktheid.
 
+De ladder voor wind is de enige die de belevingswaarde van het landschap als eigen as draagt, naast de vraag of er in het basisjaar al een turbine stond, plancapaciteit met stimuli en de grondgebruiksas voor rijkswegen en primaire waterkeringen. Samen 64 klassen; zie [[Tredes]].
+
 ### Dichtheid en turbinekeuze
 
 De gebruiker kan kiezen tussen diverse typen windturbines, met elk hun eigen vermogen, ashoogte, rotordiameter, en daarmee hun eigen dichtheid en vermogen per ha (van circa 1 MW tot 5 MW per turbine). De potentiële dichtheid is verder gebaseerd op kentallen uit het Handboek Risicozonering Windturbines [(Faasen et al., 2014)](https://www.rvo.nl/sites/default/files/2014/09/Handboek%20Risicozonering%20Windturbines%20versie%20september%202014.pdf). Anders dan bij de andere sectoren volgt de dichtheid dus niet uit een vast kental per hectare, maar uit de onderlinge afstand die tussen turbines moet worden aangehouden.
@@ -53,3 +83,13 @@ Anders dan bij de andere sectoren is het ruimtelijk plaatsen van windmolens in h
 In dit zogeheten stempelalgoritme wordt het studiegebied eerst geroteerd naar de dominante windrichting (noordwest-zuidoost). Binnen dat geroteerde grid worden turbines in rijen geplaatst met een onderlinge afstand van vier rotordiameters in de ene richting en zes rotordiameters in de andere. Er mogen maximaal drie rijen achter elkaar staan, waarna minimaal 1,5 km ruimte moet worden vrijgehouden zodat de luchtstroom kan regenereren. Het algoritme probeert meerdere verschoven varianten (stempels) van dit patroon en kiest de stempel die de meeste geschikte locaties oplevert.
 
 Bovenop dit patroon geldt een set ruimtelijke restricties waarbinnen geen turbine mag komen. Een deel daarvan is statisch (bestaande kassen, buisleidingen, hoogspanningslijnen, luchthavens, primaire waterkeringen, risico-inrichtingen, spoor, water- en hoofdwegen, en zee), een deel dynamisch (bestaande en zojuist geplaatste turbines, en kwetsbare gebouwen). De buffers rond deze objecten zijn niet vast maar afhankelijk van de gekozen turbine: rond spoor bijvoorbeeld het maximum van 7,85m plus een halve rotordiameter of 30m, en rond bestaande turbines een veelvoud (standaard vier maal) van de rotordiameter. De maximale werpafstand die in enkele buffers wordt gebruikt, wordt ballistisch afgeleid uit de tipsnelheid en de valhoogte van de turbine, conform het RIVM-rekenvoorschrift en het Handboek Risicozonering Windturbines.
+
+## Voordat een van deze sectoren aangaat
+
+Drie dingen zijn nodig om een van deze sectoren in een toepassing mee te laten draaien.
+
+De regel in `ModelParameters/SectorAllocRegio` moet uit het commentaar, inclusief het regionale schaalniveau en het aantal iteraties. Die tabel bepaalt ook de volgorde ten opzichte van wonen en werken, en daarmee wat er nog beschikbaar is als de sector aan de beurt komt.
+
+Er moet een tredeladder zijn voor de variantnaam die `Trede_Variant` noemt. De ladders van deze drie sectoren dragen alleen de oudere variantnamen, dus een toepassing die met andere variantnamen werkt moet er eerst een toevoegen, desnoods als alias van de bestaande. Zie [[Tredes]].
+
+En de claimkant moet kloppen met de standkant. Bij verblijfsrecreatie is dat een concreet risico: claim en stand komen uit verschillende bronnen, en als ze een andere verzameling objecten tellen staat de stand boven de claim voordat er iets is gealloceerd. Dat is precies wat [#364](https://github.com/ObjectVision/RSopen/issues/364) heeft gerepareerd.

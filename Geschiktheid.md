@@ -224,39 +224,17 @@ De geschiktheid voor windenergie combineert de (geinverteerde) belevingskaart la
 
 ## Het tredeconcept in detail
 
-![Tredes en empirische geschiktheid](geschiktheid-tredes.png)
+De volledige beschrijving van de ladder staat op [[Tredes]]: hoe een ladder uit assen wordt opgebouwd, welke assen er zijn, welke ladders er per sector en subsector bestaan, welke assen met de tijd meebewegen en waar je op moet letten als je er een aanpast. Hieronder alleen wat je nodig hebt om een geschiktheidskaart te lezen.
 
-De tredes worden per sector, per subsector en per variant gedefinieerd in `VariantParameters/Tredes/`. De structuur is een combinatie (cartesisch product) van meerdere classificatiedimensies. Voor wonen in de BAU-variant zijn de dimensies bijvoorbeeld:
+Een ladder is een cartesisch product van assen, per sector, per subsector en per trede-variant gedefinieerd in `VariantParameters/Tredes/`. Voor wonen in de BAU-ladder zijn de assen plancapaciteit met stimuli (4 klassen), bestaand bebouwd gebied (2), OV-bereikbaarheid (3), eigendom (3) en grondgebruik (2), samen 144 klassen. De volgorde van de assen is de prioriteitsvolgorde: de eerste as weegt het zwaarst, en harde plannen bezetten daarmee de bovenste 36 van de 144 treden. Een locatie binnen harde plancapaciteit, buiten bebouwd gebied en zonder OV krijgt dus nog steeds voorrang boven een locatie buiten plancapaciteit, binnen bebouwd gebied en nabij OV.
 
-1. Plancapaciteit en stimuli: binnen hard plan / binnen zacht plan / binnen stimuli / daarbuiten
-2. Bestaand bebouwd gebied (BBG): binnen BBG / buiten BBG
-3. OV-bereikbaarheid: zeer nabij OV / nabij OV / niet nabij OV
-4. Eigendom: ontwikkelende partij / niet-ontwikkelende partij
-5. Grondgebruik: bouwterrein / overig
+De eerste as is geen kruisproduct van plan en stimuli maar een aaneenschakeling van vier klassen op volgorde: een cel valt in de eerste klasse die op haar van toepassing is. Deze pagina beschreef hem tot september 2026 als kruisproduct, en dat leidt tot een verkeerd beeld van de ladder.
 
-Let op dat de eerste dimensie geen kruisproduct van plan en stimuli is, maar een aaneenschakeling van vier klassen op volgorde: een cel valt in de eerste klasse die op haar van toepassing is. Deze pagina beschreef hem tot september 2026 als kruisproduct, en dat leidt tot een verkeerd beeld van de ladder.
+De ladder beslist sinds [issue #759](https://github.com/ObjectVision/RSopen/issues/759) op cellen van 25 meter, dezelfde waarop de allocatie kiest, en wordt sinds [issue #775](https://github.com/ObjectVision/RSopen/issues/775) per as opgebouwd in plaats van met een kaart per klasse. Dat laatste is een rekenwijze en geen methodewijziging: nul cellen verschil, bij een fractie van het geheugen.
 
-Het cartesisch product van deze dimensies levert een groot aantal combinaties op, die elk een unieke trede vormen. Voor wonen zijn dat er 144 in de BAU-ladder. De volgorde van de dimensies bepaalt de hierarchie: de eerste dimensie weegt het zwaarst, want in een `combine` varieert het eerste argument het langzaamst en de toewijzing kiest met `ArgMin` de laagst genummerde klasse die van toepassing is. Harde plannen bezetten daarmee de bovenste 36 van de 144 treden. Een locatie binnen harde plancapaciteit, buiten BBG, zonder OV krijgt daarmee nog steeds een lagere trede (hogere voorrang) dan een locatie buiten plancapaciteit, binnen BBG, nabij OV.
+De trede-variant per sector wordt aangestuurd via `Trede_Variant` in `VariantK.dms`. De namen van de trede-sets zijn niet dezelfde als de namen van de varianten van een toepassing: Intensiveren en Transformeren komen uit de Ruimtelijke Verkenningen 2023, en een latere toepassing kan er met een andere variantnaam naar verwijzen. Zie Deel III voor de toepassingen. De dimensie bouwregime heette eerder maatregelen; zie [issue #614](https://github.com/ObjectVision/RSopen/issues/614) voor het onderscheid tussen bouwregime, een eigenschap van de plek, en bouwwijze, een eigenschap van het ontwikkelpakket.
 
-### Welke assen met de tijd meebewegen
-
-De ladder is van oorsprong volledig op het basisjaar geankerd: geen van de assen werd bijgewerkt met wat het model zelf bouwt, zodat een wijk uit een vroeg zichtjaar in een laat zichtjaar nog steeds als uitbreiding telde. Sinds #739 en #749 bewegen er drie van de vijf mee, elk achter een eigen schakelaar in `ModelParameters/Advanced`.
-
-De plancapaciteit-as vervalt na `PlancapaciteitGeldigTotEnMet`, net als de vrijstelling in de zeef: een cel binnen een plan zakt daarna naar de stimuli-trede of de restcategorie. De eigendom-as kan met een eigen jaartal vervallen, `EigendomGeldigTotEnMet`, omdat grondeigendom in het basisjaar weinig zegt over een zichtjaar decennia later; elke cel valt dan in de restklasse van die as. De BBG-as kan per zichtjaar opnieuw worden opgebouwd, als het bestaand bebouwd gebied van het basisjaar verenigd met een schijf van 100 meter rond de cellen die het model in eerdere zichtjaren voor wonen of werken heeft gealloceerd, zodat nieuwbouw aankoekt tegen wat er net is gebouwd.
-
-Die laatste ingreep moest om de omgeving van gebouwde cellen gaan en niet om die cellen zelf. Een cel die het model eenmaal alloceert komt de rest van de reeks niet meer in de allocatie, dus haar aan het bebouwd gebied toevoegen verandert niets; alleen de schijf eromheen doet iets.
-
-De OV-bereikbaarheid en het bouwterrein bewegen niet mee. Voor de eerste is er geen bron die zegt hoe die zich ontwikkelt, en dat is een aanname die bij de resultaten hoort te worden benoemd. Voor de tweede hoeft het niet, om dezelfde reden als hierboven.
-
-De trede-variant bepaalt welke dimensies worden meegenomen en hoe ze zijn geordend:
-- BAU: plancapaciteit plus stimuli, BBG, OV-bereikbaarheid, eigendom, grondgebruik
-- Intensiveren: harde plancapaciteit, BBG, OV-bereikbaarheid, zachte plancapaciteit, bouwregime, eigendom, grondgebruik
-- Transformeren: harde plancapaciteit, bouwregime, BBG, OV-bereikbaarheid, zachte plancapaciteit, eigendom, grondgebruik
-- NbSGenuanceerd: als BAU, met een tussenstap in de tweede dimensie. Die is daar niet BBG maar BBG plus de zoekgebieden woningbouw uit het landschapstype rivieren, zodat binnen elke plancapaciteitsklasse eerst het bestaand bebouwd gebied gaat, daarna wat daarbuiten in een kansrijk zoekgebied ligt, en daarna de rest. Het zoekgebied stuurt dus binnen de uitbreiding en zet de ladder niet op zijn kop. De ladder telt daardoor 216 klassen in plaats van 144. Zie [issue #620](https://github.com/ObjectVision/RSopen/issues/620).
-
-De ladders worden per subsector gedefinieerd, ook waar ze gelijk zijn. De vier woonsubsectoren delen er een. Bij werken heeft zakelijke dienstverlening een eigen tabel met bestaand kantoorgebied als hoogste as, delen de drie verzorgende subsectoren er een met de kom en de wijkrand als hoogste as, en delen nijverheid en logistiek de tabel zonder extra as. Zie Rol in de allocatie hierboven.
-
-De selectie van de trede-variant per sector wordt aangestuurd via `Trede_Variant` in `VariantK.dms`. De namen van de trede-sets zijn niet dezelfde als de namen van de varianten van een toepassing: Intensiveren en Transformeren komen uit de Ruimtelijke Verkenningen 2023, en een latere toepassing kan er met een andere variantnaam naar verwijzen. Zie Deel III voor de toepassingen. De dimensie bouwregime heette eerder maatregelen; zie [issue #614](https://github.com/ObjectVision/RSopen/issues/614) voor het onderscheid tussen bouwregime, een eigenschap van de plek, en bouwwijze, een eigenschap van het ontwikkelpakket.
+Drie van de vijf wonen-assen bewegen sinds [issue #739](https://github.com/ObjectVision/RSopen/issues/739) en [issue #749](https://github.com/ObjectVision/RSopen/issues/749) met de tijd mee, alle drie achter een schakelaar die sinds september 2026 aanstaat: de plancapaciteit vervalt op een vervaldatum, het eigendom op een eigen vervaldatum, en het bebouwd gebied groeit per zichtjaar aan met een schijf van 100 meter rond wat het model heeft gebouwd. De OV-bereikbaarheid en het bouwterrein staan op het basisjaar. Zie [[Tredes]] voor de redenen en de uitwerking.
 
 ## Samenspel empirisch en ontwerp
 
