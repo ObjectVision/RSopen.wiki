@@ -63,11 +63,11 @@ De ladder beslist sinds [#759](https://github.com/ObjectVision/RSopen/issues/759
 | zonneladder | 5 | de treden van de zonneladder die daadwerkelijk alloceren, plus een restklasse |
 | Totaal | 1 | de catch-all die alles vangt |
 
-De bouwregime-as leest bewust alleen de overstromingskant en niet de landschapstypen. Geen van de ladders die vandaag draaien gebruikt die as trouwens; hij zit in de oudere trede-varianten.
+De bouwregime-as leest bewust alleen de overstromingskant en niet de landschapstypen: de trede zou anders van betekenis veranderen op cellen die de zeef toch al heeft weggehaald. De as komt alleen voor in de ladders Intensiveren en Transformeren; de andere ladders gebruiken hem niet.
 
 ## De ladders die er zijn
 
-Per sector en subsector staat er een unit per trede-variant. Welke een toepassing kiest bepaalt `Trede_Variant` in `VariantK.dms`, per variant.
+Per sector en subsector staat er een unit per trede-variant. Welke een toepassing kiest bepaalt `Trede_Variant` in `VariantK.dms`, per variant. De namen in de tabel hieronder zijn variantnamen uit de toepassingen waarin die ladders zijn gebouwd, dus voorbeelden en geen modeleigenschap: BAU, Intensiveren en Transformeren komen uit de Ruimtelijke Verkenningen 2023, NbSMax en NbSGenuanceerd uit een latere toepassing met natuurlijke maatregelen. Wat wel een modeleigenschap is, is dat de ladders per sector en subsector worden gedefinieerd en dat een sector alleen kan draaien als er voor de gekozen variantnaam een unit bestaat.
 
 | Sector en subsector | Beschikbare trede-varianten | Klassen in de BAU-ladder |
 |---|---|---|
@@ -83,21 +83,21 @@ Per sector en subsector staat er een unit per trede-variant. Welke een toepassin
 
 Waar een variant hetzelfde wil als BAU staat er een alias, bijvoorbeeld `NbSMax := BAU`. Waterberging en landbouw hebben geen ladder: daar valt alles in een enkele klasse en beslist de empirische geschiktheid alleen.
 
-Let op de asymmetrie onderaan die tabel. De ladders voor verblijfsrecreatie, zon en wind dragen alleen de oudere variantnamen, dus een toepassing die zo'n sector aanzet onder een variantnaam waarvoor geen unit bestaat, moet die unit eerst toevoegen. Zolang die drie sectoren uitstaan bijt dat niet.
+Let op de asymmetrie in die tabel. Voor wonen en werken zijn de ladders bij elke nieuwe toepassing meegegroeid; die voor verblijfsrecreatie, zon en wind dragen nog de namen van de toepassingen waarvoor ze gemaakt zijn. Wie zo'n sector aanzet onder een variantnaam waarvoor geen unit bestaat, moet die eerst toevoegen, desnoods als alias van een bestaande.
 
 ## Welke assen met de tijd meebewegen
 
-De ladder is van oorsprong volledig op het basisjaar geankerd: geen van de assen werd bijgewerkt met wat het model zelf bouwt, zodat een wijk uit een vroeg zichtjaar in een laat zichtjaar nog steeds als uitbreiding telde. Sinds [#739](https://github.com/ObjectVision/RSopen/issues/739) en [#749](https://github.com/ObjectVision/RSopen/issues/749) bewegen er drie van de vijf wonen-assen mee, elk achter een eigen schakelaar in `ModelParameters/Advanced`. Alle drie staan sinds september 2026 aan.
+De ladder is van oorsprong volledig op het basisjaar geankerd: geen van de assen werd bijgewerkt met wat het model zelf bouwt, zodat een wijk uit een vroeg zichtjaar in een laat zichtjaar nog steeds als uitbreiding telde. Sinds [#739](https://github.com/ObjectVision/RSopen/issues/739) en [#749](https://github.com/ObjectVision/RSopen/issues/749) kunnen er drie van de vijf wonen-assen meebewegen, elk achter een eigen schakelaar in `ModelParameters/Advanced`. Ze staan standaard aan; een toepassing die de ladder volledig op het basisjaar wil ankeren zet ze uit.
 
-De plancapaciteit-as vervalt na `PlancapaciteitGeldigTotEnMet`, op dezelfde datum als de vrijstelling in de zeef: een cel binnen een plan zakt daarna naar de stimuli-trede of de restcategorie. Dit is een aparte schakelaar en geen bijvangst van de zeef, juist omdat de trede zwaarder weegt dan de zeef.
+De eerste schakelaar laat de plancapaciteit-as vervallen na `PlancapaciteitGeldigTotEnMet`, op dezelfde datum als de vrijstelling in de zeef: een cel binnen een plan zakt daarna naar de stimuli-trede of de restcategorie. Dit is een aparte schakelaar en geen bijvangst van de zeef, juist omdat de trede zwaarder weegt dan de zeef.
 
-De eigendom-as vervalt op een eigen jaartal, `EigendomGeldigTotEnMet`, omdat grondeigendom in het basisjaar weinig zegt over een zichtjaar decennia later. Elke cel valt dan in de restklasse van die as. Dat kan zonder de ladder te verbouwen omdat de as een catch-all heeft.
+De tweede laat de eigendom-as vervallen op een eigen jaartal, `EigendomGeldigTotEnMet`, omdat grondeigendom in het basisjaar weinig zegt over een zichtjaar decennia later. Elke cel valt dan in de restklasse van die as. Dat kan zonder de ladder te verbouwen omdat de as een catch-all heeft.
 
-De as bestaand bebouwd gebied wordt per zichtjaar opnieuw opgebouwd, als het bebouwd gebied van het basisjaar verenigd met een schijf van 100 meter rond de cellen die het model in eerdere zichtjaren voor wonen of werken heeft gealloceerd. Die ingreep moest om de omgeving van gebouwde cellen gaan en niet om die cellen zelf: een cel die het model eenmaal alloceert komt de rest van de reeks niet meer in de allocatie, dus haar aan het bebouwd gebied toevoegen verandert niets. De schijf is 100 meter, precies een cel van het oude allocatiegrid; ruimer werkt niet, want een schijf van 500 meter voegt al 862.700 hectare toe, bijna tweemaal het bebouwde gebied zelf.
+De derde bouwt de as bestaand bebouwd gebied per zichtjaar opnieuw op, als het bebouwd gebied van het basisjaar verenigd met een schijf van 100 meter rond de cellen die het model in eerdere zichtjaren voor wonen of werken heeft gealloceerd. Die ingreep moest om de omgeving van gebouwde cellen gaan en niet om die cellen zelf: een cel die het model eenmaal alloceert komt de rest van de reeks niet meer in de allocatie, dus haar aan het bebouwd gebied toevoegen verandert niets. De schijf is 100 meter, precies een cel van het oude allocatiegrid; ruimer werkt niet, want een schijf van 500 meter voegt al 862.700 hectare toe, bijna tweemaal het bebouwde gebied zelf.
 
 De OV-bereikbaarheid en het bouwterrein bewegen niet mee. Voor de eerste is er geen bron die zegt hoe die zich ontwikkelt, en dat is een aanname die bij de resultaten hoort te worden benoemd. Voor de tweede hoeft het niet, om dezelfde reden als hierboven.
 
-Los daarvan is de vintage van de kernbuffers veranderd. Met `RondBevolkingskernVolgtUrbanContour` staan de buffers rond kernen naar inwonertal op de begrenzing bebouwd gebied met het inwonertal uit de CBS-vierkanten, in plaats van op de bevolkingskernen van 2011. Dat verzet meer dan de trede alleen: dezelfde buffers voeden de OV-klassen en de dichtheidsfactoren per kerngrootte.
+Los daarvan bepaalt `RondBevolkingskernVolgtUrbanContour` waarop de buffers rond kernen naar inwonertal staan: op de begrenzing bebouwd gebied met het inwonertal uit de CBS-vierkanten, of op de oudere kaart met bevolkingskernen. Dat verzet meer dan de trede alleen: dezelfde buffers voeden de OV-klassen en de dichtheidsfactoren per kerngrootte.
 
 Om die vervaldatums te kunnen zetten worden de ladders in vier smaken opgebouwd: met beide assen, zonder plancapaciteit, zonder eigendom en zonder allebei. De ladder zelf is in alle vier dezelfde; wat verschilt is de bron, waarin de betreffende vlaggen zijn platgelegd. Per zichtjaar kiest de allocatie welke van de vier ze leest, net zoals de zichtjaarzeef sinds [#682](https://github.com/ObjectVision/RSopen/issues/682) kiest tussen de twee uitkomsten van de basisjaarzeef. Staan beide schakelaars uit, dan komen de andere drie opbouwen niet in de boom en kosten ze niets.
 

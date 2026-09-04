@@ -2,7 +2,7 @@
 
 Deze pagina beschrijft drie sectoren die het model kent maar die geen subsectoren hebben en dus geen onderlinge concurrentie: zonne-energie, verblijfsrecreatie en windenergie. Voor alle drie geldt dezelfde opzet: de opgave komt binnen als een regionale claim, de stand in het basisjaar wordt uit brongegevens afgeleid, en de allocatie verloopt greedy vanaf de meest geschikte plek totdat de restclaim is ingevuld. Kwam een sector aan de beurt na wonen en werken, dan zijn de cellen die die twee hebben gewonnen niet meer beschikbaar.
 
-> Let op: alle drie staan in de allocatietabel `ModelParameters/SectorAllocRegio` als uitgeschakelde regel. In de configuratie zoals die nu staat draaien alleen wonen, werken en waterberging, en alloceren deze drie sectoren dus niets. Wat hieronder staat beschrijft de machinerie zoals die klaarstaat, niet een uitkomst die het model vandaag oplevert. Zie [[Toepassing NL2120|Toepassing-NL2120]] voor welke sectoren een toepassing aanzet.
+Of een van deze sectoren meedoet is een instelling per toepassing, in de allocatietabel `ModelParameters/SectorAllocRegio`. Een toepassing die ze niet nodig heeft laat de regel uit die tabel; welke sectoren een toepassing aanzet staat op de toepassingspagina. Zie [[Scenario's en beleidsvarianten]] voor die scheiding en [[Toepassing NL2120|Toepassing-NL2120]] voor een voorbeeld.
 
 De naam van deze pagina is ouder dan de sectorenlijst. Waterberging, natuur en landbouw waren ooit ook overige sectoren en hebben inmiddels een eigen pagina: [[Uitwerking waterberging|Uitwerking-waterberging]], [[Uitwerking natuur|Uitwerking-natuur]] en [[Uitwerking landbouw|Landbouw-methode]].
 
@@ -90,6 +90,6 @@ Drie dingen zijn nodig om een van deze sectoren in een toepassing mee te laten d
 
 De regel in `ModelParameters/SectorAllocRegio` moet uit het commentaar, inclusief het regionale schaalniveau en het aantal iteraties. Die tabel bepaalt ook de volgorde ten opzichte van wonen en werken, en daarmee wat er nog beschikbaar is als de sector aan de beurt komt.
 
-Er moet een tredeladder zijn voor de variantnaam die `Trede_Variant` noemt. De ladders van deze drie sectoren dragen alleen de oudere variantnamen, dus een toepassing die met andere variantnamen werkt moet er eerst een toevoegen, desnoods als alias van de bestaande. Zie [[Tredes]].
+Er moet een tredeladder zijn voor de variantnaam die `Trede_Variant` noemt. De ladders van deze drie sectoren dragen de variantnamen van de toepassingen waarin ze zijn gebruikt, en die zijn ouder dan de namen die latere toepassingen hanteren. Een toepassing met andere variantnamen moet er dus eerst een toevoegen, desnoods als alias van een bestaande. Zie [[Tredes]].
 
 En de claimkant moet kloppen met de standkant. Bij verblijfsrecreatie is dat een concreet risico: claim en stand komen uit verschillende bronnen, en als ze een andere verzameling objecten tellen staat de stand boven de claim voordat er iets is gealloceerd. Dat is precies wat [#364](https://github.com/ObjectVision/RSopen/issues/364) heeft gerepareerd.
