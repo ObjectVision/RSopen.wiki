@@ -4,7 +4,7 @@ Voordat locaties in aanmerking komen voor allocatie, worden ze getoetst op besch
 
 De zeef beoordeelt per gridcel of deze beschikbaar is voor een gegeven combinatie van sector, subsector en zichtjaar. Het resultaat is een binaire kaart (beschikbaar/restrictief) per subsector die als filter dient voor de allocatieprocedure: alleen beschikbare cellen komen in aanmerking.
 
-De zeef opereert in twee stappen: eerst in het basisjaar op AdminDomain-niveau (25 m), daarna per zichtjaar. De zichtjaarzeef toetst een deel van de restricties op AllocDomain-niveau (100 m) en legt de uitkomst daarvan terug op de 25 meter-cellen van het compacted domain, waar de allocatie sinds [issue #508](https://github.com/ObjectVision/RSopen/issues/508) draait. Dit onderscheid is van belang omdat sommige restricties tijdsafhankelijk zijn.
+De zeef opereert in twee stappen: eerst in het basisjaar, daarna per zichtjaar. Beide stappen beslissen sinds #770 op de cellen van 25 meter van het compacted domain, waar de allocatie sinds #508 draait. Tot #770 toetste de zichtjaarzeef een deel van de restricties (de dichtheidstoename, de IBIS-vol-toets en de pandentoets voor zon en wind) op AllocDomain (100 m) en legde de uitkomst over de zestien cellen eronder. Dat bewaakte een andere eenheid dan waarop de allocatie kiest: de allocatie is celexclusief per cel van 25 meter, en wat er bij een overname sneuvelt is de stand van die cel, niet die van de hectare.
 
 ### Basisjaarzeef
 
@@ -169,11 +169,15 @@ Voor de sector werken kent de zeef twee extra toetsen:
 1. Volle bedrijventerreinen: een IBIS-werklocatie telt als vol wanneer de provinciale registratie dat zegt of wanneer de uitgegeven fractie boven `BedrijfsterreinUitgegevenFractieAlsVolBeschouwen` (0,8) ligt. Volle terreinen zijn voor alle zes werksubsectoren uitgesloten, ook binnen harde plancapaciteit. Dit is een bewuste hack: zonder deze toets zou elk stukje terrein zonder pandvoetafdruk worden volgebouwd. De vol-status is een momentopname van het IBIS-jaar (`IBIS_Year`, alleen 2023 en 2024 werken) en verandert niet gedurende de run.
 2. Minimale dichtheidstoename (`MinimumDichtheidToenameWerken`, 0,10): het potentieel van de subsector in de cel moet de zittende werkgelegenheid met minstens 10 procent overtreffen.
 
+Beide toetsen rekenen sinds #770 per cel van 25 meter. De IBIS-werklocaties zijn daarvoor op 25 meter gerasterd, en de dichtheidstoename vergelijkt het potentieel van de cel (de dichtheid van de hectare maal 0,0625 hectare) met de stand van diezelfde cel. Tot #770 werden saldo en stand eerst over de zestien cellen van de hectare opgeteld en werd het antwoord op elk van die cellen teruggelegd, zodat een lege cel naast een vol pand het oordeel van het pand kreeg. Per cel verandert het karakter van de toets: met een potentieel van 34 tot 40 banen per hectare krijgt een cel 2 tot 2,5 banen, dus elke pandcel met meer dan een paar banen faalt en elke lege cel slaagt via de greenfieldvrijstelling. Bestaand werkgebied wordt daarmee een mozaiek van dichte pandcellen en open erfcellen; wat het opvullen van die erven begrenst is de vol-toets en de vormtoets van de geclusterde allocatie. Als illustratie, gemeten in zichtjaar 2040 van BAU op de testkopie van 4 september 2026: per werksubsector wisselt 0,1 tot 0,3 procent van het compacted domain van oordeel, in beide richtingen.
+
+Voor zakelijke dienstverlening geldt op cellen waar kantoor de werkstand domineert de verdikkingsvrijstelling van #668: de vol-toets, de sloopleeftijdstoetsen en sinds #770 ook de evident-benut-toets van de basisjaarzeef vervallen daar, want toewijzing is er verdikking van het bestaande pand en geen nieuw ruimtebeslag. De overige toetsen van de basisjaarzeef blijven ook op die cellen gelden.
+
 Die tweede toets is meer dan een rem op verdunning. De allocatie is celexclusief: wint een subsector de cel, dan gaat de stand van alle andere subsectoren daar op nul, zie de update-expressies in `Templates/Allocatie_T.dms`. De dichtheidstoets is daarmee de afweging of een overname per saldo meer banen oplevert dan hij sloopt. Op een lege cel valt niets te slopen, dus geldt de toets daar niet en is de cel beschikbaar. Dat staat sinds ObjectVision/RSopen#709 expliciet in de configuratie, met de werkstand van de cel als eigen item (`StateSectorVoorAllocatie`), in plaats van dat het op de uitkomst van een deling door nul leunt. Bij wonen is diezelfde vrijstelling om dezelfde reden expliciet gemaakt, zie ObjectVision/RSopen#604.
 
 De toets belast daarmee uitsluitend bestaand werkgebied, en raakt laagdichte subsectoren harder dan hoogdichte: met een potentieel van 34 tot 40 banen per hectare komt detailhandel alleen op cellen met minder dan ongeveer 31 banen per hectare, terwijl zakelijke dienstverlening met 200 banen per hectare tot ruim 180 gaat.
 
-Teller en noemer staan sinds ObjectVision/RSopen#713 over hetzelfde deeloppervlak, namelijk het deel van de cel dat voor de toetsende subsector beschikbaar is (`StandInBereik`). Daarvoor was de teller gemaskeerd op de beschikbaarheid van die subsector en de noemer per subsector op die van zichzelf, wat twee fouten tegelijk gaf. Banen van een subsector die op de cel restrictief staat telden niet mee terwijl ze bij een overname wel sneuvelen, en omgekeerd kreeg een subsector banen aangerekend op deelcellen waar hij zelf niet mag bouwen en die bij zijn allocatie dus ook niet verdwijnen.
+Teller en noemer staan sinds ObjectVision/RSopen#713 over hetzelfde deeloppervlak, namelijk het deel van de cel dat voor de toetsende subsector beschikbaar is (`StandInBereik`). Sinds #770 is dat deeloppervlak de cel van 25 meter zelf. Daarvoor was de teller gemaskeerd op de beschikbaarheid van die subsector en de noemer per subsector op die van zichzelf, wat twee fouten tegelijk gaf. Banen van een subsector die op de cel restrictief staat telden niet mee terwijl ze bij een overname wel sneuvelen, en omgekeerd kreeg een subsector banen aangerekend op deelcellen waar hij zelf niet mag bouwen en die bij zijn allocatie dus ook niet verdwijnen.
 
 Het effect verschilt per subsector, gemeten in zichtjaar 2040 van BAU als aantal restrictieve cellen voor en na. Nijverheid gaat van 31.440 naar 34.240 en logistiek van 18.208 naar 21.350, dus die worden strenger. Detailhandel gaat van 52.937 naar 9.771, overige consumentendiensten van 52.446 naar 9.278 en overheid en kwartaire diensten van 50.190 naar 7.034, dus die worden ruimer: hun noemer bevatte de industriebanen op terreinen waar zij niet mogen bouwen. Ruim 43.000 hectare met bestaande werkgelegenheid komt daarmee alsnog door de toets, en dat is een van de mechanische oorzaken van de binnenstedelijke schaarste die in ObjectVision/RSopen#709 is beschreven.
 
@@ -204,7 +208,7 @@ De parameter `MinimalLandAvailability` (standaard 0.40 ha voor stedelijke functi
 GeeftOnvoldoendeRuimte := PotentieleRuimte < MinimalLandAvailability
 ```
 
-De potentiële ruimte wordt berekend als het totaal van beschikbare AdminDomain-cellen (25m) binnen de AllocDomain-cel (100m), vermenigvuldigd met het celoppervlak.
+De potentiële ruimte is sinds #770 de beschikbare oppervlakte in een schijf van 50 meter rond de cel: dertien cellen van 25 meter, samen 0,81 hectare. De drempel wordt als aandeel van die schijf toegepast, zodat 0,60 hectare per hectare 60 procent blijft. Tot #770 was het het totaal van beschikbare cellen binnen de cel van 100 meter waarin de cel lag, uitgesmeerd over de zestien cellen eronder. Landbouw wordt in NL2120 niet gealloceerd, dus deze omzetting is niet op een uitkomst getoetst.
 
 Voor landbouw geldt een afzonderlijke drempel (`MinimalLandAvailability_Landbouw`, standaard 0.60 ha).
 
@@ -251,7 +255,7 @@ Inputdata (restricties, stimuli, plancapaciteit, BAG, BBG/BGT)
     ├─→ Basisjaarzeef (per sector × subsector, op AdminDomain 25m)
     │     Bepaalt: evident benut, IsRestrictief in basisjaar
     │
-    └─→ Zichtjaarzeef (per sector × subsector × zichtjaar, op AllocDomain 100m)
+    └─→ Zichtjaarzeef (per sector × subsector × zichtjaar, op CompactedAdminDomain 25m sinds #770)
           Combineert:
           ├── Basisjaarzeef resultaat
           ├── Restricties ook binnen plancapaciteit

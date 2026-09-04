@@ -130,7 +130,7 @@ Voor de stedelijke sectoren is dit AllocDomain inmiddels grotendeels uitgefaseer
 
 Het wegvallen van de grove AllocDomain-drempel betekende dat versnippering (losse cellen, smalle linten) op een andere manier moest worden voorkomen. Daarvoor is geclusterd alloceren geïntroduceerd.
 
-> N.B. De AllocDomain-drempel is niet overal verdwenen. Voor landbouw geldt nog steeds een minimale-beschikbaarheidsdrempel (`MinimalLandAvailability_Landbouw`, standaard 0,60 ha per 100 m-cel), omdat landbouw via discrete allocatie op een ander spoor loopt.
+> N.B. De AllocDomain-drempel is niet overal verdwenen. Voor landbouw geldt nog steeds een minimale-beschikbaarheidsdrempel (`MinimalLandAvailability_Landbouw`, standaard 0,60 ha per hectare, sinds #770 toegepast als aandeel van een schijf van 50 meter rond de cel van 25 meter), omdat landbouw via discrete allocatie op een ander spoor loopt.
 
 # Geclusterd alloceren
 

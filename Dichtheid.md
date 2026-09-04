@@ -84,17 +84,21 @@ Tot #668 bestond er daarnaast een tweede kanaal: een eenmalige ophoging van het 
 
 Sinds #668 landt de bureaudeling in de bestaande voorraad via de schakelaar `KantoorVerdikkingInBestaand` met `KantoorDominantieDrempel` (0,90). Het reguliere potentieel is het omgevingsgemiddelde (max over de eigen cel en de regiogemiddelden, over 2000 m uitgesmeerd) en geen pandcapaciteit; dichte kantoorcellen hadden daardoor een potentieel onder hun eigen stand en konden nooit verdichten, terwijl daar 40 procent van de kantoorbanen stond. Drie ingrepen, alle op cellen waar kantoor in het basisjaar de werkstand domineert (`BaseData/Omgeving/KantoorDominantie`):
 
-* een potentieelvloer van de eigen werkstand maal de verdikkingsfactor in de dichtheidsketen (`DichtheidZichtjaar_T`)
+* een potentieelvloer van de eigen werkstand maal de verdikkingsfactor, sinds #770 per cel van 25 meter in de potentiële stand (`PotentieleStates/PerSectorxSubsector_T/Vloer`); tot #770 stond hij per hectare in de dichtheidsketen (`DichtheidZichtjaar_T`), wat met een saldotoets per cel niet meer werkt omdat de werkstand van de dominante cellen dan over de hele hectare wordt uitgesmeerd
 * trede-voorrang boven greenfield (`Tredes/Werken/Zak_dienstverlening`) plus prioriteit 4 in de subsectorkeuze
-* het vervallen van de sloopleeftijd- en IBIS-vol-toetsen voor deze subsector in de zichtjaarzeef, want toewijzing is daar verdikking en geen sloop-nieuwbouw
+* het vervallen van de sloopleeftijd- en IBIS-vol-toetsen voor deze subsector in de zichtjaarzeef, en sinds #770 ook van de evident-benut-toets in de basisjaarzeef, want toewijzing is daar verdikking en geen sloop-nieuwbouw
 
 De vloer rekent met de totale werkstand van de cel, omdat een vloer op alleen de kantoorstand pas boven een aandeel van 0,9624 door de dichtheidstoets van 10 procent komt. In een A/B-meting (wonen en werken op NVM, zichtjaar 2040) ging het aandeel nieuwe kantoorbanen op dominante kantoorcellen van 13 naar 71 procent, bij een gelijkblijvende landelijke toename.
 
 ### MinimalLandAvailability
 
-De parameter `MinimalLandAvailability` stelt een drempel aan de minimale beschikbare ruimte in een cel: haalt de potentiële ruimte die drempel niet, dan wordt de cel restrictief verklaard. Van die toets is alleen de landbouwtak nog actief. Voor de stedelijke functies staan zowel de parameteruitlezing als de toets zelf uitgecommentarieerd in de zeef, zodat de waarde daar niets meer doet; alleen `MinimalLandAvailability_Landbouw` wordt nog uitgelezen, en die is nul zodra landbouw niet als sector meedraait.
+De parameter `MinimalLandAvailability` stelt een drempel aan de minimale beschikbare ruimte rond een cel: haalt de potentiële ruimte die drempel niet, dan wordt de cel restrictief verklaard. Sinds #770 is die ruimte de beschikbare oppervlakte in een schijf van 50 meter rond de cel van 25 meter en geldt de drempel als aandeel van die schijf; tot #770 was het de beschikbare oppervlakte binnen de cel van 100 meter. Van die toets is alleen de landbouwtak nog actief. Voor de stedelijke functies staan zowel de parameteruitlezing als de toets zelf uitgecommentarieerd in de zeef, zodat de waarde daar niets meer doet; alleen `MinimalLandAvailability_Landbouw` wordt nog uitgelezen, en die is nul zodra landbouw niet als sector meedraait.
 
 De waarden staan nog wel in `VariantK.dms`; in de toepassing NL2120 op 0,40 ha voor de stedelijke functies en 0,60 ha voor landbouw, gebaseerd op expert judgement. Die getallen horen bij het project en niet bij de methode. Zolang de stedelijke toets uitstaat verandert het aanpassen van die 0,40 niets aan de uitkomst. Wordt de toets weer aangezet, dan geldt de gebruikelijke gevoeligheid: lagere waarden laten meer verdichting toe, want het model mag dan cellen vullen die al grotendeels bebouwd zijn, en hogere waarden duwen de ontwikkeling naar minder bebouwde locaties.
+
+### Dichtheid waterberging
+
+De bergingscapaciteit van een cel is de bergbare waterschijf (`BaseData/Suitabilities/Waterberging/Diepte`, afgekapt op `Maximum_Waterschijf`) maal het celoppervlak van 625 m2. Sinds #770 leest de potentiële stand die schijf per cel van 25 meter. Tot #770 was de dichtheid het hectaregemiddelde van de schijf, zodat een toegelaten cel niet zijn eigen volume kreeg maar dat van zijn buren, inclusief de cellen onder een meter die de zeef er per cel uithaalt; de bergingsboekhouding sloot daardoor per cluster niet op de kaart. De dichtheid per hectare staat nog in `DichtheidZichtjaar_T`, maar niets leest hem meer.
 
 ## Dichtheid zon en wind
 
@@ -120,10 +124,10 @@ De dichtheid voor verblijfsrecreatie (recreatiewoningen per hectare) wordt afgel
 | MaxDichtheidInZeerMooiLandschap | Wonen | woning/ha | 50 | Bovengrens in zeer mooi landschap |
 | DichtheidFactorGeneriek_EG/_MG/_NietWonen | Wonen/Werken | factor | 0.80 tot 1.00 | Generieke vermenigvuldigingsfactor |
 | DichtheidFactorOV_* | Wonen/Werken | factor | 1.10–2.00 | Extra dichtheid nabij OV |
-| MinimumDichtheidToenameWonen | Wonen | fractie | 0.10 | Min. relatieve verdichting |
-| MinimumDichtheidToenameWerken | Werken | fractie | 0.10 | Min. relatieve verdichting |
+| MinimumDichtheidToenameWonen | Wonen | fractie | 0.10 | Min. relatieve verdichting, per cel van 25 meter sinds #770 |
+| MinimumDichtheidToenameWerken | Werken | fractie | 0.10 | Min. relatieve verdichting, per cel van 25 meter sinds #770 |
 | MinimalLandAvailability | Wonen/Werken | ha | 0.40 | Min. beschikbare ruimte per cel |
-| MinimalLandAvailability_Landbouw | Landbouw | ha | 0.60 | Idem voor landbouw |
+| MinimalLandAvailability_Landbouw | Landbouw | ha | 0.60 | Idem voor landbouw, sinds #770 als aandeel van een schijf van 50 meter |
 | Groeifactor (per subsector) | Werken | per jaar | 0.00–0.01 | Jaarlijkse groei m²/baan |
 | Vermogen_ha | Zon | MW/ha | instelbaar | Vermogen per hectare zon |
 

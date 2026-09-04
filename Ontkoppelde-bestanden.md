@@ -56,14 +56,14 @@ Het mechanisme faalt de goede kant op. Ontbreekt het zijbestand, dan valt het mo
 | Bestand | Sleutels |
 |---|---|
 | `VariantData/<variant>/EvidentBenut` en de zon-variant daarvan | bgt_date, study_area, variant, class_set, class_count, class_flags, grid_size |
-| `BaseData/Zonneladder/PerAllocDomain` | bgt_date, brt_date, bbg_year, study_area, alloc_grid, step_count, steps |
+| `BaseData/Zonneladder/PerAdminDomain` (tot #759 PerAllocDomain) | bgt_date, brt_date, bbg_year, study_area, admin_grid, step_count, steps |
 | `BaseData/StartState/Verblijfsrecreatie_Trends/Trends` | regio_unit, object_years, area_years, study_area, max_objects_beta, max_area_beta, bag_year, bbg_year |
 | `LogitCoef_toegepast_<studyarea>.mmd` (herschatting logit verblijfsrecreatie) | terms, y, study_area, admin_ref, bbg_year, iters |
 | `Verwervingskosten_Woningen_AdminDomain_<studyarea>.tif` | start_year, bag_recent_year, bag_date, nvm_date, nvm_coeff_year, constr_period_in_price, constr_period_count, constr_period_breaks, wp4_classes, trunc_upper_woononly, trunc_upper, trunc_lower, admin_grid, grid_size, study_area |
 | `Verwervingskosten_Niet_Woningen_AdminDomain_<studyarea>.tif` | woz_year, growth_office, growth_industry, growth_retail, woz_ratio_hall, woz_ratio_other, hall_fraction_default, unit_price_2017, unit_price_start_year, start_year, bag_recent_year, bag_date, trunc_upper_woononly, trunc_upper, trunc_lower, combi_split, storey_height_nonres_cm, tolerance_nonres, admin_grid, grid_size, study_area |
 | `BaseData/Vastgoed/Sloopkosten_Woningen` en `_Niet_Woningen` | start_year, bag_date, de sloopkentallen per segment (rijtjes, twee-onder-een-kap, vrijstaand, appartement; hal, overige utiliteit, asbest met drempeljaar), hall_fraction_default, de truncatiegrenzen, wp5_decoupled, pand_inflate_size, grid en study_area; niet-woningen ook bag_recent_year, lisa_start_year, bag_logistics_dynamic en logistics_pipeline_heuristic |
 | `BaseData/Grondgebruik/BRT/IsWoonkern` en `IsDierentuinOpenluchtMuseum` | brt_date, source_layers, selection_label, selection_codes, grid en study_area |
-| `BaseData/Grondgebruik/IBIS`: IsBedrijfsmatigTerrein, IsVol_grid, RestrictiefWonen, RestrictiefGevoeligeWerkfuncties | ibis_year, ibis_sources, stacked_years, vol_fraction, grid en study_area |
+| `BaseData/Grondgebruik/IBIS`: IsBedrijfsmatigTerrein, IsVol_grid, RestrictiefWonen, RestrictiefGevoeligeWerkfuncties | ibis_year, ibis_sources, stacked_years, vol_fraction, grid en study_area. IsVol_grid staat sinds #770 op AdminDomain, met de resolutie in de bestandsnaam en admin_grid in plaats van alloc_grid in de fingerprint |
 | `BaseData/Grondgebruik/LGN`: fr_natuur_tot2500m, fr_water_500m en de twee n_gedekt-noemers | lgn_year, de kernelstralen en resoluties, denominator_floor, covered, de klassenlijst met natuur- en watervlaggen, study_area |
 | `BaseData/Suitabilities/Werken_raw_<sector>` (zes tifs) | sector, coeff_date, bag_recent_year, bag_date, bbg_year, uai, de jaartallen van de zes afstandslagen, land_price_year, nodata_fill, grid en study_area |
 | `BaseData/Suitabilities/Waterberging`: Depth_Norm, IsDiepGenoeg, IsMeer_Nabij_Norm, IsVeen_Nabij_Norm, Kwel_Norm, Wegzijging_Norm, InvUAI_Norm | per kaart de bronversie (liwo, kwel, bofek, bag), de normerings- en nabijheidsparameters, bbg_year en lake_classes waar van toepassing, grid en study_area |
