@@ -16,6 +16,8 @@ De ontwikkelpakketten zijn gedefinieerd in `VariantParameters/Ontwikkelpakketten
 
 De netto buurt is het enige schaalniveau dat de pakketten nog kennen. Tot #722 zat er een tussenlaag die de keuze tussen netto en bruto buurt openhield; met het uitfaseren van de bruto buurt zijn die keuze en die laag vervallen.
 
+De dichtheid is overigens geen ingevoerde kolom maar een afgeleide: FSI maal tienduizend gedeeld door het bruto vloeroppervlak per woning, en dat laatste volgt weer uit de woninggrootte en de vormfactor. Wat een pakket verder vastlegt en hoe het winnende pakket per cel wordt gekozen staat op [[Uitwerking wonen|Uitwerking-wonen]].
+
 ### Maximale woningdichtheid
 
 Naast de dichtheid uit het ontwikkelpakket gelden er bovengrenzen die locatiespecifiek zijn. De maximale woningdichtheid wordt opgebouwd uit meerdere componenten:
@@ -49,10 +51,10 @@ De werkdichtheid wordt uitgedrukt in m² pandfootprint per hectare en is concept
 
 De kernberekening is de pandfootprint per baan (`PandFootprint_baan.dms`). Per Jobs6-subsector (nijverheid, logistiek, detailhandel, overige consumentendiensten, zakelijke dienstverlening, overheid/kwartaire diensten) wordt de verhouding m² pandfootprint / aantal banen berekend. Dit kan op twee manieren:
 
-- PerRegio (standaard): de verhouding wordt berekend op NVM-regioniveau en teruggeprojecteerd naar gridcellen. Dit geeft scherpe regionale verschillen.
-- Smoothed: de verhouding wordt berekend via een potentiaalfunctie (afstandsverval over 5000m), waardoor overgangen tussen regio's geleidelijker verlopen.
+- Smoothed (standaard): teller en noemer worden per cel uitgesmeerd met een potentiaalfunctie met afstandsverval over 5000 m, waardoor overgangen tussen regio's geleidelijk verlopen. Beide krijgen daarbij een ondergrens (`PandFootprint_Ondergrens`, `Job_Ondergrens`) om uitschieters uit de deling te houden.
+- PerRegio: de verhouding wordt op NVM-regioniveau berekend en teruggeprojecteerd naar gridcellen. Dit geeft scherpe overgangen op de regiogrenzen.
 
-De keuze wordt ingesteld via `ModelParameters/Werken/Type_m2perBaan`.
+De keuze wordt ingesteld via `ModelParameters/Werken/Type_m2perBaan`, die op `Smoothed` staat. Deze pagina noemde tot september 2026 `PerRegio` als standaard, en dat klopte niet.
 
 Het berekeningsjaar voor de pandfootprint-per-baan ratio is expliciet gekoppeld aan het LISA-peiljaar (`PandFootprint_per_job_calc_yr`). Dit waarborgt dat teller (pandfootprint uit BAG) en noemer (banen uit LISA) uit hetzelfde jaar komen. Zie [Tijdsdynamiek](Tijdsdynamiek) voor de achtergrond.
 
@@ -70,7 +72,9 @@ Per zichtjaar worden de pandfootprint-per-baan verhoudingen aangepast via jaarli
 PandFootprint_perJob_zichtjaar = PandFootprint_perJob_vorig × (1 + groeifactor × aantal_jaren)
 ```
 
-Dit mechanisme modelleert de trend dat industriële en logistieke functies in de loop der tijd meer ruimte per baan innemen. Voor kantoren geldt een apart mechanisme via de kantoorcoeëfficiënt (`m2BVO_job_Kantoor_groeifactor`), die de thuiswerkeffecten op de m² per baan verdisconteert.
+Het aantal jaren in die formule is niet de volle periode tussen twee zichtjaren maar de helft ervan (`Groeifactor_WanneerToepassen`, 0,5), zodat de verdunning halverwege het interval aangrijpt. De effectieve verdunning is daarmee de helft van de ingestelde voet: 0,5 procent per kalenderjaar voor nijverheid en 0,25 voor logistiek. Beide liggen bewust onder de trend uit het rapport Ruimte voor werken, dat 2 en 1 procent geeft; die trend vlakt sinds 2012 af. Vanaf `JaarVanafWaarGeenWerkdichtheidMeerAangepastWordt` wordt de verdunning helemaal niet meer toegepast.
+
+Dit mechanisme modelleert de trend dat industriële en logistieke functies in de loop der tijd meer ruimte per baan innemen. Voor kantoren geldt een apart mechanisme via de kantoorcoefficient (`m2BVO_job_Kantoor_groeifactor`), die de thuiswerkeffecten op de m² per baan verdisconteert.
 
 ### Thuiswerkverdikking bij kantoren
 
