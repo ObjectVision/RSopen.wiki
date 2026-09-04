@@ -196,7 +196,7 @@ Omdat de claim een voorraaddoel per regio is, komt gesloopte voorraad als restcl
 
 ## Wat de sector oplevert
 
-Per zichtjaar en per casus schrijft het model onder meer weg: de woningstand per subsector, de pandvoetafdruk van wonen, het gekozen ontwikkelpakket per cel met zijn legenda, en de gekozen subsector. Die kaarten voeden de [[Landgebruikskaart]] en het merendeel van de indicatoren; zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]].
+Per zichtjaar en per casus schrijft het model onder meer weg: de woningstand per subsector, de pandvoetafdruk van wonen, het gekozen ontwikkelpakket per cel met zijn legenda, en de gekozen subsector. Die kaarten voeden de [[Landgebruikskaart]] en het merendeel van de indicatoren; zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]]. De kosten van wat er gebouwd wordt staan in [[Kosten woningbouw|Kosten-woningbouw]], de waarde ervan in [[Woningwaarde nieuwbouw|Woningwaarde-nieuwbouw]].
 
 ## Aannames en beperkingen
 
