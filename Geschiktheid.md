@@ -28,7 +28,7 @@ De ontwerpcomponent heeft daarmee voorrang op de empirische component: een locat
 
 ## Geschiktheid wonen: het exploitatiesaldo
 
-De geschiktheid voor wonen is gebaseerd op een exploitatiesaldo: het verschil tussen de verwachte opbrengsten en de verwachte kosten van woningontwikkeling op een locatie, per ontwikkelpakket.
+De geschiktheid voor wonen is gebaseerd op een exploitatiesaldo: het verschil tussen de verwachte opbrengsten en de verwachte kosten van woningontwikkeling op een locatie, per ontwikkelpakket. Wat een ontwikkelpakket is, welke pakketten er per variant en per subsector zijn en welke zeef bepaalt of een pakket op een cel mag landen, staat op [[Uitwerking wonen|Uitwerking-wonen]].
 
 ### Opbrengsten
 
@@ -156,7 +156,7 @@ Optioneel wordt funderingsschade meegenomen: herstelkosten worden verdisconteerd
 
 ## Geschiktheid werken: multinomiaal logitmodel
 
-De geschiktheid voor werken wordt bepaald via een multinomiaal logitmodel dat de kans op ontwikkeling van elk van de zes werksubsectoren (Jobs6) per locatie schat. Het model is geschat in het rapport Ruimte voor werken (Spinlab Research Memorandum SL-20, VU/PBL, 2022, hoofdstuk 4): het verklaart per 100m-cel de groei van de pandvoetafdruk per BAG-functie van minimaal 100 m2 per hectare tussen 2012 en 2022, ten opzichte van geen groei als referentiecategorie (pseudo-R2 0,186). De coefficienten worden ingelezen uit een gedateerde CSV (`Werken_coeff_date`, nu `logitcoeff_mlogit_devtype_20220401.csv`) die een op een overeenkomt met tabel 5 uit het rapport.
+De geschiktheid voor werken wordt bepaald via een multinomiaal logitmodel dat de kans op ontwikkeling van elk van de zes werksubsectoren (Jobs6) per locatie schat. Wat die zes subsectoren zijn en hoe de sector verder is uitgewerkt staat op [[Uitwerking werken|Uitwerking-werken]]. Het model is geschat in het rapport Ruimte voor werken (Spinlab Research Memorandum SL-20, VU/PBL, 2022, hoofdstuk 4): het verklaart per 100m-cel de groei van de pandvoetafdruk per BAG-functie van minimaal 100 m2 per hectare tussen 2012 en 2022, ten opzichte van geen groei als referentiecategorie (pseudo-R2 0,186). De coefficienten worden ingelezen uit een gedateerde CSV (`Werken_coeff_date`, nu `logitcoeff_mlogit_devtype_20220401.csv`) die een op een overeenkomt met tabel 5 uit het rapport.
 
 De verklarende variabelen zijn:
 
@@ -252,6 +252,9 @@ De trede-variant bepaalt welke dimensies worden meegenomen en hoe ze zijn georde
 - BAU: plancapaciteit plus stimuli, BBG, OV-bereikbaarheid, eigendom, grondgebruik
 - Intensiveren: harde plancapaciteit, BBG, OV-bereikbaarheid, zachte plancapaciteit, bouwregime, eigendom, grondgebruik
 - Transformeren: harde plancapaciteit, bouwregime, BBG, OV-bereikbaarheid, zachte plancapaciteit, eigendom, grondgebruik
+- NbSGenuanceerd: als BAU, met een tussenstap in de tweede dimensie. Die is daar niet BBG maar BBG plus de zoekgebieden woningbouw uit het landschapstype rivieren, zodat binnen elke plancapaciteitsklasse eerst het bestaand bebouwd gebied gaat, daarna wat daarbuiten in een kansrijk zoekgebied ligt, en daarna de rest. Het zoekgebied stuurt dus binnen de uitbreiding en zet de ladder niet op zijn kop. De ladder telt daardoor 216 klassen in plaats van 144. Zie [issue #620](https://github.com/ObjectVision/RSopen/issues/620).
+
+De ladders worden per subsector gedefinieerd, ook waar ze gelijk zijn. De vier woonsubsectoren delen er een. Bij werken heeft zakelijke dienstverlening een eigen tabel met bestaand kantoorgebied als hoogste as, delen de drie verzorgende subsectoren er een met de kom en de wijkrand als hoogste as, en delen nijverheid en logistiek de tabel zonder extra as. Zie Rol in de allocatie hierboven.
 
 De selectie van de trede-variant per sector wordt aangestuurd via `Trede_Variant` in `VariantK.dms`. De namen van de trede-sets zijn niet dezelfde als de namen van de varianten van een toepassing: Intensiveren en Transformeren komen uit de Ruimtelijke Verkenningen 2023, en een latere toepassing kan er met een andere variantnaam naar verwijzen. Zie Deel III voor de toepassingen. De dimensie bouwregime heette eerder maatregelen; zie [issue #614](https://github.com/ObjectVision/RSopen/issues/614) voor het onderscheid tussen bouwregime, een eigenschap van de plek, en bouwwijze, een eigenschap van het ontwikkelpakket.
 

@@ -97,7 +97,7 @@ Sinds [#726](https://github.com/ObjectVision/RSopen/issues/726) zijn de lijsten 
 
 Die werkenkant zit op een andere plek in de zeef. Wonen toetst per ontwikkelpakket en dus in de zichtjaarzeef; werken heeft geen pakketten en toetst per subsector in de basisjaarzeef, in `Zeef_Basisjaar_T/Impl/GeenToegestaneBouwwijzeVoldoet`, bij de andere statische plekrestricties. Dat is niet alleen een kwestie van waar het netjes staat. De potentiele state maskeert teller en noemer van de dichtheidstoets allebei op de basisjaarbeschikbaarheid, dus alleen daar lopen die twee over hetzelfde deeloppervlak; in de zichtjaarzeef zou de dichtheidstoets potentieel en stand meerekenen op deelcellen waar de subsector nooit kan bouwen. De toets kent geen planvrijstelling, net zomin als aan de wonenkant: een vastgesteld plan maakt de grond niet droger.
 
-Wat een subsector mag komt uit een expertoordeel van Deltares. Waterbestendig bouwen en ophogen kunnen alle zes de subsectoren dragen, bouwen op palen niet voor nijverheid en logistiek, en drijvend bouwen voor geen enkele werksubsector. Werken reikt daarmee tot 2,5 meter en wonen tot 6,0 meter, dus in de diepe delen van de eiszone kan er wel gewoond maar niet gewerkt worden.
+Wat een subsector mag komt uit een expertoordeel van Deltares. Waterbestendig bouwen en ophogen kunnen alle zes de subsectoren dragen, bouwen op palen niet voor nijverheid en logistiek, en drijvend bouwen voor geen enkele werksubsector. Nijverheid en logistiek reiken daarmee tot 2,0 meter en de vier andere werksubsectoren tot 2,5, tegenover 6,0 meter voor een eengezinswoonmilieu, dus in de diepe delen van de eiszone kan er wel gewoond maar niet gewerkt worden. Zie [[Uitwerking werken|Uitwerking-werken]].
 
 #### De pakkettensets per variant
 
