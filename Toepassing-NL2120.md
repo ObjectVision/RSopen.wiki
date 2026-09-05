@@ -114,6 +114,10 @@ In deze toepassing worden drie sectoren gealloceerd:
 
 Verblijfsrecreatie, zon, wind en landbouw staan in de configuratie maar zijn in deze toepassing niet actief. De landbouw wordt wel gemodelleerd voor de opbrengsten en de veenrekenregels, maar niet gealloceerd.
 
+Die laatste zin gaat over de stand van de sectorlijst en niet meer over de vraag of het kan. Sinds #553 en #780 draait de landbouwallocatie wel: zichtjaar 2040 van WLO_hoog_BAU rekent hem door in ongeveer een minuut, met alle minimumclaims gehaald en geen maximum overschreden. Voor de twee NbS-varianten lukt dat nog niet; daar komen achtentwintig claims niet rond in Zuid-Holland, Limburg, Utrecht en Noord-Holland, de provincies waar natuur, water en de opgelegde natte teelt samen zoveel landbouwgrond nemen dat een claim rond het basisjaarareaal er niet meer in past.
+
+Twee dingen om te weten voordat de sector wordt aangezet. De regionale arealen per gebied die #780 vraagt zijn er nog niet, dus de claim staat op een bandbreedte rond het basisjaar en dat is een plaatshouder. En de openstaande vragen over welke water- en scenario-instellingen bij welke variant horen staan in #782; daar hangt onder meer aan dat de NbS-varianten geen eigen grondwaterstanden hebben en die van BAU lezen.
+
 ## Databronnen en peiljaren
 
 | Bron | Peiljaar of versie |
