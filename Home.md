@@ -50,6 +50,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 ### Resultaten
 
 - [[Landgebruikskaart]] — Dominantiebepaling en aggregatie tot een geïntegreerde kaart
+  - [[Stand-administratie landgebruik|Stand-administratie-landgebruik]] — Per cel een type en een jaar van verandering, de basis voor de vegetatieafhankelijke indicatoren
   - [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]] — De tweede kaart, met natuur uitgesplitst naar beheertype
 - [[Effectmodules en indicatoren]] — De index van alle indicatoren, van grondgebruik en landbouw tot klimaat, water, bodem en gezondheid
 
