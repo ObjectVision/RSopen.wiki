@@ -70,6 +70,8 @@ Het mechanisme faalt de goede kant op. Ontbreekt het zijbestand, dan valt het mo
 | `BaseData/Grondgebruik/Natuur/Ring_rel` (NNN-ringkaart) | nnn_date, ring_resolution_m, ring_kernels_m, ring_count, ring_names, study_area |
 | `BaseData/Omgeving/N2K1000mBuffer` en `GrootWater1500mBuffer` | n2k_date respectievelijk bbg_year, buffer_m, grootwater_flags, grid en study_area |
 | `BaseData/Grondgebruik/NWB/StichtseRotonde` | nwb_date, street_name, buffer_out_m, buffer_in_m, grid en study_area |
+| `BaseData/Grondgebruik/NBP/nbp2026_25m_INL_Beheertype_<studyarea>.tif` (Natuurbeheerplan, #776) | bron, laag, sql, landschapselementen, beheertypen, study_area, admin_domain |
+| `BaseData/StandBasisjaar/Landgebruik/Type` en `JaarVerandering` (stand-administratie basisjaar, #751 en #776) | beheertype_bron, gaten_vullen, landgebruik_basis, nbp (de fingerprint van de NBP-tif), mnp, lgn_year, brp_year, bbg_year, start_year, study_area, admin_domain, landgebruik_set, de koppelkolommen lgn_lu, lgn_bebouwd, lgn_landbouwtype en brp_landbouwtype, en de drie heuristiektabellen |
 
 Bij de verwervingskosten van niet-woningen is een deel van de fingerprint een benadering. De halfractie per cel komt uit de samenstelling van het vloeroppervlak en hangt aan de BAG-pandset en de hoogteregel op de vbo-oppervlakte, een keten die in geen parameterlijst zit. De sleutels bag_date, bag_recent_year, start_year en de truncatieparameters dekken een nieuwe BAG-levering of een andere truncatie, maar een wijziging in de hal-gewichten of de toedelingsmatrix zelf verandert de fingerprint niet. Zie de Descr bij de fingerprint in `BaseData/Suitabilities/Verwervingskosten.dms`.
 
