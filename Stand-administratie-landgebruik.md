@@ -50,4 +50,4 @@ De twee verschillen op 606.739 ha, vooral omdat de bodemstatistiek functies toek
 
 ## Wat open staat
 
-De landgebruikskaart draait nog op de bodemstatistiek terwijl de stand LGN leest. Het omzetten van `Landgebruik_Basis` naar LGN maakt kaart en stand een geheel, maar verschuift het bebouwde areaal (wonen van 286.540 naar 402.691 ha) en daarmee elke areaalindicator, en de bodemstatistiek voedt daarnaast nog een reeks functievlaggen (woonlocatie, werklocatie, groot water, bouwterrein, exogeen grondgebruik) met eigen lezers. Dat uitfaseren heeft een eigen issue.
+De landgebruikskaart draait nog op de bodemstatistiek terwijl de stand LGN leest. Het omzetten van `Landgebruik_Basis` naar LGN maakt kaart en stand een geheel, maar verschuift het bebouwde areaal (wonen van 286.540 naar 402.691 ha) en daarmee elke areaalindicator, en de bodemstatistiek voedt daarnaast nog een reeks functievlaggen (woonlocatie, werklocatie, groot water, bouwterrein, exogeen grondgebruik) met eigen lezers. Dat uitfaseren staat in [#781](https://github.com/ObjectVision/RSopen/issues/781), met een inventaris van alle lezers van de bodemstatistiek.
