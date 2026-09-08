@@ -177,6 +177,8 @@ Bij die tweede bron horen twee waarschuwingen. De kansenkaarten dekken maar een 
 
 En het blijft een categoriefout die is begrensd en niet opgelost. Een kansenkaart zegt of een gewas ergens kan staan, niet welke fractie van de maximale opbrengst het haalt. Zolang `1 min kans` als opbrengstderving wordt gelezen staat er een geschiktheidsindex op de plaats van een opbrengstfractie. De nette oplossing is de kaart als beschikbaarheidsmasker gebruiken en de opbrengst apart schatten, en daarvoor is een uitspraak van WUR nodig. Dit is een van de redenen dat de exotische gewassen uit de allocatie kunnen worden gezet; zie [Regionale vraag](#regionale-vraag-claims).
 
+Hoe zwaar dat weegt is te zien op de cellen waar een veenlevering zelf natte teelt oplegt. Gemeten op 8 september 2026 in zichtjaar 2040 van de NL2120-variant NbSGenuanceerd geeft het model riet 0,888 en lisdodde 0,890 opbrengstderving, tegen gras 0,615 en mais 0,651 op diezelfde cellen. Het gewas dat daar wordt opgelegd heeft dus vrijwel geen opbrengst, en dat getal komt niet uit de vernatting maar uit een min de kansenkaart.
+
 De twee bronnen komen samen in `Templates/Landbouw.dms`, container `YieldReduction/Result`: de derving uit de bron plus de verziltingsopslag, afgekapt op een, met een IntegrityCheck die eist dat elke waarde tussen nul en een ligt. Die afkapping is de werkzame route waar een kansenkaart ontbreekt, want het minimum van een ontbrekende waarde en een is een, en niet opnieuw een ontbrekende waarde.
 
 #### Wat de derving per variant en per zichtjaar laat verschillen
@@ -189,7 +191,7 @@ Het beregeningsregime komt uit `ModelParameters/Landbouw/BeregeningScenario_name
 
 De klimaatband van de schaderelatie is sinds #782 geen variantkenmerk meer maar een scenariokenmerk, en staat in `ModelParameters/Landbouw/Scenario`. Het klimaat staat daar op Warm en de groei volgt het scenario dat de casus draait; samen wijzen die twee de band WarmHoog aan. Het basisjaar houdt de referentieband, want daar staan waargenomen grondwaterstanden tegenover. Deltares heeft in #782 bevestigd dat de studie in alle varianten naar Warm kijkt; dat betekent wel dat een variant die referentiestanden leest, zoals BAU2, een warme schaderelatie op referentiestanden krijgt, en of die variant daarmee nog de bedoelde gevoeligheidsvariant is staat als vraag open.
 
-De derving is daarmee ook tijdsafhankelijk. De WWL-kaarten bestaan voor drie jaren, 2017, 2050 en 2085, en een zichtjaar leest die van het dichtstbijzijnde jaar. Zichtjaar 2030 leest dus de kaarten van 2017 en zichtjaar 2040 die van 2050; het omslagpunt ligt bij 2033,5 en er wordt niet geinterpoleerd, dus de derving springt daar.
+De derving is daarmee ook tijdsafhankelijk. De WWL-kaarten bestaan voor drie jaren, 2017, 2050 en 2085, en een zichtjaar leest die van het dichtstbijzijnde jaar. Zichtjaar 2030 leest dus de kaarten van 2017 en zichtjaar 2040 die van 2050; het omslagpunt ligt bij 2033,5 en er wordt niet geinterpoleerd, dus de derving springt daar. In een configuratie waarvan de reeks pas in 2040 begint, zoals de NL2120-toepassing, komen daardoor maar twee niveaus voor: de kaarten van 2050 voor de zichtjaren tot en met 2060 en die van 2085 daarna. De kaarten van 2017 worden er nooit gelezen.
 
 ### Verzilting
 
@@ -201,7 +203,9 @@ De kaart onderscheidt vijf klassen, van kleiner risico tot aanzienlijk groter ri
 
 Binnen dat gebied wordt een instelbaar deel van de cellen als aangetast aangemerkt, parameter `Verzilt_Areaal_Fractie`, die op 0,40 staat. De selectie gebeurt door per cel een random getal te trekken, dat met de gevoeligheidskaart te vermenigvuldigen, ruimtelijk te clusteren met een kernel van 1000 meter en dan een zaaglijn te leggen bij het gewenste aandeel.
 
-De mate van aantasting groeit met het zichtjaar. In 2030 staat zij op `Verzilt_OpbrengstDerving_Y2030` en daarna loopt zij lineair op naar `Verzilt_OpbrengstDerving` in het laatste zichtjaar van de configuratie. Op een aangetaste cel met een gevoelig gewas wordt die opslag bij de derving uit de bron opgeteld, waarna het totaal op een wordt afgekapt.
+De mate van aantasting groeit met het zichtjaar. In 2030 staat zij op `Verzilt_OpbrengstDerving_Y2030` en daarna loopt zij lineair op naar `Verzilt_OpbrengstDerving` in het laatste zichtjaar van de configuratie. Op een aangetaste cel met een gevoelig gewas wordt die opslag bij de derving uit de bron opgeteld, waarna het totaal op een wordt afgekapt. Begint de reeks na 2030, dan vuurt de tak voor 2030 nooit; in de NL2120-toepassing loopt de opslag van 0,111 in 2040 naar 1 in 2120.
+
+Wat dat doet, gemeten op 8 september 2026 in die toepassing, scenario Stoom2050: de gevoelige klassen beslaan 174.600 hectare, waarvan 40 procent wordt getrokken en 61.262 hectare in het basisjaar landbouw draagt. Op de aangetaste landbouwcellen gaat de derving van aardappelen in 2040 van 0,277 naar 0,389, en in 2120 van 0,289 naar 1, want daar loopt de opslag op tot een en kapt de afkapping het totaal af. Granen, dat niet gevoelig is, blijft in beide kolommen gelijk.
 
 Welke gewassen gevoelig zijn is bepaald met de Maas-Hoffman-relaties, in twee clusters: beperkt gevoelig (in het model op niet gevoelig gezet) en sterker gevoelig (op gevoelig gezet). De parameters komen uit [Mulder et al. (2018)](https://research.wur.nl/en/publications/waterwijzer-landbouw-instrumentarium-voor-kwantificeren-van-effec).
 
@@ -329,6 +333,8 @@ De bandbreedte is een plaatshouder tot de regionale arealen per gebied zijn gele
 Op 5 september 2026, voor die herbouw, was de absolute verschuiving 263.060 hectare, bijna vijftien procent van het gealloceerde areaal, en de richting was het eigenlijke nieuws: bij een ruimere band schoven de gewassen niet onderling maar verdwenen ze. Elf van de vijftien klassen krompen en het totaal zakte met een kwart, want op ongeveer een kwart van de landbouwgrond had geen enkel gewas een positieve contante waarde en zette alleen de ondergrens daar nog landbouw neer.
 
 Op 7 september 2026, na de herbouw, blijft het totaal bij 0,25 op 99,9 procent van dat bij 0,05. De economie geeft nu op vrijwel het hele areaal een positieve contante waarde. De absolute verschuiving is 156.700 hectare, negen procent, en zij gaat tussen de gewassen: grondgebonden vee en de restklasse Akkerbouw winnen, aardappelen, granen, bieten en boomgaard zakken naar hun ondergrens. De band is daarmee weer een band rond het basisjaar en niet de motor van het areaal.
+
+Bij die tweede meting hoort sinds 8 september 2026 een voorbehoud (#263). Zij rust op een bandindex in de WWL-relatiedatabase die die dag is gerepareerd: elke combinatie las de rij van de combinatie ernaast. Het effect verschilt per gewas, granen gaan van 0,345 naar 0,340 en uien van 0,355 naar 0,420, dus de conclusie dat de economie op vrijwel het hele areaal een positieve contante waarde geeft is niet meer gedekt en hoort opnieuw gemeten te worden. De getallen hierboven blijven staan omdat zij bij die codestand horen.
 
 Die meting is bruikbaar als toets bij elke wijziging. Beweegt de gewasverdeling nauwelijks als de band wordt verruimd, dan is de economie zwak en heeft schaven aan kentallen weinig zin. Beweegt zij sterk, dan bepaalt de claim het antwoord en niet het model.
 
