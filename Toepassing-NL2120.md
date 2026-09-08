@@ -116,7 +116,49 @@ Verblijfsrecreatie, zon, wind en landbouw staan in de configuratie maar zijn in 
 
 Die laatste zin gaat over de stand van de sectorlijst en niet meer over de vraag of het kan. Sinds #553 en #780 draait de landbouwallocatie wel: zichtjaar 2040 van WLO_hoog_BAU rekent hem door in ongeveer een minuut, en sinds 7 september 2026 ook WLO_hoog_NbSGenuanceerd. Daarvoor kwamen daar achtentwintig claims niet rond in Zuid-Holland, Limburg, Utrecht en Noord-Holland, de provincies waar natuur, water en de opgelegde natte teelt samen zoveel landbouwgrond nemen dat een claim rond het basisjaarareaal er niet meer in past. De landbouw is in deze toepassing een restclaim, wat overblijft na stad en natuur met de basisjaarverdeling binnen dat restant, en de claim beweegt daar nu mee; zie [Landbouw-methode](https://github.com/ObjectVision/RSopen/wiki/Landbouw-methode) onder Regionale vraag. De regionale arealen per landschap voor NbSGenuanceerd zijn nog niet geleverd; zolang dat zo is vult de restclaim dat gat, maar vervangt hij geen gebiedsopgave.
 
-Twee dingen om te weten voordat de sector wordt aangezet. De regionale arealen per gebied die #780 vraagt zijn er nog niet, dus de claim staat op een bandbreedte rond het basisjaar en dat is een plaatshouder. En de openstaande vragen over welke water- en scenario-instellingen bij welke variant horen staan in #782; daar hangt onder meer aan dat de NbS-varianten geen eigen grondwaterstanden hebben en die van BAU lezen.
+Twee dingen om te weten voordat de sector wordt aangezet. De regionale arealen per gebied die #780 vraagt zijn er nog niet, dus de claim staat op een band rond het basisjaar met een restclaim eroverheen, en dat is een plaatshouder. En de openstaande vragen over welke water- en scenario-instellingen bij welke variant horen staan in #782.
+
+Een daarvan is inmiddels beantwoord. NbSGenuanceerd las tot 8 september 2026 de grondwaterstanden van BAU, zodat de vernatting die het punt van die variant is niet terugkwam in de opbrengstderving van precies die cellen. Deltares heeft in #782 de standen per veenbouwsteen geleverd en die variant heeft nu een eigen hydrologische levering. NbSMax blijft op BAU staan; Deltares heeft aangegeven dat die variant genegeerd kan worden.
+
+### Instellingen van de landbouw
+
+Deze instellingen horen bij deze toepassing en niet bij de methode; wat zij doen staat op [[Landbouw methode|Landbouw-methode]].
+
+Voor alle vier de varianten gelijk:
+
+| Instelling | Waarde |
+|---|---|
+| Claimvariant (`Claim_agrarisch_Variant`) | `claims_conservatief` |
+| Claimbandbreedte | 0, dus elke klasse staat op haar basisjaarareaal |
+| Exotische gewassen in de allocatie (`ExotenActief`) | uit |
+| Alleen op bestaand landbouwareaal (`LandbouwAlleenOpBestaandAreaal`) | aan |
+| Claim volgt de beschikbare ruimte (`ClaimVolgtBeschikbareRuimte`) | aan, met een krimpmarge van 0,98 |
+| Boervariant | `RationeleBoer` |
+| Beregeningsscenario | B2, de percelen met een installatie in 2018 |
+| Klimaatband van de schaderelatie | Warm, in alle varianten |
+| Minimale landbeschikbaarheid | 0,60 ha per cel van 100 meter |
+| Prijsmultipliers | alle 1,00, dus geen prijsdifferentiatie tussen de varianten |
+| GLB-hectaresteun basisjaar en 2028 | 233 en 138 euro per ha |
+| Eco-regeling basisjaar en 2028 | 98 en 75 euro per ha |
+| Veenweidevergoeding basisjaar | 30 euro per ha |
+| Mestprijs basisjaar | 25 euro per m3 |
+| Gebruiksnorm dierlijke mest | 170 kg N per ha |
+
+De claimbandbreedte staat op 0 sinds 8 september 2026, op besluit van de opdrachtgever na de afspraak met Deltares: zolang team landbouw geen andere informatie levert verandert de landbouw in BAU niets ten opzichte van het basisjaar. Na stad en natuur staat de landbouw dus stil, en alleen de restclaim haalt er per regio af wat er niet meer past. De band van 5 procent van daarvoor blijft als gevoeligheidsstand beschikbaar via een omgevingsvariabele.
+
+Per variant verschillend:
+
+| Instelling | BAU | BAU2 | NbSMax | NbSGenuanceerd |
+|---|---|---|---|---|
+| Hydrologische levering | BAU | BAU2 | BAU | NbSGenuanceerd |
+| Kansenkaartlevering | BAU | BAU | WBS | WBS |
+| GLB-hectaresteun 2040 en 2050, euro per ha | 125 en 110 | 125 en 110 | 90 en 75 | 125 en 110 |
+| Eco-regeling 2040 en 2050, euro per ha | 65 en 55 | 65 en 55 | 65 en 55 | 65 en 55 |
+| Diensten op natuurlijk grasland 2040 en 2050, euro per ha | 0 | 0 | 500 | 300 |
+| Veenweidevergoeding 2040 en 2050, euro per ha | 30 | 30 | 30 | 30 |
+| Mestprijs 2040 en 2050, euro per m3 | 30 | 30 | 20 | 20 |
+
+De ankers voor 2040 en 2050 zijn een keuze en geen raming: zij trekken de reele erosie van de hectaresteun door die WUR en PBL beschrijven, met een lagere steun in het scenario dat geld van hectaresteun naar diensten verschuift. Er is geen bron na 2034. De veenweidevergoeding is een aanname die gelijk is gehouden aan het basisjaar; zij hoort pas omhoog te gaan wanneer de vernatting ook in de opbrengstderving zit, anders komt de vergoeding zonder de derving.
 
 ## Databronnen en peiljaren
 
