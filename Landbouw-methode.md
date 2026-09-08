@@ -303,16 +303,31 @@ De vijf getallen in de tabel hierboven zijn niet onderbouwd. Zij stonden in de c
 
 ## Beschikbaarheid
 
-Al deze condities moeten gelden voordat een landbouwklasse op een cel kan landen:
+De landbouw loopt door dezelfde zeef als de andere sectoren, maar de meeste toetsen daarin zijn aan wonen en werken gekoppeld en doen voor deze sector niets. Wat er overblijft is deze lijst. De eerste vier komen uit de zeef, de laatste drie staan in de landbouwallocatie zelf.
 
-1. De cel is deel van het landbouw-zoekgebied, bepaald door de startstaat en het BBG-bestand.
-2. Er is genoeg onbebouwd land in de omgeving van de cel. De drempel is `MinimalLandAvailability_Landbouw` in `VariantK` en is gedefinieerd als hectare per cel van 100 meter, dus als aandeel van een hectare. Sinds #770 werkt de zeef op 25 meter en wordt die drempel toegepast als aandeel van een schijf met een straal van 50 meter rond de cel.
-3. De cel valt niet in een restrictiegebied voor de betreffende klasse.
-4. Het grondgebruik in het basisjaar is niet water.
-5. De cel is niet al toegewezen aan een eerder gealloceerde sector.
-6. De cel droeg in het basisjaar al landbouw. Deze toets is er sinds #780, achter de schakelaar `LandbouwAlleenOpBestaandAreaal`, en legt de regel vast dat er geen nieuw landbouwareaal bijkomt: stedelijke functies en natuur komen juist in plaats van landbouw. Zonder deze toets is het totaal alleen begrensd door de som van de bovengrenzen per klasse, die boven het basisjaar ligt, zodat landbouw zou kunnen uitbreiden op elke cel die geen andere sector opeist. De toets begrenst het totaal; de bandbreedte hieronder begrenst de verschuiving tussen gewassen, want binnen het bestaande areaal kan een gewas wel degelijk groeien ten koste van een ander.
+1. De cel is niet evident benut. Dit is de toets die het zoekgebied van de landbouw bepaalt. Het is een lijst bodemgebruiksklassen uit het Bestand Bodemgebruik die als al gebruikt gelden, in `VariantParameters/EvidentBenut/Landbouw`: alle stedelijke en infrastructurele klassen, recreatie, sport en volkstuin, glastuinbouw, zonneparken, bos, open droog en nat natuurlijk terrein en alle waterklassen. Wat overblijft is het agrarisch terrein, en daarnaast de klasse overig agrarisch gebruik, die bewust buiten de lijst is gehouden. Op deze route lopen ook nature en water de landbouw in de weg, en niet via restrictiekaarten.
+2. De cel is geen autoweg inclusief klaverblad, geen zeehaven, geen dierentuin of openluchtmuseum. Dat zijn de enige overige zeeftoetsen die niet aan een andere sector zijn gekoppeld.
+3. Er ligt geen exogene oplegging op de cel. Waar het model nieuwe natuur, water of natte teelt oplegt gaat de cel op slot voor de allocatie; wat daarvan landbouw is komt via een eigen route terug in de stand en de claim, zie [Exogeen opleggen](#exogeen-opleggen).
+4. Er is genoeg onbenut land in de omgeving van de cel. De drempel is `MinimalLandAvailability_Landbouw` in `VariantK` en is gedefinieerd als hectare per cel van 100 meter, dus als aandeel van een hectare. Sinds #770 werkt de zeef op 25 meter en wordt die drempel toegepast als aandeel van een schijf met een straal van 50 meter rond de cel.
+5. De cel is niet al toegewezen aan een eerder gealloceerde sector in dit zichtjaar.
+6. Er ligt geen bestaand zonnepark.
+7. De cel droeg in het basisjaar al landbouw. Deze toets is er sinds #780, achter de schakelaar `LandbouwAlleenOpBestaandAreaal`, en legt de regel vast dat er geen nieuw landbouwareaal bijkomt: stedelijke functies en natuur komen juist in plaats van landbouw. Zonder deze toets is het totaal alleen begrensd door de som van de bovengrenzen per klasse, die boven het basisjaar ligt, zodat landbouw zou kunnen uitbreiden op elke cel die geen andere sector opeist. De toets begrenst het totaal; de bandbreedte hieronder begrenst de verschuiving tussen gewassen, want binnen het bestaande areaal kan een gewas wel degelijk groeien ten koste van een ander.
 
-De toets uit punt 6 geldt ook voor de restcategorie NonLandbouw, en dat is de bedoeling: buiten het landbouwareaal hoort deze allocatie niets aan te raken.
+De toets uit punt 7 geldt ook voor de restcategorie NonLandbouw, en dat is de bedoeling: buiten het landbouwareaal hoort deze allocatie niets aan te raken.
+
+### Wat voor de landbouw juist niet geldt
+
+Vier dingen die de zeef voor wonen en werken wel doet en voor de landbouw niet. Wie een landbouwuitkomst leest moet ze kennen, want ze verklaren waarom de landbouwzeef zoveel ruimer is.
+
+Restrictiekaarten. De sector heeft ze niet: er is geen restrictielevering voor landbouw, dus `IsRestrictiefBuitenHardePlancapaciteit` staat er op onwaar en de zeerharde laag van #686 wordt voor deze sector niet apart behandeld. Een Natura 2000-gebied houdt de landbouw dus niet tegen langs de restrictieroute; bestaande natuur valt af omdat zij in de evident-benut-lijst staat, en nieuwe natuur omdat zij exogeen wordt opgelegd.
+
+Plancapaciteit. Harde en zachte plannen staan voor landbouw op onwaar. Er is dus ook geen planvrijstelling, en de vervaldatum van de plancapaciteit doet hier niets.
+
+Het landschapsregime. `OpSlotDoorLandschap` sluit alleen wonen en werken. Landbouw mag in een landschapsgebied gealloceerd worden, behalve waar de exogene oplegging haar alsnog tegenhoudt.
+
+De bodem- en gevaartoetsen. Te slap, te nat, te gevaarlijk, reserveren voor rivierafvoer, eigendom van een natuurorganisatie of waterschap, nabijheid van openbaar vervoer, milieuzonering en de bouwwijzetoets zijn allemaal aan wonen of werken gekoppeld. De hydrologie werkt bij de landbouw niet via de zeef maar via de opbrengstderving in de geschiktheid.
+
+Er is ook geen pandentoets. Die geldt alleen voor zon en wind; bij de landbouw hoort het erf bij het agrarisch bedrijf, en de drempel uit punt 4 beantwoordt dezelfde vraag beter.
 
 Een meer gedetailleerde beschrijving van het restrictiesysteem staat op [[Beschikbaarheid]].
 
@@ -390,12 +405,14 @@ Waterberging liep hier vroeger ook overheen, maar is sinds [#575](https://github
 
 ## Indicatoren
 
-De landbouwmodule levert zelf twee kaarten die verder worden gebruikt: de geschiktheid per klasse en de netto contante waarde per klasse. Daarnaast voedt de gealloceerde klasse deze indicatoren:
+De landbouwmodule levert zelf twee grootheden aan de indicatorenexport, allebei per landgebruiksklasse en als gemiddelde per hectare naast een totaal over het studiegebied: de jaarlijkse netto-opbrengst en de netto contante waarde daarvan. Daarnaast staat het verschil tussen basisjaar en zichtjaar als eigen kengetal. Let op dat de basisjaarvariant wordt gevuld met de geschiktheid van het exportzichtjaar en dus de GLB en de mestprijs van dat jaar draagt, niet die van het basisjaar.
+
+Daarnaast voedt de gealloceerde klasse deze indicatoren:
 
 - [[Landgebruikskaart]] en [[Stand-administratie landgebruik|Stand-administratie-landgebruik]]
 - [[CO2-uitstoot veengebieden|CO2-uitstoot-veengebieden]]
 - [[Vruchtbare landbouwgrond|Vruchtbare-landbouwgrond]], de verdringing van de best gewaardeerde landbouwgrond
-- [[Peiloptimalisatie]], een analyse na de allocatie die per peilgebied de optimale variant bepaalt door de contante waarde van het grondgebruik af te wegen tegen de kosten van de veenemissie
+- [[Peiloptimalisatie]], een analyse na de allocatie die per peilgebied de optimale variant bepaalt door de contante waarde van het grondgebruik af te wegen tegen de kosten van de veenemissie. Die analyse ligt op dit moment stil en wordt niet meegedraaid; zie de statusnotitie op die pagina.
 
 ---
 

@@ -40,7 +40,7 @@ Bodem: 79 codes, 1001 tot en met 5007, oplopend. Dit is exact de nc-volgorde, ge
 
 Gewas: 9 codes, namelijk 1, 6, 7, 9, 12, 13, 20, 22, 23. Let op: de volledige WWLKlasse heeft 23 gewassen; alleen deze 9 zitten in de nc en alleen die mogen in de lijst staan, in deze volgorde.
 
-Beregening (`irrigatie_optie`): 2 opties. 0 is geen beregening, 1 is wel beregening. Geen gradatie in hoeveelheid.
+Beregening (`beregening` in `WWL_relatie_database/combo`): 2 opties. 0 is geen beregening, 1 is wel beregening. Geen gradatie in hoeveelheid.
 
 Klimaat (`zichtjaar_klimaat`): 2 opties. 0 is de periode 1991-2020 (referentieklimaat), 1 is de periode 2036-2065 in het warme KNMI-scenario W-hoog.
 
@@ -59,11 +59,11 @@ Daar zat tot 8 september 2026 een fout in (#263). De optie werd gevuld met de nu
 De bandindex wordt ontleed naar bodem, gewas, beregening en klimaat. De volgorde van binnen naar buiten is klimaat, beregening, gewas, bodem:
 
 ```
-band      = id + 1
-klimaat   =  id        % 2
-irrigatie = (id /  2)  % 2
-gewas     = (id /  4)  % 9
-bodem     =  id / 36
+band       = id + 1
+klimaat    =  id        % 2
+beregening = (id /  2)  % 2
+gewas      = (id /  4)  % 9
+bodem      =  id / 36
 ```
 
 De positie 0 tot en met 8 voor gewas en 0 tot en met 78 voor bodem indexeert in de geordende codelijsten hierboven.
