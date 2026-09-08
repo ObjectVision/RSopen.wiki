@@ -100,7 +100,7 @@ Het saldo is bruto geldopbrengst min toegerekende kosten bij eigen mechanisatie.
 
 Daaruit volgt hoe de uitkomst gelezen moet worden. De gekapitaliseerde waarde is een bovengrens voor de betalingsbereidheid voor grond en geen winst. Voor melkvee liggen de niet-toegerekende kosten per hectare hoger dan voor akkerbouw, dus de vergelijking op saldo zet melkvee eerder te gunstig dan te ongunstig; voor bollen, boomkwekerij en fruit geldt dat nog sterker, want daar zit veel losse arbeid in.
 
-De schakelaar op TRUE is een gevoeligheidsstand en nog geen tweede definitie. De akkerbouwregel `Loonwerk` staat namelijk voor een deel van de gewassen op nul omdat de bron niet is gelezen, zodat TRUE de akkerbouw ongemoeid zou laten en melkvee circa 600 euro per hectare zwaarder zou zetten. Dat is precies het definitieverschil dat niet bedoeld is, en daarom staat de schakelaar uit.
+De schakelaar op TRUE is een gevoeligheidsstand en nog geen tweede definitie. De akkerbouwkolom `Loonwerk` is namelijk half gevuld: riet, lisdodde, bieten, granen op klei en uien dragen een bedrag, en aardappelen, boomgaard, tulpen, laanbomen en de vier exotische gewassen staan op nul omdat de KWIN-regel daar niet is gelezen. TRUE zou melkvee circa 600 euro per hectare zwaarder zetten en de akkerbouwklassen ongelijk: bieten en uien wel, aardappelen en boomgaard niet. Dat is geen kostenvoet maar een mengsel van twee, en daarom staat de schakelaar uit tot elke regel gevuld is.
 
 Wat wel buiten het saldo valt maar niet verdwijnt, zijn de eenmalige investeringen. Die staan in de transitiekostenmatrix, en dat is met opzet: gebouwen, werktuigen en meerjarige plantopstand horen niet in een jaarlijks saldo en zouden anders dubbel tellen.
 
