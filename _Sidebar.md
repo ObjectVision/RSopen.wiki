@@ -17,6 +17,7 @@
   * [[Restrictie generatie]]
   * [Plancapaciteit](Plancapaciteit)
 * [Geschiktheid](Geschiktheid)
+  * [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]
   * [[Hedonisch woningprijsmodel]]
   * [[Tredes]]
 * [Dichtheid](Dichtheid)

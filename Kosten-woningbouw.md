@@ -14,7 +14,7 @@ Alleen de eerste twee zitten in het exploitatiesaldo en sturen dus de allocatie.
 
 Er komt ook een kaart uit van welk inrichtingsalternatief waar het goedkoopst is, als attribuut `Alternatief`.
 
-Deze indicator gaat over de kosten van bouwen, niet over schade aan wat er al staat. Die staat op [[Funderingsschade]].
+Deze indicator gaat over de kosten van bouwen, niet over schade aan wat er al staat. Die staat op [[Funderingsschade]]. Hoe dezelfde posten binnen de allocatie meewegen, als onderdeel van het exploitatiesaldo, staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
 
 ## Waar de bedragen vandaan komen
 

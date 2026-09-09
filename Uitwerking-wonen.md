@@ -2,7 +2,7 @@
 
 Wonen is de eerste sector in de allocatievolgorde, in lijn met de praktijk waarin woningbouw de sterkste aanspraak op ruimte maakt. Deze pagina beschrijft hoe de sector is uitgewerkt: de subsectoren, de opgave, de ontwikkelpakketten, waar een pakket mag landen, welk pakket wint, en wat er van een gekozen pakket op de kaart terechtkomt.
 
-De onderdelen die wonen deelt met de andere sectoren staan op eigen pagina's: de zeef en de restricties op [[Beschikbaarheid]], het exploitatiesaldo op [[Geschiktheid]], de prijsfunctie eronder op [[Hedonisch woningprijsmodel]], de dichtheidszeef op [[Dichtheid]], de stand in het basisjaar op [[Startstaat]] en de iteratie zelf op [[Allocatie procedure in formules|Allocatie-procedure-in-formules]].
+De onderdelen die wonen deelt met de andere sectoren staan op eigen pagina's: de zeef en de restricties op [[Beschikbaarheid]], het exploitatiesaldo op [[Geschiktheid]] en in detail op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]], de prijsfunctie eronder op [[Hedonisch woningprijsmodel]], de dichtheidszeef op [[Dichtheid]], de stand in het basisjaar op [[Startstaat]] en de iteratie zelf op [[Allocatie procedure in formules|Allocatie-procedure-in-formules]].
 
 ---
 
@@ -159,11 +159,11 @@ Daarbovenop kent wonen als enige sector een tweede zeef, per ontwikkelpakket (`T
 | variantset | in een variant met natuurlijke maatregelen mogen de reguliere pakketten alleen binnen plancapaciteit voor wonen landen |
 | bouwwijze | geen van de bouwwijzen die het pakket toelaat voldoet aan wat de plek eist, zie [[Beschikbaarheid]] |
 
-De dichtheidstoetsen zijn samen de scherpste. Ze bepalen in de praktijk welke dichtheid waar terechtkomt, meer dan het exploitatiesaldo dat doet; die redenering staat uitgeschreven onder Wat het kental niet kan op [[Geschiktheid]].
+De dichtheidstoetsen zijn samen de scherpste. Ze bepalen in de praktijk welke dichtheid waar terechtkomt, meer dan het exploitatiesaldo dat doet; die redenering staat uitgeschreven onder Wat het kental niet kan op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
 
 ## Welk pakket wint
 
-Per cel en per subsector berekent het model het exploitatiesaldo van elk pakket dat daar mag landen, en kiest het pakket met het hoogste saldo. Dat saldo is de opbrengst van de nieuwbouw min de bouwkosten, de grondproductiekosten, de bodemdalingkosten, de verwervingskosten van het bestaande vastgoed en de sloopkosten daarvan. De opbouw van die vijf posten staat op [[Geschiktheid]].
+Per cel en per subsector berekent het model het exploitatiesaldo van elk pakket dat daar mag landen, en kiest het pakket met het hoogste saldo. Dat saldo is de opbrengst van de nieuwbouw min de bouwkosten, de bijkomende kosten, de winst en risico, de grondproductiekosten, de bodemdalingkosten, de piekbuibergingkosten, de verwervingskosten van het bestaande vastgoed en de sloopkosten daarvan. De opbouw van die posten staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
 
 Twee dingen zijn daarbij eigen aan wonen.
 
