@@ -179,7 +179,9 @@ Gemeten op de reeks van 9 september 2026, negen zichtjaren van 2040 tot en met 2
 | allocatie, per zichtjaar tot en met 2060 | 43 tot 52 minuten |
 | allocatie, per zichtjaar vanaf 2070 | 11 tot 21 minuten |
 | allocatie, hele reeks per allocerende variant | 3,5 tot 4,5 uur |
-| indicatorenexport, per variant | ongeveer 70 minuten |
+| indicatorenexport, per variant, ketens in een proces | 44 tot 70 minuten |
+| indicatorenexport met `-Ontkoppeld`: reeks van acht zichtjaren, per variant | 68 minuten, eenmalig per allocatie |
+| indicatorenexport met `-Ontkoppeld`: het exportzichtjaar, per variant en per herhaling | 18 minuten |
 
 De late zichtjaren zijn sneller doordat ze met een verkorte allocatieopzet rekenen; die staat in
 `ModelParameters/Skeleton` en gold in deze reeks vanaf 2070. De spreiding komt verder vooral van wat
@@ -192,8 +194,29 @@ kost niets.
 De indicatorenexport draait los van de allocatie, want die leest de stand uit de tifs:
 
 ```powershell
-pwsh -NoProfile -File ...\batch\RunIndicatoren.ps1 -Varianten BAU,BAU2 -Zichtjaren Y2120 -IndicatorRegio Landschap
+pwsh -NoProfile -File ...\batch\RunIndicatoren.ps1 -Varianten BAU,BAU2 -Zichtjaren Y2120 -IndicatorRegio Landschappen -Ontkoppeld
 ```
+
+`Landschappen` draait de vier aangeleverde landschapsgebieden van
+[#760](https://github.com/ObjectVision/RSopen/issues/760) na elkaar, een proces per gebied; de eerste
+draagt de volledige export, de drie volgende alleen hun tabel. De partitie `Landschap` van #705 is
+sinds 13 september 2026 geen optie meer.
+
+`-Ontkoppeld` is de opzet van [#824](https://github.com/ObjectVision/RSopen/issues/824). De
+cumulatieve indicatoren (contante waarden per periode, koolstof, methaan, sterfte, SOMERS) lezen het
+vorige zichtjaar, dus zonder de schakelaar rekent een export van 2120 alle zichtjaren vanaf 2040 in een
+proces mee, en elke tabel die je opnieuw wilt is dan weer drie kwartier. Met de schakelaar draait het
+script per variant eerst de zichtjaren voor het exportzichtjaar, elk in een eigen proces: het item
+`Zichtjaren/<jaar>/Tijdreeks` schrijft de 38 grootheden die het volgende zichtjaar nodig heeft als tif
+in `Indicatoren/<casus>/Ketens/` (4,3 GB per variant), plus de kaarten van de tijdreeks. De export van
+het exportzichtjaar leest dan alleen de ketentifs van zijn voorganger. Het bewijs dat dit dezelfde
+uitvoer geeft staat in #824: alle 545 bestanden van een volledige export van WLO_hoog_BAU bit voor bit
+gelijk.
+
+De reeks hoort opnieuw zodra de allocatie opnieuw is gedaan. Er is met opzet geen fingerprint: een
+bestaande ketentif wordt gelezen, en het script waarschuwt alleen als een ketentif ouder is dan de
+stand van dat zichtjaar. Voor een herhaling van het exportzichtjaar alleen, bijvoorbeeld een tabel na
+een reparatie, is er `-AlleenExportZichtjaar`.
 
 Daarna beoordelen met `ToetsOplevering.ps1`, dat de diagnose-uitdraaien van de run leest en per toets
 PASS, FAIL of GEEN DATA meldt. GEEN DATA is nadrukkelijk geen PASS. Samenstellen van de
