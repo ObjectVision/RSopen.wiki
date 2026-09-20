@@ -72,6 +72,8 @@ Het mechanisme faalt de goede kant op. Ontbreekt het zijbestand, dan valt het mo
 | `BaseData/Grondgebruik/NWB/StichtseRotonde` | nwb_date, street_name, buffer_out_m, buffer_in_m, grid en study_area |
 | `BaseData/Grondgebruik/NBP/nbp2026_25m_INL_Beheertype_<studyarea>.tif` (Natuurbeheerplan, #776) | bron, laag, sql, landschapselementen, beheertypen, study_area, admin_domain |
 | `BaseData/StandBasisjaar/Landgebruik/Type` en `JaarVerandering` (stand-administratie basisjaar, #751 en #776) | beheertype_bron, gaten_vullen, landgebruik_basis, nbp (de fingerprint van de NBP-tif), mnp, lgn_year, brp_year, bbg_year, start_year, study_area, admin_domain, landgebruik_set, de koppelkolommen lgn_lu, lgn_bebouwd, lgn_landbouwtype en brp_landbouwtype, en de drie heuristiektabellen |
+| `BaseData/Grondgebruik/MNP/mnp_bau_INL_Beheertype_25m_dekking<d>_<studyarea>.tif` (MNP-planpotentieelkaart op 25 meter, #795) | bron, minimum_dekking, mnp_val, beheertypen, study_area |
+| `BaseData/Landbouw/BRP_Gewascode_25m_<jaar>_<studyarea>.tif` (gewascode per cel, #613) | brp_year, sql (de letterlijke SqlString, want die bepaalt bij overlap wie wint), study_area, grid_size |
 
 Bij de verwervingskosten van niet-woningen is een deel van de fingerprint een benadering. De halfractie per cel komt uit de samenstelling van het vloeroppervlak en hangt aan de BAG-pandset en de hoogteregel op de vbo-oppervlakte, een keten die in geen parameterlijst zit. De sleutels bag_date, bag_recent_year, start_year en de truncatieparameters dekken een nieuwe BAG-levering of een andere truncatie, maar een wijziging in de hal-gewichten of de toedelingsmatrix zelf verandert de fingerprint niet. Zie de Descr bij de fingerprint in `BaseData/Suitabilities/Verwervingskosten.dms`.
 
