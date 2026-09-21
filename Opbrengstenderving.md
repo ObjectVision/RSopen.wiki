@@ -1,60 +1,56 @@
 GeoDMS-locatie: `/SourceData/Landbouw/Yield_Reduction`
 
-GitHub-issue: [ObjectVision/RSopen #500](https://github.com/ObjectVision/RSopen/issues/500)
-
 ## Doel
 
-Landsdekkende kaarten van de relatieve opbrengstderving in de landbouw als gevolg van de grondwatersituatie, op basis van de Waterwijzer Landbouw (WWL). Per cel een fractie tussen 0 en 1, afgeleid uit de huidige bodem, het gewas (waarvoor de kaart wordt gemaakt), het beregeningsregime per cel en de grondwaterstand (GxG) van een gekozen variant en zichtjaar.
+Landsdekkende kaarten van de relatieve opbrengstderving in de landbouw als gevolg van de grondwatersituatie, op basis van de Waterwijzer Landbouw (WWL) van WUR. Per cel een fractie tussen 0 en 1, afgeleid uit de bodem, het gewas waarvoor de kaart wordt gemaakt, het beregeningsregime per cel en de grondwaterstand (GHG en GLG) van een hydrologische levering in een ankerjaar.
+
+De kaarten gaan als opbrengstderving rechtstreeks de landbouwgeschiktheid in. Hoe een zichtjaar zijn derving uit de ankerjaren afleidt staat onderaan de rekenmethode; hoe de derving in het saldo per hectare doorwerkt staat op [[Landbouw methode|Landbouw-methode]], paragraaf Opbrengstderving.
 
 Deze pagina beschrijft de technische uitwerking. Wat droogteschade en natschade zijn, uit welke bron de relaties komen en welke beperkingen van de Waterwijzer Landbouw daarbij gelden, staat op [[Droogteschade en natschade|Droogteschade-en-natschade]].
-
-> Deze derving wordt dynamisch per variant, zichtjaar en gewas uitgerekend en gaat als opbrengstderving rechtstreeks de landbouw-suitability in (zie [Landbouw methode, sectie Opbrengstderving](https://github.com/ObjectVision/RSopen/wiki/Landbouw-methode#opbrengstderving)). Dit verving de eerdere, statisch ingelezen `WWL2`-dervingskaarten per beregeningsscenario (issue [#539](https://github.com/ObjectVision/RSopen/issues/539)). De opzet is uitgewerkt in issue [#500](https://github.com/ObjectVision/RSopen/issues/500).
 
 ## Invoer
 
 De WWL-relatiedatabase, geleverd door Deltares als `WWL_relatie_database_20260610.nc`. Locatie: `%RS_Lb_DataDir%/Gewassen/`.
 
-De bodemkaart BOFEK2020 op 25m (directe vergridding van het shapefile). Deze codering is gelijk aan de WWL-bodemcode, dus er is geen aparte vertaaltabel nodig.
+De bodemkaart BOFEK2020, als shapefile direct vergrid naar AdminDomain (`SourceData/Bodem/BOFEK/BOFEK_CODE`). De BOFEK-code is dezelfde als de bodemcode van de WWL, dus er is geen vertaaltabel nodig. Een cel buiten het ruimtebeslag van BOFEK heeft geen bodemcode en krijgt geen derving.
 
-De gewaskaart wordt niet als kaart ingelezen: per dervingskaart is het gewas een vaste parameter (`Gewas_code`). Welke LGN-klasse naar welke WWL-gewascode gaat, is vastgelegd in `Classifications/Grondgebruik/LGNKlasse/WWL_ID`, obv [WWL documentatie](https://github.com/user-attachments/files/28261500/WWL_tabel.pdf); die reclass wordt in de landbouwmodule gebruikt om per cel het juiste gewas op te zoeken.
+De gewaskaart wordt niet ingelezen: per dervingskaart is het gewas een vaste parameter (`Gewas_code`); de landbouwmodule rekent per gewas een geschiktheid en zoekt niet per cel een gewas op. De koppeling met de gewassen van het model loopt via de kolom `GeneriekeNaam` in `Classifications/Grondgebruik/WWLKlasse`, die letterlijk gelijk moet zijn aan de gewasnaam in `Classifications/Landbouw/GewasSoortYR`: `Templates/Landbouw.dms` zoekt de dervingskaart onder die naam op, en een WWL-gewas zonder generieke naam krijgt wel een kaart maar niets leest die. De tabel van LGN-klasse naar WWL-gewascode in `Classifications/Grondgebruik/LGNKlasse/WWL_ID` ([WWL-documentatie](https://github.com/user-attachments/files/28261500/WWL_tabel.pdf)) leest de dervingsketen niet.
 
-Het beregeningsregime per cel. Beregening is geen aparte kaartdimensie meer maar zit per cel in de sleutel, en welke waarde een cel krijgt volgt uit `ModelParameters/Landbouw/BeregeningScenario_name`: A geeft nergens beregening, B1 overal, en B2 volgt de kaart `Beregeningskaart_Basisprognoses_2018` op AdminDomain, dus alleen de percelen die in 2018 een installatie hadden. De default is B2, en dat is de afspraak uit #542.
+Het beregeningsregime per cel. Beregening is geen as van de kaartenset maar zit per cel in de opzoeksleutel, en welke waarde een cel krijgt volgt uit `ModelParameters/Landbouw/BeregeningScenario_name`: A geeft nergens beregening, B1 overal, en B2 volgt de kaart `Beregeningskaart_Basisprognoses_2018` van Deltares, dus alleen de percelen die in 2018 een installatie hadden (de codes 1 en 2 van die kaart). B2 is de standaardstand, de afspraak uit #542; B1 verlaagt de derving op landbouwgrond met enkele procentpunten. Op de cellen waar een hydrologische levering de grondwaterstand van een veenbouwsteen oplegt staat de beregening uit, wat het scenario ook zegt, want bij natte teelt en bij de veenvormende bouwstenen hoort geen beregening (#542, #793). De regel raakt de WWL-gewassen op die cellen, en daarmee of de allocatie daar iets anders dan natte teelt zou willen neerzetten; riet en lisdodde lezen geen WWL-kaart.
 
-Tot #780 werd die parameter niet gelezen: de actieve route las onvoorwaardelijk de kaart van 2018, terwijl de default op B1 stond. Het model rekende dus B2 en de parameter zei B1. Wie de uitkomsten van voor die koppeling wil reproduceren zet het scenario op B2. Van B2 naar B1 verlaagt de derving op landbouwgrond met 0,6 tot 5,5 procentpunt, gemeten op zichtjaar 2040 van BAU.
+De grondwaterstandskaarten GHG en GLG uit de Basisprognoses 2018 (beschreven in de Geactualiseerde Knelpuntenanalyse van Deltares, 2019), per hydrologische levering en ankerjaar, op 250 m, in `SourceData/Water/Grondwaterstanden`. Een levering is een eigen hydrologische som van Deltares, of een bestaande stand met daaroverheen de grondwaterstand die de gealloceerde veenbouwsteen per cel oplegt (`Opgelegd`), zodat de vernatting van een variant terugkomt in de derving van precies die cellen; een variant die de standen van een andere levering leest ziet haar eigen vernatting niet. Waar de bron van een bouwsteen alleen een GLG geeft schuift de GHG met de GLG mee, geklemd op maaiveld; of dat de bedoelde toestand is staat als vraag in #782. Welke variant welke levering leest staat in `VariantParameters/VariantK/Hydrologie_Levering`; meer varianten mogen dezelfde levering aanwijzen, en welke leveringen er zijn staat op [[Toepassing NL2120|Toepassing-NL2120]].
 
-De grondwaterstandskaarten GHG en GLG uit de Basisprognoses 2018 (beschreven in de Geactualiseerde Knelpuntenanalyse, Mens et al. 2019), per hydrologische levering en zichtjaar, op 250m resolutie. Er zijn drie leveringen: BAU, BAU2 en, sinds 8 september 2026, NbSGenuanceerd. Die derde is geen aparte som maar de BAU-stand met daaroverheen de grondwaterstand van de veenbouwsteen die op de cel is gealloceerd (#263, #782). Welke variant welke levering leest staat in `VariantParameters/VariantK/Hydrologie_Levering`; meer dan een variant mag dezelfde levering aanwijzen. 2050 gebruikt de meteoreeks 1929-2011, 2085 gebruikt de kortere reeks 1974-2003. Die laatste maakt 2050 en 2085 niet helemaal 1-op-1 vergelijkbaar; dat is een bewuste eigenschap van de bronkaarten.
+Het ankerjaar 2017 draagt voor elke levering de waargenomen referentiestand (REF2017BP18), en bij een levering met veenoplegging ook de opgelegde standen, want de drie kaarten zijn klimaatankers en geen beleidsjaren en de vernatting geldt vanaf het eerste zichtjaar volledig. 2050 gebruikt de meteoreeks 1929-2011, 2085 de kortere reeks 1974-2003; dat maakt de twee niet helemaal een op een vergelijkbaar en is een eigenschap van de bronkaarten.
 
 ## De WWL-relatiedatabase verklaard
 
-De nc is geen geografische kaart en geen platte tabel, maar een responssurface. Hij bevat vijf schadevariabelen: `dmgwet` (natschade), `dmgdry` (droogteschade), `dmgdir` (directe schade), `dmgind` (indirecte schade) en `dmgtot` (totale schade). Voor de hoofdindicator gebruiken we `dmgtot`. De waarden zijn schadepercentages (0 tot ongeveer 99), waarbij laag gezond betekent.
+De nc is geen geografische kaart en geen platte tabel, maar een responssurface. Hij bevat vijf schadevariabelen: `dmgwet` (natschade), `dmgdry` (droogteschade), `dmgdir` (directe schade), `dmgind` (indirecte schade) en `dmgtot` (totale schade). Het model gebruikt `dmgtot`. De waarden zijn schadepercentages (0 tot ongeveer 99), waarbij laag gezond betekent.
 
-Elke variabele heeft 2844 banden = 79 bodems maal 9 gewassen maal 2 beregeningsopties maal 2 klimaatopties. Elke band is een grid van 301 bij 301. De twee rasterassen zijn GHG en GLG, niet de ruimte. Per cel staat het schadepercentage voor die combinatie van bodem, gewas, beregening en klimaat, bij die specifieke GHG en GLG.
+Elke variabele heeft 2844 banden: 79 bodems maal 9 gewassen maal 2 beregeningsopties maal 2 klimaatopties. Elke band is een grid van 301 bij 301. De twee rasterassen zijn GHG en GLG, niet de ruimte. Per cel staat het schadepercentage voor die combinatie van bodem, gewas, beregening en klimaat, bij die specifieke GHG en GLG.
 
-De assen lopen van 0 tot 300 cm beneden maaiveld, met de relatie cm = 300 - pixelindex. De rij is de GHG-as, de kolom is de GLG-as. Alleen de helft waar GLG dieper is dan GHG is geldig; de andere helft is NaN, want de laagste grondwaterstand kan niet ondieper zijn dan de hoogste.
+De assen lopen van 0 tot 300 cm beneden maaiveld, met de relatie `cm = 300 - pixelindex`. De rij is de GHG-as, de kolom is de GLG-as. Alleen de helft waar GLG dieper is dan GHG is geldig; de andere helft is NaN, want de laagste grondwaterstand kan niet ondieper zijn dan de hoogste.
 
-De as-toewijzing en de richting zijn empirisch vastgesteld: de natste hoek (maximale natschade) ligt op pixelindex (300, 300) en hoort bij GHG en GLG gelijk 0; de droogste hoek (maximale droogteschade) ligt op (0, 0) en hoort bij GHG en GLG gelijk 300. Een controlecel buiten de diagonaal bevestigde dat de rij de GHG-as is en de kolom de GLG-as.
+De database documenteert de astoewijzing en de richting niet zelf; zij volgen uit de ligging van de twee uiterste hoeken. De natste hoek (maximale natschade) ligt op pixelindex (300, 300) en hoort bij GHG en GLG gelijk 0; de droogste hoek (maximale droogteschade) ligt op (0, 0) en hoort bij GHG en GLG gelijk 300. Welke as de rij is volgt uit een cel buiten de diagonaal, waar de twee standen verschillen.
 
 ## Codes en dimensies
 
-Bodem: 79 codes, 1001 tot en met 5007, oplopend. Dit is exact de nc-volgorde, gelijk aan de oplopende BOFEK_K-classificatie.
+Bodem: 79 codes, 1001 tot en met 5007, oplopend. Dit is exact de nc-volgorde, gelijk aan de oplopende classificatie `BOFEK_K`.
 
-Gewas: 9 codes, namelijk 1, 6, 7, 9, 12, 13, 20, 22, 23. Let op: de volledige WWLKlasse heeft 23 gewassen; alleen deze 9 zitten in de nc en alleen die mogen in de lijst staan, in deze volgorde.
+Gewas: 9 codes, namelijk 1, 6, 7, 9, 12, 13, 20, 22, 23 (`WWL_relatie_database/WWL_Gewassen`). De volledige `WWLKlasse` heeft 23 gewassen; alleen deze 9 zitten in de nc en alleen die mogen in de lijst staan, in deze volgorde.
 
 Beregening (`beregening` in `WWL_relatie_database/combo`): 2 opties. 0 is geen beregening, 1 is wel beregening. Geen gradatie in hoeveelheid.
 
-Klimaat (`zichtjaar_klimaat`): 2 opties. 0 is de periode 1991-2020 (referentieklimaat), 1 is de periode 2036-2065 in het warme KNMI-scenario W-hoog.
+Klimaat (`klimaat` in `combo`, per kaart `Zichtjaar_klimaat`): 2 opties. 0 is de periode 1991-2020 (referentieklimaat), 1 is de periode 2036-2065 in het warme KNMI-scenario W-hoog; in `Classifications/Landbouw/WWL_Klimaatscenarios` heten zij Referentie en WarmHoog.
 
-Welke van de twee een kaart krijgt is sinds #782 een scenariokeuze en geen variantkeuze, en staat in `ModelParameters/Landbouw/Scenario`. Die container heeft twee helften: `Klimaat_name`, die op Warm staat, en `Groei_name`, die volgt uit het scenario dat de casus draait. Samen wijzen zij de band WarmHoog aan. De kaart van 2017 leest de referentieband, want daar staan waargenomen grondwaterstanden tegenover; de kaarten van 2050 en 2085 lezen de scenarioband.
+Welke van de twee een kaart krijgt is een scenariokeuze en geen variantkeuze, en staat in `ModelParameters/Landbouw/Scenario`. Die container heeft twee helften: `Klimaat_name`, een instelling, en `Groei_name`, die volgt uit het scenario dat de casus draait. Samen vormen zij de naam van de band (`WarmHoog`), en een IntegrityCheck eist dat die naam in de database bestaat. Het ankerjaar 2017 leest altijd de referentieband (`Basisjaar_name`), want daar staan waargenomen grondwaterstanden tegenover; de kaarten van 2050 en 2085 lezen de scenarioband. Welke waarde de klimaathelft heeft is een keuze van de toepassing; in NL2120 staat hij in alle varianten op Warm, een afspraak met Deltares.
 
-De twee helften zijn niet los in te stellen. De database kent alleen de banden Referentie en WarmHoog, dus een combinatie als WarmLaag bestaat er niet en zou op een lege verwijzing uitkomen. De groeihelft draagt in deze keten dus geen eigen informatie; zij zit alleen in de naam van de band.
+De twee helften zijn niet los in te stellen: de database kent alleen Referentie en WarmHoog, dus een combinatie als WarmLaag valt op de IntegrityCheck om, en de groeihelft draagt in deze keten geen eigen informatie.
 
-Tot 8 september 2026 stond hier een tak op de variantnaam, die BAU op WarmHoog zette en BAU2 op Referentie. Deltares heeft in #782 vastgelegd dat het klimaat geen variantkenmerk is en dat deze studie in alle varianten naar Warm kijkt. Daarmee komt wel een tegenspraak terug: BAU2 leest de referentiestanden R2050BP18 en R2085BP18 en krijgt nu weer de warme schaderelatie. Dat is een bewuste keuze van Deltares en geen omissie, maar of BAU2 daarmee nog de bedoelde gevoeligheidsvariant is staat als vraag open in #782.
+Doordat het klimaat van de schaderelatie aan het scenario hangt en de grondwaterstanden aan de levering van de variant, krijgt een variant die referentiestanden leest toch de warme schaderelatie. Dat is een bewuste keuze van Deltares, maar of zo'n variant daarmee nog de bedoelde gevoeligheidsvariant is staat als vraag open in #782, net als de vraag of de standen van 2050 met de warme schaderelatie voor een zichtjaar als 2040 de bedoeling zijn.
 
 ## Rekenmethode
 
-De banden worden eenmalig ingelezen met `for_each_ndvs`, per schadevariabele 2844 losse float32-attributen (`b1` tot en met `b2844`), elk via `BANDS=`. De GDAL-optie `BANDS` is eengebaseerd: het geldige bereik is 1 tot en met 2844, en `b<N>` moet dus band N vragen.
-
-Daar zat tot 8 september 2026 een fout in (#263). De optie werd gevuld met de nulgebaseerde rij-index, dus `b1` vroeg band 0 en viel om, en elk ander item `bN` las band N-1, oftewel de band van de combinatie ernaast. Omdat klimaat de snelst wisselende as is, kreeg elke WarmHoog-aanvraag de referentiewaarde van dezelfde bodem, hetzelfde gewas en dezelfde beregening terug, en een referentieaanvraag de WarmHoog-waarde van een beregeningsstap lager. Gemeten op gras zonder beregening op klei: 18,09 in plaats van 18,46, en met beregening 18,46 in plaats van 16,61. De fout kwam pas boven toen om de basisjaarkaart van gras werd gevraagd, want die vraagt als enige band 1 en viel daarmee hard om; alle andere combinaties gaven een geldig ogend getal van de verkeerde rij, en het proces liep af met exitcode 0.
+De banden van `dmgtot` worden eenmalig ingelezen met `for_each_ndvs`, als 2844 losse float32-attributen (`b1` tot en met `b2844`), elk via de GDAL-optie `BANDS=`. Die optie is eengebaseerd: het geldige bereik is 1 tot en met 2844, en `b<N>` vraagt band N, dus de rij-index van `combo` plus een. De containers `dmgwet_bands` en `dmgdry_bands` hebben dezelfde opbouw en worden door niets gelezen.
 
 De bandindex wordt ontleed naar bodem, gewas, beregening en klimaat. De volgorde van binnen naar buiten is klimaat, beregening, gewas, bodem:
 
@@ -68,64 +64,81 @@ bodem      =  id / 36
 
 De positie 0 tot en met 8 voor gewas en 0 tot en met 78 voor bodem indexeert in de geordende codelijsten hierboven.
 
-Per variant, zichtjaar en gewas gebeurt dan het volgende, in de template `OpbrengstenDerving_T`:
+Per levering, ankerjaar en gewas gebeurt dan het volgende, in de template `OpbrengstenDerving_T`:
 
-Selecteer met `select_with_org_rel` de 158 banden die bij het gekozen gewas en klimaat horen (`combo_sel`). Dat zijn 79 bodems maal 2 beregeningsopties; beide beregeningsopties blijven dus in de tabel, want de keuze daartussen valt pas per cel. (De oude per-beregening-opzet selecteerde 711 banden per beregening; dat is vervangen.)
+Selecteer met `select_with_org_rel` de 158 banden die bij het gekozen gewas en klimaat horen (`combo_sel`). Dat zijn 79 bodems maal 2 beregeningsopties; beide beregeningsopties blijven in de tabel, want de keuze daartussen valt pas per cel.
 
-Bouw `lut = combine(combo_sel, wwl_grid)`, een tabel van 158 maal 90601. Per rij wordt de GHG en GLG in cm afgeleid uit de pixelpositie (ghg = 300 - rij, glg = 300 - kolom) en wordt een sleutel gemaakt uit beregening, bodem, gewas, ghg en glg.
+Bouw `LUT = combine(combo_sel, wwl_grid)`, een tabel van 158 maal 90601. Per rij wordt de GHG en GLG in cm afgeleid uit de pixelpositie (`ghg = 300 - rij`, `glg = 300 - kolom`) en wordt een sleutel gemaakt uit beregening, bodem, gewas, ghg en glg.
 
-Stapel de 158 banden in `combo_sel`-volgorde tot een enkel attribuut over `lut` met `union_data`. De argumentenlijst wordt gegenereerd met `AsItemList` en uitgevoerd via een indirecte expressie. Doordat `lut` combo_sel als buitenste as heeft, valt de gestapelde array precies op de juiste rijen:
+Stapel de 158 banden in `combo_sel`-volgorde tot een enkel attribuut over `LUT` met `union_data`. De argumentenlijst wordt gegenereerd met `AsItemList` en uitgevoerd via een indirecte expressie. Doordat `LUT` `combo_sel` als buitenste as heeft, valt de gestapelde array precies op de juiste rijen:
 
 ```
 attribute<float32> dmgtot_stack := ='union_data(., ' + AsItemList('WWL_relatie_database/dmgtot_bands/b' + string(combo_sel/band)) + ')';
 ```
 
-De sleutel codeert de vijf velden collisievrij in een uint64 als mixed-radix getal (slots: beregening < 2, bodem_code < 8192 omdat de hoogste BOFEK_K-code 5007 is, gewas < 32, ghg < 512, glg < 512):
+De sleutel codeert de vijf velden collisievrij in een uint64 als mixed-radix getal (slots: beregening < 2, bodem_code < 8192 omdat de hoogste BOFEK-code 5007 is, gewas < 32, ghg < 512, glg < 512):
 
 ```
 key = (((beregening * 8192 + bodem_code) * 32 + gewas_code) * 512 + ghg) * 512 + glg
 ```
 
-Landsdekkend (op AdminDomain, 25m) wordt per cel de bodemcode (BOFEK), de beregeningscode (uit de beregeningskaart), de gewascode (vast per kaart) en de GxG-index bepaald. De GxG-index is de grondwaterstand in cm, truncated op 0 tot 300, met nulls behouden:
+Landsdekkend, op AdminDomain, wordt per cel de bodemcode (BOFEK), de beregeningscode (scenario of kaart, met de uitzondering voor opgelegde vernatting), de gewascode (vast per kaart) en de GxG-index bepaald. De GxG-index is de grondwaterstand in cm, geklemd op 0 tot 300 en afgerond op hele centimeters, met nulls behouden:
 
 ```
-ghg_idx = IsDefined(ghg_cm) ? int32(max_elem(0f, min_elem(300f, ghg_cm)) + 0.5f) : null_i
+ghg_index = IsDefined(ghg_cm) ? int32(max_elem(0f, min_elem(300f, ghg_cm)) + 0.5f) : null_i
 ```
 
-Per cel wordt met exact dezelfde sleutelformule een `rlookup` op `lut/key` gedaan; doordat de beregeningscode in de sleutel zit, selecteert elke cel automatisch de juiste van de twee beregeningsbanden. De gevonden `dmgtot_stack` gedeeld door 100 levert de opbrengstderving als fractie.
+Per cel wordt met exact dezelfde sleutelformule een `rlookup` op `LUT/key` gedaan; doordat de beregeningscode in de sleutel zit, selecteert elke cel automatisch de juiste van de twee beregeningsbanden. De gevonden `dmgtot_stack` gedeeld door 100 levert de opbrengstderving als fractie. Een cel zonder bodemcode of zonder grondwaterstand heeft geen sleutel en krijgt geen waarde.
+
+### Van ankerjaar naar zichtjaar
+
+De kaarten bestaan alleen voor de drie ankerjaren 2017, 2050 en 2085 (`Classifications/Landbouw/WWL_Zichtjaren`). De landbouwgeschiktheid van een zichtjaar (`Templates/Landbouw/Suitability_T`) leest per gewas de kaarten van de twee ankers die het zichtjaar omsluiten (`WWL_Anker_Onder`, `WWL_Anker_Boven`) en weegt ze lineair naar de afstand tot elk anker; `WWL_Gewicht` is het gewicht van het bovenste anker, geklemd tussen 0 en 1, zodat een zichtjaar op een anker alleen dat anker leest en een zichtjaar voorbij 2085 alleen de kaarten van 2085. Zo verloopt de derving geleidelijk over de reeks zichtjaren in plaats van in een sprong. Waar maar een anker een waarde heeft telt die ene (`WWL_dyn`); waar geen van beide iets geeft blijft de waarde ontbreken en maakt `YieldReduction/Result` daar via de afkapping `min_elem(..., 1f)` een volledige derving van, zodat het gewas daar niet kan landen. Daar komt ook de verziltingsopslag binnen; zie [[Landbouw methode|Landbouw-methode]].
 
 ## Parameters en aannames
 
-`gxg_sign = 1`: positief in de GxG-kaart betekent diepte onder maaiveld. Geverifieerd met de IJsselmeer-cellen (negatief, water boven maaiveld) en de Veluwe (positief, diep).
+`gxg_sign = 1`: in de GxG-kaarten betekent positief een diepte onder maaiveld, dus het teken hoeft niet om; water boven maaiveld staat er negatief in.
 
-`gxg_scale = 100`: de GxG-kaarten staan in meters en worden naar cm omgezet. Bevestigd doordat de derving alleen met deze schaal fysiek plausibel werd.
+`gxg_scale = 100`: de GxG-kaarten staan in meters en worden naar cm omgezet, de eenheid van de assen van de relatiedatabase. De opgelegde standen van een veenbouwsteen staan in dezelfde eenheid en met hetzelfde teken.
 
-`zichtjaar_klimaat` volgt `ModelParameters/Landbouw/Scenario`: de referentieband voor de kaart van 2017, de scenarioband WarmHoog voor 2050 en 2085.
+`Zichtjaar_klimaat` volgt `ModelParameters/Landbouw/Scenario`: de referentieband voor de kaart van 2017, de scenarioband voor 2050 en 2085.
 
-`dmgtot` is schade, niet relatieve opbrengst. Bevestigd doordat het landelijk gemiddelde rond 0,10 ligt met het zwaartepunt onderaan; bij relatieve opbrengst zou dat rond 0,9 liggen.
+`dmgtot` is schade, niet relatieve opbrengst: 0 is gezond, en de derving is de waarde gedeeld door 100.
 
 ## Varianten en uitvoer
 
-De varianten worden uitgevraagd met `combine_uint8` over drie assen: `NL2120_Varianten` (BAU, BAU2, NbSGenuanceerd), `WWL_Zichtjaren` (2017, 2050, 2085) en de 9 `WWL_Gewassen`. Dat geeft 3 maal 3 maal 9 is 81 kaarten. `NL2120_Varianten` is ondanks zijn naam geen variantenlijst maar de lijst met hydrologische leveringen; welke variant welke leest staat in `VariantK`. Beregening is geen as meer, die zit per cel in de sleutel, in tegenstelling tot de oude opzet met `WWL_BeregeningsK` als dimensie.
+De kaartenset wordt uitgevraagd met `combine_uint8` over drie assen (`OpbrengstendervingsVarianten`): de hydrologische leveringen `NL2120_Varianten`, de ankerjaren `WWL_Zichtjaren` en de 9 `WWL_Gewassen`. `NL2120_Varianten` is ondanks zijn naam geen variantenlijst maar de lijst met leveringen; welke variant welke leest staat in `VariantK`. In de NL2120-toepassing zijn dat drie leveringen, dus 3 maal 3 maal 9 is 81 kaarten. Beregening is geen as, die zit per cel in de sleutel.
 
-De template `OpbrengstenDerving_T` wordt via `for_each_ne` voor elke combinatie geinstantieerd (container `OpbrengstenDerving_Dynamisch`, met onderliggende padstructuur `<variant>/<zichtjaar>/<gewas>`). De GxG-paden worden dynamisch opgebouwd uit de variant- en zichtjaarnaam.
+De template `OpbrengstenDerving_T` wordt via `for_each_ne` voor elke combinatie geinstantieerd (container `OpbrengstenDerving_Dynamisch`, padstructuur `<levering>/<ankerjaar>/<gewas>`); de GxG-paden volgen uit de leverings- en ankerjaarnaam.
 
 De uitvoer wordt per combinatie weggeschreven als GeoTIFF:
 
 ```
-%LocalDataProjDir%/BaseData/Landbouw/WWL_Opbrengstderving/<levering>_<zichtjaar>_<gewas>_<studiegebied>.tif
+%LocalDataProjDir%/BaseData/Landbouw/WWL_Opbrengstderving/<levering>_<ankerjaar>_<gewas>_<studiegebied>.tif
 ```
 
-Dat pad stond tot 5 september 2026 onder `%RS_Lb_DataDir%`, dus in de gedeelde brondata, en werd bij elke run herschreven. Dit is geen brondata: de invoer is de relatiedatabase plus de grondwaterstanden, en die staan er los naast. De suffix met het studiegebied hoort erbij omdat AdminDomain met het studiegebied meebeweegt; zonder die suffix leest een deelgebiedrun het landsdekkende bestand in een kleiner domein, en dat geeft een lege uitkomst zonder foutmelding.
+Het pad staat onder `%LocalDataProjDir%` en niet in de gedeelde brondata, want dit is modeluitvoer en geen brondata. De suffix met het studiegebied hoort erbij omdat AdminDomain met het studiegebied meebeweegt; zonder die suffix leest een deelgebiedrun het landsdekkende bestand in een kleiner domein, en dat geeft een lege uitkomst zonder foutmelding.
 
-Het maken van de kaarten is de zware kant van de keten, want per gewas worden honderden banden uit de netcdf gelezen. Daarom leest de rest van het model standaard de weggeschreven tif terug en niet het rekenende item; de schakelaar is `ModelParameters/OpbrengstdervingOntkoppeld`. Wie de kaarten opnieuw wil maken vraagt de haak `OpbrengstenDerving_Dynamisch/generate` op, die met opzet de schrijfkant aanroept en niet de leeskant.
+Het maken van de kaarten is de zware kant van de keten, want per gewas worden honderden banden uit de netcdf gelezen. Daarom leest de rest van het model standaard de weggeschreven tif terug (`Read_Opbrengstderving`) en niet het rekenende item (`Write_Opbrengstderving`); de schakelaar is `ModelParameters/OpbrengstdervingOntkoppeld`. Er is geen automatische invalidatie: na een wijziging in de grondwaterstanden, de BOFEK-kaart, de beregeningskaart of de relatiedatabase moeten de kaarten opnieuw gemaakt worden, via de haak `OpbrengstenDerving_Dynamisch/generate` of per levering via `<levering>/Generate`. Die haken roepen met opzet de schrijfkant aan en niet de leeskant; `WriteVariantData` roept ze per variant aan.
 
 ## Bekende beperkingen
 
-De GxG staat op 250m, dus de grondwaterkant van de derving is blokkerig op 250m, terwijl bodem en gewas op 25m varieren.
+De GxG en de beregeningskaart staan op 250 m, dus de grondwaterkant van de derving is blokkerig op 250 m, terwijl de bodem op 25 m varieert.
 
-Ongeveer 13 miljoen landbouwcellen (rond 8000 km2) hebben geen GxG-dekking en krijgen dus geen derving. Dit dekkingsgat moet nog onderzocht en verantwoord worden.
+Landbouwcellen zonder GxG-waarde krijgen geen derving uit de kaart; de landbouwgeschiktheid maakt daar een volledige derving van, zodat de WWL-gewassen daar niet kunnen landen. Hoe groot dat dekkingsgat is en of die uitkomst de bedoeling is, staat open.
 
-2085 gebruikt een kortere meteoreeks dan 2050, dus die twee zijn niet helemaal 1-op-1 vergelijkbaar.
+2085 gebruikt een kortere meteoreeks dan 2050, dus die twee zijn niet helemaal een op een vergelijkbaar.
 
 De componenten natschade, droogteschade, directe en indirecte schade tellen niet noodzakelijk op tot de totale schade; gebruik `dmgtot` als hoofdindicator.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #263: de bandindex van de relatiedatabase eengebaseerd, de opbrengstderving lineair tussen de WWL-ankerjaren, en een levering die de vernatting van de eigen variant meeneemt.
+- #500: de opzet van de dynamische berekening uit de relatiedatabase, met de beregening per cel in de sleutel.
+- #539: opbrengstdervingskaarten per gewas als invoer van de landbouwgeschiktheid.
+- #542: beregening volgens de kaart Basisprognoses 2018 als standaardstand.
+- #553: de kaarten als modeluitvoer onder `%LocalDataProjDir%` met de studiegebiedsuffix, en de schakelaar `OpbrengstdervingOntkoppeld` tussen schrijf- en leeskant.
+- #780: het beregeningsregime volgt de parameter `BeregeningScenario_name`, en de hydrologische levering per variant in `VariantK`.
+- #782: de klimaatband van de schaderelatie als scenariokenmerk, het basisjaar op de referentieband, de veenoplegging in de grondwaterstanden, en de open vraag over een variant op referentiestanden.
+- #793: geen beregening op de cellen waar de veenbouwsteen vernat.
