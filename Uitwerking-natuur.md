@@ -45,14 +45,23 @@ Sinds het besluit in [#660](https://github.com/ObjectVision/RSopen/issues/660) g
 | Variant | Levering | Opgelegd |
 |---|---|---|
 | BAU en BAU2 | De MNP-kaart met planpotentieel | Het plandeel daarvan, dus wat vigerend natuurbeleid volgens die kaart nog realiseert |
-| NbSMax | De rivierenkaart NbSMax, plus het plandeel uit BAU | Beide, waarbij de levering voorgaat waar ze dezelfde cel raken |
-| NbSGenuanceerd | Veen, kust, zand en rivieren | De vier samen, met een vaste voorrang waar ze elkaar raken |
+| NbSGenuanceerd en NbSGenuanceerder | Veen, kust, zand en rivieren, met de MNP-kaart als onderlaag | De vier leveringen in een vaste voorrang, en daaronder het plandeel van de MNP-kaart in de landschappen die daarom vragen |
 
-NbSMax neemt het BAU-plandeel over omdat er voor die variant maar een landschapstype heeft geleverd. Dat is een gat in de invoer en geen modelkeuze. NbSGenuanceerd doet dat niet: daar leveren alle vier de landschappen zelf, en die leveringen vervangen het vigerende plan in plaats van er bovenop te komen.
+De leveringen van de vier landschappen vervangen het vigerende plan in plaats van er bovenop te komen: waar een team iets oplegt geldt dat, en waar het bewust niets oplegt binnen zijn eigen ruimtebeslag blijft de cel wat zij is. Buiten die ruimtebeslagen ligt de MNP-kaart als onderlaag, zodat het vigerende natuurbeleid niet wegvalt in een variant die verder alleen de vier leveringen kent.
 
-De voorrang waar twee leveringen dezelfde cel raken staat in `Natuur_Totaal` en `Water_Totaal` en is kust, natte zandnatuur, veen, rivieren, droge zandnatuur. De zandlevering is daarvoor in twee stromen gesplitst: de natte zandnatuur, het beekdalherstel, gaat voor op het veen omdat een beekdal een watersysteem is dat de veenbouwsteen niet kent, en de droge zandnatuur komt achteraan omdat die het minst aan een specifieke plek gebonden is.
+### De rangorde
 
-De vier leveringen overlappen elkaar nauwelijks: samen 8.562 ha op een gezamenlijk ruimtebeslag van 752.375 ha, en vrijwel alles daarvan is beekdal dat ook in het veengebied ligt.
+De stroom per variant staat in `Templates/VariantData/Natuur/Natuur_T`. Per landschap geeft die een beheertype per cel, en `Levering` legt die kaarten over elkaar in een vaste volgorde: kust, natte zandnatuur, veen, rivieren, droge zandnatuur, en als laatste de onderlaag. Het landschap dat voorgaat wint de cel met alles wat het levert, natuur en water samen, want de veenlevering beschrijft een eindtoestand en haar water hoort daarbij. De natte zandnatuur, het beekdalherstel, gaat voor op het veen omdat een beekdal een watersysteem is dat de veenbouwsteen niet kent, en de droge zandnatuur komt achteraan omdat die het minst aan een specifieke plek gebonden is.
+
+De onderlaag draagt overal de laagste rang, ook binnen het kustgebied: zij vult alleen cellen waar geen enkel team iets levert. Waar zij mag liggen staat in `ModelParameters/Natuur/BAUOnderlaag`, per landschap een regel: aan voor kust, rivieren, zand en het gebied buiten de vier landschappen, uit en blokkerend voor veen, en nooit binnen de aangeleverde polygonen van kust en rivieren, ook niet waar het team daar bewust niets oplegt. Zand is de enige plek waar de onderlaag eerst komt: de zandopgave wordt gealloceerd op wat de onderlaag overlaat, omdat de aangeleverde zandclaims additioneel zijn ten opzichte van het vigerende beleid en niet ten opzichte van het basisjaar.
+
+De veenlevering geeft naast natuur ook landbouw: natte teelt en vernat grasland, die als landbouwtype de stand-administratie in gaan en geen natuur zijn. Die landbouwstroom heeft dezelfde rang als de natuur van veen. Waar veen met landbouw wint legt de natuurstroom niets op, dus natuur van rivieren, droge zandnatuur of de onderlaag verliest daar van de landbouw van veen, net zoals zij van de natuur van veen verliest; alleen kust en natte zandnatuur gaan voor. Een cel krijgt van een variant zo altijd een beheertype of een landbouwtype en nooit allebei.
+
+De zandallocatie kent de rangorde ook aan de voorkant. Zij zet geen hectares op cellen die een landschap van hogere rang al levert, want die cellen zou zij na de allocatie toch verliezen en dan zou de gerealiseerde opgave stil lager uitvallen dan de controle meldt. Voor natte zandnatuur is dat alleen kust, voor droge zandnatuur zijn dat kust, veen met alles wat het levert, en rivieren; het masker staat in `Templates/VariantData/Natuur/Landschap_T`, de plek waar de vier landschappen naast elkaar staan. De veenallocatie doet dat niet: zij verliest de cellen die kust en natte zandnatuur winnen achteraf in de stroom, en dat deel van haar opgave blijft liggen.
+
+Het bouwregime kent geen rangorde: over de vier landschappen wint het strengste regime. Zie [[Beschikbaarheid]].
+
+De vier leveringen overlappen elkaar weinig ten opzichte van hun gezamenlijke ruimtebeslag, en vrijwel alle overlap is beekdal dat ook in het veengebied ligt. De uitdraai `Diagnose/Natuur/Rangorde` meet per paar wat de landbouwstroom en de zandallocatie aan een ander landschap verliezen; de rijen die de rangorde beschermt horen op nul te staan.
 
 ## De vier leveringen
 
@@ -139,3 +148,10 @@ De beheertypenkaart van het basisjaar is sinds 5 september 2026 het Natuurbeheer
 Bij rivieren liggen de waterklassen als concentrische ringen om de geul. Strangen en wielen zijn in werkelijkheid losse plassen in de uiterwaard, vaak juist verder van de geul af. Wie dat wil verbeteren kan de watertypen uit de BAU-rivierenkaart erbij halen, die Zomerbed en Stagnant water als aparte ecotopen kent.
 
 De zand-opgave is alleen voor NbSGenuanceerd aangesloten. De aanlevering bevat ook een kolom voor BAU en voor NbSMax; voor BAU speelt daarbij dubbeltelling met het Natuurnetwerk, dat al in de MNP-kaart zit.
+
+## Verantwoording
+
+- #751: de natuuroplegging als een stroom per variant, natuur en water samen, met water als eigenschap van het beheertype.
+- #660: de veenlevering is een eindtoestand, dus in het veen wordt ook bestaande natuur overschreven en gaat het water van de bouwstenen mee.
+- #813: de MNP-kaart als onderlaag onder de landschapsleveringen, met per landschap de keuze of zij daar mag liggen, en de zandopgave additioneel ten opzichte van die onderlaag.
+- #829: de landbouwstroom van veen en de zandallocatie volgen dezelfde rangorde als de natuurstroom.
