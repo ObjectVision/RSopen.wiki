@@ -21,7 +21,7 @@ De standvariabele is de woning. Een cel draagt daarnaast de pandvoetafdruk van w
 
 De vier subsectoren concurreren onderling om dezelfde cel. De allocatieregio is de NVM-woningmarktregio (76 regio's, herbouwd uit de NVM-indeling van 2011 op de gemeentegrenzen van de gekozen CBS-jaargang). Blijft er in een regio een restclaim over, dan komt die op COROP-niveau (40 regio's) opnieuw aan bod en daarna op provincieniveau (12). Zie [[Overflow]] voor die trap. De volgorde staat in `ModelParameters/SectorAllocRegio`; alleen de fijnste regel per sector doet mee in vervolgsequenties, zodat verdringing zo lokaal mogelijk wordt opgelost.
 
-Het model kiest de cel op 25 meter (`CompactedAdminDomain`). Sinds [#759](https://github.com/ObjectVision/RSopen/issues/759) en [#770](https://github.com/ObjectVision/RSopen/issues/770) beslissen ook de trede en de zeef op diezelfde cellen, in plaats van op 100 meter met het antwoord uitgesmeerd over de zestien cellen eronder. Wat als blokgrootheid op 100 meter blijft staan is de maximale woningdichtheid, en dat is opzet: die is een eigenschap van de omgeving en niet van de cel. Zie [[Allocatie procedure in formules|Allocatie-procedure-in-formules]] en [[Tredes]].
+Het model kiest de cel op 25 meter (`CompactedAdminDomain`), en ook de trede en de zeef beslissen op diezelfde cellen. Alleen de maximale woningdichtheid is een blokgrootheid op 100 meter, en dat is opzet: die is een eigenschap van de omgeving en niet van de cel. Zie [[Allocatie procedure in formules|Allocatie-procedure-in-formules]] en [[Tredes]].
 
 ## De opgave
 
@@ -60,36 +60,37 @@ De 31 kolommen, gegroepeerd naar wat ze regelen. Dit is de invoerkant: alles hie
 | `InUitgeefbaarExPandFootprint`: verhard, groen, water | inrichting van het uitgeefbare deel buiten de gebouwvoetafdruk |
 | `InOpenbaar`: verhard, groen, water | inrichting van het openbare deel |
 | boom, gras, struik (uitgeefbaar en openbaar) | verdeling van het groen over de drie vegetatietypen |
-| `FractieUitgeefbaar0` | welk deel van het terrein uitgeefbaar wordt gemaakt |
+| `FractieUitgeefbaar0` | welk deel van het terrein uitgeefbaar wordt gemaakt; `null` valt terug op `ModelParameters/Wonen/DefaultFractieUitgeefbaar` |
 | `TuinDoel0` | beoogde private buitenruimte per woning in m2; `null` betekent dat de kolom hierboven geldt |
-| `IsNbSMaxOP`, `IsNbSGenuanceerdOP` | tot welke variantset het pakket behoort |
+| `IsNbSGenuanceerdOP` | of het pakket tot de set met natuurlijke maatregelen behoort |
+| `IsNbSMaxOP` | vlagkolom zonder afnemer, op elke rij onwaar; blijft staan omdat de tabel positioneel wordt gelezen en het schrappen van een kolom alles erachter verschuift |
 | `NbSOPToepassingsgebied_ref` | voor welk gebied het pakket bedoeld is: `Overal`, `Laag_NL` of `Hoog_NL` |
 | `BouwwijzeToegestaan` | welke bouwwijzen het pakket mag aannemen, als lijst van namen |
 
-Deze pagina had hier tot september 2026 een tabel waarin de helft van de uitleg ontbrak en die bovendien kolommen noemde die niet meer bestaan. Twee kolommen zijn sindsdien van karakter veranderd. De private buitenruimte wordt sinds [#618](https://github.com/ObjectVision/RSopen/issues/618) als doeltuin ingevoerd in plaats van als afgeleide fractie, zodat de ontwerpkeuze in de tabel staat en niet de rekenuitkomst. En de bouwwijze is sinds [#723](https://github.com/ObjectVision/RSopen/issues/723) een lijst in plaats van een vaste waarde, zodat het pakket zegt wat het toelaat en de plek bepaalt wat het wordt.
+Twee kolommen vragen om toelichting. De private buitenruimte kan als doeltuin worden ingevoerd in plaats van als fractie uitgeefbaar, zodat de ontwerpkeuze in de tabel staat en niet de rekenuitkomst; het model leidt de fractie uitgeefbaar dan uit de doeltuin af. En de bouwwijze is een lijst en geen vaste waarde, zodat het pakket zegt wat het toelaat en de plek bepaalt wat het wordt.
 
 ### Wat het model daaruit afleidt
 
 | afgeleide | hoe |
 |---|---|
 | `Bouwlagen` | FSI gedeeld door GSI |
-| `Vormfactor` | gebruiksoppervlak per m2 bruto vloeroppervlak: 0,76 voor eengezins, 0,78 voor meergezins, 0,65 zodra het pakket hoogbouw is |
+| `Vormfactor` | gebruiksoppervlak per m2 bruto vloeroppervlak: 0,76 voor eengezins, 0,78 voor meergezins en 0,65 voor meergezins zodra het pakket hoogbouw is |
 | `BVOPerWoning` | woonoppervlakte gedeeld door de vormfactor |
 | `IsHoogbouw` | bouwlagen maal bouwlaaghoogte (2,6 m) boven de hoogbouwgrens (15 m) |
 | `Dichtheid` | FSI maal 10.000 gedeeld door het bvo per woning, in woningen per hectare |
-| `FractieUitgeefbaar` | waar een doeltuin is opgegeven: GSI plus FSI maal doeltuin gedeeld door bvo per woning |
+| `FractieUitgeefbaar` | waar een doeltuin is opgegeven: GSI plus FSI maal doeltuin gedeeld door bvo per woning; anders de ingevoerde kolom |
 | `Tuin` | bvo per woning maal (fractie uitgeefbaar min GSI) gedeeld door FSI |
 | `Bouwwijze/Toegestaan` | de lijst uitgepakt naar een vlag per bouwwijze |
 
-Op die afleiding staan controles, en dat is geen luxe. Het woningtype faalt hard bij een typefout, want zonder die controle zou het pakket stil een lege bouwkostenkaart krijgen en zonder foutmelding uit de keuze vallen. De fracties verhard, groen, water en bruin moeten samen de buitenruimte vullen. En bij een eengezinspakket moet de uitgeefbare fractie strikt groter zijn dan de GSI: is de tuin exact nul, dan valt de perceelsterm uit de nieuwbouwprijs weg en is dat een prijsartefact ([#618](https://github.com/ObjectVision/RSopen/issues/618), [#628](https://github.com/ObjectVision/RSopen/issues/628)).
+Op die afleiding staan controles, en dat is geen luxe. Het woningtype faalt hard bij een typefout, want zonder die controle zou het pakket stil een lege bouwkostenkaart krijgen en zonder foutmelding uit de keuze vallen. De fracties verhard, groen, water en bruin moeten samen de buitenruimte vullen. En bij een eengezinspakket moet de uitgeefbare fractie strikt groter zijn dan de GSI, zodat elke grondgebonden woning private buitenruimte heeft: de perceelsterm in de nieuwbouwprijs is geschat op het perceel inclusief de voetafdruk, en een eengezinswoning zonder tuin zou daar alleen haar voetafdruk inbrengen. Bij een appartement mag de fractie gelijk zijn aan de GSI, want de prijsfunctie kent daar geen perceelsterm.
 
 ### De sets per variant
 
-Sinds [#721](https://github.com/ObjectVision/RSopen/issues/721) is de pakkettentabel gesplitst in een default-set en variant-specifieke aanvullingen. `Default_src.dms` draagt de reguliere pakketten, `PerVariant_src.dms` de aanvullende rijen, en `VariantK/OP_Aanvulling` noemt per variant welk blok achter de default wordt gevoegd. Een variant zonder aanvulling gebruikt exact de default. Variantvreemde pakketten zitten daarmee eenvoudigweg niet in de set, waar ze daarvoor per cel werden weggezeefd.
+De pakkettentabel bestaat uit een default-set en variant-specifieke aanvullingen. `Default_src.dms` draagt de reguliere pakketten, `PerVariant_src.dms` de aanvullende rijen, en `VariantK/OP_Aanvulling` noemt per variant welk blok achter de default wordt gevoegd. Een variant zonder aanvulling gebruikt exact de default. Variantvreemde pakketten zitten daarmee niet in de set en hoeven niet per cel te worden weggezeefd.
 
 Dat heeft een praktisch gevolg: de standbestanden dragen het gekozen pakket als positie, dus de rijnummers verschuiven bij een andere set. Daarom schrijft de allocatie een legenda naast de tif en weigert het inlezen een stand waarvan de legenda niet bij de lopende set past.
 
-In de toepassing NL2120 gaat het om 27 reguliere pakketten, aangevuld met 14 rijen in de variant met maximale natuurlijke maatregelen en 12 in de genuanceerde variant. Die aantallen en die variantnamen horen bij het project en niet bij de methode.
+In de toepassing [[Toepassing NL2120|Toepassing-NL2120]] gaat het om 27 reguliere pakketten, aangevuld met 12 rijen in elk van de twee varianten met natuurlijke maatregelen; de tweede van die varianten draagt dezelfde pakketten, met een strook openbare ruimte bij de tuinen getrokken. Die aantallen en die variantnamen horen bij het project en niet bij de methode.
 
 ### De reguliere pakketten van NL2120
 
@@ -125,9 +126,9 @@ Ter illustratie de 27 reguliere pakketten, met de ingevoerde FSI en GSI en de da
 | LagerStedelijkEGSH | EG | sociale huur | 120 | 0,50 | 0,20 | 2,5 | 31,7 |
 | DorpsLandelijkEGSH | EG | sociale huur | 130 | 0,38 | 0,15 | 2,5 | 22,2 |
 
-Alleen de superstedelijke pakketten halen de hoogbouwgrens; de rest blijft eronder, ook de vijflaagse. Per subsector zijn er vijf tot acht pakketten beschikbaar: acht voor eengezins vrije sector, zeven voor beide meergezinssubsectoren en vijf voor eengezins sociale huur. In deze toepassing staan de twee tinyhouse-pakketten in alle vier de varianten uit, dus die landen nergens; dat is een variantinstelling en geen eigenschap van de pakketten.
+Alleen de superstedelijke pakketten halen de hoogbouwgrens; de rest blijft eronder, ook de vijflaagse. Per subsector zijn er vijf tot acht pakketten beschikbaar: acht voor eengezins vrije sector, zeven voor beide meergezinssubsectoren en vijf voor eengezins sociale huur. In die toepassing staan de twee tinyhouse-pakketten in alle varianten uit (`TinyHousesToegestaan`), dus die landen nergens; dat is een variantinstelling en geen eigenschap van de pakketten.
 
-De aanvullende pakketten van de twee varianten met natuurlijke maatregelen zijn ruimer opgezet en dragen veel groen of water: bij gelijke woninggrootte een lagere FSI en een grotere onverharde fractie, met een doeltuin van 20 m2 bij de grondgebonden pakketten. Ze dragen een toepassingsgebied, hoog of laag Nederland, omdat de keuze tussen groen en blauw een bodem- en grondwatervraag is; zie de paragraaf over hoge en lage gronden op [[Beschikbaarheid]].
+De aanvullende pakketten van een variant met natuurlijke maatregelen zijn ruimer opgezet en dragen veel groen of water: een kleine verharde fractie in zowel het uitgeefbare als het openbare deel. Ze dragen een toepassingsgebied, hoog of laag Nederland, omdat de keuze tussen groen en blauw een bodem- en grondwatervraag is; zie de paragraaf over hoge en lage gronden op [[Beschikbaarheid]].
 
 ### Waar de pakketkenmerken verder in doorwerken
 
@@ -153,7 +154,7 @@ Daarbovenop kent wonen als enige sector een tweede zeef, per ontwikkelpakket (`T
 | tiny houses en superstedelijk | twee pakketfamilies die per variant in hun geheel aan of uit kunnen |
 | maximale woningdichtheid | de dichtheid van het pakket moet onder de lokale maximumdichtheid blijven, zie [[Dichtheid]] |
 | dichtheid in mooi en zeer mooi landschap | een lagere maximumdichtheid waar de belevingskaart hoog of zeer hoog scoort |
-| minimale dichtheidstoename | op een cel die al woningen draagt moet het pakket de dichtheid met meer dan de drempel verhogen; op onbebouwde grond geldt de toets niet. Sinds [#770](https://github.com/ObjectVision/RSopen/issues/770) per cel van 25 meter en niet meer per hectare |
+| minimale dichtheidstoename | op een cel die al woningen draagt moet het pakket de dichtheid met meer dan de drempel verhogen, per cel van 25 meter; op onbebouwde grond geldt de toets niet |
 | minimaal exploitatiesaldo | een pakket met een saldo onder `MinimumExploitatieSaldo` valt af |
 | toepassingsgebied | een pakket voor hoog of laag Nederland valt buiten zijn gebied af |
 | variantset | in een variant met natuurlijke maatregelen mogen de reguliere pakketten alleen binnen plancapaciteit voor wonen landen |
@@ -163,15 +164,15 @@ De dichtheidstoetsen zijn samen de scherpste. Ze bepalen in de praktijk welke di
 
 ## Welk pakket wint
 
-Per cel en per subsector berekent het model het exploitatiesaldo van elk pakket dat daar mag landen, en kiest het pakket met het hoogste saldo. Dat saldo is de opbrengst van de nieuwbouw min de bouwkosten, de bijkomende kosten, de winst en risico, de grondproductiekosten, de bodemdalingkosten, de piekbuibergingkosten, de verwervingskosten van het bestaande vastgoed en de sloopkosten daarvan. De opbouw van die posten staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
+Per cel en per subsector berekent het model het exploitatiesaldo van elk pakket dat daar mag landen, en kiest het pakket met het hoogste saldo. Dat saldo is de opbrengst van de nieuwbouw min de bouwkosten, de bijkomende kosten, de winst en risico, de grondproductiekosten, de bodemdalingkosten, de piekbuibergingkosten, de verwervingskosten van het bestaande vastgoed en de grond, en de sloopkosten van dat vastgoed. De opbouw van die posten staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
 
 Twee dingen zijn daarbij eigen aan wonen.
 
-De opbrengsten worden per zichtjaar gecorrigeerd voor de natuur en het water die er aan het begin van dat zichtjaar liggen ([#637](https://github.com/ObjectVision/RSopen/issues/637)). De groentermen zitten multiplicatief in de hedonische prijs, dus de correctie gaat alleen over de opbrengsten en niet over het saldo als geheel. In het eerste zichtjaar is de opslag nul.
+De allocatie corrigeert de opbrengsten per zichtjaar voor de natuur en het water die er aan het begin van dat zichtjaar liggen. De groentermen zitten multiplicatief in de hedonische prijs, dus de correctie gaat alleen over de opbrengsten en niet over het saldo als geheel. In het eerste zichtjaar is de opslag nul.
 
-Cellen zonder saldo blijven ongedefinieerd en doen niet mee. De uitzondering is de zone van nieuw land in het IJmeer, waar brondata per definitie ontbreekt: die cellen krijgen het mediane saldo van de bebouwde buurzone als proxy, met een deterministische tie-break die de gelijkstand tussen die cellen breekt ([#598](https://github.com/ObjectVision/RSopen/issues/598)).
+Cellen zonder saldo blijven ongedefinieerd en doen niet mee. De uitzondering is de zone van nieuw land in het IJmeer, waar brondata per definitie ontbreekt: die cellen krijgen het mediane saldo van de bebouwde buurzone als proxy, met een deterministische tie-break die de gelijkstand tussen die cellen breekt.
 
-De vier subsectoren strijden vervolgens om dezelfde cel op de hoogte van hun geschiktheid, nadat de trede de grofmazige volgorde al heeft bepaald; zie [[Tredes]]. Voor wonen is dat de kale geschiktheid, zonder de plancapaciteitsprioriteit die werken sinds augustus 2026 kent.
+De vier subsectoren strijden vervolgens om dezelfde cel op de hoogte van hun geschiktheid, nadat de trede de grofmazige volgorde al heeft bepaald; zie [[Tredes]]. Voor wonen is dat de kale geschiktheid; de plancapaciteitsprioriteit die werken bij die keuze optelt kent wonen niet.
 
 ## Van keuze naar stand
 
@@ -182,11 +183,11 @@ Wint een subsector de cel, dan legt het gekozen pakket vast wat erop komt te sta
 - de inrichting van het terrein, uit de fracties verhard, groen en water in het uitgeefbare en het openbare deel;
 - de bouwwijze, gekozen uit wat het pakket toelaat en wat de plek eist.
 
-De allocatie is celexclusief: een cel draagt een hoofdfunctie. Wint wonen een cel waar werkgelegenheid stond, dan verdwijnt die, met een uitzondering. De verzorgende werksubsectoren blijven staan wanneer wonen de cel overneemt, want een supermarkt of school in een woonwijk hoort daar juist ([#710](https://github.com/ObjectVision/RSopen/issues/710)). Een woonontwikkelpakket brengt bovendien zelf een beetje verzorgende werkgelegenheid mee, ter hoogte van de woningdichtheid maal de waargenomen verhouding banen per woning. Beide mechanismen staan beschreven op [[Uitwerking werken|Uitwerking-werken]].
+De allocatie is celexclusief: een cel draagt een hoofdfunctie. Wint wonen een cel waar werkgelegenheid stond, dan verdwijnt die, met een uitzondering. De verzorgende werksubsectoren blijven staan wanneer wonen de cel overneemt, want een supermarkt of school in een woonwijk hoort daar juist. Een woonontwikkelpakket brengt bovendien zelf een beetje verzorgende werkgelegenheid mee, ter hoogte van de woningdichtheid maal de waargenomen verhouding banen per woning. Beide mechanismen staan beschreven op [[Uitwerking werken|Uitwerking-werken]].
 
 ## Sloop en herbouw
 
-Woningen verdwijnen op drie manieren, en het model houdt ze uit elkaar ([#658](https://github.com/ObjectVision/RSopen/issues/658)):
+Woningen verdwijnen op drie manieren, en het model houdt ze uit elkaar:
 
 - doordat een andere sector de cel overneemt, bijvoorbeeld nieuwe natuur of waterberging;
 - doordat het bouwregime van een landschapstype slopen voorschrijft, ook als er niets voor in de plaats komt;
@@ -211,3 +212,18 @@ De verhouding tussen huur en koop is statisch. De verdeling van de opgave over v
 De keuze tussen pakketten hangt zwakker aan het saldo dan de opzet suggereert. Opbrengsten en bouwkosten zijn allebei recht evenredig met de FSI, terwijl de marge per vierkante meter maar beperkt varieert; binnen een subsector is bovendien elk meergezinspakket een appartement. Wat de gerealiseerde dichtheid feitelijk stuurt is de dichtheidszeef. Zie [[Geschiktheid]] en [[Dichtheid]].
 
 De sociale huur wordt met een koopprijs beprijsd. De hedonische functie is geschat op koopwoningtransacties; voor sociale huur is dat een proxy. Zie [[Hedonisch woningprijsmodel]].
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #598: cellen zonder saldo blijven ongedefinieerd en doen niet mee; alleen het nieuwe land in het IJmeer krijgt een proxy op de mediaan van de buurzone, met een deterministische tie-break.
+- #618: de private buitenruimte als doeltuin in de pakkettabel, en de eis dat een eengezinspakket private buitenruimte heeft.
+- #628: de perceelsterm in de nieuwbouwprijs rekent met het perceel inclusief de voetafdruk, niet met de tuin.
+- #637: de correctie van de opbrengsten per zichtjaar voor de natuur en het water die er aan het begin van dat zichtjaar liggen.
+- #658: de drie manieren waarop woningen verdwijnen uit elkaar gehouden.
+- #710: de verzorgende werksubsectoren blijven staan wanneer wonen de cel wint, en een woonpakket brengt zelf verzorgende werkgelegenheid mee.
+- #721: de pakkettentabel als default-set plus een variantblok, met een legenda naast de stand.
+- #723: de bouwwijze als lijst van toegestane bouwwijzen per pakket, met de keuze per cel.
+- #759: de trede en de keuze tussen subsectoren op de cel van 25 meter.
+- #770: de zeef per pakket, ook de minimale dichtheidstoename, op de cel van 25 meter.
