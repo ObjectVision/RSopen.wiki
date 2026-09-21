@@ -8,9 +8,20 @@ Hoewel plannen als hard óf zacht worden geclassificeerd, kunnen de bestemmingen
 
 Plancapaciteit werkt op twee plekken door:
 
-1. In de [zeef](Beschikbaarheid): locaties met plannen voor de betreffende subsector zijn vrijgesteld van de restricties die alleen buiten plancapaciteit gelden. Deze vrijstelling was altijd al per subsector KanOp-gefilterd, respecteert de schakelaars `HardePlannenGeldigInZeef` en `ZachtePlannenGeldigInZeef` (sinds augustus 2026 ook in de zichtjaarzeef) en vervalt in zichtjaren na `ModelParameters/Advanced/PlancapaciteitGeldigTotEnMet`, omdat plannen een beperkte looptijd hebben.
+1. In de [zeef](Beschikbaarheid): locaties met plannen voor de betreffende subsector zijn vrijgesteld van de restricties die alleen buiten plancapaciteit gelden. De vrijstelling is per subsector KanOp-gefilterd, respecteert de schakelaars `HardePlannenGeldigInZeef` en `ZachtePlannenGeldigInZeef`, en vervalt in zichtjaren na `ModelParameters/Advanced/PlancapaciteitGeldigTotEnMet`, omdat plannen een beperkte looptijd hebben.
 
-   Die vervaldatum raakte tot #682 maar een klein deel van de zeef. De inhoudelijke restricties staan in de basisjaarzeef, en die wordt eenmaal per variant opgebouwd en kan het zichtjaar dus niet kennen; de vervaldatum werkte alleen op twee vlaggen in de zichtjaarzeef, die daar sinds #670 nog maar een enkele toets voeden. Sindsdien levert de basisjaarzeef twee uitkomsten, met en zonder planvrijstelling, en kiest de zichtjaarzeef er per zichtjaar een van.
-2. In de [tredes](Geschiktheid): locaties binnen harde of zachte plannen krijgen voorrang in de allocatie. Sinds augustus 2026 is ook deze trede-voorrang per subsector KanOp-gefilterd; daarvoor gold de unie van de drie werklocatietypen en kreeg bijvoorbeeld nijverheid ook voorrang op harde kantoorplannen. Sinds #739 kent de trede-voorrang dezelfde vervaldatum als de vrijstelling in de zeef, achter `ModelParameters/Advanced/TredeVolgtPlancapaciteitVervaldatum`. De tredes worden zichtjaaronafhankelijk opgebouwd, dus staan er varianten met en zonder plancapaciteit klaar en kiest de allocatie er per zichtjaar een van.
+   De inhoudelijke restricties staan in de basisjaarzeef, en die wordt eenmaal per variant opgebouwd en kent het zichtjaar dus niet. Daarom levert de basisjaarzeef twee uitkomsten, met en zonder planvrijstelling, en kiest de zichtjaarzeef er per zichtjaar een van. De zichtjaarzeef houdt daarnaast twee eigen planvlaggen, die dezelfde schakelaars en dezelfde vervaldatum dragen.
+2. In de [tredes](Geschiktheid): locaties binnen harde of zachte plannen krijgen voorrang in de allocatie. Ook deze trede-voorrang is per subsector KanOp-gefilterd, zodat nijverheid geen voorrang krijgt op een hard kantoorplan, en zij vervalt op dezelfde datum als de vrijstelling in de zeef. De tredes worden zichtjaaronafhankelijk opgebouwd, dus staan er opbouwen met en zonder plancapaciteit klaar en kiest de allocatie er per zichtjaar een van.
 
-   Die tweede plek weegt zwaarder dan de eerste. De plancapaciteit-as staat vooraan in de `combine` die de ladder opbouwt en is daarmee het zwaarste cijfer, en de allocatie ordent strikt lexicografisch: een cel in een hogere trede gaat altijd voor op elke cel in een lagere trede, ongeacht de geschiktheid. Bij nijverheid en logistiek is plancapaciteit zelfs de enige inhoudelijke as van de ladder.
+   Die tweede plek weegt zwaarder dan de eerste. De plancapaciteit-as staat hoog in de `combine` die de ladder opbouwt en is daarmee een van de zwaarste cijfers: bij wonen en bij nijverheid en logistiek is zij de eerste as, bij kantoren en de verzorgende werkfuncties gaat alleen de as voor die bestaand kantoorgebied, respectievelijk de ligging binnen woongebied of kom vooropzet. De allocatie ordent strikt lexicografisch: een cel in een hogere trede gaat altijd voor op elke cel in een lagere trede, ongeacht de geschiktheid. Bij nijverheid en logistiek is plancapaciteit zelfs de enige inhoudelijke as van de ladder.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #639: de trede-voorrang per werksubsector KanOp-gefilterd, en de schakelaars en de vervaldatum ook in de zichtjaarzeef.
+- #668 en #710: bij kantoren en de verzorgende werkfuncties gaat een as over de bestaande voorraad of het woongebied voor op de plancapaciteit.
+- #670: de zichtjaarzeef houdt geen eigen tak over die alleen buiten plancapaciteit geldt; de inhoudelijke restricties staan in de basisjaarzeef.
+- #682: de basisjaarzeef levert een uitkomst met en zonder planvrijstelling, zodat de vervaldatum op alle restricties werkt.
+- #739: de trede-voorrang vervalt op dezelfde datum als de vrijstelling in de zeef.
+- #801: die koppeling is vast ingebouwd en geen schakelaar.
