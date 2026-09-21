@@ -12,11 +12,11 @@ In `batch/` staan meerdere scripts. Ze zijn niet gelijkwaardig.
 
 | Script | Waarvoor |
 |---|---|
-| `Run2120.ps1` | de reeks zelf: basisdata, variantdata en de allocatie per zichtjaar |
+| `Run2120.ps1` | de reeks zelf: basisdata, variantdata en de allocatie per zichtjaar, met het diagnoseharnas achter de gekozen zichtjaren |
 | `RunIndicatoren.ps1` | de indicatorenexport, leest de stand uit de tifs en hoeft dus niet te alloceren |
 | `ToetsOplevering.ps1` | beoordeelt na afloop of de uitkomst opleverbaar is, zonder opnieuw te rekenen |
 | `MaakOplevering.ps1` | stelt uit de ruwe uitvoer een opleveringsmap samen |
-| `RunAll.cmd` en de andere `.cmd`-scripts | ouder, en niet meer geschikt voor een reeks |
+| `RunAll.cmd` en de andere `.cmd`-scripts | een enkele variant in een proces, met de stand in het geheugen; niet geschikt voor een reeks |
 
 De `.cmd`-scripts missen drie dingen die de PowerShell-scripts wel hebben. Ze weten niet dat een
 variant de stand van een andere variant kan lenen, dus ze alloceren zo'n variant alsnog en dat kost
@@ -40,8 +40,8 @@ verschil in uitkomst niet meer toe te wijzen.
 
 De configuratie bewaakt zelf een ondergrens. In `cfg/main.dms` staat een IntegrityCheck die
 `GeoDMSVersion() >= 17.0904` eist, dus alles onder 17.9.4 valt meteen om met een melding die zegt dat
-je een nieuwere versie nodig hebt. Dat is de ondergrens en niet het advies: de NL2120-productieruns
-van augustus en september 2026 draaien op `GeoDms20.17.0.m`.
+je een nieuwere versie nodig hebt. Dat is de ondergrens en niet het advies: neem de build die als
+standaardwaarde van `-Exe` in de scripts staat, want daarop draaien de productieruns.
 
 Draai je een reeks op twee machines tegelijk, controleer dan dat beide op dezelfde build staan. Dat
 is de eerste vraag die je achteraf niet meer kunt beantwoorden.
@@ -70,10 +70,10 @@ dat eerst, want zonder deze twee paden zoekt de run de brondata op een standaard
 
 ### Ruimte en geheugen
 
-De brondata is de grootste post. Daarnaast schrijft het model zijn ontkoppelde bestanden, standtifs
-en indicatoren in `LocalData`: voor een volle reeks met drie varianten tot 2120 is dat orde vijftig
-gigabyte. Reken op minstens 64 GB werkgeheugen; de machine waarop de NL2120-productieruns draaien
-heeft er 128.
+De brondata is de grootste post. Daarnaast schrijft het model zijn ontkoppelde bestanden, standtifs,
+ketentifs en indicatoren in `LocalData`: voor een volle reeks met drie varianten tot 2120 is dat
+orde vijftig gigabyte. Reken op minstens 64 GB werkgeheugen; de machine waarop de
+NL2120-productieruns draaien heeft er 128.
 
 ### PowerShell 7
 
@@ -102,24 +102,26 @@ Scenario en varianten in dit voorbeeld horen bij de NL2120-toepassing; zie
 Twee parameters verdienen toelichting.
 
 `-LocalData` stuurt niet waar GeoDMS schrijft. Dat volgt uit de mapnaam hierboven en is niet met een
-omgevingsvariabele te verleggen; op 1 september 2026 is gemeten dat `LocalDataProjDir` als
-omgevingsvariabele domweg wordt genegeerd. Het script gebruikt `-LocalData` alleen om te kijken of er
-al standen van deze reeks staan en om de dictionary-controle te doen. Geef je er een andere map aan
-dan waar GeoDMS werkelijk schrijft, dan kijken die controles naar de verkeerde plek en melden ze
-niets.
+omgevingsvariabele te verleggen: `LocalDataProjDir` als omgevingsvariabele wordt genegeerd, en het
+script wist die variabele dan ook bij de start. Het script gebruikt `-LocalData` alleen om te kijken
+of de ontkoppelde invoer er staat, of er al standen van deze reeks staan, en voor de
+dictionary-controle. Geef je er een andere map aan dan waar GeoDMS werkelijk schrijft, dan kijken
+die controles naar de verkeerde plek en melden ze niets.
 
-`-DiagnoseNaZichtjaar` laat het diagnoseharnas meedraaien na de genoemde zichtjaren. Dat kost
-ongeveer acht minuten per zichtjaar per variant en het is de moeite waard: wat er tijdens de run niet
-is weggeschreven, kun je achteraf niet beoordelen zonder opnieuw te rekenen. Het eerste zichtjaar
-vangt een systematische fout na een uur in plaats van na zeven, het laatste is het zichtjaar dat
-wordt opgeleverd.
+`-DiagnoseNaZichtjaar` laat het diagnoseharnas meedraaien na de genoemde zichtjaren, en daarnaast
+een keer per variant de basisjaarcontroles. Dat kost ongeveer acht minuten per zichtjaar per variant
+en het is de moeite waard: wat er tijdens de run niet is weggeschreven, kun je achteraf niet
+beoordelen zonder opnieuw te rekenen. Het eerste zichtjaar vangt een systematische fout na een uur
+in plaats van na zeven, het laatste is het zichtjaar dat wordt opgeleverd. Een omgevallen
+diagnosestap stopt de reeks niet: hij komt als mislukt in `status.tsv` en het volgende zichtjaar
+gaat door, want de allocatie hangt van de stand af en niet van de meting.
 
 De zichtjaren zelf hoef je niet op te geven. Het script haalt ze uit de configuratie, zodat de lijst
 niet uit de pas kan lopen met `Model_FirstZichtjaar` en `Model_FinalYear`.
 
 ## Wat het script controleert voordat het rekent
 
-Vier toetsen, allemaal bedoeld om een reeks van uren niet op een verkeerde aanname te laten
+Vijf toetsen, allemaal bedoeld om een reeks van uren niet op een verkeerde aanname te laten
 beginnen.
 
 De schakelaar `ModelParameters/OntkoppelStedelijkeKlasses` wordt naast de bedoeling van de aanroeper
@@ -137,8 +139,18 @@ te schrijven. Verse invoer halverwege een reeks laat de vroege en de late zichtj
 gegevens rekenen, en dat is achteraf niet aan de uitkomst te zien. Ververs die bestanden dus tussen
 twee complete reeksen door en nooit ertussenin. Bewust opnieuw beginnen kan met `-HerbouwBasedata`.
 
+Voordat de allocatie begint, en bij `-SkipBasedata` ook al voor de variantdata, kijkt het script of
+de ontkoppelde invoer in `LocalData` staat: een representatief bestand per stap, zoals de
+pandtypering, de verwervingskosten, de stand van het basisjaar en per variant de opbrengsten per
+pakket. Ontbreekt er iets, dan zegt het script welk item onder `WriteBasedata` of `WriteVariantData`
+het maakt, in plaats van na een uur rekenen om te vallen op een onbekende identifier.
+
 Na de basisdata worden de dictionarybestanden gecontroleerd op relatieve paden. Een vers geschreven
 `0Dictionary.dms` kan een relatief pad krijgen en is dan bij het teruglezen onvindbaar.
+
+Bij de start toont het script daarnaast de schakelaars uit de configuratie waar de run van afhangt
+zonder ze zelf te zetten, zoals `AlleenEindjaar`, `Model_FirstZichtjaar` en `Model_FinalYear`, zodat
+in het schermlog staat waarmee is gerekend.
 
 ## Meekijken en herstarten
 
@@ -164,13 +176,15 @@ Stopt de reeks halverwege, dan pak je hem op met de stapnaam uit `status.tsv`:
 ... -StartBij allocatie-BAU-Y2070 -SkipBasedata -SkipVariantData
 ```
 
-De stapnamen zijn `basedata-run1`, `basedata-run2`, `variantdata-<variant>-run1` en `-run2`,
-`allocatie-<variant>-<zichtjaar>` en `diagnose-<variant>-<zichtjaar>`. Alles voor de genoemde stap
-wordt overgeslagen.
+De stapnamen zijn `basedata-allocatie` en `basedata-indicatoren`, `variantdata-<variant>-run1` en
+`-run2`, `diagnose-<variant>-basisjaar`, `allocatie-<variant>-<zichtjaar>` en
+`diagnose-<variant>-<zichtjaar>`. Alles voor de genoemde stap wordt overgeslagen.
 
 ## Rekentijd
 
-Gemeten op de reeks van 9 september 2026, negen zichtjaren van 2040 tot en met 2120:
+Ter indicatie de tijden van een productiereeks van de NL2120-toepassing, negen zichtjaren van 2040
+tot en met 2120, op de machine met 128 GB hierboven. Ze horen bij dat project en die machine en niet
+bij de scripts.
 
 | Stap | Tijd |
 |---|---|
@@ -179,48 +193,62 @@ Gemeten op de reeks van 9 september 2026, negen zichtjaren van 2040 tot en met 2
 | allocatie, per zichtjaar tot en met 2060 | 43 tot 52 minuten |
 | allocatie, per zichtjaar vanaf 2070 | 11 tot 21 minuten |
 | allocatie, hele reeks per allocerende variant | 3,5 tot 4,5 uur |
-| indicatorenexport, per variant, ketens in een proces | 44 tot 70 minuten |
-| indicatorenexport met `-Ontkoppeld`: reeks van acht zichtjaren, per variant | 68 minuten, eenmalig per allocatie |
-| indicatorenexport met `-Ontkoppeld`: het exportzichtjaar, per variant en per herhaling | 18 minuten |
+| indicatorenexport in een proces (`-Ontkoppeld:$false`), per variant | 44 tot 70 minuten |
+| indicatorenexport ontkoppeld: de reeks van acht zichtjaren voor het exportzichtjaar, per variant | 68 minuten, eenmalig per allocatie |
+| indicatorenexport ontkoppeld: het exportzichtjaar zelf, per variant en per herhaling | 18 minuten |
 
 De late zichtjaren zijn sneller doordat ze met een verkorte allocatieopzet rekenen; die staat in
-`ModelParameters/Skeleton` en gold in deze reeks vanaf 2070. De spreiding komt verder vooral van wat
-er nog meer op de machine draait en niet van de vordering van de reeks: op een drukke avond loopt een
-zichtjaar op tot het dubbele van wat het op een lege machine kost. Een variant die zijn stand leent,
-kost niets.
+`ModelParameters/Skeleton` en geldt vanaf het zichtjaar dat daar is ingesteld, in deze reeks 2070. De
+spreiding komt verder vooral van wat er nog meer op de machine draait en niet van de vordering van
+de reeks: op een drukke avond loopt een zichtjaar op tot het dubbele van wat het op een lege machine
+kost. Een variant die zijn stand leent, kost niets.
 
 ## Na de reeks
 
 De indicatorenexport draait los van de allocatie, want die leest de stand uit de tifs:
 
 ```powershell
-pwsh -NoProfile -File ...\batch\RunIndicatoren.ps1 -Varianten BAU,BAU2 -Zichtjaren Y2120 -IndicatorRegio Landschappen -Ontkoppeld
+pwsh -NoProfile -File ...\batch\RunIndicatoren.ps1 -Varianten BAU,BAU2 -Zichtjaren Y2120 -IndicatorRegio Landschappen
 ```
 
-`Landschappen` draait de vier aangeleverde landschapsgebieden van
-[#760](https://github.com/ObjectVision/RSopen/issues/760) na elkaar, een proces per gebied; de eerste
-draagt de volledige export, de drie volgende alleen hun tabel. De partitie `Landschap` van #705 is
-sinds 13 september 2026 geen optie meer.
+Voordat het script rekent toetst het of alle invoer er staat: de stand van elk zichtjaar tot en met
+het exportzichtjaar, de basisdata voor de indicatoren en de variantdata. Ontbreekt er iets, dan zegt
+het welke stap dat maakt.
 
-`-Ontkoppeld` is de opzet van [#824](https://github.com/ObjectVision/RSopen/issues/824). De
-cumulatieve indicatoren (contante waarden per periode, koolstof, methaan, sterfte, SOMERS) lezen het
-vorige zichtjaar, dus zonder de schakelaar rekent een export van 2120 alle zichtjaren vanaf 2040 in een
-proces mee, en elke tabel die je opnieuw wilt is dan weer drie kwartier. Met de schakelaar draait het
-script per variant eerst de zichtjaren voor het exportzichtjaar, elk in een eigen proces: het item
-`Zichtjaren/<jaar>/Tijdreeks` schrijft de 38 grootheden die het volgende zichtjaar nodig heeft als tif
-in `Indicatoren/<casus>/Ketens/` (4,3 GB per variant), plus de kaarten van de tijdreeks. De export van
-het exportzichtjaar leest dan alleen de ketentifs van zijn voorganger. Het bewijs dat dit dezelfde
-uitvoer geeft staat in #824: alle 545 bestanden van een volledige export van WLO_hoog_BAU bit voor bit
-gelijk.
+`Landschappen` draait de vier aangeleverde landschapsgebieden van #760 na elkaar, een proces per
+gebied; de eerste draagt de volledige export, de drie volgende alleen hun tabel, want de kaarten, de
+landelijke tabel en de claimrealisatie hangen niet van de indeling af. De andere waarden van
+`-IndicatorRegio` zijn `NL`, `Provincie`, `COROP`, `Gemeente`, `NVM` en elk van de vier
+`Landschap_<naam>` los.
+
+De ketens tussen de zichtjaren lopen standaard ontkoppeld (#824). De cumulatieve indicatoren
+(contante waarden per periode, koolstof, methaan, sterfte, SOMERS) lezen het vorige zichtjaar; in
+een proces, met `-Ontkoppeld:$false`, rekent een export van 2120 daarom alle zichtjaren vanaf 2040
+mee, en elke tabel die je opnieuw wilt is dan weer drie kwartier. Ontkoppeld draait het script per
+variant eerst de zichtjaren voor het exportzichtjaar, elk in een eigen proces: het item
+`Zichtjaren/<jaar>/Tijdreeks` schrijft de grootheden die het volgende zichtjaar nodig heeft als tif
+in `Indicatoren/<casus>/Ketens/` (de lijst staat in `Templates/Indicatoren/Ketens.dms`, enkele
+gigabytes per variant), plus de kaarten van de tijdreeks. De export van het exportzichtjaar leest
+dan alleen de ketentifs van zijn voorganger. Voor en na elk zichtjaar toetst het script of de
+ketentifs er staan, want een ontbrekende ketentif geeft exit 0 met alleen een GDAL-waarschuwing.
+
+De export van het exportzichtjaar gaat zelf ook in twee processen: eerst alle kaarten, daarna de
+tabellen, die de geschreven kaarten teruglezen in plaats van de indicatoren opnieuw te rekenen
+(`ModelParameters/TabellenUitExport`, #831). Een lezer kent zijn schrijver niet, dus in een proces
+zou een tabel een tif kunnen openen voordat hij geschreven is; vandaar de twee processen. Zo kost
+een tabel per indeling geen volledige export meer. Uit met `-TabellenUitExport:$false`; dat is ook
+nodig voor een tabel op een export waarin niet alle kaarten zijn geschreven.
 
 De reeks hoort opnieuw zodra de allocatie opnieuw is gedaan. Er is met opzet geen fingerprint: een
 bestaande ketentif wordt gelezen, en het script waarschuwt alleen als een ketentif ouder is dan de
 stand van dat zichtjaar. Voor een herhaling van het exportzichtjaar alleen, bijvoorbeeld een tabel na
-een reparatie, is er `-AlleenExportZichtjaar`.
+een reparatie, is er `-AlleenExportZichtjaar`; `-AlleenLandschapstabellen` doet alleen de regionale
+tabel per gebied, op de kaarten van een eerdere export van hetzelfde zichtjaar.
 
 Daarna beoordelen met `ToetsOplevering.ps1`, dat de diagnose-uitdraaien van de run leest en per toets
-PASS, FAIL of GEEN DATA meldt. GEEN DATA is nadrukkelijk geen PASS. Samenstellen van de
-opleveringsmap gaat met `MaakOplevering.ps1`.
+PASS, FAIL of GEEN DATA meldt. GEEN DATA is nadrukkelijk geen PASS. Geef met `-RunGestartOp` het
+starttijdstip van de run mee, anders telt een uitdraai van een eerdere run gewoon mee. Samenstellen
+van de opleveringsmap gaat met `MaakOplevering.ps1`.
 
 Zet ten slotte een tag op de commit die heeft gedraaid. Een reeks beslaat uren en loopt vaak op
 meerdere machines tegelijk, terwijl de branch ondertussen doorloopt; zonder tag is achteraf niet meer
@@ -248,8 +276,7 @@ foutuitvoer welke configuratie hij niet kon lezen.
 Onder 5.1 klapt het script daardoor uit met een kale uitzondering op precies het moment dat het zijn
 werk zou gaan doen. Je krijgt de regel `MISLUKT` niet, niet het pad naar het staplog, niet de eerste
 twintig foutregels, en er komt ook geen regel in `status.tsv`. Een stap die als niet-fataal is
-bedoeld, zoals de diagnose, neemt onder 5.1 de hele reeks mee in zijn val. Beide verschillen zijn op
-10 september 2026 nagemeten.
+bedoeld, zoals de diagnose, neemt onder 5.1 de hele reeks mee in zijn val.
 
 Installeer dus PowerShell 7:
 
@@ -282,20 +309,19 @@ en telkens een van de twee uitgeschakeld. De reden is dat de bronmap op de ene m
 dieper hangt dan op de andere. Voor je begint controleer je dus of de actieve regel op jouw machine
 naar een bestaande map wijst.
 
-Een omgevingsvariabele met dezelfde naam helpt hier niet. Op 10 september 2026 is `RSo_DataDir` als
-omgevingsvariabele op een niet-bestaand pad gezet en daarna een item opgevraagd dat een bestand uit
-die map leest: de run slaagde gewoon, dus de configuratiewaarde won. Het is dus of de mappenstructuur
-gelijktrekken, of de regel in de configuratie omzetten. Kies je het tweede, commit dat dan niet: het
-is een machine-instelling en geen modelwijziging.
+Een omgevingsvariabele met dezelfde naam helpt hier niet: zet je `RSo_DataDir` als
+omgevingsvariabele, dan wint de waarde in de configuratie. Het is dus of de mappenstructuur
+gelijktrekken, of de regel in de configuratie omzetten. Dat bestand staat in `.gitignore`, want het
+is een machine-instelling en geen modelwijziging; elke machine heeft zijn eigen exemplaar.
 
 ### De brondata is een synchronisatiemap
 
 De bronmap synchroniseert met een cloudmap in de virtuele-bestandenmodus van Windows. Twee gevolgen.
 
 Een bestand dat nog een placeholder is, wordt bij het eerste gebruik opgehaald, en de run wacht
-daarop. Bij honderdduizenden bestanden gaat elke opening door het cloudfilter; op een drukke dag zijn
-er ruim vijftien openingen per seconde gemeten, waar de synchronisatieclient van verzadigt. Pauzeer
-de synchronisatie voor een zware run.
+daarop. Bij honderdduizenden bestanden gaat elke opening door het cloudfilter, en een run die
+tientallen bestanden per seconde opent verzadigt de synchronisatieclient. Pauzeer de synchronisatie
+voor een zware run.
 
 De map is bovendien schrijf-eenmaal: een eenmaal geplaatst bestand mag niet worden gewijzigd of
 verwijderd, en overschrijven levert een conflictkopie op. Elk bronbestand draagt daarom een datum in
@@ -346,3 +372,14 @@ De bestandsnaam van de standtifs bevat het aantal subsectoren van de actieve sec
 hele sector aan of uit in `ModelParameters/SectorAllocRegio`, dan schuift dat getal en is elke
 bestaande allocatie in een klap onbereikbaar, ook voor de indicatorenkant. Dat is dus geen
 instelling die je vlak voor een levering nog even meeneemt.
+
+## Verantwoording
+
+De werkwijze hierboven is gevormd in de volgende issues; daar staan de metingen en de afwegingen.
+
+- #705: een landsdekkende partitie in landschappen als indeling voor de regionale tabel; de vier aangeleverde gebieden van #760 zijn er de opvolger van.
+- #724: het diagnoseharnas draait mee achter de gekozen zichtjaren, omdat wat tijdens de run niet is weggeschreven achteraf niet te beoordelen is zonder opnieuw te rekenen.
+- #760: de vier aangeleverde, overlappende landschapsgebieden als indeling voor de regionale tabel, een proces per gebied.
+- #816: de toets vooraf op ontbrekende ontkoppelde invoer, met de stap die haar maakt.
+- #824: de ketens tussen de zichtjaren via tifs, een proces per zichtjaar, met het bewijs dat de export bit voor bit gelijk blijft aan die in een proces.
+- #831: de tabellen lezen de geschreven kaarten terug, in een eigen proces na de kaarten.
