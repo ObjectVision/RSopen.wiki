@@ -28,9 +28,9 @@ De nc is geen geografische kaart en geen platte tabel, maar een responssurface. 
 
 Elke variabele heeft 2844 banden: 79 bodems maal 9 gewassen maal 2 beregeningsopties maal 2 klimaatopties. Elke band is een grid van 301 bij 301. De twee rasterassen zijn GHG en GLG, niet de ruimte. Per cel staat het schadepercentage voor die combinatie van bodem, gewas, beregening en klimaat, bij die specifieke GHG en GLG.
 
-De assen lopen van 0 tot 300 cm beneden maaiveld, met de relatie `cm = 300 - pixelindex`. De rij is de GHG-as, de kolom is de GLG-as. Alleen de helft waar GLG dieper is dan GHG is geldig; de andere helft is NaN, want de laagste grondwaterstand kan niet ondieper zijn dan de hoogste.
+De assen lopen van 0 tot 300 cm beneden maaiveld. In de netcdf is de rij de GHG-as en de kolom de GLG-as, beide oplopend van 0 naar 300. GDAL leest de rij-as gespiegeld en de kolom-as niet, dus in de grid zoals het model hem ziet geldt `ghg = 300 - rij` en `glg = kolom`. Alleen de helft waar GLG dieper is dan GHG is geldig; de andere helft is NaN, want de laagste grondwaterstand kan niet ondieper zijn dan de hoogste.
 
-De database documenteert de astoewijzing en de richting niet zelf; zij volgen uit de ligging van de twee uiterste hoeken. De natste hoek (maximale natschade) ligt op pixelindex (300, 300) en hoort bij GHG en GLG gelijk 0; de droogste hoek (maximale droogteschade) ligt op (0, 0) en hoort bij GHG en GLG gelijk 300. Welke as de rij is volgt uit een cel buiten de diagonaal, waar de twee standen verschillen.
+De database documenteert de astoewijzing en de richting niet zelf; zij volgen uit de ligging van de twee uiterste hoeken in de grid zoals het model hem leest. De natste hoek, 99 procent schade bij GHG en GLG gelijk 0, ligt op rij 300 kolom 0; de droogste hoek, GHG en GLG gelijk 300, ligt op rij 0 kolom 300; en de onmogelijke helft is NaN waar de kolom kleiner is dan 300 min de rij. Die drie samen leggen beide assen en beide richtingen vast (#837).
 
 ## Codes en dimensies
 
@@ -68,12 +68,14 @@ Per levering, ankerjaar en gewas gebeurt dan het volgende, in de template `Opbre
 
 Selecteer met `select_with_org_rel` de 158 banden die bij het gekozen gewas en klimaat horen (`combo_sel`). Dat zijn 79 bodems maal 2 beregeningsopties; beide beregeningsopties blijven in de tabel, want de keuze daartussen valt pas per cel.
 
-Bouw `LUT = combine(combo_sel, wwl_grid)`, een tabel van 158 maal 90601. Per rij wordt de GHG en GLG in cm afgeleid uit de pixelpositie (`ghg = 300 - rij`, `glg = 300 - kolom`) en wordt een sleutel gemaakt uit beregening, bodem, gewas, ghg en glg.
+Bouw `LUT = combine(combo_sel, wwl_k)`, een tabel van 158 maal 90601, waarin `wwl_k` de grid als platte reeks in rijvolgorde is (element k is rij k div 301 en kolom k mod 301). Per rij wordt de GHG en GLG in cm afgeleid uit de positie (`ghg = 300 - rij`, `glg = kolom`) en wordt een sleutel gemaakt uit beregening, bodem, gewas, ghg en glg.
 
-Stapel de 158 banden in `combo_sel`-volgorde tot een enkel attribuut over `LUT` met `union_data`. De argumentenlijst wordt gegenereerd met `AsItemList` en uitgevoerd via een indirecte expressie. Doordat `LUT` `combo_sel` als buitenste as heeft, valt de gestapelde array precies op de juiste rijen:
+Stapel de 158 banden in `combo_sel`-volgorde tot een enkel attribuut over `LUT_opslag = combine(combo_sel, dmgtot)` met `union_data`. De argumentenlijst wordt gegenereerd met `AsItemList` en uitgevoerd via een indirecte expressie. Die stapel staat per band in de opslagvolgorde van de grid, en dat is de tegelvolgorde en niet de rijvolgorde; `wwl_k/perm` zegt per punt waar zijn waarde in die volgorde staat, en `LUT/opslag_rel` leest de stapel daarmee op de juiste positie. Zonder die permutatie hoort de gestapelde waarde bij een ander punt dan de sleutel zegt:
 
 ```
-attribute<float32> dmgtot_stack := ='union_data(., ' + AsItemList('WWL_relatie_database/dmgtot_bands/b' + string(combo_sel/band)) + ')';
+attribute<float32>    dmgtot_stack (LUT_opslag) := ='union_data(., ' + AsItemList('WWL_relatie_database/dmgtot_bands/b' + string(combo_sel/band)) + ')';
+attribute<LUT_opslag> opslag_rel   (LUT)        := value(uint32(first_rel) * 90601 + uint32(wwl_k/perm[second_rel]), LUT_opslag);
+attribute<float32>    dmgtot_stack (LUT)        := LUT_opslag/dmgtot_stack[opslag_rel];
 ```
 
 De sleutel codeert de vijf velden collisievrij in een uint64 als mixed-radix getal (slots: beregening < 2, bodem_code < 8192 omdat de hoogste BOFEK-code 5007 is, gewas < 32, ghg < 512, glg < 512):
@@ -142,3 +144,4 @@ De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging e
 - #780: het beregeningsregime volgt de parameter `BeregeningScenario_name`, en de hydrologische levering per variant in `VariantK`.
 - #782: de klimaatband van de schaderelatie als scenariokenmerk, het basisjaar op de referentieband, de veenoplegging in de grondwaterstanden, en de open vraag over een variant op referentiestanden.
 - #793: geen beregening op de cellen waar de veenbouwsteen vernat.
+- #837: de GLG-as van de opzoeking ongespiegeld, en de gestapelde banden via de permutatie van de opslagvolgorde bij het juiste punt gelegd; de cellen zonder BOFEK-code of zonder grondwaterstand blijven een dekkingsgat.
