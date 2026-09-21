@@ -6,11 +6,13 @@ De indicatoren worden per casus en per zichtjaar uitgerekend en staan onder `/In
 
 Elke indicator schrijft zijn kaarten als GeoTIFF weg in `%LocalDataProjDir%/Indicatoren/<casus>/`, met het zichtjaar en het studiegebied in de bestandsnaam. Kaarten van het basisjaar gaan naar de basisjaarmap.
 
-Daarnaast bundelt `Templates/Indicatoren_T/Export.dms` de indicatoren die voor een oplevering nodig zijn. Die bundel schrijft standaard het laatste zichtjaar weg. Wie een eerder zichtjaar of het basisjaar wil exporteren, zet de omgevingsvariabele `ExportZichtjaar`; een configuratiewijziging is daar niet meer voor nodig.
+Daarnaast bundelt `Templates/Indicatoren_T/Export.dms` de indicatoren die voor een oplevering nodig zijn. Die bundel schrijft standaard het laatste zichtjaar weg; een eerder zichtjaar kies je met de omgevingsvariabele `ExportZichtjaar`, zonder configuratiewijziging. Het basisjaar is geen exportjaar: elk exportitem leest de zichtjaarcontainer, en het basisjaar is een eigen container met een deel van de indicatoren. Wat daar wel een betekenis heeft staat in een eigen basisjaartabel, zie hieronder.
 
-Naast elke geëxporteerde kaart staat ook een tabelregel (#658). `Export/RegionaleIndicatoren` heeft een kolom per indicator, geaggregeerd naar één regio-indeling die voor alle indicatoren tegelijk geldt. Welke dat is, staat in `ModelParameters/Advanced/IndicatorRegio_ref`: `NL`, `Provincie`, `COROP`, `Gemeente`, `NVM` of een van de vier landschapsgebieden `Landschap_Kust`, `Landschap_Rivieren`, `Landschap_Veen` en `Landschap_Zand`, de begrenzingen die de landschapsteams aanleveren (#760). Die vier overlappen elkaar, dus elk is een run met een eigen masker; zie [[Landschapsgebieden]]. Daarnaast schrijft elke run een tweede tabel, `NationaleIndicatoren`, die altijd landsdekkend is en niet van de schakelaar afhangt. De keuze raakt alleen de tabellen; de kaarten blijven op celniveau en de landelijke totalen bij de indicatoren zelf, met achtervoegsel `_Per_NL`, staan er los van.
+Naast elke geëxporteerde kaart staat ook een tabelregel (#658). `Export/Tabellen/PerIndeling` (sjabloon `RegionaleIndicatoren_T`) heeft een kolom per indicator, geaggregeerd naar één regio-indeling die voor alle indicatoren tegelijk geldt. Welke dat is, staat in `ModelParameters/Advanced/IndicatorRegio_ref`: `NL`, `Provincie`, `COROP`, `Gemeente`, `NVM` of een van de vier landschapsgebieden `Landschap_Kust`, `Landschap_Rivieren`, `Landschap_Veen` en `Landschap_Zand`, de begrenzingen die de landschapsteams aanleveren (#760). Die vier overlappen elkaar, dus elk is een run met een eigen masker; zie [[Landschapsgebieden]]. Daarnaast schrijft elke run een tweede tabel, `NationaleIndicatoren`, die altijd landsdekkend is en niet van de schakelaar afhangt. De somkolommen tellen over de cellen die de indeling op 25 meter toewijst (`Per_AdminDomain_Fijn`, #748); een landelijk getal uit de tabel kan daardoor iets afwijken van dezelfde som over de kaart. De keuze raakt alleen de tabellen; de kaarten blijven op celniveau en de landelijke totalen bij de indicatoren zelf, met achtervoegsel `_Per_NL`, staan er los van.
 
-Twee dingen vallen buiten die tabel, en dat is met opzet. [[Claimrealisatie]] hoort per allocatieregio van de betreffende sector, want daar wordt de claim ook opgelegd. En een landgebruikskaart is een klasse per cel en aggregeert niet naar één getal per regio maar naar een areaal per klasse; die twee tabellen staan als `Export/Landgebruik_Areaal` en `Export/LandgebruikNL2120_Areaal`.
+Twee tabellen zetten het basisjaar ernaast. `Basisjaar_NationaleIndicatoren` en `Basisjaar_Indicatoren_<indeling>` dragen de kolommen die in het basisjaar een betekenis hebben, met dezelfde namen en rekenregels als de zichtjaartabel: de stand van woningen en banen, de dichtheden, de verharding, de piekbuiopgave, de bereikbaarheid van groen en van banen, en de overstromingsschade; niet wat een verandering, een cumulatief of een contante waarde sinds het basisjaar is. En `Claims_Reeks` geeft de ruimtevraag van het scenario als reeks: de stand van het basisjaar en daarna de claim per zichtjaar, landelijk, per woningsegment en voor banen.
+
+Twee dingen vallen buiten de indicatorentabel, en dat is met opzet. [[Claimrealisatie]] hoort per allocatieregio van de betreffende sector, want daar wordt de claim ook opgelegd; die tabellen dragen naast de stand en de claim van het zichtjaar ook de stand van het basisjaar. En een landgebruikskaart is een klasse per cel en aggregeert niet naar één getal per regio maar naar een areaal per klasse. Die arealen staan in `Export/Grondgebruik`: `Landgebruik_Areaal` (hoofdklassen, basisjaar en zichtjaar landelijk), `LandgebruikNL2120_Areaal` en `LandgebruikHoofdklasse_Areaal` (per klasse, landelijk en per landschapsgebied), `LandgebruikNatDroog_Areaal` (de natuur samengevat tot nat, droog en nog om te vormen, op de tweedeling die `LU_NL2120` per klasse draagt) en van de laatste drie een `_Basisjaar`-tegenhanger met dezelfde kolommen.
 
 ## Bedragen in de tijd
 
@@ -49,3 +51,12 @@ Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger
 - [[Bereikbaarheid groen]]
 - [[Bereikbaarheid banen]]
 - [[Mortaliteit agv groenveranderingen]]
+
+## Verantwoording
+
+- #658 de tabelregel naast elke kaart, met de regio-indeling uit ModelParameters/Advanced.
+- #705 de landsdekkende tabel naast de regionale.
+- #748 de somkolommen op de toewijzing van de indeling op 25 meter.
+- #760 de vier landschapsgebieden als afzonderlijke indelingen.
+- #824 de export per zichtjaar ontkoppeld en de tabellen uit de geschreven kaarten.
+- #828 de basisjaartabel, de claimreeks, de tweedeling nat en droog en de basisjaararealen.
