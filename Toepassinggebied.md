@@ -14,7 +14,7 @@ De Ruimtescanner is niet bedoeld voor voorspellingen op perceelsniveau of detail
 | Thema | Aannames / Beperkingen |
 |--------|------------------------|
 | Modeldoel | Het model simuleert nieuwbouw en uitbreidingslocaties. Transformatie en herstructurering van bestaande voorraad worden niet expliciet gemodelleerd. |
-| Inputafhankelijkheden | De Ruimtescanner is afhankelijk van externe modellen, met name [[TIGRIS]] (vraag- en aanbodschattingen per regio en functie) en CBS-bestanden voor ruimtegebruik, en Kadaster voor gebouwen (woningvoorraad). |
+| Inputafhankelijkheden | De Ruimtescanner is afhankelijk van externe modellen, met name TIGRIS XL (vraag- en aanbodschattingen per regio en functie) en CBS-bestanden voor ruimtegebruik, en Kadaster voor gebouwen (woningvoorraad). |
 | Restricties | Planologische en fysieke beperkingen (Natura 2000, water, veiligheidszones) worden als statisch behandeld; beleid kan dus niet endogeen wijzigen. |
 | Expert judgement | Restricties en plancapaciteit zijn deels geïnterpreteerd op basis van expert judgement, o.a. voor hard/zacht-classificatie, mengbaarheid en milieucategorie. |
 | Grenseffecten | Buitenlandse gebieden worden niet gemodelleerd; ruimtevraag nabij landsgrenzen kan daardoor worden onderschat. |
