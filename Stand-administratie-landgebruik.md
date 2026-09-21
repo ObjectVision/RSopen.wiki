@@ -2,7 +2,7 @@ Terug naar [[Landgebruikskaart]]
 
 ------
 
-Sinds september 2026 ([#751](https://github.com/ObjectVision/RSopen/issues/751)) houdt het model per cel een stand-administratie van het landgebruik bij, naast de [[Landgebruikskaart]]. De kaart zegt in welke klasse van `LU_ModelType` een cel valt; de stand-administratie zegt zo precies als de bronnen toelaten wat er ligt, en sinds wanneer.
+Het model houdt per cel een stand-administratie van het landgebruik bij, naast de [[Landgebruikskaart]]. De kaart zegt in welke kaartklasse een cel valt (`LU_NL2120`, samengevat in `LU_Hoofdklasse`); de stand-administratie zegt zo precies als de bronnen toelaten wat er ligt, en sinds wanneer. De kaart wordt uit de stand afgeleid, zie [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]].
 
 ## Drie woorden
 
@@ -13,41 +13,45 @@ Grondgebruik of bodemgebruik is de bodemstatistiek van het CBS (`gg_CBS`, `Sourc
 `LandgebruikType` (`Classifications/Grondgebruik/Landgebruik.dms`) is de unie van drie classificaties, in volgorde van voorrang:
 
 1. de 84 natuurbeheertypen van de Index Natuur en Landschap (`INL_Beheertype`), voor cellen die natuur of water zijn;
-2. veertien stabiele landbouwtypen (`LandbouwType`: grasland, bouwland, mais, bollen, boomkwekerij, fruit, glastuinbouw, riet en paludicultuur, enzovoort), geaggregeerd uit de gewascode van de BRP en anders uit LGN;
+2. vijftien stabiele landbouwtypen (`LandbouwType`: grasland, bouwland, mais, bollen, boomkwekerij, fruit, glastuinbouw, vollegrondstuinbouw, riet en paludicultuur, enzovoort), geaggregeerd uit de gewascode van de BRP en anders uit LGN;
 3. de 51 klassen van LGN zelf, voor bebouwing, infrastructuur en alles wat geen beheertype of landbouwtype heeft.
 
-Aan het type hangen de kentallen als kolommen: de koolstofklasse, de veenkentallen en methaan van team Veen, de NDVI-band en de vlaggen natuur, water en bebouwd. Een indicator hoeft dus niet meer via `LU_ModelType` of LGN te vertalen.
+De landbouwtypen zijn geen gewassen, want de BRP registreert het gewas van een jaar en de rotatie zit in de bron; de typen liggen decennia op dezelfde plek. Aan het type hangen de kentallen als kolommen: de koolstofklasse, de veenkentallen en methaan van team Veen, de NDVI-band en de vlaggen natuur, water en bebouwd. Een indicator hoeft dus niet via de kaartklasse of LGN te vertalen.
 
 ## De basiskaart
 
 `BaseData/StartState/Landgebruik` maakt het type van het basisjaar. LGN beslist de categorie (water, natuur, landbouw, bebouwd), de andere bronnen verbijzonderen erbinnen:
 
-- Op natuur en water geeft de beheertypenkaart het type: het Natuurbeheerplan van de provincies ([#776](https://github.com/ObjectVision/RSopen/issues/776), `SourceData/Grondgebruik/NBP`), aangevuld met de MNP-planpotentieelkaart en daarna een heuristiek (water uit de bodemstatistiek, begroeiing uit LGN, met een natte lezing op veen en moerige grond volgens BOFEK). Een type dat de categorie van LGN omdraait wordt niet overgenomen: geen terrestrisch beheertype op een cel die LGN als open water ziet, geen watertype op begroeiing. Dat is `Beheertype_Bron_Passend`; zonder die toets werd 28.571 ha open water in de stand natuur, want reservaten zijn als een vlak over de plas heen getekend.
+- Op natuur en water geeft de beheertypenkaart het type: de kaart die `ModelParameters/Natuur/Beheertype_Basisjaar_Bron` aanwijst, het Natuurbeheerplan van de provincies (`SourceData/Grondgebruik/NBP`) of de MNP-planpotentieelkaart, aangevuld met de andere van de twee en daarna met een heuristiek (water uit de functieklassen van de bodemstatistiek, begroeiing uit LGN, met een natte lezing op veen en moerige grond volgens BOFEK). Een type dat de categorie van LGN omdraait wordt niet overgenomen: geen terrestrisch beheertype op een cel die LGN als open water ziet, geen watertype op begroeiing. Dat is `Beheertype_Bron_Passend`; zonder die toets zou open water het beheertype van het omliggende reservaat krijgen, want de kaarten tekenen een reservaat als een vlak over de plas heen. Riet, moerasbos en natuurlijk beheerd grasland, die LGN op de grens zet, krijgen alleen een beheertype als een van de twee kaarten het geeft en blijven anders landbouw. Op agrarisch en overig grasland telt alleen het Natuurbeheerplan: een beheertype daar is een provinciale vaststelling en dus reden om de cel natuur te noemen, terwijl de planpotentieelkaart op grasland juist haar plan neerlegt, en een plan hoort niet in het basisjaar.
 - Op landbouw geeft de BRP het type, per perceel, en LGN waar geen perceel is opgegeven. Een perceel dat over een erf of een bos heen is ingetekend maakt daar geen landbouw van.
 - Bebouwing en infrastructuur komen uit LGN.
 
-`Controle/Tabel_Kerngetallen` schrijft de arealen per route naar `LocalData/Diagnose/751_kerngetallen.txt`. Gemeten op 5 september 2026 binnen het studiegebied: 780.742 ha met een beheertype, 2.111.504 ha met een landbouwtype, 616.766 ha op de LGN-klasse zelf; van de beheertypen komt 585.346 ha uit het Natuurbeheerplan, 48.629 ha uit de MNP-kaart en 146.768 ha uit de heuristiek.
-
 ## Doorgifte per zichtjaar
 
-`Landgebruik/Type` en `Landgebruik/JaarVerandering` zijn standvariabelen (`Classifications/Actor/LandgebruikK`), naar het patroon van de windvariabelen: geen sector, geen claim, geen allocatie, alleen doorgifte. Ze worden per zichtjaar als tif weggeschreven en in het volgende zichtjaar teruggelezen. In het eerste zichtjaar landt de exogene natuuroplegging in de stand: elke cel die een beheertype of een landbouwtype opgelegd krijgt, krijgt dat type met het zichtjaar als jaar van verandering. Het type wordt niet gewist als een cel wordt bebouwd; `Subsector_rel` zegt wie de cel bezet. De basisjaartifs dragen een fingerprint, zie [[Ontkoppelde bestanden|Ontkoppelde-bestanden]].
+`Landgebruik/Type` en `Landgebruik/JaarVerandering` zijn standvariabelen (`Classifications/Actor/LandgebruikK`), naar het patroon van de windvariabelen: geen sector, geen claim, geen allocatie, alleen doorgifte. Ze worden per zichtjaar als tif weggeschreven en in het volgende zichtjaar teruggelezen. In het eerste zichtjaar landt de exogene oplegging in de stand: elke cel die een beheertype of een landbouwtype opgelegd krijgt, krijgt dat type met het zichtjaar als jaar van verandering. De oplegging toetst daarvoor tegen de stand of zij iets verandert; water op een cel die al water is en natuur op een cel die al natuur is boeken geen verandering, behalve in het veen, waar de levering een eindtoestand beschrijft. Zie [[Uitwerking natuur|Uitwerking-natuur]] voor de oplegging zelf. Daarna wordt het type alleen doorgegeven. Het wordt niet gewist als een cel wordt bebouwd; `Subsector_rel` zegt wie de cel bezet, en het jaar van verandering wordt het zichtjaar waarin de allocatie de cel neemt. De basisjaartifs dragen een fingerprint, zie [[Ontkoppelde bestanden|Ontkoppelde-bestanden]].
 
-## Twee routes voor de landgebruikskaart
+## De landgebruikskaart en de stand
 
-De basisjaarkaart van het landgebruik (`LU_Basisjaar`) kan langs twee routes worden gemaakt, gekozen met `ModelParameters/Landgebruik_Basis`:
-
-- BBG: de bodemstatistiek bepaalt de klasse, met de BRP en LGN als achtervang voor de landbouw. Dit is de route die tot september 2026 de enige was en die nog de standaard is.
-- LGN: de stand-administratie is de basis; het bebouwde gebied van LGN wordt wonen of werken naar zijn functie, de rest van de bebouwing krijgt zijn klasse via de dominantieregel uit de BAG- en LISA-standen.
-
-De twee verschillen op 606.739 ha, vooral omdat de bodemstatistiek functies toekent waar LGN bedekking ziet. Omdat de stand-administratie altijd LGN leest, toetst de natuuroplegging twee keer of een levering iets nieuws is: voor de stand tegen de stand, voor de kaart tegen de bron van de kaart. Zo krijgt een cel die LGN natuur noemt en de bodemstatistiek landbouw wel natuur op de kaart, zonder dat de stand daar een verandering boekt. Staat de schakelaar op LGN, dan vallen de twee toetsen samen. Zie [[Uitwerking natuur|Uitwerking-natuur]] voor de oplegging zelf.
+De landgebruikskaart wordt uit de stand afgeleid en niet ernaast opgebouwd. `Templates/Indicatoren/Landgebruikskaart` leest per cel het type en de sector die de cel bezet, en zet daar de voorrangsregel tussen de bebouwde functies en de verhardingsklassen van de sectoren overheen. Wat het model zelf bouwt komt uit `Subsector_rel` in de stand; wat er in het basisjaar al stond komt uit LGN, waar klasse 18 wonen is en klasse 19 werken. Kaart en stand zijn zo een en dezelfde bron, en de natuuroplegging toetst maar een keer of een levering iets nieuws is, tegen de stand.
 
 ## Wie de stand leest
 
 - De koolstofboekhouding ([[Carbon Storage and Sequestration|Carbon-Storage-and-Sequestration]]): de koolstofklasse van het type, in het basisjaar en in elk zichtjaar; het componentkental van team Veen alleen waar de veenlevering natte teelt of vernat grasland heeft opgelegd.
 - De methaanindicator en de SOMERS-veenoxidatie ([[CO2 uitstoot veengebieden|CO2-uitstoot-veengebieden]]): stedelijk en water uit het type en de sector in de stand.
 - De groenindex voor de [[mortaliteit|Mortaliteit-agv-groenveranderingen]]: de NDVI-band van het type, alleen waar het type sinds het basisjaar is veranderd.
-- De [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]]: het beheertype van bestaande en opgelegde natuur.
+- De hedonische groenwaardering ([[Woningwaarde agv groenveranderingen|Woningwaarde-agv-groenveranderingen]]): de vlaggen natuur en water op de LGN-klasse achter het type, waar het type sinds het basisjaar is veranderd.
+- De [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]]: het volledige type van elke cel die geen sector bezet, dus het beheertype van bestaande en opgelegde natuur, het landbouwtype en de LGN-klasse.
 
-## Wat open staat
+## Wat naast de stand blijft staan
 
-De landgebruikskaart draait nog op de bodemstatistiek terwijl de stand LGN leest. Het omzetten van `Landgebruik_Basis` naar LGN maakt kaart en stand een geheel, maar verschuift het bebouwde areaal (wonen van 286.540 naar 402.691 ha) en daarmee elke areaalindicator, en de bodemstatistiek voedt daarnaast nog een reeks functievlaggen (woonlocatie, werklocatie, groot water, bouwterrein, exogeen grondgebruik) met eigen lezers. Dat uitfaseren staat in [#781](https://github.com/ObjectVision/RSopen/issues/781), met een inventaris van alle lezers van de bodemstatistiek.
+De bodemstatistiek van het CBS blijft naast de stand bestaan, in `BaseData/StartState/Bodemstatistiek`, en niet erin. Zij levert wat LGN niet kan leveren, functie in plaats van bedekking: de vlaggen woonlocatie, werklocatie, groot water, groen, bouwterrein en exogeen grondgebruik (infrastructuur en begraafplaatsen, die buiten de allocatie en de oplegging blijven). Aan het pad is zo te zien welke bron een lezer gebruikt. De BGT dekt als vervanging maar een klein deel van het exogene schild, omdat zij de rijbaan als object kent en niet de wegzone met bermen en knooppunten; welke lezers daarom op de bodemstatistiek blijven staan is in #781 geïnventariseerd.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #751: de stand-administratie zelf, het type per cel als unie van beheertypen, landbouwtypen en LGN-klassen, de twee standvariabelen en de oplegging als stroom die in de stand landt.
+- #776: het Natuurbeheerplan van de provincies als beheertypenkaart van het basisjaar, ook op agrarisch en overig grasland.
+- #781: de bodemstatistiek is geen basiskaart meer en blijft alleen voor de functievlaggen.
+- #783: de basiskaart op LGN, de landgebruikskaart als afgeleide van de stand, en het vijftiende landbouwtype voor de vollegrondstuinbouw.
+- #803: de kaart bouwt zichzelf op uit de stand in plaats van uit een eigen kaartklasse per cel, en de landbouwallocatie leest haar gewas rechtstreeks uit de BRP en LGN.
