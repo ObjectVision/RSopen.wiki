@@ -92,7 +92,7 @@ In een zichtjaar (`Zichtjaar`, na allocatie):
 
 - woningen uit het gealloceerde ontwikkelpakket: het aantal volgt uit de dichtheid van het pakket maal het celoppervlak, het vloeroppervlak uit de woonoppervlakte maal datzelfde celoppervlak; hoe dat over de lagen van een meergezinspakket gaat staat in de paragraaf over de getallen hieronder;
 - bedrijven uit de gealloceerde werksubsector: de pandvoetafdruk van die subsector op de stand, per NVM-regio omgerekend naar vloeroppervlak per BAG-gebruiksdoel, en volgens tabel 3.1 van de Standaardmethode 2017 ingedeeld in de zeven bedrijfscategorieën (logies bij bijeenkomst, cel bij kantoor, overige gebruiksfunctie bij industrie); op cellen die de allocatie niet heeft vastgelegd blijft de BAG-waarneming van het basisjaar staan;
-- stedelijk gebied is het volle celoppervlak waar het model een ontwikkelpakket heeft gealloceerd; de overige categorieën (landbouw, glastuinbouw, recreatie en vliegveld) staan op nul op elke cel waar de stand een gealloceerde subsector draagt, omdat het oppervlak dan onder de nieuwe functie valt;
+- stedelijk gebied is het volle celoppervlak waar het model een ontwikkelpakket heeft gealloceerd; de overige categorieën (landbouw, glastuinbouw, recreatie en vliegveld) staan op nul op elke cel waar de stand een subsector draagt die de cel vastlegt, omdat het oppervlak dan onder de nieuwe functie valt. Welke subsectoren dat zijn zegt de vlag `LegtCelVast` in `Classifications/Actor`: wonen, werken, waterberging, wind, zon en verblijfsrecreatie wel, landbouw niet. Een gewaslabel van de landbouwallocatie laat de waarneming uit het basisjaar dus staan, net als een cel zonder label: het gewas wordt elk zichtjaar opnieuw gekozen en de grond blijft landbouwgrond, dus er is niets onder een nieuwe functie gekomen. Dezelfde toets bepaalt bij de bedrijven of de BAG-waarneming blijft staan;
 - infrastructuur wordt niet opnieuw gealloceerd en is in het zichtjaar gelijk aan het basisjaar;
 - waar de nieuwbouw met een maatregel tegen overstroming is gebouwd, wordt de schadefunctie verschoven in plaats van de cel op nul gezet. Zie de paragraaf hieronder.
 
@@ -157,6 +157,7 @@ De resultaten zijn bereikbaar onder `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>
 - Er wordt geen evacuatie-reductie toegepast (bruto schade).
 - De bouwwijzekeuze is scenario-blind: zij leest het maximum van de drie LIWO-kaarten, terwijl de schade per categorie met de kaart van haar eigen watersysteem rekent. Dat spoort met de zeef, die op dezelfde maximumkaart zeeft, maar het maakt de korting per watersysteem ruimer dan dat scenario zelf rechtvaardigt. Zie de paragraaf over wat een maatregel met de schade doet.
 - De diepteplafonds per bouwwijze zijn een aanname en geen kental; zie de paragraaf over waar de getallen op rusten.
+- De overige categorieën volgen alleen het sectorlabel van de allocatie en niet de stand-administratie landgebruik. Een cel die de exogene oplegging tot natuur of water maakt houdt daardoor haar basisjaarwaarde: de landbouwschade blijft er staan en de recreatiecategorieën groeien er niet.
 - Slachtoffers en getroffenen worden niet berekend.
 
 ## Verantwoording
@@ -172,3 +173,5 @@ De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging e
 - #726: de herkomst van de vijf diepteplafonds en de regel om de twee bronnen te combineren.
 - #727: dezelfde maatregelketen voor werken, met toegestane bouwwijzen per subsector en de aparte kostenindicator `KostenWerklocaties`.
 - #734: een ontbrekende diepte telt in de zeef als nul meter water.
+- #803: een subsector die de cel niet vastlegt, zoals landbouw, laat de basisjaarwaarneming van bedrijven staan; de vlag `LegtCelVast` draagt die keuze.
+- #834: de overige categorieën (landbouw, glastuinbouw, recreatie en vliegveld) lezen dezelfde vlag, zodat een gewaslabel op de stand de basisjaarwaarneming niet meer op nul zet.
