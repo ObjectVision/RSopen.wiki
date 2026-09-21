@@ -205,6 +205,8 @@ Per casus en zichtjaar levert de toepassing de stand (woningen, banen, ruimtebes
 
 De thema's van de oplevering zijn: landgebruik en landgebruiksverandering, stedelijke dichtheid en inbreiding, claimrealisatie, bereikbaarheid van banen en groen, CO2-emissie uit veen en koolstofopslag, overstromingsschade, wateroverlast en waterberging, woningwaarde en sterfte in relatie tot groen, funderingsschade, grondexploitatie, landbouwopbrengsten en verdringing van vruchtbare landbouwgrond, en sloop met de bijbehorende uitkoop- en sloopkosten. In de productielevering van 11 september 2026 (#797) staan de tabellen landsdekkend en per landschapsgebied: kust, rivieren, veen, zand en overig.
 
+De uitlevering voor het resultatenrapport aan het kernteam (versie 1.0, 14 september 2026, tag `oplevering_NL2120_20260914`) bevat naast de reguliere bundel tien grootheden die de export niet als kolom kent. Die staan in `/Indicatoren/AdHoc/Rapport_v01` (`cfg/main/Indicatoren/AdHoc.dms`) en schrijven elk een csv: de netto broeikasgasemissie in CO2-equivalent, de tweedeling van de natuurbeheertypen in nat en droog met de arealen daarvan, de basisjaararealen per landschapsgebied, de uitgestelde sterfte in plaats van de cumulatieve som, de basisjaarwaarden van dichtheid, verharding, banenbereikbaarheid, piekbuiopgave en overstromingsschade, de claimreeks van woningen en banen per provincie, de piekbuiberging bij de bui van eens per honderd jaar, de landbouwkolommen geteld op de landgebruiksadministratie van de stand, de negen posten van het exploitatiesaldo van de woningbouw en de ophoogkosten van werklocaties. Elk item draagt in zijn Descr de plek waar het structureel in de export hoort; #828 bundelt die voorstellen, zodat de container bij een volgende run kan verdwijnen.
+
 ## Verantwoording
 
 De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
@@ -238,3 +240,4 @@ De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging e
 - #797: de productielevering met de vier varianten, met tabellen landsdekkend en per landschapsgebied.
 - #812: de fractie uitgeefbaar van 0,40 voor de pakketten van NbSGenuanceerder.
 - #813: de MNP-kaart als onderlaag onder de landschapsleveringen in kust, rivieren, zand en buiten de landschapsgebieden.
+- #828: de tien grootheden van het resultatenrapport als items in de AdHoc-container, met per item de structurele plek in de export.
