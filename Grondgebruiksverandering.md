@@ -6,7 +6,7 @@ Deze pagina beschrijft de indicatoren die meten hoe het grondgebruik tussen het 
 
 Er zijn drie soorten uitkomsten:
 
-- Vier bestemmingsindicatoren: verstedelijking, nieuwe natuur, verdwenen natuur en waterberging in het veen ([#634](https://github.com/ObjectVision/RSopen/issues/634), [#635](https://github.com/ObjectVision/RSopen/issues/635), [#652](https://github.com/ObjectVision/RSopen/issues/652)).
+- Vier bestemmingsindicatoren: verstedelijking, nieuwe natuur, verdwenen natuur en waterberging in het veen (#634, #635, #652).
 - De verlieskant: verdwenen landbouw en verdwenen vruchtbare landbouwgrond, met per bestemming het deel dat op vruchtbare landbouwgrond terechtkomt. Die staan op [[Vruchtbare landbouwgrond]].
 - De volledige overgangsmatrix van basisjaarklasse naar zichtjaarsector.
 
@@ -42,7 +42,7 @@ Naast de drie bestemmingsindicatoren staat de volledige overgangsmatrix `Verande
 De matrix is opgebouwd met een transitiecode: de basisjaarklasse plus tien maal de zichtjaarsector. Daarmee is elke overgang een eigen klasse en is de kaart `LU_Mutatie` in één keer te tellen.
 
 
-De matrix leest andere bronnen dan de bestemmingsindicatoren hierboven, en dat is de waarschuwing die er hoort te staan. De basisjaarkant is de CBS-hoofdklassenkaart uit het Bestand Bodemgebruik en niet de basisjaarlandgebruikskaart. De zichtjaarkant is de allocatiestand, `Stand/SubSector_rel`, en dus evenmin de landgebruikskaart. Alles wat exogeen wordt opgelegd komt daarom niet in de kolom Naar terecht: in de NbS-varianten is dat het grootste deel van de nieuwe natuur, en sinds [#684](https://github.com/ObjectVision/RSopen/issues/684) ook de landbouwstroom in het veen. De matrix en de bestemmingsindicatoren tellen dus niet naar hetzelfde toe, en dat verschil is groter dan de overlap die hierboven onder Twee bronnen naast elkaar staat.
+De matrix leest andere bronnen dan de bestemmingsindicatoren hierboven, en dat is de waarschuwing die er hoort te staan. De basisjaarkant is de CBS-hoofdklassenkaart uit het Bestand Bodemgebruik en niet de basisjaarlandgebruikskaart. De zichtjaarkant is de allocatiestand, `Stand/SubSector_rel`, en dus evenmin de landgebruikskaart. Alles wat exogeen wordt opgelegd komt daarom niet in de kolom Naar terecht: in de NbS-varianten is dat het grootste deel van de nieuwe natuur, en sinds #684 ook de landbouwstroom in het veen. De matrix en de bestemmingsindicatoren tellen dus niet naar hetzelfde toe, en dat verschil is groter dan de overlap die hierboven onder Twee bronnen naast elkaar staat.
 
 Daarnaast staat de groenindeling van basisjaar en zichtjaar naast elkaar (`Groen_Basisjaar` en `Groen_Zichtjaar`), waarbij een onveranderde cel zijn basisjaarwaarde houdt, landbouw naar overig agrarisch gebruik gaat en natuur naar natuur.
 

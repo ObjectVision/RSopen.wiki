@@ -2,7 +2,7 @@ Verzilting kan leiden tot opbrengstderving in de landbouw. Zout kan gewassen ber
 
 ## Status
 
-Deze pagina beschrijft de gekozen aanpak voor zoutschade. De bijbehorende dataset wordt nog gemaakt, zie issue [#616](https://github.com/ObjectVision/RSopen/issues/616). Wat op dit moment in het model draait is de oudere aanpak op basis van verziltingsrisicoklassen, beschreven in [Landbouw methode, sectie Verzilting](https://github.com/ObjectVision/RSopen/wiki/Landbouw-methode#verzilting).
+Deze pagina beschrijft de gekozen aanpak voor zoutschade. De bijbehorende dataset wordt nog gemaakt, zie issue #616. Wat op dit moment in het model draait is de oudere aanpak op basis van verziltingsrisicoklassen, beschreven in [Landbouw methode, sectie Verzilting](https://github.com/ObjectVision/RSopen/wiki/Landbouw-methode#verzilting).
 
 ## Databron en implementatie in de Ruimtescanner
 

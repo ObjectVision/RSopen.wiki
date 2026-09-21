@@ -1,20 +1,20 @@
-Deze indicator geeft de geschatte funderingsschade van de bestaande woningvoorraad per cel (AdminDomain), in euro's. Funderingsschade ontstaat doordat (vooral oudere) panden op houten palen of op staal gevoelig zijn voor droogte, paalrot en bodemdaling. De schade is grotendeels onvermijdbaar, behalve via sloop/nieuwbouw, wat funderingsschade interessant maakt voor een transformatieve ruimtelijke verkenning ([issue #408](https://github.com/ObjectVision/RSopen/issues/408)).
+Deze indicator geeft de geschatte funderingsschade van de bestaande woningvoorraad per cel (AdminDomain), in euro's. Funderingsschade ontstaat doordat (vooral oudere) panden op houten palen of op staal gevoelig zijn voor droogte, paalrot en bodemdaling. De schade is grotendeels onvermijdbaar, behalve via sloop/nieuwbouw, wat funderingsschade interessant maakt voor een transformatieve ruimtelijke verkenning (#408).
 
 ## Achtergrond en bron
 
-De funderingsrisicokaarten zijn aangeleverd door Deltares (MK, d.d. 15-12-2025). Kenmerken (zie [issue #408](https://github.com/ObjectVision/RSopen/issues/408)):
+De funderingsrisicokaarten zijn aangeleverd door Deltares (MK, d.d. 15-12-2025). Kenmerken (zie #408):
 
 - Risico per buurt in heel NL, voor bestaande panden met ten minste één verblijfsobject met woonfunctie, in euro.
 - Funderingsrisico zit op dit moment nog maar (zeer) beperkt in de woningprijzen.
 - De schade is niet of nauwelijks vermijdbaar, behalve via sloop/nieuwbouw; de gangbare strategie is uitstellen.
 - Herstel of sloop/nieuwbouw moet per rij/bouwblok gebeuren (rijtjeswoningen), niet per los pand.
-- Voor nieuwbouw verwijst Deltares naar de kaarten van OL ([issue #342](https://github.com/ObjectVision/RSopen/issues/342)).
+- Voor nieuwbouw verwijst Deltares naar de kaarten van OL (#342).
 
 Er is een openbare versie op buurtniveau (`funderingskosten_buurten2020.csv`, buurtindeling CBS 2020, met aparte kostencomponenten voor houten palen en op staal) en een niet-openbare versie op pandniveau (`buildings_pts_with_timber_shallow_costs.gpkg`, scenario strong climate change).
 
 ## Methode: van private kalibratie naar publieke toerekening
 
-De verwerking volgt een vijfstaps-aanpak, ontworpen binnen dit project ([issue #408](https://github.com/ObjectVision/RSopen/issues/408)). De private pandkaart wordt uitsluitend gebruikt om geaggregeerde kentallen te schatten; de feitelijke toerekening gebruikt alleen publieke inputs.
+De verwerking volgt een vijfstaps-aanpak, ontworpen binnen dit project (#408). De private pandkaart wordt uitsluitend gebruikt om geaggregeerde kentallen te schatten; de feitelijke toerekening gebruikt alleen publieke inputs.
 
 1. Doelvariabele per pand, op de private set. De verwachte schade per pand, per funderingscomponent:
 
@@ -79,7 +79,7 @@ Per variant bepaalt `VariantParameters/VariantK/FunderingschadeWordtHersteld` we
 NCW(x) = x * Verdiscontering_Horizon_T(JaarWaarinFunderingschadeZichtbaar − Model_StartYear)/Factor
 ```
 
-Deze post was altijd al verdisconteerd, met een eigen horizon: de schade valt niet in het zichtjaar maar in het jaar waarin zij zichtbaar wordt. Sinds [#651](https://github.com/ObjectVision/RSopen/issues/651) loopt dat via hetzelfde sjabloon als de rest van het model, met dezelfde voeten en dezelfde termijnstructuur; de eigen parameter `ModelParameters/Wonen/Discontovoet` van 3 procent bestaat niet meer. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]]. Zolang het jaar waarin de schade zichtbaar wordt gelijk is aan het basisjaar, is de horizon nul en de factor 1. Let op dat dit niet de verdisconteringsfactor van het zichtjaar is; indicator en suitability rekenen hier met dezelfde horizon.
+Deze post was altijd al verdisconteerd, met een eigen horizon: de schade valt niet in het zichtjaar maar in het jaar waarin zij zichtbaar wordt. Sinds #651 loopt dat via hetzelfde sjabloon als de rest van het model, met dezelfde voeten en dezelfde termijnstructuur; de eigen parameter `ModelParameters/Wonen/Discontovoet` van 3 procent bestaat niet meer. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]]. Zolang het jaar waarin de schade zichtbaar wordt gelijk is aan het basisjaar, is de horizon nul en de factor 1. Let op dat dit niet de verdisconteringsfactor van het zichtjaar is; indicator en suitability rekenen hier met dezelfde horizon.
 
 ## Doorwerking in de suitability
 
@@ -89,7 +89,7 @@ Funderingsschade verlaagt de verwervingskosten van de bestaande woningen in de w
 Verwervingskosten_woningen = max(woningwaarde − waardevermindering, 0)
 ```
 
-Daardoor wordt het opkopen/herontwikkelen van een door funderingsschade getroffen locatie goedkoper, wat sloop/nieuwbouw in het exploitatiesaldo aantrekkelijker maakt, precies de transformatieve afweging uit [issue #408](https://github.com/ObjectVision/RSopen/issues/408).
+Daardoor wordt het opkopen/herontwikkelen van een door funderingsschade getroffen locatie goedkoper, wat sloop/nieuwbouw in het exploitatiesaldo aantrekkelijker maakt, precies de transformatieve afweging uit #408.
 
 Merk op dat het funderingsrisico dus niet in de hedonische woningprijs zelf wordt gestopt; het werkt als aftrekpost op de verwervingskosten. Dat sluit aan bij de constatering dat het risico nog nauwelijks in de marktprijzen zit.
 

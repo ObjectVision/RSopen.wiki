@@ -2,7 +2,7 @@ Terug naar [[Effectmodules en indicatoren]]
 
 ------
 
-De LandgebruikskaartNL2120 is een tweede landgebruikskaart naast de gewone [[Landgebruikskaart]], gemaakt op verzoek vanuit Deltares in [issue #633](https://github.com/ObjectVision/RSopen/issues/633). Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/LandgebruikskaartNL2120`, en ook voor het basisjaar.
+De LandgebruikskaartNL2120 is een tweede landgebruikskaart naast de gewone [[Landgebruikskaart]], gemaakt op verzoek vanuit Deltares in #633. Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/LandgebruikskaartNL2120`, en ook voor het basisjaar.
 
 De kaart verschilt op twee punten van de gewone landgebruikskaart:
 
@@ -29,7 +29,7 @@ overige klassen   -> een op een over uit LU_ModelType
 Het beheertype per cel komt uit twee bronnen, in deze volgorde:
 
 1. De exogeen opgelegde natuur van de variant (`ExogeenOpleggen/Natuur_BT`). Dat is de natuur die in de variant nieuw wordt aangelegd, inclusief het beheertype waarmee die is aangeleverd. In het basisjaar is die leeg, want daar wordt nog niets opgelegd.
-2. Natuur die er al is en die niet exogeen wordt opgelegd, met het beheertype uit de basisjaarkaart (`SourceData/Grondgebruik/Natuur/Basisjaar`). Hier stond eerder de MNP-planpotentieelkaart met een schakelaar ernaast. De basisjaarkaart is dezelfde MNP-kaart, maar alleen daar waar het landgebruik in het basisjaar ook echt natuur is. Cellen die volgens het plan natuur worden maar het nog niet zijn krijgen hier dus geen beheertype meer; die horen bij de oplegging van de variant. Zie [[Uitwerking natuur|Uitwerking-natuur]].
+2. Natuur die er al is en die niet exogeen wordt opgelegd, met het beheertype uit de basisjaarkaart (`SourceData/Grondgebruik/Natuur/Basisjaar`). De basisjaarkaart is dezelfde MNP-kaart, maar alleen daar waar het landgebruik in het basisjaar ook echt natuur is. Cellen die volgens het plan natuur worden maar het nog niet zijn krijgen hier dus geen beheertype meer; die horen bij de oplegging van de variant. Zie [[Uitwerking natuur|Uitwerking-natuur]].
 
 Waar beide leeg zijn, valt de cel in `Natuur_Onbekend`: de kaart zegt dan wel dat er natuur ligt, maar niet welke.
 

@@ -63,7 +63,7 @@ NieuweNatuurOpVruchtbareLandbouwgronden    = VerdwenenVruchtbareLandbouw AND nie
 WaterbergingVeenOpVruchtbareLandbouwgronden = VerdwenenVruchtbareLandbouw AND waterberging
 ```
 
-Die eis op `VerdwenenVruchtbareLandbouw` is er sinds [ObjectVision/RSopen #634](https://github.com/ObjectVision/RSopen/issues/634) en is wezenlijk. Daarvoor maskeerden de drie alleen op ABCD-klasse A, zonder de eis dat de cel ook echt landbouw was en die functie verliest. Een dorp of een bos op klasse A telde dan mee. Voor zichtjaar 2030 van WLO_hoog_NbSGenuanceerd telden de drie daardoor op tot 152.364 hectare, terwijl er maar 133.888 hectare vruchtbare landbouw verdween.
+Die eis op `VerdwenenVruchtbareLandbouw` is wezenlijk (#634). Zonder die eis zouden de drie alleen op ABCD-klasse A maskeren, en dan telt een dorp of een bos op klasse A mee en tellen de drie op tot meer dan er aan vruchtbare landbouw verdwijnt.
 
 Met de eis erbij komen de drie uit op 13.335 plus 120.238 plus 415 is 133.988 hectare. Daar gaat 144 hectare vanaf die zowel als verstedelijking als als nieuwe natuur telt, zodat er 133.844 hectare overblijft tegen 133.888 hectare verlies. Die dubbeltelling komt doordat de verstedelijkingsindicator de allocatie leest via `Sector_rel` en de natuurindicator de landgebruikskaart; een cel kan in beide bronnen anders staan.
 

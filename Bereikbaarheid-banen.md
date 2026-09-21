@@ -43,7 +43,7 @@ met `t` de reistijd. De parameters `a`, `b`, `c` zijn afkomstig van het PBL (202
 | Fiets | -7,95686 | 2,675059 | 0,011981 |
 | Openbaar vervoer | -12,3301 | 2,907621 | 0,012824 |
 
-Elke vervoerswijze gebruikt haar eigen set. Dat gebeurt via de kolom `maintype` van `TransportTypes`, die de naam van de parametergroep oplevert. Tot [#556](https://github.com/ObjectVision/RSopen/issues/556) stond daar voor alle drie de wijzen OV, waardoor het verval niet per vervoerswijze verschilde en alleen de reistijden het onderscheid maakten. Dat is in juni 2026 gerepareerd.
+Elke vervoerswijze gebruikt haar eigen set. Dat gebeurt via de kolom `maintype` van `TransportTypes`, die de naam van de parametergroep oplevert. Tot #556 stond daar voor alle drie de wijzen OV, waardoor het verval niet per vervoerswijze verschilde en alleen de reistijden het onderscheid maakten. Dat is in juni 2026 gerepareerd.
 
 ## Van bereikbare banen naar indicator
 

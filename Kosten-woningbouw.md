@@ -48,7 +48,7 @@ Per cel en per ontwikkelpakket worden de aanlegkosten van alle zes uitgerekend e
 
 De meerkosten zijn het verschil met integraal ophogen op een locatie zonder bodemdalingsopgave, dus bij de minimale ophoging van 0,20 meter die de eis maaiveld plus 20 centimeter oplegt, en zonder heipalen. Daardoor vallen de vlakke posten zoals verharding en riolering tegen elkaar weg zolang ophogen wint, en houd je over wat de bodem werkelijk extra kost. Op alle aanlegkosten ligt de opslag van 19 procent voor algemene kosten, uitvoeringskosten en winst en risico die het rapport hanteert.
 
-Sinds [#681](https://github.com/ObjectVision/RSopen/issues/681) telt ook de ophoging tegen het water mee. De benodigde ophoging is het maximum van wat de bodemdaling vraagt en wat nodig is om boven het water uit te komen, begrensd op wat de gekozen bouwwijze aankan. Het maximum en niet de som, want wie tot de diepste van de twee ophoogt voldoet aan allebei.
+Sinds #681 telt ook de ophoging tegen het water mee. De benodigde ophoging is het maximum van wat de bodemdaling vraagt en wat nodig is om boven het water uit te komen, begrensd op wat de gekozen bouwwijze aankan. Het maximum en niet de som, want wie tot de diepste van de twee ophoogt voldoet aan allebei.
 
 ## Weegt het door in de allocatie?
 
@@ -68,7 +68,7 @@ De belangrijkste keuzes die zijn gemaakt waar het rapport zwijgt of onduidelijk 
 
 Twee dingen om te weten bij het lezen van de uitkomst. Partieel ophogen wint vrijwel overal, omdat het integraal ophogen is min het ophogen van tuinen, parken en water en verder identiek; op aanlegkosten alleen is het dus per constructie nooit duurder. Beheer en onderhoud kan dat niet rechtzetten, want tabel E-9 kruist alle onderhoudstarieven voor alle zes de alternatieven aan en maakt tussen integraal en partieel ophogen geen enkel verschil. Het argument tegen partieel ophogen, dat een niet opgehoogde tuin op veen wegzakt en periodiek terug omhoog moet, is in het rapport niet in een kental uitgedrukt.
 
-De onderbouwing van de diepteplafonds per bouwwijze, die bepalen hoeveel er tegen het water moet worden opgehoogd, loopt via [#726](https://github.com/ObjectVision/RSopen/issues/726). De werkenkant heeft nog geen tegenhanger van deze systematiek; dat loopt via [#727](https://github.com/ObjectVision/RSopen/issues/727).
+De onderbouwing van de diepteplafonds per bouwwijze, die bepalen hoeveel er tegen het water moet worden opgehoogd, loopt via #726. De werkenkant heeft nog geen tegenhanger van deze systematiek; dat loopt via #727.
 
 ## Waar het aan- en uitgaat
 
@@ -76,4 +76,4 @@ Of een variant met deze kengetallen rekent of met de oudere expert-judgementkaar
 
 Omdat die keuze per variant verschilt, is de grondproductiekostenmodule variantspecifiek en staat hij niet in de basisdata maar aan de variantkant.
 
-Zie [#505](https://github.com/ObjectVision/RSopen/issues/505) voor de opbouw en de volledige aannamelijst.
+Zie #505 voor de opbouw en de volledige aannamelijst.
