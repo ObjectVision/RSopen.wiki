@@ -1,4 +1,4 @@
-De landschapsteams leveren zelf een begrenzing per landschap aan: kust, rivieren, veen en zand. Die vier zijn sinds [#760](https://github.com/ObjectVision/RSopen/issues/760) de indeling waarop de indicatoren worden gerapporteerd. De reden om ze aan te houden en niet de zelfgebouwde indeling van [[Landschapsregio's]] is aansluiting: de teams hebben hun eigen berekeningen op deze grenzen geaggregeerd.
+De landschapsteams leveren zelf een begrenzing per landschap aan: kust, rivieren, veen en zand. Die vier zijn de indeling (#760) waarop de indicatoren worden gerapporteerd. De reden om ze aan te houden en niet de zelfgebouwde indeling van [[Landschapsregio's]] is aansluiting: de teams hebben hun eigen berekeningen op deze grenzen geaggregeerd.
 
 De gebieden staan in `SourceData/Landschap.dms` als `Landschapsgebieden`.
 
@@ -38,7 +38,7 @@ Zand heeft geen eigen bestand gekregen. De levering van #760 is geometrisch iden
 
 ## Veen: de peilvakken plus de gebieden zonder peilvak
 
-De veenbegrenzing is `Afbakening_veen_inclzonderpv.gpkg` van 4 september 2026, 608.567 ha als vereniging. Die verving een dag na aanlevering de eerste versie, die met 354.143 ha alleen de peilvakken bevatte; de gebieden zonder peilvak zaten daar niet in. De oude begrenzing valt voor 96,2 procent binnen de nieuwe, en het geheel ligt volledig binnen de acht deelgebieden van samen 732.022 ha.
+De veenbegrenzing is `Afbakening_veen_inclzonderpv.gpkg` (levering van 4 september 2026), 608.567 ha als vereniging: de peilvakken en de gebieden zonder peilvak samen. Het geheel ligt volledig binnen de acht deelgebieden van samen 732.022 ha.
 
 De 11.336 polygonen overlappen elkaar onderling: hun oppervlakken tellen op tot 713.285 ha terwijl de vereniging 608.567 is. Voor een masker maakt dat niet uit, want daar telt alleen of een cel erin ligt.
 
@@ -53,3 +53,10 @@ Van Nederland valt 359.905 ha buiten alle vier de landschappen. Anders dan bij d
 De rastering is naast een meting op de shapes zelf gelegd. Rivieren, zand en veen komen overeen tot op de rastering: 351.657 tegen 351.655, 1.668.976 tegen 1.668.981 en 354.144 tegen 354.173 ha. Kust wijkt 25.094 ha af en dat is exact het deel buiten het modelraster.
 
 De veentabel is inhoudelijk getoetst voor WLO_hoog_BAU in Y2040. Veen beslaat 10,2 procent van Nederland, en de algemene indicatoren liggen daar dicht bij: verstedelijking 15,2 procent, nieuwe natuur 11,9 en overstromingsschade 10,4. De veenspecifieke indicatoren steken er ver bovenuit, met 76,1 procent van de SOMERS-emissies en 91,7 procent van de veenreserve. Dat is de bevestiging dat het masker op de goede plek ligt.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #705: de landsdekkende partitie in landschapsregio's, waarvan deze vier begrenzingen het verschil markeren.
+- #760: de begrenzingen van de landschapsteams als indeling voor de indicatorentabellen, elk als eenheid van een regel met een masker.

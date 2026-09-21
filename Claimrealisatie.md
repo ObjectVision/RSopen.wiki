@@ -40,7 +40,7 @@ voor zowel woningen als banen, per allocatieregio.
 
 ## Het basisjaar van de claims
 
-Een realisatiegraad boven 1 betekent niet zonder meer dat het model te veel bouwt. De claims hebben een eigen basisjaar, en dat is inmiddels ouder dan de waargenomen voorraad. De TIGRIS-claims voor wonen en werken zijn opgesteld op een peildatum die achterloopt op de BAG en op LISA. Voor een deel van de regio's ligt de voorraad in het startjaar daardoor al voorbij het claimdoel, en zeker na optelling van de BAG-nieuwbouw die in dezelfde periode is opgeleverd.
+Een realisatiegraad boven 1 betekent niet zonder meer dat het model te veel bouwt. De claims hebben een eigen basisjaar, en dat ligt voor de peildatum van de waargenomen voorraad. De TIGRIS-claims voor wonen en werken zijn opgesteld op een peildatum die achterloopt op de BAG en op LISA. Voor een deel van de regio's ligt de voorraad in het startjaar daardoor al voorbij het claimdoel, en zeker na optelling van de BAG-nieuwbouw die in dezelfde periode is opgeleverd.
 
 In zulke regio's kan de realisatiegraad niet anders dan boven 1 uitkomen, ongeacht wat de allocatie doet, want de allocatie kan de stand alleen laten stijgen. Het allocatiedoel is `max(restclaim, 0)`, dus een negatieve restclaim wordt op nul geknipt en nergens gecompenseerd; zie [[Overflow]] voor dat mechanisme en voor wat het landelijk betekent. Ze zeggen dus niets over de kwaliteit van de allocatie en horen bij de beoordeling apart gezet te worden. Dat gebeurt in `ClaimRealisatie_Toets` en `ClaimRealisatie_Toets_Werken` in `Templates/Indicatoren.dms`, die per regio kijken of de restclaim voor de allocatie al negatief was.
 
@@ -65,7 +65,7 @@ Bij de regio's die wel meetellen is het saldo bij alle zes subsectoren negatief,
 
 De peiljaren verschillen ook tussen de bronnen. LISA levert de banen op een recenter peiljaar dan waarop de TIGRIS-claims zijn gebouwd. Bij het vergelijken van sectoren onderling is dat een factor om in het achterhoofd te houden.
 
-Twee ingrepen volgen hieruit. Het eerste zichtjaar staat sinds [#658](https://github.com/ObjectVision/RSopen/issues/658) op 2040 in plaats van 2030, juist omdat de claim voor 2030 in veel regio's onder de stand van het basisjaar lag en er dus alleen overrealisatie uit kon komen. En de claims houden na 2060 op: TIGRIS levert niet verder, en `FromWhichDoWeKeepTIGRISconstant` laat elk zichtjaar daarna dezelfde claimmap lezen. In de zichtjaren 2070 tot en met 2120 blijft de opgave dus staan op het niveau van 2060, waardoor de realisatiegraad daar vanzelf naar 1 of hoger loopt zodra de claim gehaald is. Dat is geen uitspraak over de allocatie. Zie [[Tijdsdynamiek]].
+Twee ingrepen volgen hieruit. Het eerste zichtjaar staat in de NL2120-toepassing op 2040 (#658), juist omdat de claim voor 2030 in veel regio's onder de stand van het basisjaar lag en er dus alleen overrealisatie uit kon komen. En de claims houden na 2060 op: TIGRIS levert niet verder, en `FromWhichDoWeKeepTIGRISconstant` laat elk zichtjaar daarna dezelfde claimmap lezen. In de zichtjaren 2070 tot en met 2120 blijft de opgave dus staan op het niveau van 2060, waardoor de realisatiegraad daar vanzelf naar 1 of hoger loopt zodra de claim gehaald is. Dat is geen uitspraak over de allocatie. Zie [[Tijdsdynamiek]].
 
 ## Op welk schaalniveau je de indicator afleest
 

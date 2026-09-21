@@ -53,7 +53,7 @@ De precieze definitie en berekening van de twee groenblauwvariabelen staat in [S
 
 In Claassens en Koomen (2017) lag de nadruk op het verklaren van waargenomen prijzen en zijn deels andere locatiefactoren gebruikt. Voor het beprijzen van toekomstige allocatie zijn alleen variabelen bruikbaar die ook in een zichtjaar bekend zijn of redelijkerwijs constant verondersteld kunnen worden. Variabelen als het aandeel landbouw- of woongebied in de gemeente (dat verandert juist door de allocatie) en het gemiddeld inkomen vielen daardoor af. De analyse is daarom opnieuw uitgevoerd met de variabelenset van [Broitman & Koomen (2015)](https://doi.org/10.1016/j.compenvurbsys.2015.05.006).
 
-De locatievariabelen zijn gekozen omdat ze prijsvariatie op verschillende schaalniveaus verklaren: de UAI op zeer lokaal niveau (voorzieningen in de directe omgeving), de reistijd tot een OV-knooppunt op regionaal niveau, en de reistijd tot 500.000 inwoners op landsdeelniveau (Randstad versus de rest van Nederland). De natuur- en waterfracties ([issue #566](https://github.com/ObjectVision/RSopen/issues/566), spec `rs_groen`) waarderen de groenblauwe omgeving: natuur op wandel- en fietsafstand (schijf 0 tot 2,5 km, naar Daams et al. 2016) en water in de directe omgeving (0 tot 500 m).
+De locatievariabelen zijn gekozen omdat ze prijsvariatie op verschillende schaalniveaus verklaren: de UAI op zeer lokaal niveau (voorzieningen in de directe omgeving), de reistijd tot een OV-knooppunt op regionaal niveau, en de reistijd tot 500.000 inwoners op landsdeelniveau (Randstad versus de rest van Nederland). De natuur- en waterfracties (#566, spec `rs_groen`) waarderen de groenblauwe omgeving: natuur op wandel- en fietsafstand (schijf 0 tot 2,5 km, naar Daams et al. 2016) en water in de directe omgeving (0 tot 500 m).
 
 Fracties van stadsgroen, landbouw en bermgroen binnen 500 m zijn getest maar bewust weggelaten: hun coëfficiënten bleken buurtopbouw te meten in plaats van groenwaardering (negatieve tekens bij stedelijke woningtypen). De geteste varianten blijven als sensitiviteit beschikbaar; zie [R-pipeline](https://github.com/jipclaassens/PriceIndices/wiki/R-pipeline).
 
@@ -73,7 +73,7 @@ Fixed effects voor de tijd zitten wel in het model: de transactiejaar-dummy's va
 
 De schattingsuitvoer wordt per woningtype als csv-bestand aangeleverd (`Estimates_<datum>_<spec>_<type>.csv`, met per variabele de coëfficiënt, standaardfout, t- en p-waarde en het 95%-betrouwbaarheidsinterval). Het inlezen gebeurt in `BaseData/Suitabilities/Wonen/PrijsIndex` (`cfg/main/BaseData/Suitabilities/PrijsIndex.dms`):
 
-- `ModelParameters/NVM_filedate` (momenteel `20260711`, sinds juli 2026 de `rs_groen`-set met natuur- en waterfracties) bepaalt welke bestandsdatum van de coëfficiënten wordt gebruikt.
+- `ModelParameters/NVM_filedate` (de set `20260711` is de `rs_groen`-set met natuur- en waterfracties) bepaalt welke bestandsdatum van de coëfficiënten wordt gebruikt.
 - De R-pipeline levert schone termnamen; alleen de bouwperiode- en transactiejaar-dummies worden hernoemd naar modelnamen (`bouwperiode_va2002` wordt `d_constrgt2001`, `trans_year_2023` wordt `Y2023`). Overige termen matchen een op een met de whitelist `Classifications/Vastgoed/HouseCharacteristics_src`.
 - `ModelParameters/NVM_coeff_Year` (momenteel `2023`) bepaalt welke jaardummy als prijspeil wordt gehanteerd.
 
@@ -118,12 +118,12 @@ prijs per woning = exp( constante
 De invulling en aannames:
 
 - Het woningtype (WP4) is een ingesteld kenmerk van het ontwikkelpakket (Woonpand type in Tabel 7) en bepaalt welke coëfficiëntenset wordt gebruikt.
-- De woningkenmerken komen uit het ontwikkelpakket: woonoppervlak, aantal kamers en de hoogbouw-indicator. De lotsize-term krijgt het perceel per woning, dus het uitgeefbare oppervlak inclusief de voetafdruk van het gebouw, en niet de tuin. De coefficient is op perceel geschat ([issue #628](https://github.com/ObjectVision/RSopen/issues/628)). Een guard is niet nodig omdat het perceel minstens de voetafdruk is: in de pakkettabel wordt afgedwongen dat de uitgeefbare fractie niet kleiner is dan de bebouwingsgraad ([issue #618](https://github.com/ObjectVision/RSopen/issues/618)).
+- De woningkenmerken komen uit het ontwikkelpakket: woonoppervlak, aantal kamers en de hoogbouw-indicator. De lotsize-term krijgt het perceel per woning, dus het uitgeefbare oppervlak inclusief de voetafdruk van het gebouw, en niet de tuin. De coefficient is op perceel geschat (#628). Een guard is niet nodig omdat het perceel minstens de voetafdruk is: in de pakkettabel wordt afgedwongen dat de uitgeefbare fractie niet kleiner is dan de bebouwingsgraad (#618).
 - Voor nieuwbouw wordt aangenomen dat de onderhoudsstaat goed is en de bouwperiode na 2001 valt (beide dummy's op 1). Het prijspeil is het jaar `NVM_coeff_Year` via de bijbehorende jaardummy.
 - De wegingsfactoren uit het ontwikkelpakket (Tabel 7) schalen de bijdrage van de drie bereikbaarheids- en voorzieningenvariabelen: een weging groter dan 1 laat een pakket sterker reageren op die factor, zodat bijvoorbeeld zeer stedelijke pakketten vooral op locaties met veel voorzieningen renderen. Om te voorkomen dat een weging ongelijk aan 1 ook het nationale prijsniveau van het pakket opdrijft, wordt per gewogen term het gemiddelde extra effect over de beschikbare cellen weer afgetrokken (de correctieterm in de formule). De weging verschuift zo alleen de relatieve aantrekkelijkheid tussen locaties.
-- De natuur- en waterfracties hebben geen ontwikkelpakket-weging en worden met de fracties van het basisjaar ingevuld: locaties bij bestaande natuur of bestaand water krijgen een reeel hogere verwachte opbrengst. Sinds [issue #637](https://github.com/ObjectVision/RSopen/issues/637) corrigeert de allocatie die opbrengsten per zichtjaar voor de natuur en het water die er aan het begin van dat zichtjaar liggen, met een vertraging van een zichtjaar om endogeniteit te vermijden; zie [[Geschiktheid]]. De waardering van de verandering zelf gebeurt in [[Woningwaarde agv groenveranderingen]].
+- De natuur- en waterfracties hebben geen ontwikkelpakket-weging en worden met de fracties van het basisjaar ingevuld: locaties bij bestaande natuur of bestaand water krijgen een reeel hogere verwachte opbrengst. De allocatie corrigeert die opbrengsten per zichtjaar voor de natuur en het water die er aan het begin van dat zichtjaar liggen, met een vertraging van een zichtjaar om endogeniteit te vermijden; zie [[Geschiktheid]]. De waardering van de verandering zelf gebeurt in [[Woningwaarde agv groenveranderingen]].
 - De UAI-coëfficiënt is geschat op het UAI-raster van 2012 (netwerkgebaseerd); in het model wordt een op de BAG gebaseerde, zelf berekende UAI ingevuld (potentiaal van winkels, bijeenkomst- en logiesfuncties en monumentale panden binnen 5 km), zodat dezelfde maat binnen het model beschikbaar is.
-- Cellen zonder locatiegegevens krijgen de gemiddelde prijs per woning van dat pakket over Nederland ([issue #595](https://github.com/ObjectVision/RSopen/issues/595)).
+- Cellen zonder locatiegegevens krijgen de gemiddelde prijs per woning van dat pakket over Nederland (#595).
 - De uitkomst staat op het prijspeil van `NVM_coeff_Year` en wordt met een landelijke factor (`WoningPrijsVerandering_...`, op basis van de gemiddelde verkoopprijs van bestaande koopwoningen, CBS) geschaald naar het startjaar van het model.
 
 De opbrengst per cel is vervolgens de prijs per woning maal de dichtheid van het pakket (woningen per hectare) maal het aantal hectare per cel. Deze opbrengsten worden eenmalig per variant berekend, op basis van de startsituatie, en als tif weggeschreven (`VariantData/Vastgoed/Opbrengsten_perOP/`). In de geschiktheid per zichtjaar veranderen daarna alleen het beschikbaarheidsmasker en de correctie voor de groennabijheid uit #637. Naast de gewogen prijs berekent het template ook een variant zonder wegingsfactoren (`Prijs_perWoning_zWeging`); die wordt gebruikt in de indicatoren.
@@ -182,3 +182,13 @@ Doordat dezelfde `P_rest` voor beide jaren wordt gebruikt, valt alle prijsvariat
 - [Daams, M. N., Sijtsma, F. J., & van der Vlist, A. J. (2016). The Effect of Natural Space on Nearby Property Prices. Land Economics, 92(3), 389-410.](https://doi.org/10.3368/le.92.3.389)
 - Luttik, J. (2000). The value of trees, water and open space as reflected by house prices in the Netherlands. Landscape and Urban Planning, 48, 161-167.
 - Zie verder [[Referenties]].
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #566: de natuur- en waterfracties in de omgeving als termen in de prijsfunctie, geschat in de specificatie `rs_groen`.
+- #595: cellen zonder locatiegegevens krijgen de gemiddelde prijs per woning van dat pakket over Nederland.
+- #618: de pakkettabel dwingt af dat de uitgeefbare fractie niet kleiner is dan de bebouwingsgraad.
+- #628: de perceelsterm rekent met het perceel inclusief de voetafdruk, want daarop is de coefficient geschat.
+- #637: de allocatie corrigeert de opbrengsten per zichtjaar voor de natuur en het water aan het begin van dat zichtjaar.

@@ -4,7 +4,7 @@ Deze pagina beschrijft drie sectoren die het model kent maar die geen subsectore
 
 Of een van deze sectoren meedoet is een instelling per toepassing, in de allocatietabel `ModelParameters/SectorAllocRegio`. Een toepassing die ze niet nodig heeft laat de regel uit die tabel; welke sectoren een toepassing aanzet staat op de toepassingspagina. Zie [[Scenario's en beleidsvarianten]] voor die scheiding en [[Toepassing NL2120|Toepassing-NL2120]] voor een voorbeeld.
 
-De naam van deze pagina is ouder dan de sectorenlijst. Waterberging, natuur en landbouw waren ooit ook overige sectoren en hebben inmiddels een eigen pagina: [[Uitwerking waterberging|Uitwerking-waterberging]], [[Uitwerking natuur|Uitwerking-natuur]] en [[Uitwerking landbouw|Landbouw-methode]].
+Waterberging, natuur en landbouw hebben een eigen pagina: [[Uitwerking waterberging|Uitwerking-waterberging]], [[Uitwerking natuur|Uitwerking-natuur]] en [[Uitwerking landbouw|Landbouw-methode]].
 
 ## Zonne-energie
 
@@ -26,7 +26,7 @@ Bovenop de geschiktheid legt het model een voorkeursvolgorde op via de construct
 
 Van die tien treden sturen er vier daadwerkelijk. De klassentabel draagt per trede twee vlaggen, `TeAlloceren` en `DoetHetNiet`, en alleen de treden waarvoor de eerste waar is en de tweede niet komen in de ladder terecht: parkeerterreinen, industriele plassen, andere plassen en productieve landbouwgrond. Overkappingen doen niet mee omdat ze niet als te alloceren zijn aangemerkt; vuilstortplaatsen, gietwaterbassins, geluidsschermen, vliegvelden en wegbermen staan op `DoetHetNiet`, doorgaans omdat de bronkaart te weinig oppervlak oplevert. De ladder telt daarmee vijf klassen, de vier treden plus een restklasse.
 
-De zonneladder is een as in de trede voor zon, naast plancapaciteit met stimuli en een grondgebruiksas voor rijkswegen en primaire waterkeringen; zie [[Tredes]]. De ladderkaarten zelf zijn ontkoppelde bestanden en staan sinds [#759](https://github.com/ObjectVision/RSopen/issues/759) op 25 meter.
+De zonneladder is een as in de trede voor zon, naast plancapaciteit met stimuli en een grondgebruiksas voor rijkswegen en primaire waterkeringen; zie [[Tredes]]. De ladderkaarten zelf zijn ontkoppelde bestanden op 25 meter (#759).
 
 ### Dichtheid
 
@@ -42,19 +42,19 @@ De opgave is uitgedrukt in aantallen recreatiewoningen en komt niet uit een regi
 
 De stand wordt bepaald uit het aantal BAG-objecten met een logiesgebruiksdoel per cel van 25 meter, verdeeld over het pand en gecorrigeerd voor panden die groter zijn dan een cel, net als bij de sector werken.
 
-Sinds [#364](https://github.com/ObjectVision/RSopen/issues/364) telt die stand alleen de logiesobjecten binnen de verblijfsrecreatiegebieden van het CBS (`StandAlleenInCBSGebied`). Dat is nodig omdat de claim uit een trendanalyse komt die alleen naar diezelfde gebieden kijkt. Telt de stand daarentegen alle logies mee, dus ook hotels midden in de stad, dan staat de stand structureel boven de claim voordat er iets is gealloceerd en meldt de claimrealisatie overrealisatie.
+Die stand telt alleen de logiesobjecten binnen de verblijfsrecreatiegebieden van het CBS. Dat is nodig omdat de claim uit een trendanalyse komt die alleen naar diezelfde gebieden kijkt. Telt de stand daarentegen alle logies mee, dus ook hotels midden in de stad, dan staat de stand structureel boven de claim voordat er iets is gealloceerd en meldt de claimrealisatie overrealisatie.
 
 Let op dat dezelfde logiesobjecten ook meetellen in de pandvoetafdruk van de werksubsector overige consumentendiensten. Elke indicator die beide optelt, telt verblijfsrecreatie dan twee keer; zie [[Uitwerking werken|Uitwerking-werken]].
 
 ### Geschiktheid
 
-De geschiktheid komt uit een binair logitmodel op het huidige voorkomen van verblijfsrecreatieobjecten. Sinds [#649](https://github.com/ObjectVision/RSopen/issues/649) rekent het model standaard met in het model herschatte coefficienten in plaats van met de aangeleverde csv uit 2021 (`GebruikHerschatteLogitCoefficienten`). De reden is dat die csv met 22 termen is geschat terwijl de toepassing er 15 gebruikt, met de constante van het volledige model; dat verschuift de rangschikking van cellen. De herschatting gebruikt exact de toegepaste termen en transformaties, zodat schatting en toepassing per constructie bij elkaar horen. Cellen met ontbrekende data krijgen sinds augustus 2026 kans 0 in plaats van 0,5, dezelfde nodata-afhandeling die voor werken in [#599](https://github.com/ObjectVision/RSopen/issues/599) is ingevoerd.
+De geschiktheid komt uit een binair logitmodel op het huidige voorkomen van verblijfsrecreatieobjecten. De coefficienten worden in het model zelf geschat, op precies de termen en transformaties die de formule toepast (#649); de aangeleverde csv uit 2021 blijft als referentie. Een externe schatting met meer termen dan de toepassing gebruikt, met de constante van het volledige model, zou de rangschikking van cellen verschuiven; de herschatting sluit dat per constructie uit. Cellen met ontbrekende data krijgen kans 0, dezelfde nodata-afhandeling als voor werken (#599).
 
 De ladder voor verblijfsrecreatie is de kortste van het model: alleen plancapaciteit met stimuli, vier klassen. Zie [[Tredes]].
 
 ### Dichtheid
 
-Een nieuw gealloceerde cel wordt sinds kort omgerekend tegen de marginale trenddichtheid en niet meer tegen de gemiddelde dichtheid van de bestaande voorraad (`NieuweCellenOpMarginaleDichtheid`). Die twee lopen ver uiteen: landelijk circa 12,9 objecten per hectare marginaal tegen circa 5,7 gemiddeld. De trends zeggen dat nieuw terrein ongeveer twee keer zo dicht bebouwd raakt als de bestaande voorraad gemiddeld is, en wie nieuwe cellen tegen het gemiddelde vult heeft bijna twee keer zoveel hectare nodig als de eigen oppervlaktetrend voorschrijft. De pandvoetafdruk die een gealloceerde cel meekrijgt is 4,3 procent van het celoppervlak, de landelijke bruto-nettoverhouding voor 2050 uit dezelfde bron.
+Een nieuw gealloceerde cel wordt sinds kort omgerekend tegen de marginale trenddichtheid en niet meer tegen de gemiddelde dichtheid van de bestaande voorraad. Die twee lopen ver uiteen: landelijk circa 12,9 objecten per hectare marginaal tegen circa 5,7 gemiddeld. De trends zeggen dat nieuw terrein ongeveer twee keer zo dicht bebouwd raakt als de bestaande voorraad gemiddeld is, en wie nieuwe cellen tegen het gemiddelde vult heeft bijna twee keer zoveel hectare nodig als de eigen oppervlaktetrend voorschrijft. De pandvoetafdruk die een gealloceerde cel meekrijgt is 4,3 procent van het celoppervlak, de landelijke bruto-nettoverhouding voor 2050 uit dezelfde bron.
 
 ## Windenergie
 
@@ -92,4 +92,13 @@ De regel in `ModelParameters/SectorAllocRegio` moet uit het commentaar, inclusie
 
 Er moet een tredeladder zijn voor de variantnaam die `Trede_Variant` noemt. De ladders van deze drie sectoren dragen de variantnamen van de toepassingen waarin ze zijn gebruikt, en die zijn ouder dan de namen die latere toepassingen hanteren. Een toepassing met andere variantnamen moet er dus eerst een toevoegen, desnoods als alias van een bestaande. Zie [[Tredes]].
 
-En de claimkant moet kloppen met de standkant. Bij verblijfsrecreatie is dat een concreet risico: claim en stand komen uit verschillende bronnen, en als ze een andere verzameling objecten tellen staat de stand boven de claim voordat er iets is gealloceerd. Dat is precies wat [#364](https://github.com/ObjectVision/RSopen/issues/364) heeft gerepareerd.
+En de claimkant moet kloppen met de standkant. Bij verblijfsrecreatie is dat een concreet risico: claim en stand komen uit verschillende bronnen, en als ze een andere verzameling objecten tellen staat de stand boven de claim voordat er iets is gealloceerd. Dat is precies wat #364 heeft gerepareerd.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #364: de stand van verblijfsrecreatie telt alleen de logiesobjecten binnen de verblijfsrecreatiegebieden van het CBS, dezelfde verzameling als de claim.
+- #599: cellen met ontbrekende data krijgen in de logit kans 0.
+- #649: de logit voor verblijfsrecreatie in het model herschat op precies de toegepaste termen.
+- #759: de ladderkaarten op 25 meter.

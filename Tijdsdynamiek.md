@@ -31,7 +31,7 @@ Tussen het basisjaar en het eindjaar liggen de zichtjaren: de tijdstippen waarvo
 
 In de huidige instelling zijn dat negen zichtjaren, Y2040 tot en met Y2120. Elk zichtjaar kent een voorganger (`PrevYear`); voor het eerste is dat het basisjaar. De allocatie voor een zichtjaar bouwt voort op de resultaten van zijn voorganger.
 
-Dat het eerste zichtjaar instelbaar is en nu op 2040 staat, komt uit [issue #658](https://github.com/ObjectVision/RSopen/issues/658). De TIGRIS-claim voor 2030 ligt in veel regio's onder de stand van het basisjaar, bij de banen zelfs in vrijwel alle regio's. Het model kan geen woningen of banen slopen om een claim te halen, dus daar kon alleen overrealisatie uitkomen; zie [[Claimrealisatie]]. Met 2040 als eerste zichtjaar vervalt die klem voor het merendeel van de regio's. De eerste allocatiestap beslaat dan zeventien jaar in plaats van zeven. De groeifactoren rekenen met de werkelijke periodelengte uit `Zichtjaar/PrevYearRange_rel`, dus dat gaat vanzelf goed, maar het tussenstation 2030 ontbreekt wel in de padafhankelijkheid.
+Het eerste zichtjaar is instelbaar; in de NL2120-toepassing staat het op 2040 (#658). De TIGRIS-claim voor 2030 ligt in veel regio's onder de stand van het basisjaar, bij de banen zelfs in vrijwel alle regio's. Het model kan geen woningen of banen slopen om een claim te halen, dus daar kon alleen overrealisatie uitkomen; zie [[Claimrealisatie]]. Met 2040 als eerste zichtjaar vervalt die klem voor het merendeel van de regio's. De eerste allocatiestap beslaat dan zeventien jaar in plaats van zeven. De groeifactoren rekenen met de werkelijke periodelengte uit `Zichtjaar/PrevYearRange_rel`, dus dat gaat vanzelf goed, maar het tussenstation 2030 ontbreekt wel in de padafhankelijkheid.
 
 De claims lopen niet zo ver door als de zichtjaren. TIGRIS levert tot en met 2060, en `ModelParameters/Advanced/FromWhichDoWeKeepTIGRISconstant` (2060) zorgt ervoor dat elk zichtjaar daarna de claimmap van 2060 leest. Vanaf 2070 groeit de opgave voor wonen en werken dus niet meer, en verschillen tussen varianten in die jaren komen uit de ruimtelijke sturing en niet uit extra vraag.
 
@@ -45,7 +45,7 @@ Bij FALSE worden alle zichtjaren sequentieel doorlopen. De resultaten van elk zi
 
 De keuze heeft effect op de modelresultaten. Bij `AlleenEindjaar=TRUE` worden alle claims voor de gehele periode in een keer gealloceerd, waardoor het model meer ruimte in een keer opvult zonder tussentijdse terugkoppeling. In batchmodus wordt deze parameter aangestuurd via de omgevingsvariabele `AlleenEindjaar`; `RunAll.cmd` zet hem standaard op FALSE en vraagt of je toch alleen het eindjaar wilt.
 
-Sequentieel doorrekenen is sinds [issue #637](https://github.com/ObjectVision/RSopen/issues/637) niet meer alleen een kwestie van nauwkeurigheid. De geschiktheid voor wonen weegt de natuur en het water mee die aan het begin van een zichtjaar liggen, en dat mechanisme doet niets wanneer er maar een zichtjaar is. Zie [[Geschiktheid]].
+Sequentieel doorrekenen is niet alleen een kwestie van nauwkeurigheid (#637). De geschiktheid voor wonen weegt de natuur en het water mee die aan het begin van een zichtjaar liggen, en dat mechanisme doet niets wanneer er maar een zichtjaar is. Zie [[Geschiktheid]].
 
 ## Sequences en iteraties
 
@@ -93,3 +93,10 @@ Er zijn zes ontkoppelingsparameters:
 Een parameter op TRUE zetten betekent: lees dit onderdeel van schijf in plaats van het opnieuw te berekenen. Voorwaarde is dat de ontkoppelde bestanden actueel zijn voor de huidige configuratie. Bij een volledige productierun staan alle parameters op TRUE (alle stappen eerder berekend); bij een volledige herberekening op FALSE.
 
 Niet alle combinaties zijn geldig. In het bijzonder is het niet zinvol om `VariantDataOntkoppeld=FALSE` te combineren met `BaseDataOntkoppeld=FALSE`, tenzij ook de BaseData daadwerkelijk opnieuw moet worden gegenereerd. De geldige combinaties zijn nog niet formeel vastgelegd; het verdient aanbeveling deze in een toekomstige versie via IntegrityChecks af te dwingen.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #637: de geschiktheid voor wonen weegt de natuur en het water aan het begin van een zichtjaar mee, wat alleen werkt bij sequentieel doorrekenen.
+- #658: het eerste zichtjaar instelbaar, omdat de claim voor 2030 in veel regio's onder de stand van het basisjaar ligt.

@@ -1,4 +1,4 @@
-De landschapsteams leveren sinds september 2026 hun eigen begrenzingen aan, en die zijn voor de rapportage leidend ([#760](https://github.com/ObjectVision/RSopen/issues/760)). De indeling die hieronder wordt beschreven is in RSopen gebouwd toen die begrenzingen er nog niet waren; ze staat nog in de configuratie maar wordt niet meer voor de indicatorentabellen gebruikt. Zie eerst [[Landschapsgebieden]].
+De landschapsteams leveren hun eigen begrenzingen aan, en die zijn voor de rapportage leidend (#760); zie eerst [[Landschapsgebieden]]. De indeling die hieronder wordt beschreven staat in de configuratie voor het diagnoseharnas en wordt niet voor de indicatorentabellen gebruikt.
 
 In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature based Nederland in 2120 op kaart. Om uitkomsten per landschap te kunnen rapporteren is er een landsdekkende regio-indeling nodig. De regio's mogen niet overlappen, en moeten samen heel Nederland afdekken, behalve de grote wateren. In RSOpen staat de indeling in `SourceData/Landschap.dms` als `LandschapsRegio`.
 
@@ -14,7 +14,7 @@ Geel is kust, blauw rivieren, groen veen, bruin zand en grijs overig. Wit is gro
 
 De indeling is een van de opties van `ModelParameters/Advanced/IndicatorRegio_ref`, de schakelaar die bepaalt op welke regio-indeling de indicatorentabel aggregeert; zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]]. Met de waarde `Landschap` krijgt die tabel een regel per landschap. De keuze raakt alleen de tabellen: de kaarten blijven op celniveau.
 
-Een run levert sinds [#705](https://github.com/ObjectVision/RSopen/issues/705) twee tabellen op in plaats van een. `RegionaleIndicatoren` volgt de schakelaar en heeft dus een regel per landschap. `NationaleIndicatoren` staat er altijd naast, hard op heel Nederland en onafhankelijk van welke indeling gekozen is. Dat was een verzoek van de opdrachtgever: de landelijke getallen moeten er hoe dan ook zijn.
+Een run levert twee tabellen op in plaats van een. `RegionaleIndicatoren` volgt de schakelaar en heeft dus een regel per landschap. `NationaleIndicatoren` staat er altijd naast, hard op heel Nederland en onafhankelijk van welke indeling gekozen is. Dat was een verzoek van de opdrachtgever: de landelijke getallen moeten er hoe dan ook zijn.
 
 Let op bij het lezen van die csv. De bestandsnaam `RegionaleIndicatoren` is niet veranderd maar de inhoud wel, van een regel naar vijf. Een leesregel die de landelijke waarde op een vaste positie zoekt pakt vanaf nu stil een landschapsregio; de landelijke waarden staan in het andere bestand.
 
@@ -74,10 +74,17 @@ Een gevolg voor de volgorde: veen en zand overlappen elkaar sinds de vulling 95.
 
 Landsdekkend betekent hier: elke cel binnen de provinciegrenzen behalve de grote wateren volgens de CBS-kaart, plus de cellen daarbuiten waar een team iets doet, zoals de buitendijkse stroken langs de Westerschelde. Waddenzee, IJsselmeer en Noordzee zonder ingreep dragen geen regio en vallen buiten de tabellen, net als het buitenland. Op een straal van 2 kilometer gaat het om 14.364 ha groot water; binnen Nederland blijft geen landcel zonder regio.
 
-De bestaande stad is geen zesde regio maar een doorsnijding. De afbakening is `BaseData/Omgeving/BBGSamengesteld`, het bestaand bebouwd gebied van het basisjaar. Elke stadscel ligt dus in een van de vijf landschappen, en dat is met opzet: alleen zo is de vraag te stellen hoeveel verstedelijking er in het veengebied plaatsvindt tegenover het zandgebied. Een eigen stadsregio zou elke stadscel uit haar landschap halen en die vergelijking onmogelijk maken.
+De bestaande stad is geen zesde regio maar een doorsnijding. De afbakening is `BaseData/Omgeving/UrbanContour`, de begrenzing bebouwd gebied van het peiljaar in `ModelParameters/BegrenzingBebouwdGebied_jaar`. Elke stadscel ligt dus in een van de vijf landschappen, en dat is met opzet: alleen zo is de vraag te stellen hoeveel verstedelijking er in het veengebied plaatsvindt tegenover het zandgebied. Een eigen stadsregio zou elke stadscel uit haar landschap halen en die vergelijking onmogelijk maken.
 
 ## Eisen aan een regio-indeling
 
-Elke indeling die als optie aan `IndicatorRegio_ref` wordt toegevoegd heeft een `name` en een `Per_AdminDomain` nodig; die twee gebruiken de indicatorensjablonen. Een vectorgeometrie is sinds [#705](https://github.com/ObjectVision/RSopen/issues/705) niet meer nodig: de waterbergingstabellen leiden hun blokindeling op het 500m-grid af als meest voorkomende regio van de onderliggende cellen, in plaats van met `poly2grid` op de regiogeometrie. Daardoor kan ook een rasterindeling als deze meedoen.
+Elke indeling die als optie aan `IndicatorRegio_ref` wordt toegevoegd heeft een `name` en een `Per_AdminDomain` nodig; die twee gebruiken de indicatorensjablonen. Een vectorgeometrie is niet nodig: de waterbergingstabellen leiden hun blokindeling op het 500m-grid af als meest voorkomende regio van de onderliggende cellen, in plaats van met `poly2grid` op de regiogeometrie. Daardoor kan ook een rasterindeling als deze meedoen.
 
 Die blokindeling kent wel een kleine rest. Een 500m-blok dat deels buiten het regiogebied valt krijgt geen regio, terwijl er bebouwd gebied met vraag in kan zitten. Gemeten op de waterbergingsindicator gaat het op de huidige kaart om 1.626 m3 van 497 miljoen, drie op de miljoen, en het gaat om kust- en grensblokken. Het is niet eigen aan deze indeling: op de landelijke indeling is het met 2.611 m3 iets groter. Of de oude aanpak met `poly2grid` dezelfde blokken liet vallen is niet gemeten.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #705: de landsdekkende partitie in vijf landschapsregio's, en de tweede tabel die altijd landsdekkend is.
+- #760: de begrenzingen van de landschapsteams als indeling voor de rapportage; de partitie blijft voor het diagnoseharnas.

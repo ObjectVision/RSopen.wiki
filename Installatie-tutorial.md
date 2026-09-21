@@ -13,7 +13,7 @@ versie je minstens nodig hebt bepaalt de configuratie zelf: `cfg/main.dms` draag
 die versie 17.9.4 of hoger eist en anders meteen afbreekt met de melding dat je een nieuwere versie
 moet gebruiken. Dat is de ondergrens en niet het advies. De configuratie loopt mee met de
 ontwikkeling van de engine, dus draai bij voorkeur dezelfde versie als de rest van het project; voor
-de NL2120-toepassing is dat sinds augustus 2026 `GeoDms20.17.0.m`.
+de NL2120-toepassing is dat `GeoDms20.17.0.m`.
 
 De installatie zet elke versie in een eigen map onder `C:\Program Files\ObjectVision`, dus meerdere
 versies naast elkaar bijten elkaar niet, en een batchrun kiest er een via het volledige pad naar
@@ -72,8 +72,8 @@ Get-ItemProperty "HKCU:\SOFTWARE\ObjectVision\$env:COMPUTERNAME\GeoDMS" |
 ```
 
 De parameters uit `ConfigSettings/Overridable` zijn te overschrijven via het menu Tools, Options,
-Config Settings. Een omgevingsvariabele met dezelfde naam doet dat niet; dat is in september 2026
-nagemeten voor zowel `RSo_DataDir` als `LocalDataProjDir`.
+Config Settings. Een omgevingsvariabele met dezelfde naam doet dat niet, voor `RSo_DataDir` niet en
+voor `LocalDataProjDir` niet.
 
 # Het model instellen
 

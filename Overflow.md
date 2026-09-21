@@ -25,13 +25,11 @@ Elk schaalniveau rekent zelfstandig opnieuw. Op COROP-niveau wordt de claim van 
 
 Dat onderscheid bepaalt wat een tekortregio kan verwachten. Een NVM-regio die zijn claim niet haalt krijgt op COROP-niveau alleen ruimte als die COROP als geheel nog een restclaim heeft. Komt een buurregio binnen dezelfde COROP boven zijn claim uit, dan streept dat overschot het tekort weg voordat de grovere stap begint, en krijgt de krappe regio geen tweede kans.
 
-Deze pagina beschreef tot september 2026 het andere beeld, waarin restclaims per NVM-regio omhoog worden geaggregeerd. Dat is in [#689](https://github.com/ObjectVision/RSopen/issues/689) tegen de code gelegd en klopte niet. Het gedrag is daar beoordeeld als bedoeld, en deze pagina is erop bijgewerkt.
-
 ![Overflow op de kaart](overflow-ruimtelijk.png)
 
 Op provincieniveau zijn meer locaties beschikbaar, want de provincie omvat meerdere NVM-regio's. Een tekort in een krappe NVM-regio kan daar dus alsnog landen, mits de provincie als geheel nog een restclaim overhoudt. Het model houdt hierbij de sectorvolgorde in stand: er wordt niet teruggegaan naar een eerder gealloceerde sector.
 
-Wat dit voor de uitkomsten betekent is zichtbaar in de spreiding tussen regio's. Gemeten in de toetsronde van [#753](https://github.com/ObjectVision/RSopen/issues/753), variant NbSGenuanceerd zichtjaar 2060: 22 van de 76 NVM-regio's halen de woningclaim niet en 30 zitten erboven, terwijl de landelijke realisatie op 0,998 uitkomt. Die getallen horen bij dat project en niet bij het mechanisme, maar de vorm is algemeen: een landelijke realisatie die klopt zegt niets over de verdeling eronder, juist omdat tekorten en overschotten bij het aggregeren tegen elkaar wegvallen.
+Wat dit voor de uitkomsten betekent is zichtbaar in de spreiding tussen regio's. Gemeten in de toetsronde van #753, variant NbSGenuanceerd zichtjaar 2060: 22 van de 76 NVM-regio's halen de woningclaim niet en 30 zitten erboven, terwijl de landelijke realisatie op 0,998 uitkomt. Die getallen horen bij dat project en niet bij het mechanisme, maar de vorm is algemeen: een landelijke realisatie die klopt zegt niets over de verdeling eronder, juist omdat tekorten en overschotten bij het aggregeren tegen elkaar wegvallen.
 
 ## De restclaim wordt op nul geknipt
 
@@ -96,3 +94,10 @@ De gebruiker bepaalt:
 - Of een sector in latere sequences opnieuw wordt doorlopen bij verdringing (`UseInLaterSequences`)
 
 Claims die na het grofste schaalniveau nog niet zijn gerealiseerd, blijven als onvervulde claims staan en worden gerapporteerd in de claimrealisatie-indicatoren.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #689: de restclaims worden per COROP gesaldeerd voordat de grovere stap begint; dat gedrag is tegen de code gelegd en als bedoeld beoordeeld.
+- #753: de spreiding van de claimrealisatie tussen regio's als toets op het overflowgedrag.

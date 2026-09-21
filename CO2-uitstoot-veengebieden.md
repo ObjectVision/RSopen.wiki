@@ -19,7 +19,7 @@ Niet elk perceel heeft bruikbare peilvakdata. Percelen waarvan het zwaartepunt b
 In de overige varianten (zoals BAU2 en NbSMax) wordt geen perceelsspecifieke drooglegging gebruikt, maar een vaste klassewaarde uit de variantparameters, gelijk voor alle veenpercelen. De zomerdrooglegging staat dan bijvoorbeeld op _0_2 (0,2 m onder maaiveld) en de winterdrooglegging op min0_2 (0,2 m minder diep dan de zomerdrooglegging, dus natter in de winter).
 
 
-In het basisjaar geldt die variantdrooglegging niet. Daar rekent elke variant met de gemeten drooglegging en zonder infiltratiemaatregel, ongeacht wat de variantparameters voorschrijven. De drooglegging uit de variantparameters is een eindtoestand voor het laatste zichtjaar en geen beschrijving van het basisjaar; zonder deze uitzondering verschilt de gerapporteerde basisjaaruitstoot per variant, in het jaar waarin er nog geen beleid is gevoerd en er nog geen tijd is verstreken. Voor een variant die de gemeten drooglegging toch al gebruikt verandert er niets. Zie [#725](https://github.com/ObjectVision/RSopen/issues/725).
+In het basisjaar geldt die variantdrooglegging niet. Daar rekent elke variant met de gemeten drooglegging en zonder infiltratiemaatregel, ongeacht wat de variantparameters voorschrijven. De drooglegging uit de variantparameters is een eindtoestand voor het laatste zichtjaar en geen beschrijving van het basisjaar; zonder deze uitzondering verschilt de gerapporteerde basisjaaruitstoot per variant, in het jaar waarin er nog geen beleid is gevoerd en er nog geen tijd is verstreken. Voor een variant die de gemeten drooglegging toch al gebruikt verandert er niets. Zie #725.
 
 ## Bandbreedte van de emissieschatting
 
@@ -60,17 +60,17 @@ Een periode wordt steeds gewaardeerd tegen het landgebruik van het huidige zicht
 
 De huidige implementatie gaat uit van een constante jaarlijkse uitstoot per perceel en een oneindig dik veenpakket. Er wordt dus geen rekening gehouden met uitputting van de veenlaag of met een dalende emissie naarmate het veen verdwijnt. De drooglegging en infiltratiemaatregelen zijn per variant vastgezet (uit de Deltares-peilvakken in BAU, anders een vaste klassewaarde) en veranderen niet dynamisch over de tijd. Deze punten staan op de lijst voor verdere uitwerking.
 
-De koppeling met de allocatie loopt maar een kant op. Het landgebruik bepaalt de emissie, maar de drooglegging en de infiltratiemaatregel bepalen niet waar het model bouwt, sloopt of natuur maakt: die twee komen in de configuratie alleen bij deze indicator uit. Twee varianten die alleen daarop verschillen leveren dus dezelfde kaarten en alleen een ander emissiecijfer. In de NL2120-toepassing geldt dat voor het paar BAU en BAU2; op de productierun van 1 september 2026 waren hun standkaarten over alle negen zichtjaren bit voor bit gelijk, zie #730. Dat is een eigenschap van de huidige koppeling en geen uitspraak over de vraag of zo'n terugkoppeling er zou moeten zijn.
+De koppeling met de allocatie loopt via de landbouw. Het landgebruik bepaalt de emissie; de winter- en zomerdrooglegging leest alleen deze indicator. De infiltratiemaatregel en de hydrologische levering van een variant werken daarnaast op de landbouwgeschiktheid, via de onderwaterdrainage in het melkveesaldo en via de opbrengstderving (zie [[Landbouw methode|Landbouw-methode]]), en daarmee op waar de landbouw landt. Twee varianten die alleen op het peilbeheer verschillen kunnen dus een andere landbouwkaart geven; waar het model bouwt, sloopt of natuur maakt volgt er niet uit (#730).
 
 ### Niet elke basiscombinatie kent een AWIS-rekenregel
 
 Voor 86 van de 290 basiscombinaties bevat de datasheet geen rekenregel met AWIS. Het gaat vooral om moerige gronden en waardgronden. In varianten die AWIS voorschrijven blijven die percelen buiten de vernatting: ze houden hun gemeten drooglegging en rekenen zonder infiltratiemaatregel, en krijgen daarmee dezelfde uitstoot als in een variant zonder vernatting. Zo is het met Deltares afgesproken, omdat de vernatting in deze varianten op onderwaterdrainage berust en die op de betreffende gronden niet kan liggen. De aanname is per variant uit te zetten met de variantparameter VernattingUitsluitenZonderWIS; in de toepassing NL2120 staat die in alle vier de varianten op TRUE, wat een keuze van dat project is en geen eigenschap van de methode. Hoeveel percelen eronder vallen staat per variant en zichtjaar in NrPercelenBuitenVernatting.
 
-Deze keuze is niet neutraal voor de uitkomst. Bij gelijke drooglegging geeft de rekenregel zonder maatregel een mediaan 1,37 keer hogere uitstoot dan die met AWIS, met een 10e tot 90e percentiel van 1,03 tot 2,05. In het NL2120-project raakt dit 28.242 van de 128.165 veenpercelen. PWIS is geen alternatief, want dat bestaat voor precies dezelfde 204 basiscombinaties als AWIS en mist dus dezelfde gronden. Bevestiging van deze aanname door Deltares staat nog open, zie [issue 619](https://github.com/ObjectVision/RSopen/issues/619).
+Deze keuze is niet neutraal voor de uitkomst. Bij gelijke drooglegging geeft de rekenregel zonder maatregel een mediaan 1,37 keer hogere uitstoot dan die met AWIS, met een 10e tot 90e percentiel van 1,03 tot 2,05. In het NL2120-project raakt dit 28.242 van de 128.165 veenpercelen. PWIS is geen alternatief, want dat bestaat voor precies dezelfde 204 basiscombinaties als AWIS en mist dus dezelfde gronden. Bevestiging van deze aanname door Deltares staat nog open, zie #619.
 
 ### Historie
 
-Tot augustus 2026 leidde RSopen de basiscombinatie zelf af uit bodemtype, perceelsbreedte, kwel en weerregio, in plaats van de kolom Basiscomb te gebruiken. Percelen waarvan die zelf afgeleide combinatie niet in de datasheet voorkwam, kregen geen rekenregel en verschenen als lege cel op de emissiekaart, niet als lage uitstoot. Omdat dat per variant anders uitpakte, hadden varianten een verschillend areaal met uitstoot en waren hun emissietotalen niet onderling vergelijkbaar. De analyse en de oplossing staan in [issue 619](https://github.com/ObjectVision/RSopen/issues/619).
+De basiscombinatie komt uit de kolom Basiscomb van de datasheet en wordt niet uit bodemtype, perceelsbreedte, kwel en weerregio afgeleid. Zo heeft elk perceel dat in de datasheet staat een rekenregel, en is het areaal met uitstoot in elke variant hetzelfde, wat de emissietotalen onderling vergelijkbaar maakt (#619).
 
 ## Monetarisering
 
@@ -83,10 +83,20 @@ Die jaarlijkse kosten worden op twee manieren contant gemaakt, en de twee zijn n
 | `NPV` | landbouwrentevoet uit de modelparameters (nu 5,5 procent) | het begin van de periode | Vergelijking met de landbouw-NPV in de peiloptimalisatie, die op dezelfde voet en dezelfde peildatum staat |
 | `NCW_Cumulatief` | de MKBA-termijnstructuur | het basisjaar | Rapportage naast de andere kosten-indicatoren |
 
-De maatschappelijke variant kwam er met [#651](https://github.com/ObjectVision/RSopen/issues/651) bij. De emissiekosten zijn een jaarlijkse stroom, dus elk jaar van de periode krijgt zijn eigen contantewaardefactor, en de uitkomst wordt cumulatief opgeteld omdat de uitstoot van eerdere perioden niet verdwijnt. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]]. Beide kaarten worden per emissie- en prijsniveau weggeschreven; de cumulatieve variant heeft `_NCW` in de bestandsnaam.
+De maatschappelijke variant is de netto contante waarde (#651). De emissiekosten zijn een jaarlijkse stroom, dus elk jaar van de periode krijgt zijn eigen contantewaardefactor, en de uitkomst wordt cumulatief opgeteld omdat de uitstoot van eerdere perioden niet verdwijnt. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]]. Beide kaarten worden per emissie- en prijsniveau weggeschreven; de cumulatieve variant heeft `_NCW` in de bestandsnaam.
 
 ## Relatie met de koolstofvoorraad
 
-Sinds [#657](https://github.com/ObjectVision/RSopen/issues/657) is deze indicator gekoppeld aan [[Koolstofopslag en vastlegging|Carbon Storage and Sequestration]]. De oxidatie die hier per jaar wordt gerapporteerd, wordt daar van de koolstofvoorraad afgeschreven, eerst uit een veenreserve onder de bovenste 30 centimeter en daarna uit de bodemvoorraad zelf. Daarvoor stonden er twee boekhoudingen naast elkaar die dezelfde koolstof beschreven, en telde op Y2030 3,3 van de 11,5 Mton CO2 in NbSGenuanceerd dubbel.
+Deze indicator is gekoppeld aan [[Koolstofopslag en vastlegging|Carbon Storage and Sequestration]]. De oxidatie die hier per jaar wordt gerapporteerd, wordt daar van de koolstofvoorraad afgeschreven, eerst uit een veenreserve onder de bovenste 30 centimeter en daarna uit de bodemvoorraad zelf. Daarvoor stonden er twee boekhoudingen naast elkaar die dezelfde koolstof beschreven, en telde op Y2030 3,3 van de 11,5 Mton CO2 in NbSGenuanceerd dubbel.
 
 Twee gevolgen voor het lezen. De emissie van deze indicator en de voorraadverandering van de koolstofindicator mogen niet bij elkaar worden opgeteld. En de koolstofboekhouding gebruikt een van de drie emissievarianten, ingesteld met `ModelParameters/Advanced/Koolstof_SOMERSEmissieVariant` (standaard Mediaan), terwijl deze indicator alle drie blijft rapporteren.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #619: de basiscombinatie uit de kolom Basiscomb, zodat elk perceel een rekenregel heeft.
+- #651: de emissiekosten als jaarlijkse stroom naar de netto contante waarde.
+- #657: de koppeling met de koolstofboekhouding, waar de oxidatie van de voorraad afschrijft.
+- #725: de emissie van het basisjaar op de gemeten drooglegging.
+- #730: de rijen waarop BAU en BAU2 verschillen en wat daarvan de allocatie bereikt.

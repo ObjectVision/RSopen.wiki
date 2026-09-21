@@ -2,7 +2,7 @@ Terug naar [[Effectmodules en indicatoren]]
 
 ------
 
-Deze indicator schat de verandering in sterfte onder bewoners als gevolg van een toename of afname van groen in hun woonomgeving, op basis van de verandering in de groenindex NDVI binnen 500 meter rond de woning. Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/SterfteAfnameDoorGroenToename` en is gebouwd in [issue #484](https://github.com/ObjectVision/RSopen/issues/484).
+Deze indicator schat de verandering in sterfte onder bewoners als gevolg van een toename of afname van groen in hun woonomgeving, op basis van de verandering in de groenindex NDVI binnen 500 meter rond de woning. Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/SterfteAfnameDoorGroenToename` en is gebouwd in #484.
 
 ## Achtergrond en bron
 
@@ -115,7 +115,7 @@ De NDVI per cel wordt in volgorde van betrouwbaarheid bepaald. De eerste regel d
 3. Veranderd naar exogeen opgelegde natuur: de NDVI van het beheertype waarmee die natuur is aangeleverd.
 4. Onveranderde cel: de waargenomen LGN-klasse van het basisjaar.
 
-Een cel geldt als veranderd wanneer het landgebruik van het zichtjaar (`Landgebruikskaart/Result_SA`) afwijkt van dat van het basisjaar. Onveranderde cellen houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet vervuild raakt door een verschil in meetmethode ([issue #608](https://github.com/ObjectVision/RSopen/issues/608)).
+Een cel geldt als veranderd wanneer het landgebruik van het zichtjaar (`Landgebruikskaart/Result_SA`) afwijkt van dat van het basisjaar. Onveranderde cellen houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet vervuild raakt door een verschil in meetmethode (#608).
 
 Het NDVI-bereik zelf is op één plek gedefinieerd, de LGN-klassetabel hieronder. Alle andere classificaties verwijzen via een `LGN_code` naar de best passende LGN-klasse; er worden geen NDVI-waarden gedupliceerd. Alleen de ontwikkelpakketten hebben een eigen tabel, omdat een pakket geen landgebruiksklasse is maar een mengsel van oppervlaktesoorten.
 
@@ -316,7 +316,7 @@ Een cel met een gealloceerd ontwikkelpakket krijgt geen enkele landgebruiksklass
 
 > De waarden staan in `Classifications/Grondgebruik/OPSubklasseK`, naast de carbonklassen die dezelfde subklassen gebruiken voor de koolstofindicator.
 
-BAG-nieuwbouwcellen hebben sinds [issue #550](https://github.com/ObjectVision/RSopen/issues/550) wel een gematcht ontwikkelpakket, maar geen fysiek ingerichte cel. Ze horen dus niet via deze route te lopen; zie de aannames hieronder.
+BAG-nieuwbouwcellen hebben wel een gematcht ontwikkelpakket (#550), maar geen fysiek ingerichte cel. Ze horen dus niet via deze route te lopen; zie de aannames hieronder.
 
 ## Aannames en beperkingen
 
@@ -329,3 +329,11 @@ BAG-nieuwbouwcellen hebben sinds [issue #550](https://github.com/ObjectVision/RS
 - De huishoudensgrootte is de verhouding tussen het CBS-inwonertal en de modelwoningvoorraad van de buurt. Waar het model de voorraad anders telt dan het CBS, zit dat verschil in de huishoudensgrootte; de begrenzing op 1,0 tot 4,0 vangt de uitschieters af.
 - Nieuwe bewoners worden afgezet tegen het landelijke gemiddelde in het basisjaar (`Regio_ref` staat op NL). Een fijnere regio-indeling zou de veronderstelde herkomst van nieuwe bewoners realistischer maken; die keuze staat op één plek in de configuratie.
 - De cumulatieve reeks houdt de vermeden sterfgevallen per jaar constant binnen een periode, op het niveau aan het eind van die periode. Bij lange perioden overschat dat het effect van groen dat pas laat in de periode is aangelegd.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #484: de opzet van de indicator op de relatie tussen NDVI en sterfte, met de groenindex per landgebruiksklasse.
+- #550: BAG-nieuwbouwcellen hebben een gematcht pakket zonder fysieke inrichting en lopen niet via de pakketroute.
+- #608: cellen zonder fysieke inrichting houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet uit een verschil in meetmethode komt.
