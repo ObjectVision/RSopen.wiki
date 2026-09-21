@@ -181,7 +181,7 @@ Drie dingen sturen welke kaart een cel krijgt, en zij komen uit drie verschillen
 
 De grondwaterstand komt uit de hydrologische levering die de variant leest, kolom `Hydrologie_Levering` in `VariantK`; meer varianten mogen dezelfde levering aanwijzen. Een levering is een eigen hydrologische som van Deltares, of een bestaande stand met daaroverheen de grondwaterstand van de veenbouwsteen die op de cel is gealloceerd. Die tweede vorm bestaat zodat de vernatting die een variant oplegt, natte teelt en vernat grasland, terugkomt in de opbrengstderving van precies die cellen; een variant die de standen van een andere levering leest ziet haar eigen vernatting niet. Welke leveringen er zijn en welke variant welke leest staat op de toepassingspagina, zoals [[Toepassing NL2120|Toepassing-NL2120]].
 
-Het beregeningsregime komt uit `ModelParameters/Landbouw/BeregeningScenario_name`. A geeft nergens beregening, B1 overal, en B2 volgt de beregeningskaart Basisprognoses 2018, dus alleen de percelen die toen een installatie hadden. B2 is de standaardstand, de afspraak uit #542; B1 verlaagt de derving op landbouwgrond met enkele procentpunten. Wat er nog niet in zit is dat bij natte teelten geen beregening hoort.
+Het beregeningsregime komt uit `ModelParameters/Landbouw/BeregeningScenario_name`. A geeft nergens beregening, B1 overal, en B2 volgt de beregeningskaart Basisprognoses 2018, dus alleen de percelen die toen een installatie hadden. B2 is de standaardstand, de afspraak uit #542; B1 verlaagt de derving op landbouwgrond met enkele procentpunten. Op de cellen waar een veenbouwsteen een grondwaterstand oplegt staat de beregening uit, wat het scenario ook zegt (#793); riet en lisdodde raakt dat niet, want die lopen niet door de WWL maar door de kansenkaart.
 
 De klimaatband van de schaderelatie is een scenariokenmerk en geen variantkenmerk, en staat in `ModelParameters/Landbouw/Scenario`: een klimaathelft en een groeihelft, die samen de band in de relatiedatabase aanwijzen, Referentie of WarmHoog. De groeihelft volgt uit het scenario dat de casus draait. Het basisjaar houdt de referentieband, want daar staan waargenomen grondwaterstanden tegenover. Een variant die referentiestanden leest krijgt zo een warme schaderelatie op referentiestanden; of zo'n variant daarmee nog de bedoelde gevoeligheidsvariant is staat als vraag open in #782.
 
@@ -413,8 +413,6 @@ De regionale arealen per gebied ontbreken. De claim is daarom een band rond het 
 De akkerbouwkentallen voor de veentak zijn de zandkentallen, want KWIN-AGV is voor de dalgrond nog niet gelezen. Daarom staat akkerbouw op veen begrensd tot waar zij in het basisjaar al voorkomt.
 
 De opbrengstderving op de veentak is de laagste van alle bodemtakken, terwijl het veenweidegebied dat niet doet vermoeden. De oorzaak ligt in de grondwaterstandskaarten en in de BOFEK-eenheden van de relatiedatabase, en de vraag ligt bij Deltares.
-
-Bij natte teelten hoort geen beregening, maar elke cel krijgt het beregeningsregime dat de kaart of het scenario zegt.
 
 Zoutschade telt niet mee: het masker van aangetaste cellen staat op onwaar, en de dataset voor de gekozen nieuwe bron is nog niet gemaakt.
 
