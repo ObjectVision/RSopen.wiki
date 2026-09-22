@@ -15,8 +15,8 @@ De empirische component wordt per sector op een andere manier bepaald:
 | Wonen | Exploitatiesaldo | Euro | Hedonische prijsanalyse (NVM), grondproductiekosten (regressie), bouwkosten (kentallen) |
 | Werken | Kans op voorkomen | Waarschijnlijkheid (0-1) | Multinomiaal logitmodel per Jobs6-subsector |
 | Verblijfsrecreatie | Kans op voorkomen | Waarschijnlijkheid (0-1) | Logitmodel |
-| Zon | Belevingskaart landschap (geinverteerd) | Score | CBS/WUR belevingskaart |
-| Wind | Belevingskaart landschap (geinverteerd) + plaatsingsregels | Score | CBS/WUR belevingskaart |
+| Zon | Half de genormeerde capacity factor, half de belevingskaart landschap (geinverteerd) | Score | Capacity factor Universiteit Utrecht, CBS/WUR belevingskaart |
+| Wind | Half de genormeerde capacity factor, half de belevingskaart landschap (geinverteerd) + plaatsingsregels | Score | Capacity factor Universiteit Utrecht, CBS/WUR belevingskaart |
 
 ### Ontwerpcomponent (tredes)
 
@@ -135,13 +135,13 @@ De coefficienten worden in het model zelf geschat, op precies de termen die de f
 
 ### Zon
 
-De geschiktheid voor zonne-energie is gebaseerd op de zonneladder, een hierarchie van locatietypen geordend naar maatschappelijke voorkeur. De zonneladder is volledig ontwerpmatig (geen empirische component) en wordt gedefinieerd in `VariantParameters/Tredes/Zon.dms`. Binnen elke trede van de zonneladder wordt gesorteerd op de (geinverteerde) belevingskaart landschap: locaties met lagere landschapsbeleving worden eerder benut.
+De geschiktheid voor zonne-energie is gebaseerd op de zonneladder, een hierarchie van locatietypen geordend naar maatschappelijke voorkeur. De zonneladder is volledig ontwerpmatig (geen empirische component) en wordt gedefinieerd in `VariantParameters/Tredes/Zon.dms`. Binnen elke trede van de zonneladder wordt gesorteerd op de empirische geschiktheid: half de op het maximum genormeerde capacity factor, half de (geinverteerde) belevingskaart landschap (`BaseData/Suitabilities/Zon`), zodat locaties met een hogere opbrengst en een lagere landschapsbeleving eerder worden benut.
 
 De treden van de zonneladder staan in `Classifications/Zonneladder`, met de kaart per trede in `BaseData/Zonneladder`, en omvatten categorieen als bermen, parkeerplaatsen, geluidswallen, en landbouwgrond.
 
 ### Wind
 
-De geschiktheid voor windenergie combineert de (geinverteerde) belevingskaart landschap met een set plaatsingsregels voor windturbines. Deze regels bepalen of een locatie fysiek geschikt is voor het plaatsen van een turbine, rekening houdend met onderlinge afstanden, orientatie en minimale groepsgrootte. De plaatsingsregels worden geevalueerd via een stempelpatroon dat in de allocatiefase wordt toegepast.
+De geschiktheid voor windenergie combineert de op het maximum genormeerde capacity factor en de (geinverteerde) belevingskaart landschap, elk voor de helft (`BaseData/Suitabilities/Wind`), met een set plaatsingsregels voor windturbines. Deze regels bepalen of een locatie fysiek geschikt is voor het plaatsen van een turbine, rekening houdend met onderlinge afstanden, orientatie en minimale groepsgrootte. De plaatsingsregels worden geevalueerd via een stempelpatroon dat in de allocatiefase wordt toegepast.
 
 ## Het tredeconcept in detail
 

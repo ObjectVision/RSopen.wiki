@@ -71,7 +71,7 @@ De volgorde waarin sectoren worden gealloceerd is vastgelegd in de tabel `Sector
 2. Werken op NVM-niveau, daarna COROP, daarna Provincie
 3. Waterberging op het niveau van de waterbergingsregio
 
-Verblijfsrecreatie, zon, wind en landbouw staan daar uitgecommentarieerd. Dat is een keuze van die toepassing en geen eigenschap van het model.
+Verblijfsrecreatie, zon en wind staan daar uitgecommentarieerd. Dat is een keuze van die toepassing en geen eigenschap van het model.
 
 Per sector wordt de allocatie op meerdere regionale schaalniveaus uitgevoerd, van fijn naar grof. Zo worden restclaims die op NVM-niveau niet konden worden vervuld, overgeheveld naar het provinciale niveau. De parameter `UseInLaterSequences` bepaalt per sector-regiocombinatie of de sector in latere sequences opnieuw wordt doorlopen bij verdringing.
 
