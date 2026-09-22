@@ -46,6 +46,7 @@ Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger
 - [[Koolstofopslag en vastlegging|Carbon Storage and Sequestration]]
 - [[Overstromingsschade (mbv HIS-SSM)|Overstromingsschade]]
 - [[Piekbuiberging in bebouwd gebied|Piekbuiberging]]
+- [[Waterberging: de indicator en de sector|Waterberging]]
 
 ## Groen, bereikbaarheid en gezondheid
 - [[Bereikbaarheid groen]]

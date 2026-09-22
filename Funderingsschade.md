@@ -54,7 +54,7 @@ De pandbedragen worden tot slot via de toedelingsmatrix uitgesmeerd naar het 25 
 
 ## Validatie en betrouwbaarheid
 
-De toerekening wordt gecontroleerd tegen de openbare buurttotalen en, eenmalig aan de kalibratiekant, tegen de private pandenset. De controlegrootheden staan in `Validatie` en `Fit`. Op de geleverde kaarten en de BAG van het recente modeljaar geven zij:
+De toerekening wordt gecontroleerd tegen de openbare buurttotalen en, eenmalig aan de kalibratiekant, tegen de private pandenset. De controlegrootheden staan in `Validatie` en `Fit`. Ter illustratie hun waarden op de levering van Deltares van december 2025 en de BAG-jaargang van het recente modeljaar; het zijn eigenschappen van die levering en geen eigenschap van de methode:
 
 - Landelijk: som openbare buurtkosten 69,6 mld euro; daarvan is 99,6 procent aan panden toerekenbaar (0,4 procent valt in buurten zonder koppelbare woonpanden) en resteert na cap en herverdeling 66,3 mld euro (4,4 procent capverlies, volledig het wiskundig onvermijdbare deel: buurten waar de kosten boven de gezamenlijke capruimte uitkomen).
 - Scenario-check: de correlatie tussen de openbare buurtkosten en de private buurttotalen is 0,997 (verhouding 1,09); beide kaarten zijn op hetzelfde scenario gebaseerd.

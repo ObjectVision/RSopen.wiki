@@ -88,7 +88,6 @@ Er zijn zes ontkoppelingsparameters:
 | `StandAllocatieOntkoppeld` | 3 | De allocatieresultaten per zichtjaar |
 | `BAG_WP5_rel_Ontkoppeld` | — | Debug: pandtype-afleidingen |
 | `OntkoppelStedelijkeKlasses` | — | Debug: stedelijke functies exogeen maken |
-| `LandUseMapOntkoppeld` | 4 | Landgebruikskaarten in indicatoren |
 
 Een parameter op TRUE zetten betekent: lees dit onderdeel van schijf in plaats van het opnieuw te berekenen. Voorwaarde is dat de ontkoppelde bestanden actueel zijn voor de huidige configuratie. Bij een volledige productierun staan alle parameters op TRUE (alle stappen eerder berekend); bij een volledige herberekening op FALSE.
 

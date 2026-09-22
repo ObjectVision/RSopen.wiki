@@ -31,7 +31,6 @@ De schakelaars staan in `ModelParameters`:
 | `StandAllocatieOntkoppeld` | De standbestanden per zichtjaar; idem via omgevingsvariabele |
 | `IndicatorenOntkoppeld` | Wat een zichtjaar in de indicatoren van zijn voorganger nodig heeft, uit de ketentifs in plaats van uit de levende container van dat zichtjaar; idem via omgevingsvariabele |
 | `TabellenUitExport` | De regionale en landelijke tabellen lezen de kaarten terug die de export van hetzelfde zichtjaar heeft geschreven, in plaats van het levende item te berekenen; idem via omgevingsvariabele |
-| `LandUseMapOntkoppeld` | De landgebruikskaarten in de indicatoren |
 | `OpbrengstdervingOntkoppeld` | De opbrengstdervingskaarten van de landbouw als tif, in plaats van ze opnieuw af te leiden uit de WWL-relatiedatabase |
 | `BAG_WP5_rel_Ontkoppeld` | De pandtypering van de BAG |
 | `AlwaysRemakeDecoupledFiles` | Zet alle hergebruik in een keer uit, ongeacht de fingerprints |
