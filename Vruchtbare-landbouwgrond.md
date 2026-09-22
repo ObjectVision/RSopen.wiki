@@ -29,7 +29,7 @@ In de ABCD-systematiek staat klasse A voor de grond die het meest geschikt en wa
 
 ### Van ASCII-grid naar modelraster
 
-De acht thematische lagen en de twee overlays zijn aangeleverd als ASCII-grids waarvan de oorsprong niet op het RD-100m-raster ligt: de linkeronderhoek eindigt op 65,4 respectievelijk 46,198 meter. GeoDMS rondt zo een celoffset af naar de dichtstbijzijnde cel, waarschuwt daarover, en leest de vulwaarde -9999 als gewoon getal in plaats van als missing. Daarom staan de bronbestanden nu in een aparte container `Bron`, met daarnaast `Maak`, dat ze eenmalig omzet naar getegelde GeoTIFFs op het modelraster met -9999 als null. Het model leest die tifs. Wie ze opnieuw moet genereren, doet dat met studiegebied Nederland; een IntegrityCheck bewaakt dat, want de bestanden beslaan het hele land.
+De acht thematische lagen en de twee overlays zijn aangeleverd als ASCII-grids waarvan de oorsprong niet op het RD-100m-raster ligt: de linkeronderhoek eindigt op 65,4 respectievelijk 46,198 meter. GeoDMS rondt zo een celoffset af naar de dichtstbijzijnde cel, waarschuwt daarover, en leest de vulwaarde -9999 als gewoon getal in plaats van als missing. De bronbestanden staan daarom in een aparte container `Bron`, met daarnaast `Maak`, dat ze eenmalig omzet naar getegelde GeoTIFFs op het modelraster met -9999 als null. Het model leest die tifs. Wie ze opnieuw moet genereren, doet dat met studiegebied Nederland; een IntegrityCheck bewaakt dat, want de bestanden beslaan het hele land.
 
 ## Wat is vruchtbare landbouwgrond in het model
 
@@ -39,7 +39,7 @@ In RSopen wordt vruchtbare landbouwgrond gelijkgesteld aan ABCD-klasse A. Dat is
 
 De indicator telt de cellen waar tussen het basisjaar en het zichtjaar (bijvoorbeeld 2120) vruchtbare landbouwgrond verloren is gegaan. Een cel telt mee als aan beide voorwaarden is voldaan:
 
-1. In het basisjaar was het landgebruik landbouw en in het zichtjaar niet meer (de bredere indicator `VerdwenenLandbouw`: `IsLandbouw` in het basisjaar, niet `IsLandbouw` in het zichtjaar).
+1. In het basisjaar was het landgebruik landbouw en in het zichtjaar niet meer (de bredere indicator `VerdwenenLandbouw`: de vlag `IsLandbouw` op `LU_NL2120` van de landgebruikskaart, waar in het basisjaar en niet in het zichtjaar).
 2. De cel ligt in ABCD-klasse A.
 
 `VerdwenenVruchtbareLandbouw` is daarmee de deelverzameling van `VerdwenenLandbouw` die op de meest waardevolle landbouwgrond ligt. De landbouw kan zijn verdwenen door welke functieverandering dan ook (verstedelijking, natuur, water, enzovoort); de indicator kijkt alleen of de grond geen landbouw meer is.
@@ -51,7 +51,7 @@ VerdwenenLandbouw           = IsLandbouw(basisjaar) AND NOT IsLandbouw(zichtjaar
 VerdwenenVruchtbareLandbouw = VerdwenenLandbouw AND (ABCD-klasse == A)
 ```
 
-Het resultaat is een kaart op 25 m (AdminDomain) die per cel aangeeft of daar vruchtbare landbouwgrond is verdwenen, en wordt als GeoTIFF weggeschreven.
+Het resultaat is een kaart op 25 m (AdminDomain) die per cel aangeeft of daar vruchtbare landbouwgrond is verdwenen, en wordt als GeoTIFF weggeschreven (`VerdwenenVruchtbareLandbouw_<jaar>_<studiegebied>.tif` in `%LocalDataProjDir%/Indicatoren/<casus>/`). De regionale indicatorenexport telt er een kolom in hectare uit, naast `VerdwenenLandbouw`.
 
 ## Waar de verdwenen grond naartoe gaat
 
@@ -65,12 +65,19 @@ WaterbergingVeenOpVruchtbareLandbouwgronden = VerdwenenVruchtbareLandbouw AND wa
 
 Die eis op `VerdwenenVruchtbareLandbouw` is wezenlijk (#634). Zonder die eis zouden de drie alleen op ABCD-klasse A maskeren, en dan telt een dorp of een bos op klasse A mee en tellen de drie op tot meer dan er aan vruchtbare landbouw verdwijnt.
 
-Met de eis erbij komen de drie uit op 13.335 plus 120.238 plus 415 is 133.988 hectare. Daar gaat 144 hectare vanaf die zowel als verstedelijking als als nieuwe natuur telt, zodat er 133.844 hectare overblijft tegen 133.888 hectare verlies. Die dubbeltelling komt doordat de verstedelijkingsindicator de allocatie leest via `Sector_rel` en de natuurindicator de landgebruikskaart; een cel kan in beide bronnen anders staan.
+Met de eis erbij tellen de drie samen op tot ten hoogste het totale verlies. Het verschil met het verlies is de overlap tussen de bestemmingen: de verstedelijkingsindicator leest de stand van de allocatie via `Sector_rel` en de natuurindicator de landgebruikskaart (#766), en een cel kan in beide bronnen anders staan; zie [[Grondgebruiksverandering]]. Het Diagnose-harnas telt het verlies, de drie bestemmingen en de overlappen per paar in `grondbalans_bestemmingen`. Naast elke bestemming staat ook het aandeel in het totaal van die bestemming (`TovTotaal`), dus welk deel van alle verstedelijking, nieuwe natuur of waterberging op vruchtbare landbouwgrond terechtkomt.
 
-De drie zijn dus bedoeld om samen op te tellen tot ten hoogste het totale verlies. Wie wil weten hoeveel er op klasse A gebeurt ongeacht het vorige gebruik, moet dat apart uitrekenen; die variant zit niet in de configuratie.
+Wie wil weten hoeveel er op klasse A gebeurt ongeacht het vorige gebruik, leest dat af aan de kaarten `VerstedelijkingInABCD`, `NieuweNatuurInABCD` en `WaterbergingVeenInABCD`; als opgetelde indicator zit die variant niet in de configuratie.
 
 ## Verwante indicatoren
 
 - [[Grondgebruiksverandering]]: de bestemmingskant zelf, dus verstedelijking, nieuwe natuur en waterberging in het veen, met hun definities en bronnen.
 - `VerdwenenLandbouw`: alle verdwenen landbouwgrond, ongeacht ABCD-klasse.
 - `VerstedelijkingInABCD`, `NieuweNatuurInABCD`, `WaterbergingVeenInABCD`: per cel in welke ABCD-subklasse de nieuwe bestemming valt.
+
+## Verantwoording
+
+De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
+
+- #634: de drie bestemmingsindicatoren op vruchtbare landbouwgrond eisen dat de cel vruchtbare landbouwgrond was en die functie verliest, zodat ze samen niet boven het verlies uitkomen.
+- #766: de verstedelijkingsindicator leest de stand van de allocatie en de natuurindicator de landgebruikskaart, wat de overlap tussen de bestemmingen verklaart.
