@@ -162,7 +162,7 @@ Voor alle vier de varianten gelijk:
 | Mestprijs basisjaar | 25 euro per m3 |
 | Gebruiksnorm dierlijke mest (`Gebruiksnorm_N`) | 170 kg N per ha |
 
-De claimbandbreedte staat op 0 op besluit van de opdrachtgever, na de afspraak met Deltares dat de landbouw in BAU niets verandert ten opzichte van het basisjaar zolang team landbouw geen andere informatie levert. Na stad, natuur en water staat de landbouw dus stil, en alleen de restclaim haalt er per regio af wat er niet meer past.
+De claimbandbreedte staat op 0 op besluit van de opdrachtgever, na de afspraak met Deltares dat de landbouw in BAU niets verandert ten opzichte van het basisjaar zolang team landbouw geen andere informatie levert. Na stad, natuur en water blijft het areaal per gewas en per provincie dus op dat van het basisjaar, en alleen de restclaim haalt er per regio af wat er niet meer past. De plek ligt daarmee niet vast. Een wissel tussen aardappelen, bieten, granen en overige akkerbouw kost niets, dus de allocator verdeelt die vier binnen het akkerbouwareaal naar hun geschiktheid, en de gewaskaart van een zichtjaar laat daar zien waar elk gewas relatief het best past en niet waar het in het basisjaar stond. In zichtjaar 2040 van BAU houdt ongeveer driekwart van de landbouwcellen de klasse van het basisjaar.
 
 Per variant verschillend:
 

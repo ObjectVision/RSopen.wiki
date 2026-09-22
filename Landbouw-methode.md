@@ -412,8 +412,6 @@ De regionale arealen per gebied ontbreken. De claim is daarom een band rond het 
 
 De akkerbouwkentallen voor de veentak zijn de zandkentallen, want KWIN-AGV is voor de dalgrond nog niet gelezen. Daarom staat akkerbouw op veen begrensd tot waar zij in het basisjaar al voorkomt.
 
-De opbrengstderving op de veentak is de laagste van alle bodemtakken, terwijl het veenweidegebied dat niet doet vermoeden. De oorzaak ligt in de grondwaterstandskaarten en in de BOFEK-eenheden van de relatiedatabase, en de vraag ligt bij Deltares.
-
 Zoutschade telt niet mee: het masker van aangetaste cellen staat op onwaar, en de dataset voor de gekozen nieuwe bron is nog niet gemaakt.
 
 De vijf gedragsgetallen van de boervarianten zijn niet onderbouwd, en het restwaardeverlies in de transitiekosten is een verwachtingswaarde en geen meting.
@@ -458,5 +456,6 @@ De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging e
 - #785: de bodemtak Veen als eigen tak, de veenweidevergoeding eraan gehangen, en akkerbouw op veen begrensd tot waar zij in het basisjaar voorkomt.
 - #793: de verzilting staat uit.
 - #794: de netto-opbrengst en de contante waarde als kaart en tabel.
+- #837: de opzoeking in de relatiedatabase leest elke cel bij het juiste punt van GHG en GLG, en de cellen zonder BOFEK-code of zonder grondwaterstand zijn gevuld met de dichtstbijzijnde cel, zodat elke landbouwcel een derving uit de relatiedatabase krijgt.
 - #801: de besliste schakelaars vast ingebouwd: de restclaim geldt altijd, akkerbouw op veen is altijd begrensd en het verziltingsmasker staat op onwaar.
 - #803: de herkomst van de transitiekosten rechtstreeks uit de gewaskolom van het basisjaar, en een landbouwlabel uit een eerder zichtjaar blokkeert de landbouwallocatie niet.

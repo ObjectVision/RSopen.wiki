@@ -126,7 +126,7 @@ Het maken van de kaarten is de zware kant van de keten, want per gewas worden ho
 
 De GxG en de beregeningskaart staan op 250 m, dus de grondwaterkant van de derving is blokkerig op 250 m, terwijl de bodem op 25 m varieert.
 
-De GxG-levering dekt de Waddeneilanden niet en mist aan de randen, samen 14.600 ha landbouw van het basisjaar, en BOFEK heeft geen code op 35.000 ha landbouw. Beide worden gevuld met de dichtstbijzijnde cel die wel een waarde heeft; voor de eilanden komt die stand over zee van de Kop van Noord-Holland en de Friese kust, en dat is een tussenoplossing totdat de hydrologische levering de eilanden dekt. Een cel die ondanks de vulling geen waarde krijgt zou in de landbouwgeschiktheid een volledige derving krijgen, zodat de WWL-gewassen daar niet kunnen landen; sinds de vulling is dat geen enkele landbouwcel van het basisjaar.
+De GxG-levering dekt de Waddeneilanden niet en mist aan de randen, samen 14.600 ha landbouw van het basisjaar, en BOFEK heeft geen code op 35.000 ha landbouw. Beide worden gevuld met de dichtstbijzijnde cel die wel een waarde heeft; voor de eilanden komt die stand over zee van de Kop van Noord-Holland en de Friese kust, en dat is een tussenoplossing totdat de hydrologische levering de eilanden dekt. Een cel die ondanks de vulling geen waarde krijgt zou in de landbouwgeschiktheid een volledige derving krijgen, zodat de WWL-gewassen daar niet kunnen landen; met de vulling is dat geen enkele landbouwcel van het basisjaar.
 
 2085 gebruikt een kortere meteoreeks dan 2050, dus die twee zijn niet helemaal een op een vergelijkbaar.
 
