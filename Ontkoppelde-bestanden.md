@@ -20,7 +20,11 @@ attribute<...> X := =!ModelParameters/<Iets>Ontkoppeld ? 'Calc_X' : Decoupling/M
 
 - `Calc_X` rekent zonder tussenbestand, voor wie het ontkoppelen helemaal uit wil zetten.
 - `Read_X` leest het bestaande bestand.
-- `Make_X` rekent en schrijft, met `Write_Fingerprint` als `ExplicitSupplier`, zodat het zijbestand altijd samen met het bestand zelf ververst wordt.
+- `Make_X` levert het bestand plus zijn zijbestand. Het rekenen en schrijven zelf staat in `Write_X`, dat de `StorageName` draagt; `Make_X := Write_X` heeft `Decoupling/Write_Fingerprint` als `ExplicitSupplier`.
+
+Die opsplitsing legt de volgorde vast en is geen vormkwestie. Het sjabloon krijgt als derde argument `Writers`, de naam of namen van de schrijvende items, en hangt die onder `Write_Fingerprint`. GeoDMS werkt een leverancier bij voordat het item zelf wordt uitgerekend, dus staat het bestand er voordat het zijbestand ontstaat. Andersom, met `Write_Fingerprint` als leverancier van het schrijvende item, komt het zijbestand als eerste, en een run die afbreekt terwijl het bestand nog wordt uitgerekend laat dan een nieuwe fingerprint naast een oud bestand achter, dat de volgende run als geldig leest.
+
+Vraag daarom altijd `Make_X` en nooit `Write_X`: dat laatste schrijft het bestand zonder zijbestand. Een naam in `Writers` die niet oplost valt op bij het rekenen, met exit 1 en de melding dat de ExplicitSupplier niet is gevonden, voordat er een zijbestand ontstaat.
 
 De schakelaars staan in `ModelParameters`:
 
@@ -87,7 +91,7 @@ Bij de verwervingskosten van niet-woningen is een deel van de fingerprint een be
 
 Bij de opbrengstdervingskaarten staan er twee soorten sleutels in die niet uit een parameterlijst komen. De eerste zijn versiesleutels voor de rekenregels: lookup voor de opzoeking in de WWL-relatiedatabase, gxg_fill en soil_fill voor de vulling van de grondwaterstanden en van BOFEK waar de levering niets geeft. Een reparatie aan zo'n regel verandert de uitkomst zonder dat er een invoer verandert, en daarom verandert de sleutel mee met de regel. De tweede is een controlesom over de veenoplegging. Waar een levering de grondwaterstand laat afhangen van de gealloceerde veenbouwsteen (in de NL2120-toepassing NbSGenuanceerd), hangt de kaart aan een allocatie die te breed is om als lijst invoer op te nemen. De fingerprint draagt dan de opgelegde standen per bouwsteen en een som over de cellen van de bouwsteen maal een plekgewicht, in gehele getallen, zodat een verschuiving van bouwstenen de fingerprint verandert ook als het aantal veencellen gelijk blijft. De keerzijde: de fingerprint van zo'n kaart rekent de veenallocatie door, ook als de kaart alleen wordt teruggelezen.
 
-Deze kaarten schrijven hun zijbestand bovendien pas nadat de kaart er staat, en niet met `Write_Fingerprint` als `ExplicitSupplier` van `Make_X` zoals in de drieslag hierboven. In die volgorde komt het zijbestand eerst, en breekt een run af terwijl de kaart nog wordt uitgerekend, dan staat er een nieuwe fingerprint naast het oude bestand, dat de volgende run als geldig leest.
+Hoe lang het duurt voordat het zijbestand op de kaart volgt, verschilt per bestand: het is het deel van de fingerprint dat niet al voor de kaart zelf is uitgerekend. Bij de dervingskaarten is dat nul tot een seconde, want de veenallocatie die de sleutel nodig heeft zit ook onder de grondwaterstanden van de kaart. Bij de MNP-planpotentieelkaart, waar de fingerprint naast de kaart staat en apart wordt betaald, is het dertig seconden op een run van honderdvijftig.
 
 ## Wat nog geen fingerprint heeft
 
