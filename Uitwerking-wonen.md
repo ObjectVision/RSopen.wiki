@@ -37,11 +37,11 @@ Kenmerkend voor wonen is dat de opgave wordt toegewezen in vooraf gedefinieerde 
 
 De denkbeeldige ontwikkelaar kiest per cel uit de pakketten die bij zijn subsector horen; binnen een pakket is het woningtype homogeen. Het keuzepalet is op elke locatie hetzelfde, maar niet elk pakket mag overal landen en niet elk pakket levert overal hetzelfde saldo op.
 
-De pakketten staan in `VariantParameters/Ontwikkelpakketten/NettoBuurt`. De brontabel is een blok tekstregels van 31 velden per pakket; `OPTabel_T` parseert dat blok en leidt er alle afgeleide kolommen, controles en deelverzamelingen uit af.
+De pakketten staan in `VariantParameters/Ontwikkelpakketten/NettoBuurt`. De brontabel is een blok tekstregels van 28 velden per pakket; `OPTabel_T` parseert dat blok en leidt er alle afgeleide kolommen, controles en deelverzamelingen uit af.
 
 ### Wat een pakket vastlegt
 
-De 31 kolommen, gegroepeerd naar wat ze regelen. Dit is de invoerkant: alles hieronder is een ontwerpkeuze die per pakket wordt ingetikt.
+De 28 kolommen, gegroepeerd naar wat ze regelen. Dit is de invoerkant: alles hieronder is een ontwerpkeuze die per pakket wordt ingetikt.
 
 | kolom | betekenis |
 |---|---|
@@ -49,8 +49,7 @@ De 31 kolommen, gegroepeerd naar wat ze regelen. Dit is de invoerkant: alles hie
 | `WP2_name_short` | eengezins (EG) of meergezins (MG) |
 | `VSSH_name_short` | vrije sector (VS) of sociale huur (SH) |
 | `Woonoppervlakte_woning` | gebruiksoppervlak per woning in m2 |
-| `Aant_kamers`, `Aant_badkamers` | gemiddeld aantal kamers en badkamers per woning |
-| `HeeftPriveParkeren` | parkeren op eigen terrein |
+| `Aant_kamers` | gemiddeld aantal kamers per woning |
 | `Weging_NatNiv` | weging van de nationale ligging in de prijs, proxy voor Randstad en daarbuiten |
 | `Weging_NatOV` | weging van de nationale OV-bereikbaarheid, proxy voor de grotere steden |
 | `Weging_Amenities` | weging van de nabijheid van voorzieningen |
@@ -62,9 +61,8 @@ De 31 kolommen, gegroepeerd naar wat ze regelen. Dit is de invoerkant: alles hie
 | boom, gras, struik (uitgeefbaar en openbaar) | verdeling van het groen over de drie vegetatietypen |
 | `FractieUitgeefbaar0` | welk deel van het terrein uitgeefbaar wordt gemaakt; `null` valt terug op `ModelParameters/Wonen/DefaultFractieUitgeefbaar` |
 | `TuinDoel0` | beoogde private buitenruimte per woning in m2; `null` betekent dat de kolom hierboven geldt |
-| `IsNbSGenuanceerdOP` | of het pakket tot de set met natuurlijke maatregelen behoort |
-| `IsNbSMaxOP` | vlagkolom zonder afnemer, op elke rij onwaar; blijft staan omdat de tabel positioneel wordt gelezen en het schrappen van een kolom alles erachter verschuift |
-| `NbSOPToepassingsgebied_ref` | voor welk gebied het pakket bedoeld is: `Overal`, `Laag_NL` of `Hoog_NL` |
+| `Inrichtingstype_name` | hoe groen en water zijn ingericht, `Stedelijk` of `Natuurinclusief`, als naam uit `Classifications/Grondgebruik/InrichtingstypeK`; het type kiest de coëfficiënten van de koolstof- en de NDVI-indicator en bepaalt of groen en water in de hedonische groenwaardering meetellen |
+| `Toepassingsgebied_ref` | waar het pakket mag landen: `Overal`, `Laag_NL` of `Hoog_NL`; daarbuiten zeeft de zeef het pakket weg |
 | `BouwwijzeToegestaan` | welke bouwwijzen het pakket mag aannemen, als lijst van namen |
 
 Twee kolommen vragen om toelichting. De private buitenruimte kan als doeltuin worden ingevoerd in plaats van als fractie uitgeefbaar, zodat de ontwerpkeuze in de tabel staat en niet de rekenuitkomst; het model leidt de fractie uitgeefbaar dan uit de doeltuin af. En de bouwwijze is een lijst en geen vaste waarde, zodat het pakket zegt wat het toelaat en de plek bepaalt wat het wordt.
@@ -81,12 +79,15 @@ Twee kolommen vragen om toelichting. De private buitenruimte kan als doeltuin wo
 | `FractieUitgeefbaar` | waar een doeltuin is opgegeven: GSI plus FSI maal doeltuin gedeeld door bvo per woning; anders de ingevoerde kolom |
 | `Tuin` | bvo per woning maal (fractie uitgeefbaar min GSI) gedeeld door FSI |
 | `Bouwwijze/Toegestaan` | de lijst uitgepakt naar een vlag per bouwwijze |
+| `IsAanvulling` | of het pakket uit het aanvullingsblok van de variant komt; volgt uit het rijnummer, want de eigen rijen van een variant staan altijd achter de default-rijen |
 
 Op die afleiding staan controles, en dat is geen luxe. Het woningtype faalt hard bij een typefout, want zonder die controle zou het pakket stil een lege bouwkostenkaart krijgen en zonder foutmelding uit de keuze vallen. De fracties verhard, groen, water en bruin moeten samen de buitenruimte vullen. En bij een eengezinspakket moet de uitgeefbare fractie strikt groter zijn dan de GSI, zodat elke grondgebonden woning private buitenruimte heeft: de perceelsterm in de nieuwbouwprijs is geschat op het perceel inclusief de voetafdruk, en een eengezinswoning zonder tuin zou daar alleen haar voetafdruk inbrengen. Bij een appartement mag de fractie gelijk zijn aan de GSI, want de prijsfunctie kent daar geen perceelsterm.
 
 ### De sets per variant
 
 De pakkettentabel bestaat uit een default-set en variant-specifieke aanvullingen. `Default_src.dms` draagt de reguliere pakketten, `PerVariant_src.dms` de aanvullende rijen, en `VariantK/OP_Aanvulling` noemt per variant welk blok achter de default wordt gevoegd. Een variant zonder aanvulling gebruikt exact de default. Variantvreemde pakketten zitten daarmee niet in de set en hoeven niet per cel te worden weggezeefd.
+
+Twee dingen hangen aan de aanvulling zonder dat de pakkettabel er een kolom voor nodig heeft. Een variant kan met `VariantK/BuitenPlanAlleenAanvulling` de default-pakketten tot de plancapaciteit beperken, zodat buiten de plannen alleen de pakketten uit de aanvulling landen. En een blok kan een eigen controle meebrengen, die `Bronblokcontroles` in `PerVariant_src.dms` aan het blok koppelt; die controle draait alleen mee bij de variantdata van een variant die dat blok gebruikt.
 
 Dat heeft een praktisch gevolg: de standbestanden dragen het gekozen pakket als positie, dus de rijnummers verschuiven bij een andere set. Daarom schrijft de allocatie een legenda naast de tif en weigert het inlezen een stand waarvan de legenda niet bij de lopende set past.
 

@@ -26,7 +26,7 @@ De zichtjaarzeef (`Zeef_T`) bouwt voort op de basisjaarzeef en voegt de toetsen 
 4. Exogeen opgelegd: het model legt hier een ander landgebruik op, natuur of water, en waar nieuwe natuur komt hoort geen nieuwbouw. Deze toets geldt voor alle sectoren, anders dan het landschapsregime in de basisjaarzeef, dat alleen wonen en werken sluit.
 5. Te ondiep voor waterberging: alleen voor die sector, waar de cel de minimale waterschijf niet haalt.
 
-De zichtjaarzeef kent geen tak die alleen buiten plancapaciteit geldt; wat de plannen vrijstellen zit in de basisjaarzeef. Voor wonen komt er nog een zeef per ontwikkelpakket bij (`Zeef_Wonen_perOP_T`), die per pakket toetst op hoogbouw en dichtheid in mooi landschap, de maximale dichtheid, de dichtheidstoename, het exploitatiesaldo, het toepassingsgebied van de NbS-pakketten en de bouwwijze.
+De zichtjaarzeef kent geen tak die alleen buiten plancapaciteit geldt; wat de plannen vrijstellen zit in de basisjaarzeef. Voor wonen komt er nog een zeef per ontwikkelpakket bij (`Zeef_Wonen_perOP_T`), die per pakket toetst op hoogbouw en dichtheid in mooi landschap, de maximale dichtheid, de dichtheidstoename, het exploitatiesaldo, het toepassingsgebied van het pakket, de beperking van de default-pakketten tot de plancapaciteit in een variant die daarom vraagt, en de bouwwijze.
 
 Het onderscheid tussen de groepen is cruciaal: sommige restricties gelden overal, andere alleen buiten de plancapaciteit. Locaties met plancapaciteit worden daardoor minder snel restrictief verklaard, wat de beleidsintentie weerspiegelt dat geplande ontwikkellocaties beschermd zijn tegen bepaalde restricties. De schakelaars `HardePlannenGeldigInZeef` en `ZachtePlannenGeldigInZeef` bepalen of harde en zachte plannen die vrijstelling geven; beide zeven lezen ze, en de vrijstelling vervalt in zichtjaren na `ModelParameters/Advanced/PlancapaciteitGeldigTotEnMet`, omdat plannen een beperkte looptijd hebben.
 
@@ -126,7 +126,7 @@ Omdat de standbestanden `OP_rel` en `SubSector_rel` als positie wegschrijven, sc
 
 #### Hoge en lage gronden
 
-Naast het bouwregime kent de zeef een tweede ruimtelijke tweedeling: hoge tegen lage gronden, in `BaseData/Omgeving/HogeGronden` en doorgegeven als `NbSOPToepassingsgebied/Hoog_NL` en `Laag_NL`. De NbS-ontwikkelpakketten dragen een kolom die zegt voor welk van de twee ze bedoeld zijn, en buiten hun gebied vallen ze af.
+Naast het bouwregime kent de zeef een tweede ruimtelijke tweedeling: hoge tegen lage gronden, in `BaseData/Omgeving/HogeGronden` en doorgegeven als `Toepassingsgebied/Hoog_NL` en `Laag_NL`. Elk ontwikkelpakket draagt een kolom die zegt waar het mag landen, hoog, laag of overal, en buiten dat gebied valt het af.
 
 Hoge grond is de pleistocene helft van de Basiskaart Natuurlijk Systeem Nederland: rivierterrassen, stuwwallen, kleileemgebied, dekzand, voormalige hoogvenen en heuvelland. De vijf holocene klassen vormen laag Nederland. Welke hoofdklasse aan welke kant valt staat als kolom `IsHoogNederland` in `Classifications/Landschap`, zodat de indeling te lezen en te wijzigen is.
 

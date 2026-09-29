@@ -167,9 +167,9 @@ Zestien LGN-klassen komen in de koolstoftabel helemaal niet voor. Zonder klasse 
 
 ### Nieuwbouw met een ontwikkelpakket
 
-De regel hierboven zou van elke nieuwbouwcel een volledig verharde cel maken. Dat klopt niet voor de ontwikkelpakketten die het model alloceert: die hebben een bekende inrichting met gras, bomen, struiken en water. Waar een cel een gealloceerd ontwikkelpakket heeft (`Stand/OP_rel`), komen het maximum en de opbouwsnelheid daarom niet uit één klasse maar uit de naar oppervlakte gewogen samenstelling van het pakket. De zeven subklassen van de pakketinrichting hebben elk een eigen carbonklasse:
+De regel hierboven zou van elke nieuwbouwcel een volledig verharde cel maken. Dat klopt niet voor de ontwikkelpakketten die het model alloceert: die hebben een bekende inrichting met gras, bomen, struiken en water. Waar een cel een gealloceerd ontwikkelpakket heeft (`Stand/OP_rel`), komen het maximum en de opbouwsnelheid daarom niet uit één klasse maar uit de naar oppervlakte gewogen samenstelling van het pakket. De zeven subklassen van de pakketinrichting hebben elk een eigen carbonklasse, per inrichtingstype van het pakket (`Classifications/Grondgebruik/InrichtingstypeK`):
 
-| OP-subklasse | Carbonklasse in een regulier pakket | Carbonklasse in een NbS-pakket |
+| OP-subklasse | Carbonklasse bij inrichtingstype Stedelijk | Carbonklasse bij inrichtingstype Natuurinclusief |
 |---|---|---|
 | Gebouwvoetafdruk | Primaire wegen en spoorwegen (3) | idem |
 | Verhard | Primaire wegen en spoorwegen (3) | idem |
@@ -181,7 +181,7 @@ De regel hierboven zou van elke nieuwbouwcel een volledig verharde cel maken. Da
 
 Tussen haakjes staat Cmax in ton C per hectare, uit kolom D. De boomklasse hangt af van de ligging: op de hoge gronden telt naaldbos, in laag Nederland loofbos. Het verschil zit zowel in het maximum, 192 tegen 225, als in de opbouwsnelheid, 0,5 tegen 1,8 ton C per hectare per jaar. Naaldhout staat in Nederland overwegend op de pleistocene zandgronden en verdraagt een hoge grondwaterstand slechter dan wilg, populier of es, dus loofbos hoort bij de lage delen. Er is ook een gemengde klasse (207 en 1,1) die hier ongebruikt is; die is de neutrale keuze als de splitsing tussen hoog en laag voor aanplant in bebouwd gebied niet te onderbouwen blijkt (#699). Welke cellen hoge grond zijn staat in [[Beschikbaarheid]] onder Hoge en lage gronden; die indeling volgt de fysische geografie en niet de overstromingskaart. Bij een NbS-pakket telt het water als riet- en watervegetatie in plaats van als open water, omdat dat water als wadi met begroeide oevers is ingericht.
 
-De pakketinrichting bepaalt dus zowel het maximum als de opbouwsnelheid van een nieuwbouwcel. Een NbS-wijk met veel bomen en wadi's bouwt daardoor koolstof op, terwijl een pakket met vooral gebouw en verharding weinig meer dan een restwaarde overhoudt.
+De pakketinrichting bepaalt dus zowel het maximum als de opbouwsnelheid van een nieuwbouwcel. Een natuurinclusief ingerichte wijk met veel bomen en wadi's bouwt daardoor koolstof op, terwijl een pakket met vooral gebouw en verharding weinig meer dan een restwaarde overhoudt.
 
 ## Nieuwe natuur vertalen naar carbonklassen
 

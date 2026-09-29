@@ -53,7 +53,7 @@ fysieke landgebruik.
 Ter illustratie, en die waarden horen bij het project en niet bij de indicator: in de toepassing
 NL2120 staat `NDVI_variant_ref` op mid voor BAU en BAU2 en op max voor de twee NbS-varianten, terwijl
 `NDVI_basisjaar_ref` voor alle vier op mid staat. Een vergelijking tussen een BAU-kolom en een
-NbS-kolom mengt daar dus twee dingen.
+kolom van een NbS-variant mengt daar dus twee dingen.
 
 Vermeld bij een uitkomst van deze indicator daarom altijd welke band elke variant draagt. Dat staat
 niet in het metadatablok dat bij een aanlevering wordt weggeschreven, dus de ontvanger kan het niet
@@ -302,9 +302,9 @@ Wanneer een cel naar exogeen opgelegde natuur verandert, wordt het beheertype va
 
 ### 4. NDVI per OP-subklasse (nieuwbouw met een ontwikkelpakket)
 
-Een cel met een gealloceerd ontwikkelpakket krijgt geen enkele landgebruiksklasse maar een mengsel. De inrichting van het pakket is per buurt bekend als terreinoppervlakte per subklasse (`OP_Buurt/Terreinoppervlakte/Totaal`); de NDVI van de cel is het naar die oppervlakten gewogen gemiddelde over de zeven subklassen. NbS-pakketten hebben een eigen kolom, omdat hun water wadi-achtig is (begroeide oevers in plaats van open water) en hun struiklaag natuurlijker is ingericht.
+Een cel met een gealloceerd ontwikkelpakket krijgt geen enkele landgebruiksklasse maar een mengsel. De inrichting van het pakket is per buurt bekend als terreinoppervlakte per subklasse (`OP_Buurt/Terreinoppervlakte/Totaal`); de NDVI van de cel is het naar die oppervlakten gewogen gemiddelde over de zeven subklassen. Het inrichtingstype van het pakket kiest de kolom: natuurinclusief ingerichte pakketten hebben een eigen kolom, omdat hun water wadi-achtig is (begroeide oevers in plaats van open water) en hun struiklaag natuurlijker is ingericht.
 
-| OP-subklasse | min | mid | max | NbS min | NbS mid | NbS max |
+| OP-subklasse | min | mid | max | natuurinclusief min | natuurinclusief mid | natuurinclusief max |
 |---|---|---|---|---|---|---|
 | Gebouwvoetafdruk | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
 | Verhard | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 |
