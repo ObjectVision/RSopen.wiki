@@ -27,7 +27,7 @@ De instellingen per variant staan in `VariantParameters/VariantK.dms`, een kolom
 
 | Instelling | BAU | BAU2 | NbSGenuanceerder | NbSGenuanceerd |
 |---|---|---|---|---|
-| Ontwikkelpakketten | de 27 standaardpakketten | de 27 standaardpakketten | de standaardpakketten plus 12 NbS-pakketten met een fractie uitgeefbaar van 0,40 | de standaardpakketten plus 12 NbS-pakketten |
+| Ontwikkelpakketten | de 28 standaardpakketten | de 28 standaardpakketten | de standaardpakketten plus 12 NbS-pakketten met een fractie uitgeefbaar van 0,40 | de standaardpakketten plus 12 NbS-pakketten |
 | Standaardpakketten ook buiten de woonplancapaciteit | ja | ja | nee | nee |
 | Bouwregime in de overstromingsgevaarzones 3 tot en met 5 | bouwen | bouwen | bouwen | bouwen met maatregelen |
 | Bebouwingstype veen stelt eisen aan de bouwwijze | nee | nee | ja | ja |
