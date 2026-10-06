@@ -126,7 +126,7 @@ Omdat de standbestanden `OP_rel` en `SubSector_rel` als positie wegschrijven, sc
 
 #### Hoge en lage gronden
 
-Naast het bouwregime kent de zeef een tweede ruimtelijke tweedeling: hoge tegen lage gronden, in `BaseData/Omgeving/HogeGronden` en doorgegeven als `Toepassingsgebied/Hoog_NL` en `Laag_NL`. Elk ontwikkelpakket draagt een kolom die zegt waar het mag landen, hoog, laag of overal, en buiten dat gebied valt het af. Dezelfde kolom kent een vierde gebied, `Toepassingsgebied/BebouwdGebied`, het bestaande bebouwde gebied, voor een pakket dat alleen in de stad hoort.
+Naast het bouwregime kent de zeef een tweede ruimtelijke tweedeling: hoge tegen lage gronden, in `BaseData/Omgeving/HogeGronden` en doorgegeven als `Toepassingsgebied/Hoog_NL` en `Laag_NL`. Elk ontwikkelpakket draagt een kolom die zegt waar het mag landen, hoog, laag of overal, en buiten dat gebied valt het af. Dezelfde kolom kent een vierde gebied, `Toepassingsgebied/BebouwdGebiedMetRand`, het bestaande bebouwde gebied met een rand eromheen, voor een pakket dat in en direct om de stad hoort.
 
 Hoge grond is de pleistocene helft van de Basiskaart Natuurlijk Systeem Nederland: rivierterrassen, stuwwallen, kleileemgebied, dekzand, voormalige hoogvenen en heuvelland. De vijf holocene klassen vormen laag Nederland. Welke hoofdklasse aan welke kant valt staat als kolom `IsHoogNederland` in `Classifications/Landschap`, zodat de indeling te lezen en te wijzigen is.
 

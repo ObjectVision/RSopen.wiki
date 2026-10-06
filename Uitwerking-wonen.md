@@ -62,7 +62,7 @@ De 28 kolommen, gegroepeerd naar wat ze regelen. Dit is de invoerkant: alles hie
 | `FractieUitgeefbaar0` | welk deel van het terrein uitgeefbaar wordt gemaakt; `null` valt terug op `ModelParameters/Wonen/DefaultFractieUitgeefbaar` |
 | `TuinDoel0` | beoogde private buitenruimte per woning in m2; `null` betekent dat de kolom hierboven geldt |
 | `Inrichtingstype_name` | hoe groen en water zijn ingericht, `Stedelijk` of `Natuurinclusief`, als naam uit `Classifications/Grondgebruik/InrichtingstypeK`; het type kiest de coëfficiënten van de koolstof- en de NDVI-indicator en bepaalt of groen en water in de hedonische groenwaardering meetellen |
-| `Toepassingsgebied_ref` | waar het pakket mag landen: `Overal`, `Laag_NL`, `Hoog_NL` of `BebouwdGebied`, het bestaande bebouwde gebied; daarbuiten zeeft de zeef het pakket weg |
+| `Toepassingsgebied_ref` | waar het pakket mag landen: `Overal`, `Laag_NL`, `Hoog_NL` of `BebouwdGebiedMetRand`, het bestaande bebouwde gebied met een rand eromheen; daarbuiten zeeft de zeef het pakket weg |
 | `BouwwijzeToegestaan` | welke bouwwijzen het pakket mag aannemen, als lijst van namen |
 
 Twee kolommen vragen om toelichting. De private buitenruimte kan als doeltuin worden ingevoerd in plaats van als fractie uitgeefbaar, zodat de ontwerpkeuze in de tabel staat en niet de rekenuitkomst; het model leidt de fractie uitgeefbaar dan uit de doeltuin af. En de bouwwijze is een lijst en geen vaste waarde, zodat het pakket zegt wat het toelaat en de plek bepaalt wat het wordt.
@@ -130,7 +130,7 @@ Ter illustratie de 28 reguliere pakketten, met de ingevoerde FSI en GSI en de da
 
 Alleen de superstedelijke pakketten halen de hoogbouwgrens; de rest blijft eronder, ook de vijflaagse. Per subsector zijn er vijf tot negen pakketten beschikbaar: negen voor eengezins vrije sector, zeven voor beide meergezinssubsectoren en vijf voor eengezins sociale huur. In die toepassing staan de twee tinyhouse-pakketten in alle varianten uit (`TinyHousesToegestaan`), dus die landen nergens; dat is een variantinstelling en geen eigenschap van de pakketten.
 
-Vrijstaand kent twee pakketten die de gebouwde vrijstaande woning volgen. StedelijkVrijstaandEGVS heeft de mediane woning en kavel van de vrijstaande nieuwbouw in stedelijke gemeenten en buurten (205 m2 op een kavel van rond 480 m2) en landt alleen in het bestaande bebouwde gebied; daarbuiten is de gebouwde kavel groter en blijft DorpsLandLaagEGVS het vrijstaande pakket. Zonder die beperking zou het dichtere pakket ook buiten de stad het hoogste saldo halen.
+Vrijstaand kent twee pakketten die de gebouwde vrijstaande woning volgen. StedelijkVrijstaandEGVS heeft de mediane woning en kavel van de vrijstaande nieuwbouw in stedelijke gemeenten en buurten (205 m2 op een kavel van rond 480 m2) en landt alleen in het bestaande bebouwde gebied en een rand eromheen, `ModelParameters/Wonen/StedelijkVrijstaandEGVS_UrbanContourBuffer` breed. Die rand vangt de stadsuitbreiding: de gebouwde vrijstaande kavel in stedelijke gemeenten is tot een paar honderd meter buiten de begrenzing nog die van binnen de begrenzing en groeit pas verder weg. Daarbuiten blijft DorpsLandLaagEGVS het vrijstaande pakket. Zonder die beperking zou het dichtere pakket ook buiten de stad het hoogste saldo halen.
 
 De aanvullende pakketten van een variant met natuurlijke maatregelen zijn ruimer opgezet en dragen veel groen of water: een kleine verharde fractie in zowel het uitgeefbare als het openbare deel. Ze dragen een toepassingsgebied, hoog of laag Nederland, omdat de keuze tussen groen en blauw een bodem- en grondwatervraag is; zie de paragraaf over hoge en lage gronden op [[Beschikbaarheid]].
 
@@ -160,7 +160,7 @@ Daarbovenop kent wonen als enige sector een tweede zeef, per ontwikkelpakket (`T
 | dichtheid in mooi en zeer mooi landschap | een lagere maximumdichtheid waar de belevingskaart hoog of zeer hoog scoort |
 | minimale dichtheidstoename | op een cel die al woningen draagt moet het pakket de dichtheid met meer dan de drempel verhogen, per cel van 25 meter; op onbebouwde grond geldt de toets niet |
 | minimaal exploitatiesaldo | een pakket met een saldo onder `MinimumExploitatieSaldo` valt af |
-| toepassingsgebied | een pakket voor hoog of laag Nederland of voor het bestaande bebouwde gebied valt buiten dat gebied af |
+| toepassingsgebied | een pakket voor hoog of laag Nederland of voor het bestaande bebouwde gebied met een rand valt buiten dat gebied af |
 | variantset | in een variant met natuurlijke maatregelen mogen de reguliere pakketten alleen binnen plancapaciteit voor wonen landen |
 | bouwwijze | geen van de bouwwijzen die het pakket toelaat voldoet aan wat de plek eist, zie [[Beschikbaarheid]] |
 
@@ -245,4 +245,4 @@ De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging e
 - #723: de bouwwijze als lijst van toegestane bouwwijzen per pakket, met de keuze per cel.
 - #759: de trede en de keuze tussen subsectoren op de cel van 25 meter.
 - #770: de zeef per pakket, ook de minimale dichtheidstoename, op de cel van 25 meter.
-- #847: het quotum per woningtype binnen eengezins op de eerste allocatieregio van wonen, naar het gebouwde aandeel, met het vrijstaande deel bij de vrije sector en de overloop naar het volgende allocatieniveau; en het stedelijke vrijstaande pakket naar de gebouwde woning en kavel, alleen in het bestaande bebouwde gebied.
+- #847: het quotum per woningtype binnen eengezins op de eerste allocatieregio van wonen, naar het gebouwde aandeel, met het vrijstaande deel bij de vrije sector en de overloop naar het volgende allocatieniveau; en het stedelijke vrijstaande pakket naar de gebouwde woning en kavel, alleen in het bestaande bebouwde gebied met een rand die de stadsuitbreiding vangt.
