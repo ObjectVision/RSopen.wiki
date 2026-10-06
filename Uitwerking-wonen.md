@@ -165,7 +165,7 @@ De dichtheidstoetsen zijn samen de scherpste. Ze bepalen in de praktijk welke di
 
 ## Welk pakket wint
 
-Per cel en per subsector berekent het model het exploitatiesaldo van elk pakket dat daar mag landen, en kiest het pakket met het hoogste saldo. Dat saldo is de opbrengst van de nieuwbouw min de bouwkosten, de bijkomende kosten, de winst en risico, de grondproductiekosten, de bodemdalingkosten, de piekbuibergingkosten, de verwervingskosten van het bestaande vastgoed en de grond, en de sloopkosten van dat vastgoed. De opbouw van die posten staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
+Per cel en per subsector berekent het model het exploitatiesaldo van elk pakket dat daar mag landen, en kiest het pakket met het hoogste saldo; binnen eengezins geldt daarbij een quotum per woningtype, zie hieronder. Dat saldo is de opbrengst van de nieuwbouw min de bouwkosten, de bijkomende kosten, de winst en risico, de grondproductiekosten, de bodemdalingkosten, de piekbuibergingkosten, de verwervingskosten van het bestaande vastgoed en de grond, en de sloopkosten van dat vastgoed. De opbouw van die posten staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
 
 Twee dingen zijn daarbij eigen aan wonen.
 
@@ -174,6 +174,20 @@ De allocatie corrigeert de opbrengsten per zichtjaar voor de natuur en het water
 Cellen zonder saldo blijven ongedefinieerd en doen niet mee. De uitzondering is de zone van nieuw land in het IJmeer, waar brondata per definitie ontbreekt: die cellen krijgen het mediane saldo van de bebouwde buurzone als proxy, met een deterministische tie-break die de gelijkstand tussen die cellen breekt.
 
 De vier subsectoren strijden vervolgens om dezelfde cel op de hoogte van hun geschiktheid, nadat de trede de grofmazige volgorde al heeft bepaald; zie [[Tredes]]. Voor wonen is dat de kale geschiktheid; de plancapaciteitsprioriteit die werken bij die keuze optelt kent wonen niet.
+
+## Het quotum per woningtype binnen eengezins
+
+Zonder bijsturing kiest elke cel het pakket met het hoogste saldo, en binnen eengezins is dat bijna overal een rijpakket. Een vrijstaand pakket levert per hectare minder saldo, wint daardoor alleen waar grond heel goedkoop is, en dan in de hele regio tegelijk. Daarom verdeelt het model de eengezinsclaim op de eerste allocatieregio van wonen, de fijnste indeling in de allocatietabel, over drie woningtypegroepen: rij, twee-onder-een-kap en vrijstaand.
+
+Het aandeel van een groep in een regio is wat daar in de basisperiode is gebouwd: de woningen in een eengezinspand in de BAG-stand van het recentste jaar, geteld naar het bouwjaar van het pand (`BaseData/StartState/WoningtypeEengezins`). Splitsing en transformatie in oudere panden tellen dus niet mee. Een regio waar in de basisperiode te weinig eengezinswoningen zijn gebouwd krijgt het landelijke aandeel. De basisperiode, die drempel en de groepen staan in `ModelParameters/Wonen/WoningtypeEengezins`.
+
+Sociale huur bouwt geen vrijstaande woningen. Het vrijstaande deel wordt daarom genomen over de eengezinsclaim van vrije sector en sociale huur samen en komt geheel bij de vrije sector, ook in een pakkettenset die een vrijstaand pakket voor sociale huur kent. De twee andere groepen verdelen wat er van elke subsector over is naar hun onderlinge aandeel.
+
+Elke groep krijgt binnen de subsector een eigen zaaglijn, over alleen de pakketten van haar type en op dezelfde manier als de subsector zonder quotum: eerst de trede, daarbinnen het saldo. Binnen een iteratie kiezen de groepen na elkaar, de dichtste eerst, en een groep kiest alleen uit de cellen die de groepen ervoor hebben laten liggen. Die volgorde is die van het saldo per hectare, waarin de cel zonder quotum ook naar rij zou gaan. Tussen de subsectoren beslist daarna het saldo van het pakket van de groep die de cel kiest, zoals voor elke subsector.
+
+Wat een groep in een regio niet kwijt kan omdat er geen geschikte cellen meer zijn, schuift niet door naar een andere groep in die regio. Het gaat met de restclaim naar het volgende allocatieniveau, waar het type weer vrij gekozen wordt. Meergezins kent alleen appartementen en heeft geen quotum.
+
+Het controleharnas zet per zichtjaar de verdeling van de modelnieuwbouw naast het gebouwde aandeel, per regio en landelijk (`Diagnose/Wonen/WoningtypeEengezins`); de gewogen afwijking is de regel `woningtype_eengezins_afwijking` in de controletabel.
 
 ## Van keuze naar stand
 
@@ -228,3 +242,4 @@ De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging e
 - #723: de bouwwijze als lijst van toegestane bouwwijzen per pakket, met de keuze per cel.
 - #759: de trede en de keuze tussen subsectoren op de cel van 25 meter.
 - #770: de zeef per pakket, ook de minimale dichtheidstoename, op de cel van 25 meter.
+- #847: het quotum per woningtype binnen eengezins op de eerste allocatieregio van wonen, naar het gebouwde aandeel, met het vrijstaande deel bij de vrije sector en de overloop naar het volgende allocatieniveau.
