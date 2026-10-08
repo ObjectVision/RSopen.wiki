@@ -47,6 +47,7 @@ Voor een oplevering draait de kandidaat vol, met zijn eigen instellingen. Dat ra
 ## De opdrachten
 
 ```
+dubbelklik <RS-testomgeving>\enginetoets\Enginetoets.cmd                        het venster: de commits sinds de baseline, kies er een of twee, de toets start
 pwsh <RS-testomgeving>\enginetoets\Toets.ps1                                    HEAD tegen de baseline, met het testprofiel van de branch
 pwsh <RS-testomgeving>\enginetoets\Toets.ps1 -Commit <sha> -Van <sha ervoor>     een groep commits tegen de toetsrun van de groep ervoor
 pwsh <RS-testomgeving>\enginetoets\Toets.ps1 -Commit <sha> -ZonderVergelijking   alleen rekenen; het rapport later met -AlleenRapport -Van
@@ -54,7 +55,7 @@ pwsh <RS-testomgeving>\enginetoets\Baseline.ps1 -Commit <sha> -Omschrijving ... 
 pwsh <RS-testomgeving>\enginetoets\Setup.ps1                                     zegt of een machine alles heeft
 ```
 
-De scripts staan in de repo ObjectVision/RS-testomgeving, map `enginetoets`, buiten de modelrepo; alleen de baseline-tag staat in de modelrepo. Ze draaien vanuit de werkkopie van het model, of met `-Repo` naar die werkkopie. `Toets.ps1` zet de commit in een eigen git-worktree met een eigen LocalData, legt de profielen op met `Profiel.py`, draait `batch/Run2120.ps1` van die kopie met de GeoDMS-versie die dat script zelf noemt, en maakt het rapport met `Toetsrapport.py`. Elke toets komt genummerd als regel in het `toetslog.csv` van de branch, en `Toetslog.py` maakt daar een pagina van met alle rapporten eronder. Met `-Repo` toetst het script een andere werkkopie, met `-Patch` gaat een fix mee die daar nog niet in zit, met `-Samenvatting` komt in een of twee zinnen in het log wat er in de commits zit.
+De scripts staan in de repo ObjectVision/RS-testomgeving, map `enginetoets`, buiten de modelrepo; alleen de baseline-tag staat in de modelrepo. Ze draaien vanuit de werkkopie van het model, of met `-Repo` naar die werkkopie. Wie geen terminal wil dubbelklikt `Enginetoets.cmd`: een venster met de werkkopie, de commits sinds de baseline (datum, onderwerp, wat de commit raakt, al getoetst), een of twee rijen om te kiezen en een vak voor de samenvatting; de toets draait daarna in een eigen venster en het rapport opent vanzelf. `Toets.ps1` zet de commit in een eigen git-worktree met een eigen LocalData, legt de profielen op met `Profiel.py`, draait `batch/Run2120.ps1` van die kopie met de GeoDMS-versie die dat script zelf noemt, en maakt het rapport met `Toetsrapport.py`. Elke toets komt genummerd als regel in het `toetslog.csv` van de branch, en `Toetslog.py` maakt daar een pagina van met alle rapporten eronder. Met `-Repo` toetst het script een andere werkkopie, met `-Patch` gaat een fix mee die daar nog niet in zit, met `-Samenvatting` komt in een of twee zinnen in het log wat er in de commits zit.
 
 ## Verantwoording
 
