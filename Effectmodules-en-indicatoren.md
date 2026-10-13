@@ -35,6 +35,7 @@ Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger
 - [[Woningwaarde nieuwbouw]]
 - [[Woningwaarde agv groenveranderingen]]
 - [[Sloop en nieuwbouw van woningen|Sloop-en-nieuwbouw-van-woningen]]
+- [[Woningvoorraad naar bouwjaar|Woningvoorraad-naar-bouwjaar]]
 - [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]]
 - [[Kosten woningbouw|Kosten-woningbouw]]
 - [[Grondexploitatie]]
@@ -61,3 +62,4 @@ Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger
 - #760 de vier landschapsgebieden als afzonderlijke indelingen.
 - #824 de export per zichtjaar ontkoppeld en de tabellen uit de geschreven kaarten.
 - #828 de basisjaartabel, de claimreeks, de tweedeling nat en droog en de basisjaararealen.
+- #836 de woningvoorraad naar bouwjaarklasse als kaarten en kolommen in beide tabellen.

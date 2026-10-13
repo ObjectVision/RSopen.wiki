@@ -260,7 +260,7 @@ Lees een blok niet als een uitspraak over een wijk. Een blok op nul betekent nie
 - Capaciteitskaarten bestaand gebied: `SourceData/Grondgebruik/BGT` (`cfg/main/SourceData/Grondgebruik/bgt.dms`), weggeschreven door `WriteBaseData/Impl/WaterbergingCapaciteit`.
 - Fracties per variant: `VariantParameters/VariantK` (`cfg/main/VariantParameters/VariantK.dms`).
 - Export: `Piekbuiberging_Gedekt_m3_per500m`, `Piekbuiberging_Ongedekt_m3_per500m` en `Piekbuiberging_Dekkingsgraad_per500m` als raster, plus de kolommen `Piekbuiberging_*` in de indicatorentabellen `Indicatoren_<indeling>.csv` en `NationaleIndicatoren.csv` (`Templates/Indicatoren_T/Export.dms`).
-- Uitdraai voor de toets: `/Diagnose/Piekbuiberging/Dekking` schrijft `piekbuiberging_<casus>_<jaar>.txt`, gelezen door `batch/ToetsOplevering.ps1`.
+- Uitdraai voor de toets: `/Diagnose/Piekbuiberging/Dekking` schrijft `piekbuiberging_<casus>_<jaar>.txt`, waaruit `batch/ToetsOplevering.ps1` de dekkingsgraad leest. De opgave, het aanbod op bergingscellen en de sluiting van het aanbod zijn rijen `piekbui_*` in de controletabel `Checks` van `cfg/main/Diagnose.dms`, met hun norm.
 
 Zie ook [[Uitwerking waterberging]] voor de sector waterberging, [[Verharding]] voor de verhardingsgraad die mede bepaalt hoeveel hemelwater niet kan infiltreren, en [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] voor de BGT-capaciteitskaarten die als tif worden weggeschreven en teruggelezen.
 

@@ -62,7 +62,7 @@ De 28 kolommen, gegroepeerd naar wat ze regelen. Dit is de invoerkant: alles hie
 | `FractieUitgeefbaar0` | welk deel van het terrein uitgeefbaar wordt gemaakt; `null` valt terug op `ModelParameters/Wonen/DefaultFractieUitgeefbaar` |
 | `TuinDoel0` | beoogde private buitenruimte per woning in m2; `null` betekent dat de kolom hierboven geldt |
 | `Inrichtingstype_name` | hoe groen en water zijn ingericht, `Stedelijk` of `Natuurinclusief`, als naam uit `Classifications/Grondgebruik/InrichtingstypeK`; het type kiest de coëfficiënten van de koolstof- en de NDVI-indicator en bepaalt of groen en water in de hedonische groenwaardering meetellen |
-| `Toepassingsgebied_ref` | waar het pakket mag landen: `Overal`, `Laag_NL`, `Hoog_NL` of `BebouwdGebiedMetRand`, het bestaande bebouwde gebied met een rand eromheen; daarbuiten zeeft de zeef het pakket weg |
+| `Toepassingsgebied_ref` | waar het pakket mag landen: `Overal`, `Laag_NL`, `Hoog_NL`, `BebouwdGebiedMetRand` (de stedelijke zone: het bebouwde gebied van de grotere kernen met een rand eromheen) of `BuitenBebouwdGebiedMetRand` (alles daarbuiten); daarbuiten zeeft de zeef het pakket weg |
 | `BouwwijzeToegestaan` | welke bouwwijzen het pakket mag aannemen, als lijst van namen |
 
 Twee kolommen vragen om toelichting. De private buitenruimte kan als doeltuin worden ingevoerd in plaats van als fractie uitgeefbaar, zodat de ontwerpkeuze in de tabel staat en niet de rekenuitkomst; het model leidt de fractie uitgeefbaar dan uit de doeltuin af. En de bouwwijze is een lijst en geen vaste waarde, zodat het pakket zegt wat het toelaat en de plek bepaalt wat het wordt.
@@ -111,7 +111,7 @@ Ter illustratie de 28 reguliere pakketten, met de ingevoerde FSI en GSI en de da
 | LaagStedelijkEGVS | EG | vrije sector | 140 | 0,63 | 0,25 | 2,5 | 34,2 |
 | LagerStedelijkEGVS | EG | vrije sector | 150 | 0,50 | 0,20 | 2,5 | 25,3 |
 | DorpsLandelijkEGVS | EG | vrije sector | 160 | 0,38 | 0,15 | 2,5 | 18,1 |
-| DorpsLandLaagEGVS | EG | vrije sector | 160 | 0,16 | 0,08 | 2,0 | 7,6 |
+| DorpsLandLaagEGVS | EG | vrije sector | 200 | 0,20 | 0,10 | 2,0 | 7,6 |
 | TinyHousesEGVS | EG | vrije sector | 25 | 0,05 | 0,05 | 1,0 | 15,2 |
 | TinyHousesLaagEGVS | EG | vrije sector | 25 | 0,03 | 0,03 | 1,0 | 9,1 |
 | SuperStedelijkMGSH | MG | sociale huur | 65 | 2,80 | 0,40 | 7,0 | 280,0 |
@@ -130,7 +130,7 @@ Ter illustratie de 28 reguliere pakketten, met de ingevoerde FSI en GSI en de da
 
 Alleen de superstedelijke pakketten halen de hoogbouwgrens; de rest blijft eronder, ook de vijflaagse. Per subsector zijn er vijf tot negen pakketten beschikbaar: negen voor eengezins vrije sector, zeven voor beide meergezinssubsectoren en vijf voor eengezins sociale huur. In die toepassing staan de twee tinyhouse-pakketten in alle varianten uit (`TinyHousesToegestaan`), dus die landen nergens; dat is een variantinstelling en geen eigenschap van de pakketten.
 
-Vrijstaand kent twee pakketten die de gebouwde vrijstaande woning volgen. StedelijkVrijstaandEGVS heeft de mediane woning en kavel van de vrijstaande nieuwbouw in stedelijke gemeenten en buurten (205 m2 op een kavel van rond 480 m2) en landt alleen in het bestaande bebouwde gebied en een rand eromheen, `ModelParameters/Wonen/StedelijkVrijstaandEGVS_UrbanContourBuffer` breed. Die rand vangt de stadsuitbreiding: de gebouwde vrijstaande kavel in stedelijke gemeenten is tot een paar honderd meter buiten de begrenzing nog die van binnen de begrenzing en groeit pas verder weg. Daarbuiten blijft DorpsLandLaagEGVS het vrijstaande pakket. Zonder die beperking zou het dichtere pakket ook buiten de stad het hoogste saldo halen.
+Vrijstaand kent twee pakketten die de gebouwde vrijstaande woning volgen, elk in een eigen gebied, zodat ze nergens met elkaar concurreren. StedelijkVrijstaandEGVS heeft de mediane woning en kavel van de vrijstaande nieuwbouw in stedelijke gemeenten en buurten (205 m2 op een kavel van rond 480 m2) en landt alleen in de stedelijke zone: het bebouwde gebied van de kernen vanaf `ModelParameters/Wonen/StedelijkVrijstaandEGVS_MinimumInwonersKern` inwoners, met een rand van `StedelijkVrijstaandEGVS_UrbanContourBuffer` eromheen. Die rand vangt de stadsuitbreiding: de gebouwde vrijstaande kavel is tot een paar honderd meter buiten de begrenzing nog die van binnen de begrenzing en groeit pas verder weg. DorpsLandLaagEGVS landt alleen buiten die zone, ook binnen de bebouwde kom van kleinere kernen, waar de gebouwde kavel groter is; het heeft het woonoppervlak van de vrijstaande nieuwbouw buiten de stedelijke gemeenten (200 m2 op een kavel van rond 660 m2). Zonder die tweedeling zou het dichtere stedelijke pakket ook buiten de stad het hoogste saldo halen, en het ruimere dorpse pakket in de stad.
 
 De aanvullende pakketten van een variant met natuurlijke maatregelen zijn ruimer opgezet en dragen veel groen of water: een kleine verharde fractie in zowel het uitgeefbare als het openbare deel. Ze dragen een toepassingsgebied, hoog of laag Nederland, omdat de keuze tussen groen en blauw een bodem- en grondwatervraag is; zie de paragraaf over hoge en lage gronden op [[Beschikbaarheid]].
 
@@ -245,4 +245,4 @@ De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging e
 - #723: de bouwwijze als lijst van toegestane bouwwijzen per pakket, met de keuze per cel.
 - #759: de trede en de keuze tussen subsectoren op de cel van 25 meter.
 - #770: de zeef per pakket, ook de minimale dichtheidstoename, op de cel van 25 meter.
-- #847: het quotum per woningtype binnen eengezins op de eerste allocatieregio van wonen, naar het gebouwde aandeel, met het vrijstaande deel bij de vrije sector en de overloop naar het volgende allocatieniveau; en het stedelijke vrijstaande pakket naar de gebouwde woning en kavel, alleen in het bestaande bebouwde gebied met een rand die de stadsuitbreiding vangt.
+- #847: het quotum per woningtype binnen eengezins op de eerste allocatieregio van wonen, naar het gebouwde aandeel, met het vrijstaande deel bij de vrije sector en de overloop naar het volgende allocatieniveau; en de twee vrijstaande pakketten naar de gebouwde woning en kavel, het stedelijke in het bebouwde gebied van de grotere kernen met een rand die de stadsuitbreiding vangt en het dorpse daarbuiten.

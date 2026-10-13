@@ -66,7 +66,7 @@ Het mechanisme faalt de goede kant op. Ontbreekt het zijbestand, dan valt het mo
 | `VariantData/<variant>/EvidentBenut` en de zon-variant daarvan | bgt_date, study_area, variant, class_set, class_count, class_flags, grid_size |
 | `BaseData/Zonneladder/PerAdminDomain` | bgt_date, brt_date, bbg_year, study_area, admin_grid, step_count, steps |
 | `BaseData/StartState/Verblijfsrecreatie_Trends/Trends` | regio_unit, object_years, area_years, study_area, max_objects_beta, max_area_beta, bag_year, bbg_year |
-| `BaseData/Omgeving/BebouwdGebiedMetRand_<peiljaar>_<buffer>m_<studyarea>_<grid>.tif` (bestaand bebouwd gebied met de rand van het stedelijke vrijstaande pakket) | bbg_boundary_year, buffer_m, quad_segments, admin_grid, study_area |
+| `BaseData/Omgeving/BebouwdGebiedMetRand_<peiljaar>_<buffer>m_kern<inwoners>_<studyarea>_<grid>.tif` (de stedelijke zone van het stedelijke vrijstaande pakket: het bebouwde gebied van de kernen vanaf een inwonergrens met een rand eromheen) | bbg_boundary_year, buffer_m, min_inwoners_kern, inwoners (de jaargang van de CBS-vierkanten), zone (de afbakening), quad_segments, admin_grid, study_area |
 | `BaseData/Vastgoed/WoningtypeEengezins/<regio>_<van>_<tot>_BAG<jaar>_<studyarea>.mmd` (gebouwd aandeel per woningtype binnen eengezins, voor het quotum in de woonallocatie) | alloc_region, cbs_year, build_years, bag_year, bag_date, study_area, min_count, groups, rule |
 | `LogitCoef_toegepast_<studyarea>.mmd` (herschatting logit verblijfsrecreatie) | terms, y, study_area, admin_ref, bbg_year, iters |
 | `Verwervingskosten_Woningen_AdminDomain_<studyarea>.tif` | start_year, bag_recent_year, bag_date, nvm_date, nvm_coeff_year, constr_period_in_price, constr_period_count, constr_period_breaks, wp4_classes, trunc_upper_woononly, trunc_upper, trunc_lower, admin_grid, grid_size, study_area |
@@ -137,4 +137,5 @@ De opzet hierboven is gevormd in de volgende issues; daar staan de afwegingen en
 - #795: de MNP-planpotentieelkaart op 25 meter met eigen fingerprint.
 - #824: de ketens tussen de zichtjaren in de indicatoren via tifs, bewust zonder fingerprint.
 - #831: de tabellen lezen de kaarten terug die de export heeft geschreven.
+- #847: de stedelijke zone van het stedelijke vrijstaande pakket als kaart met eigen fingerprint, met de inwonergrens en de afbakening als sleutel.
 - #837: de opbrengstdervingskaarten met eigen fingerprint, met versiesleutels voor de opzoeklogica en de twee vullingen en een controlesom over de veenoplegging.

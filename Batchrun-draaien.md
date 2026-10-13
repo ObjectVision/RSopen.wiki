@@ -246,7 +246,9 @@ een reparatie, is er `-AlleenExportZichtjaar`; `-AlleenLandschapstabellen` doet 
 tabel per gebied, op de kaarten van een eerdere export van hetzelfde zichtjaar.
 
 Daarna beoordelen met `ToetsOplevering.ps1`, dat de diagnose-uitdraaien van de run leest en per toets
-PASS, FAIL of GEEN DATA meldt. GEEN DATA is nadrukkelijk geen PASS. Geef met `-RunGestartOp` het
+PASS, FAIL of GEEN DATA meldt. Het oordeel over de controlewaarden velt het diagnoseharnas zelf: de norm
+staat bij elke rij in `cfg/main/Diagnose.dms`, en het harnas schrijft per casus en zichtjaar een csv met
+naam, waarde, grenzen en oordeel die het script alleen leest. GEEN DATA is nadrukkelijk geen PASS. Geef met `-RunGestartOp` het
 starttijdstip van de run mee, anders telt een uitdraai van een eerdere run gewoon mee. Samenstellen
 van de opleveringsmap gaat met `MaakOplevering.ps1`.
 
