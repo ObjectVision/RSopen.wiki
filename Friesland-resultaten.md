@@ -1,4 +1,4 @@
-> De variantnamen op deze pagina horen bij de proeftoepassing Friesland 2024, waarin WBS staat voor Water en Bodem Sturend. Het huidige model rekent met de varianten BAU, BAU2, NbSMax en NbSGenuanceerd; zie [[Effectmodules en indicatoren]].
+> De variantnamen op deze pagina horen bij de proeftoepassing Friesland 2024, waarin WBS staat voor Water en Bodem Sturend. De varianten van de huidige toepassing staan op [[Toepassing NL2120|Toepassing-NL2120]].
 
 ## Toekomstig grondgebruik Friesland
 

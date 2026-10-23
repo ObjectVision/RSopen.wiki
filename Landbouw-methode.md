@@ -157,7 +157,7 @@ De klasse krijgt per cel het beste van haar gewassen via `max_elem`, en `Dominan
 
 Het saldo draagt geen bouwplanaandeel. Het klasseareaal in dit model is al het jaarlijkse gewasareaal uit BRP en LGN, dus een klassehectare draagt het naamgewas op de volle hectare; een rotatiefactor op het saldo zou het bouwplanaandeel twee keer tellen. Het bouwplanaandeel leeft in de claim en niet in het saldo.
 
-Akkerbouw op veen is begrensd: op de bodemtak Veen krijgt een akkerbouwklasse alleen een netto-opbrengst waar de basisjaarkaart daar al een akkerbouwklasse draagt (`Suitability_T/AkkerbouwOpVeen_toegestaan`); elders op die tak is de netto-opbrengst nul, net als op de tak Geen. Op veengrond mag blijvend grasland volgens GLMC 2 niet worden omgezet, en akkerbouw op veen komt in de praktijk alleen voor op de moerige en dalgronden; de basisjaarkaart wijst die zelf aan. Een gewaswissel binnen de akkerbouw blijft daar mogelijk, groei van akkerbouw op veenweide niet. De begrenzing vangt ook twee dingen op die nog open staan: de akkerbouwkolom Veen staat op de zandwaarden omdat KWIN-AGV voor de dalgrond nog niet is gelezen, en de opbrengstderving uit de Water Wijzer Landbouw is op de veentak de laagste van alle takken, terwijl het veenweidegebied dat niet doet vermoeden. Zonder de begrenzing zou het veenweidegebied daardoor het beste akkerbouwland van het model zijn. Waarom de WWL-derving op de veentak zo laag is, ligt als vraag bij Deltares.
+Akkerbouw op veen is begrensd: op de bodemtak Veen krijgt een akkerbouwklasse alleen een netto-opbrengst waar de basisjaarkaart daar al een akkerbouwklasse draagt (`Suitability_T/AkkerbouwOpVeen_toegestaan`); elders op die tak is de netto-opbrengst nul, net als op de tak Geen. Op veengrond mag blijvend grasland volgens GLMC 2 niet worden omgezet, en akkerbouw op veen komt in de praktijk alleen voor op de moerige en dalgronden; de basisjaarkaart wijst die zelf aan. Een gewaswissel binnen de akkerbouw blijft daar mogelijk, groei van akkerbouw op veenweide niet. De begrenzing vangt ook twee dingen op die nog open staan: de akkerbouwkolom Veen staat op de zandwaarden omdat KWIN-AGV voor de dalgrond nog niet is gelezen, en de opbrengstderving uit de Water Wijzer Landbouw is op de veentak de laagste van alle takken, terwijl het veenweidegebied dat niet doet vermoeden. Zonder de begrenzing zou het veenweidegebied daardoor het beste akkerbouwland van het model zijn (#785). Waarom de WWL-derving op de veentak zo laag is, ligt als vraag bij Deltares.
 
 De gewasparameters staan in `ModelParameters/Landbouw/Gewas_parameters.dms`, per klasse een container met een of meer gewassen. Opbrengsten en prijzen komen uit de BIJ12-actualisatie van juni 2024 volgens de KWIN-AGV-methodiek (vijfjaarsgemiddelden 2019 tot 2023), de toegerekende kosten uit KWIN-AGV 2026.
 
@@ -183,7 +183,7 @@ De grondwaterstand komt uit de hydrologische levering die de variant leest, kolo
 
 Het beregeningsregime komt uit `ModelParameters/Landbouw/BeregeningScenario_name`. A geeft nergens beregening, B1 overal, en B2 volgt de beregeningskaart Basisprognoses 2018, dus alleen de percelen die toen een installatie hadden. B2 is de standaardstand, de afspraak uit #542; B1 verlaagt de derving op landbouwgrond met enkele procentpunten. Op de cellen waar een veenbouwsteen een grondwaterstand oplegt staat de beregening uit, wat het scenario ook zegt (#793); riet en lisdodde raakt dat niet, want die lopen niet door de WWL maar door de kansenkaart.
 
-De klimaatband van de schaderelatie is een scenariokenmerk en geen variantkenmerk, en staat in `ModelParameters/Landbouw/Scenario`: een klimaathelft en een groeihelft, die samen de band in de relatiedatabase aanwijzen, Referentie of WarmHoog. De groeihelft volgt uit het scenario dat de casus draait. Het basisjaar houdt de referentieband, want daar staan waargenomen grondwaterstanden tegenover. Een variant die referentiestanden leest krijgt zo een warme schaderelatie op referentiestanden; of zo'n variant daarmee nog de bedoelde gevoeligheidsvariant is staat als vraag open in #782.
+De klimaatband van de schaderelatie is een scenariokenmerk en geen variantkenmerk, en staat in `ModelParameters/Landbouw/Scenario`: een klimaathelft en een groeihelft, die samen de band in de relatiedatabase aanwijzen, Referentie of WarmHoog. De groeihelft volgt uit het scenario dat de casus draait. Het basisjaar houdt de referentieband, want daar staan waargenomen grondwaterstanden tegenover. Een variant die referentiestanden leest krijgt zo een warme schaderelatie op referentiestanden; of zo'n variant daarmee nog de bedoelde gevoeligheidsvariant is, is een open vraag aan Deltares (#782).
 
 De derving is daarmee ook tijdsafhankelijk. De WWL-kaarten bestaan voor drie ankerjaren, 2017, 2050 en 2085 (`Classifications/Landbouw/WWL_Zichtjaren`). Een zichtjaar krijgt het gewogen gemiddelde van de kaarten van de twee ankers die het omsluiten, lineair naar de afstand tot elk anker; een zichtjaar op een anker leest alleen dat anker, en een zichtjaar voorbij het laatste anker leest de kaarten van 2085. Zo verloopt de derving geleidelijk over de reeks in plaats van in een sprong tussen twee niveaus. Waar maar een van de twee ankers een waarde heeft telt die ene; waar geen van beide iets geeft blijft de waarde ontbreken en wordt de derving via de afkapping een.
 
@@ -197,7 +197,7 @@ Binnen dat gebied wordt een instelbaar deel van de cellen als aangetast aangemer
 
 De mate van aantasting groeit met het zichtjaar. In 2030 staat zij op `Verzilt_OpbrengstDerving_Y2030` en daarna loopt zij lineair op naar `Verzilt_OpbrengstDerving` in het laatste zichtjaar van de configuratie. Op een aangetaste cel met een gevoelig gewas wordt die opslag bij de derving uit de bron opgeteld, waarna het totaal op een wordt afgekapt. Begint de reeks na 2030, dan vuurt de tak voor 2030 nooit.
 
-De zaaglijn is in de configuratie niet aangesloten: het masker `AangetastVerziltGebied` in `SourceData/Landbouw/Verzilting` staat voor elke cel op onwaar, zodat geen enkele cel zoutschade krijgt (#793). De risicokaart, de loting en de opslag per zichtjaar staan er nog voor wie de toets weer wil aansluiten. Voor zoutschade is bovendien een andere bron gekozen, de tabel van de Waterwijzer Landbouw versie 1.0.0, waarvan de dataset nog gemaakt wordt; zie [[Verzilting en zoutschade|Verzilting-en-zoutschade]] en #616.
+De zaaglijn is in de configuratie niet aangesloten: het masker `AangetastVerziltGebied` in `SourceData/Landbouw/Verzilting` staat voor elke cel op onwaar, zodat geen enkele cel zoutschade krijgt (#793). De risicokaart, de loting en de opslag per zichtjaar blijven in de configuratie staan, zodat de toets aan te sluiten is. Een eigen bron voor zoutschade is er niet: de tabel van de Waterwijzer Landbouw versie 1.0.0, de enige versie met zoutschade, is niet meer beschikbaar (#616); zie [[Verzilting en zoutschade|Verzilting-en-zoutschade]].
 
 Welke gewassen gevoelig zijn is bepaald met de Maas-Hoffman-relaties, in twee clusters: beperkt gevoelig (in het model op niet gevoelig gezet) en sterker gevoelig (op gevoelig gezet). De parameters komen uit [Mulder et al. (2018)](https://research.wur.nl/en/publications/waterwijzer-landbouw-instrumentarium-voor-kwantificeren-van-effec).
 
@@ -251,7 +251,7 @@ De diagonaal is per constructie nul: een klasse deelt haar drie labels met zichz
 
 Twee gevolgen van deze opzet zijn de moeite waard.
 
-Aardappelen, Bieten, Granen en de restklasse Akkerbouw dragen alle drie de labels gemeenschappelijk, dus hun onderlinge overgangen kosten nul. Dat is een besluit van de opdrachtgever: een gewaswissel binnen het bouwplan is geen bedrijfsomschakeling, en het klasseareaal in dit model is al het jaarlijkse gewasareaal. Zou elke wissel tussen die vier de volledige inrichting van een akkerbouwbedrijf betalen, dan stonden de akkerbouwklassen praktisch vast op het gewas van het basisjaar. Bollen en Boomkwekerij horen niet bij die groep: zij delen het basiswerktuigenpark maar hebben met de bollenschuur en het containerveld een eigen bovenbouw.
+Aardappelen, Bieten, Granen en de restklasse Akkerbouw dragen alle drie de labels gemeenschappelijk, dus hun onderlinge overgangen kosten nul. Dat is een besluit van de opdrachtgever (#202): een gewaswissel binnen het bouwplan is geen bedrijfsomschakeling, en het klasseareaal in dit model is al het jaarlijkse gewasareaal. Zou elke wissel tussen die vier de volledige inrichting van een akkerbouwbedrijf betalen, dan stonden de akkerbouwklassen praktisch vast op het gewas van het basisjaar. Bollen en Boomkwekerij horen niet bij die groep: zij delen het basiswerktuigenpark maar hebben met de bollenschuur en het containerveld een eigen bovenbouw.
 
 Er is een aparte herkomstrij `Overigen` voor cellen die helemaal geen landbouwklasse dragen. Die heeft alle bedragen op nul en alle labels eigen, zodat de omschakeling de volledige inrichting van de bestemming betaalt. Dat is bewust conservatief: een cel zonder bekende herkomst is de duurste om in gebruik te nemen.
 
@@ -412,7 +412,7 @@ De regionale arealen per gebied ontbreken. De claim is daarom een band rond het 
 
 De akkerbouwkentallen voor de veentak zijn de zandkentallen, want KWIN-AGV is voor de dalgrond nog niet gelezen. Daarom staat akkerbouw op veen begrensd tot waar zij in het basisjaar al voorkomt.
 
-Zoutschade telt niet mee: het masker van aangetaste cellen staat op onwaar, en de dataset voor de gekozen nieuwe bron is nog niet gemaakt.
+Zoutschade telt niet mee: het masker van aangetaste cellen staat op onwaar, en er is geen bruikbare bron voor zoutschade.
 
 De vijf gedragsgetallen van de boervarianten zijn niet onderbouwd, en het restwaardeverlies in de transitiekosten is een verwachtingswaarde en geen meting.
 
@@ -430,32 +430,3 @@ De GLB-ankers na 2034 hebben geen bron; zij trekken een reele erosie door.
 - Mulder, M., et al. (2018). Waterwijzer Landbouw: instrumentarium voor kwantificeren van effecten van waterbeheer en klimaat op landbouwproductie. STOWA rapport 2018-48.
 - RVO, tarieven basisinkomenssteun en eco-regeling, en de gewascodelijst van de Basisregistratie Gewaspercelen.
 - Waterwijzer Landbouw, [waterwijzerlandbouw.wur.nl](https://waterwijzerlandbouw.wur.nl/); de relatiedatabase is door Deltares geleverd.
-
----
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #202: de transitiekostenmatrix opgebouwd uit bouwstenen per klasse, met de kant vanaf een systeem (opruimen en restwaardeverlies) en nul kosten voor een gewaswissel binnen het bouwplan.
-- #258: dakriet als afzetkanaal van riet, de eco-activiteit natte teelt als gewasgebonden GLB-post, en de derving van riet en lisdodde uit de kansenkaart uitgezet.
-- #262: de allocator rekent de transitiekosten vanaf de klasse aan het begin van het lopende zichtjaar en bouwt de geschiktheid daarvoor opnieuw op.
-- #263: de opbrengstderving lineair tussen de WWL-ankerjaren, en een hydrologische levering die de vernatting van de eigen variant meeneemt.
-- #542: beregening volgens de kaart Basisprognoses 2018 als standaardstand.
-- #552: de KWIN-kentallen, en de afkapping van de derving op een waar een kansenkaart ontbreekt.
-- #553: de landbouwstand per klasse uit de basisjaarkaart, waarmee de allocatie draait.
-- #575: waterberging als gealloceerde sector, los van de exogene oplegging.
-- #605: de landbouw landt alleen op grond die in het basisjaar landbouw was, als besluit en niet als schakelaar; de evident-benut-lijst versmald tot de onomkeerbare veranderingen na de gewaskaart; geen pandentoets voor landbouw.
-- #616: de keuze voor de tabel van de Waterwijzer Landbouw 1.0.0 als bron voor zoutschade; de dataset is nog niet gemaakt.
-- #684: de veenlevering legt ook landbouw op, natte teelt en vernat grasland, met een eigen route in stand en claim.
-- #686: de zeerharde restrictielaag apart behandeld voor de sectoren met restrictiekaarten; landbouw heeft die niet en valt erbuiten.
-- #751: het landbouwgebruik uit de Basisregistratie Gewaspercelen met LGN als achtervang, de restklasse Akkerbouw, en grondgebonden vee intensief als plaatshouder zonder areaal.
-- #770: de zeef op 25 meter, met de ruimtedrempel als aandeel van een schijf van 50 meter.
-- #780: de economische herbouw: het KWIN-saldo per koe met ruwvoerbalans, de directe gewasketen zonder rotatie, de kostenvoet eigen mechanisatie, het GLB-pad per variant, de bandbreedte rond het basisjaar, de restclaim, de introductieruimte, de exotische gewassen uitschakelbaar, en de klassen Bollen en Boomkwekerij.
-- #782: de klimaatband van de schaderelatie als scenariokenmerk, het basisjaar op de referentieband, en de open vraag over een variant die referentiestanden leest.
-- #785: de bodemtak Veen als eigen tak, de veenweidevergoeding eraan gehangen, en akkerbouw op veen begrensd tot waar zij in het basisjaar voorkomt.
-- #793: de verzilting staat uit.
-- #794: de netto-opbrengst en de contante waarde als kaart en tabel.
-- #837: de opzoeking in de relatiedatabase leest elke cel bij het juiste punt van GHG en GLG, en de cellen zonder BOFEK-code of zonder grondwaterstand zijn gevuld met de dichtstbijzijnde cel, zodat elke landbouwcel een derving uit de relatiedatabase krijgt.
-- #801: de besliste schakelaars vast ingebouwd: de restclaim geldt altijd, akkerbouw op veen is altijd begrensd en het verziltingsmasker staat op onwaar.
-- #803: de herkomst van de transitiekosten rechtstreeks uit de gewaskolom van het basisjaar, en een landbouwlabel uit een eerder zichtjaar blokkeert de landbouwallocatie niet.

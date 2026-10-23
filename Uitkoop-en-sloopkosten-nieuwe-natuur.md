@@ -20,7 +20,7 @@ De splitsing bepaalt wat onder nieuwe natuur wordt geboekt: sloop die een leveri
 
 De drie maskers staan bij elkaar in de container `Sloopmaskers` onder het zichtjaar. Ze komen uit dezelfde bronnen die de allocatie zelf gebruikt, zodat indicator en model niet uit elkaar kunnen lopen.
 
-Wat het beleid oplegt, wordt in het eerste zichtjaar voor de allocatie geleegd en daarna met de zeef vrijgehouden. Welke cellen dat zijn staat in `VariantData/<variant>/Sloop/Totaal`: gesloopt wordt er waar het bouwregime van het landschapstype `Slopen` is en de omzetting ook werkelijk landt, en, als die route aanstaat, waar het model een nieuw landgebruik oplegt. Beide routes mijden bestaand bebouwd gebied en exogeen grondgebruik. De schakelaars en de uitzondering voor het sloopgebied van rivieren, dat onvoorwaardelijk sloopt, staan op [[Beschikbaarheid]].
+Wat het beleid oplegt, wordt in het eerste zichtjaar voor de allocatie geleegd en daarna met de zeef vrijgehouden. Welke cellen dat zijn staat in `VariantData/<variant>/Sloop/Totaal`: gesloopt wordt er waar het bouwregime van het landschapstype `Slopen` is en de omzetting ook werkelijk landt, en, als die route aanstaat, waar het model een nieuw landgebruik oplegt. Die tweede route staat standaard uit, op verzoek van Deltares: verspreide bebouwing buiten bestaand bebouwd gebied blijft dan naast de nieuwe natuur staan, tenzij een levering de cel als sloopgebied aanwijst (#620). Beide routes mijden bestaand bebouwd gebied en exogeen grondgebruik. De schakelaars en de uitzondering voor het sloopgebied van rivieren, dat onvoorwaardelijk sloopt, staan op [[Beschikbaarheid]].
 
 De indicator neemt dat masker over zoals het is en splitst het naar de vraag of er een nieuw landgebruik voor in de plaats komt:
 
@@ -29,7 +29,7 @@ NieuweNatuur      = Sloop/Totaal AND KrijgtOplegging
 OverigeBouwstenen = Sloop/Totaal AND NOT KrijgtOplegging
 ```
 
-`KrijgtOplegging` is `VariantData/<variant>/Sloop/DoorExogeneOplegging_Ongefilterd`: legt het model hier natuur of water op, los van de vraag of die oplegging zelf een sloopgrond is. De eerste oorzaak is dus de leeggemaakte cel die natuur of water krijgt, de tweede de leeggemaakte cel zonder oplegging. Met de koppeling aan een nieuw landgebruik is die tweede alleen het sloopgebied van rivieren waar de ecotopenkaart geen natuur oplegt; zonder die koppeling komen daar de sloopbouwstenen van veen bij waar de omzetting niet landt, zoals het open water dat niet wordt opgelegd maar naar de sector waterberging gaat.
+`KrijgtOplegging` is `VariantData/<variant>/Sloop/DoorExogeneOplegging_Ongefilterd`: legt het model hier natuur of water op, los van de vraag of die oplegging zelf een sloopgrond is. De eerste oorzaak is dus de leeggemaakte cel die natuur of water krijgt, de tweede de leeggemaakte cel zonder oplegging. Met de koppeling aan een nieuw landgebruik is die tweede alleen het sloopgebied van rivieren waar de ecotopenkaart geen natuur oplegt (#684); zonder die koppeling komen daar de sloopbouwstenen van veen bij waar de omzetting niet landt, zoals het open water dat niet wordt opgelegd maar naar de sector waterberging gaat.
 
 Waterberging wordt niet opgelegd maar gealloceerd. Dat masker komt daarom uit de allocatie zelf, plus de begrenzing tot de veen-deelgebieden waarvoor een waterbergingsopgave is geleverd:
 
@@ -78,7 +78,7 @@ De sloopkosten zijn de woonoppervlakte per woningtype (WP4) per cel maal een een
 | Vrijstaand | 125 | 161 |
 | Appartement | 48 | 62 |
 
-Het niveau is geijkt op de marktstudies van het Economisch Instituut voor de Bouw voor de sloopbranche, die omzet en gesloopt vloeroppervlak samen tot een kental per vierkante meter maken; de afleiding staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. De onderlinge verhouding tussen de vier woningtypen komt van Bouwkostenkompas, dat niet meer toegankelijk is. Gewogen naar de gesloopte woningvoorraad, die vooral uit naoorlogse rijtjeswoningen en appartementen bestaat, komt het gemiddelde rond 53 euro op prijspeil 2017 uit. De 125 euro voor vrijstaand is het minst zeker van de vier: Bouwkostenkompas zette vrijstaand op 2,6 maal een rijtjeswoning en die spreiding staat er nog, waardoor de bovenkant boven het landelijke sectorcijfer uitkomt. De asbesttoeslag op bouwjaar die het model bij niet-woningen rekent kent de woningkant niet.
+Het niveau is geijkt op de marktstudies van het Economisch Instituut voor de Bouw voor de sloopbranche, die omzet en gesloopt vloeroppervlak samen tot een kental per vierkante meter maken; de afleiding staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. De onderlinge verhouding tussen de vier woningtypen komt van Bouwkostenkompas, dat niet meer toegankelijk is. Gewogen naar de gesloopte woningvoorraad, die vooral uit naoorlogse rijtjeswoningen en appartementen bestaat, komt het gemiddelde rond 53 euro op prijspeil 2017 uit. De 125 euro voor vrijstaand is het minst zeker van de vier: Bouwkostenkompas zet vrijstaand op 2,6 maal een rijtjeswoning en het model neemt die spreiding over, waardoor de bovenkant boven het landelijke sectorcijfer uitkomt. De asbesttoeslag op bouwjaar die het model bij niet-woningen rekent kent de woningkant niet.
 
 ## Aannames en beperkingen
 
@@ -99,20 +99,3 @@ Het niveau is geijkt op de marktstudies van het Economisch Instituut voor de Bou
 - Sloopkosten en eenheidskosten: `cfg/main/BaseData/Suitabilities.dms` en `cfg/main/ModelParameters/Wonen.dms`.
 - Export-tifs per oorzaak: `GesloopteWoningen_<oorzaak>_<jaar>_<studiegebied>.tif`, `GesloopteBanen_<oorzaak>_<jaar>_<studiegebied>.tif`, `Uitkoopkosten_<oorzaak>_<jaar>_Eur_<studiegebied>.tif` en `Sloopkosten_<oorzaak>_<jaar>_Eur_<studiegebied>.tif`, de laatste twee elk met een `_NCW`-tegenhanger. `<oorzaak>` is `NieuweNatuur`, `WaterbergingVeen` of `OverigeBouwstenen`.
 - Tabelkant: de zes waarden per oorzaak en van het totaal staan ook als kolom in de indicatorentabellen (`Sloop_<oorzaak>_...` en `SloopTotaal_...`, sjabloon `RegionaleIndicatoren_T` in `cfg/main/Templates/Indicatoren_T/Export.dms`).
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #519, #520 en #549: de drie tellingen voor sloop door nieuwe natuur, met de uitkoopkosten als vastgoedwaarde en de sloopkosten als woonoppervlak maal kental.
-- #550: de BAG-nieuwbouw van het eerste decennium zit niet in de stand waaruit de tellingen komen.
-- #568: alleen kosten waar het ruimtegebruik verandert ten opzichte van het basisjaar.
-- #575 en #636: de sloop voor gealloceerde waterberging in de veen-deelgebieden als eigen oorzaak, met het masker uit de stand.
-- #614: opleggen, bouwregime en sloop als drie losse assen, zodat de sloop uit de leveringen los van de natuurkaart te lezen is.
-- #620: de opgelegde sloop volgt de sloopkaart van de levering en niet de natuurkaart; de schakelaar die de oplegging zelf tot sloopgrond maakt.
-- #641: geen oplegging en geen sloop in bestaand bebouwd gebied.
-- #651: de netto contante waarde, per periode opgebouwd.
-- #658: de splitsing in drie oorzaken die elkaar uitsluiten, met de IntegrityCheck op dubbeltelling, en de tabelregel naast elke kaart.
-- #664: het open water van de veenbouwstenen gaat niet de oplegging in maar naar de sector waterberging.
-- #674 en #701: verwervings- en sloopkentallen voor niet-woningen, en de ijking van het sloopkental op de marktstudies; het beprijzen van de gesloopte banen is daarmee mogelijk maar nog niet gedaan.
-- #684: sloop alleen waar ook een nieuw landgebruik landt, met het sloopgebied van rivieren als uitzondering.

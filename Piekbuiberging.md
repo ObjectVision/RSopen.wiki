@@ -1,3 +1,7 @@
+Terug naar [[Effectmodules en indicatoren]]
+
+------
+
 Deze indicator zet de bergingsopgave bij hevige neerslag in bestaand bebouwd gebied af tegen de blauw-groene bergingscapaciteit die in het zichtjaar beschikbaar komt. Hij wordt per casus en per zichtjaar berekend, gerapporteerd op een grid van blokken (de blokmaat is een parameter, in de NL2120-toepassing 500 meter) en geaggregeerd naar de indicatorregio en voor heel Nederland.
 
 > Let op: dit is de indicator die de stedelijke bergingsopgave en de gerealiseerde retentie boekhoudt. Niet te verwarren met de sector waterberging, de landgebruiksklasse die per waterbergingsregio wordt gealloceerd om het veen nat te houden. Die staat beschreven in [[Uitwerking waterberging]].
@@ -43,7 +47,7 @@ Niet per cel, en dat is een eigenschap van de bronkaart en niet van RSopen. Een 
 
 Er is wel een plafond om het totaal aan af te meten. De maaiveldberging van een gebied piekt aan het einde van de bui: daarna is er geen bron meer en zijn er twee putten, riool en bodem. Het grootste gelijktijdige volume is dus de neerslag min wat riool en bodem in die twee uur hebben weggenomen, ongeacht waar het water staat.
 
-De 497,0 mln m3 komt over de 460.880 ha bebouwd gebied neer op een gebiedsgemiddelde waterschijf van 107,8 mm. Bij 140 mm bruto en een riool van 20 mm per uur over het hele oppervlak is het plafond 100 mm en ligt de opgave er 7,8 procent boven. Werkt die 20 mm per uur alleen op het aangesloten verharde deel, dat binnen bebouwd gebied 54,4 procent van het oppervlak is, dan is het plafond 118 mm en zit de opgave er comfortabel onder. De bijsluiter laat beide lezingen toe; welke de goede is, is een vraag aan Deltares. De verhouding tussen de som van celmaxima en het werkelijke gelijktijdige volume ligt daarmee tussen ongeveer 1,0 en 1,5, met de rioollezing en de infiltratiecapaciteit als de twee onbekenden. Als landelijke bergingsopgave is het getal dus bruikbaar, met die marge erbij.
+De 497,0 mln m3 komt over de 460.880 ha bebouwd gebied neer op een gebiedsgemiddelde waterschijf van 107,8 mm. Bij 140 mm bruto en een riool van 20 mm per uur over het hele oppervlak is het plafond 100 mm en ligt de opgave er 7,8 procent boven. Werkt die 20 mm per uur alleen op het aangesloten verharde deel, dat binnen bebouwd gebied 54,4 procent van het oppervlak is, dan is het plafond 118 mm en zit de opgave er comfortabel onder. De bijsluiter laat beide lezingen toe; welke de goede is, is een vraag aan Deltares (#741). De verhouding tussen de som van celmaxima en het werkelijke gelijktijdige volume ligt daarmee tussen ongeveer 1,0 en 1,5, met de rioollezing en de infiltratiecapaciteit als de twee onbekenden. Als landelijke bergingsopgave is het getal dus bruikbaar, met die marge erbij.
 
 Lokaal is het effect groter. Over de 125 blokken van 2 km die voor minstens 95 procent uit bebouwd gebied bestaan is het gemiddelde 113,9 mm, de mediaan 113,8 en het maximum 161,9 mm. Dat maximum ligt boven de bruto neerslag, en zo'n blok is voor een bui van twee uur bijna gesloten, dus instroom van buiten kan de verklaring niet zijn. De niet-gelijktijdigheid is dus reëel en zit vooral in de ruimtelijke verdeling. Zie [[Aanbod boven de blokopgave|Piekbuiberging#aanbod-boven-de-blokopgave]].
 
@@ -63,7 +67,7 @@ De scheidslijn is `Stand/Sector_rel`. Die is gevuld zodra de allocatie de cel na
 
 ### Maatregelen en bergingscapaciteit
 
-Elke maatregel is een oppervlak maal een fractie maal een bergingscapaciteit in m3 per m2. Die capaciteiten staan in `Classifications/WaterretentieK`, met als bron de [tabellen aanleg- en beheerkosten](https://publicwiki.deltares.nl/spaces/AST/pages/160236837/Tabellen+aanleg-+en+beheerkosten) van Deltares en de kengetallen van team Stad van Deltares.
+Elke maatregel is een oppervlak maal een fractie maal een bergingscapaciteit in m3 per m2. Die capaciteiten staan in `ModelParameters/Piekbuiberging/WaterretentieK`, met als bron de [tabellen aanleg- en beheerkosten](https://publicwiki.deltares.nl/spaces/AST/pages/160236837/Tabellen+aanleg-+en+beheerkosten) van Deltares en de kengetallen van team Stad van Deltares.
 
 | Maatregel | m3/m2 | Bij nieuwe ontwikkeling | In bestaand gebied |
 | --- | --- | --- | --- |
@@ -83,8 +87,6 @@ Elke maatregel is een oppervlak maal een fractie maal een bergingscapaciteit in 
 | Infiltratiekratten | 0,40 | nee | nee |
 
 De onderste drie staan in de klassificatie maar worden nergens toegepast: er is geen kaart die zegt waar ze liggen of kunnen liggen. Dat is precies wat de vlag `HeeftBenodigdeVelddata` regelt. De subset `MetBenodigdeVelddata` bevat de acht maatregelen die in bestaand gebied uit een oppervlaktekaart kunnen worden afgeleid, en de bestaand-gebied-tak loopt daaroverheen. De klassificatie draagt ook aanleg- en onderhoudskosten per m2. Daarmee rekent de indicator naast het aanbod de aanlegkosten en het jaarlijkse onderhoud van de maatregelen uit, over dezelfde oppervlakken en langs dezelfde twee takken (container `Kosten` in `Piekbuiberging.dms`); aanleg en onderhoud zijn verschillende grootheden en horen niet bij elkaar opgeteld te worden.
-
-Naast `WaterretentieK` staat `WaterretentieKOrg` in de configuratie: de oorspronkelijke aanlevering van acht maatregelen, door Deltares geleverd voor het PBL-project Herijking klimaatrisico's NAS (2025). Die wordt nergens gelezen.
 
 ### Waarom de halfverharding in vier klassegroepen uiteenvalt
 
@@ -120,7 +122,7 @@ Voor cellen waar wonen, werken of verblijfsrecreatie is gealloceerd wordt het aa
 - Doorlatend groen op het deel van het gras dat geen wadi wordt, en op het overige groen, dus het niet-gras deel.
 - Berging op het wateroppervlak van het ontwikkelpakket, via peilopzet.
 
-De terreinaandelen komen uit het ontwikkelpakket van de cel (`OP_Buurt/Terreinoppervlakte`, uitgesplitst naar uitgeefbaar en openbaar en naar verhard, gras, overig groen en water). Voor gealloceerde BAG-nieuwbouw is er geen ontwikkelpakkettypologie om op te steunen en valt de berekening terug op de werkelijke pandfootprint plus de standaardaannames uit `ModelParameters/Wonen`: de helft van het restterrein is uitgeefbaar, tien procent daarvan is verhard en veertig procent van het groen is gras. BAG-nieuwbouwcellen worden herkend aan de vlag `IsBAGnieuwbouwWonen` (of aan een lege `OP_rel`), want ook een BAG-cel draagt een gematcht ontwikkelpakket (#550) en is aan `OP_rel` alleen dus niet te herkennen. Alle zeven termen volgen op zo'n cel dezelfde tak. In de BAG-tak zit geen water; dat is een aanname en geen meting, en de vraag of standaardnieuwbouw water hoort te krijgen ligt bij Deltares (#741).
+De terreinaandelen komen uit het ontwikkelpakket van de cel (`OP_Buurt/Terreinoppervlakte`, uitgesplitst naar uitgeefbaar en openbaar en naar verhard, gras, overig groen en water). Voor gealloceerde BAG-nieuwbouw is er geen ontwikkelpakkettypologie om op te steunen en valt de berekening terug op de werkelijke pandfootprint plus de standaardaannames uit `ModelParameters/Wonen`: de helft van het restterrein is uitgeefbaar, tien procent daarvan is verhard en veertig procent van het groen is gras. BAG-nieuwbouwcellen worden herkend aan de vlag `IsBAGnieuwbouwWonen` (of aan een lege `OP_rel`), want ook een BAG-cel draagt een gematcht ontwikkelpakket (#550) en is aan `OP_rel` alleen dus niet te herkennen. Alle zeven termen volgen op zo'n cel dezelfde BAG-tak, en in die tak komt alleen het water uit een pakket: het wateraandeel van het pakket dat de kenmerkmatch aan de cel hangt, begrensd op wat er naast panden en verharding overblijft (`Wonen/WaterOppervlakBAG`, #580). Op zo'n cel is geen pakket ingericht, maar het gematchte pakket is de beste schatting van het soort wijk dat er ligt. Het water gaat van het groen af, dus zo'n cel krijgt berging op water waar de variant die toepast en navenant minder wadi en doorlatend groen; zonder gematcht pakket blijft het water nul. Hoeveel dat water bergt hangt aan het kental van berging op water en aan de vraag of berging op nieuw oppervlaktewater mag meetellen; die vraag ligt open in #517.
 
 ### De optelling van de zeven termen
 
@@ -188,7 +190,7 @@ Op het grid van de blokmaat worden opgave en aanbod tegen elkaar weggestreept.
 
 ### De maskering van het aanbod
 
-Het aanbod draagt hetzelfde masker als de opgave. Zonder die maskering zou binnen een blok alles meetellen terwijl de opgave op celniveau op bestaand bebouwd gebied is gemaskeerd, en dan streept een uitleglocatie tegen de dorpsrand de plassen in de kern weg. Dat lek zou bovendien met de tijd groeien, want het model bouwt aan de stadsrand terwijl de begrenzing op het basisjaar bevroren staat. `AanbodOngemaskeerd` staat als controlesom naast `Aanbod`, dus wat de maskering weglaat is per run af te lezen als `AanbodBuitenUrbanContour`.
+Het aanbod draagt hetzelfde masker als de opgave (#741). Zonder die maskering zou binnen een blok alles meetellen terwijl de opgave op celniveau op bestaand bebouwd gebied is gemaskeerd, en dan streept een uitleglocatie tegen de dorpsrand de plassen in de kern weg. Dat lek zou bovendien met de tijd groeien, want het model bouwt aan de stadsrand terwijl de begrenzing op het basisjaar bevroren staat. `AanbodOngemaskeerd` staat als controlesom naast `Aanbod`, dus wat de maskering weglaat is per run af te lezen als `AanbodBuitenUrbanContour`.
 
 Ter illustratie een meting in de NL2120-toepassing, variant NbSGenuanceerd, zichtjaar 2120, met de aanbodkant in beide kolommen op dezelfde code, zodat alleen de maskering verschilt:
 
@@ -256,25 +258,10 @@ Lees een blok niet als een uitspraak over een wijk. Een blok op nul betekent nie
 - Indicator: `/Indicatoren/<casus>/Zichtjaren/<jaar>/Piekbuiberging` (`cfg/main/Templates/Indicatoren/Piekbuiberging.dms`, met `Piekbuiberging/Aanbod.dms` en `Piekbuiberging/Aanbod/WaarAllocatieHeeftPlaatsgevonden.dms`).
 - Opgave-basis: `Basisjaar/Piekbuiberging` (`cfg/main/Templates/Indicatoren_T/Basisjaar.dms`). De blokmaat `Grid_ref`, de dieptekaart `Kans_ref`, het eindjaar `OpbouwEindjaar`, het wijkwegaandeel en de dakvormproxy staan in `cfg/main/ModelParameters/Piekbuiberging.dms`.
 - Waterdieptekaarten: `SourceData/Water/WaterdiepteBijHevigeNeerslag_T100` en `_T1000` (`cfg/main/SourceData/Water.dms`).
-- Maatregelen, bergingscapaciteit en kosten per m2: `Classifications/WaterretentieK` (`cfg/main/Classifications.dms`).
+- Maatregelen, bergingscapaciteit en kosten per m2: `ModelParameters/Piekbuiberging/WaterretentieK` (`cfg/main/ModelParameters/Piekbuiberging.dms`).
 - Capaciteitskaarten bestaand gebied: `SourceData/Grondgebruik/BGT` (`cfg/main/SourceData/Grondgebruik/bgt.dms`), weggeschreven door `WriteBaseData/Impl/WaterbergingCapaciteit`.
 - Fracties per variant: `VariantParameters/VariantK` (`cfg/main/VariantParameters/VariantK.dms`).
 - Export: `Piekbuiberging_Gedekt_m3_per500m`, `Piekbuiberging_Ongedekt_m3_per500m` en `Piekbuiberging_Dekkingsgraad_per500m` als raster, plus de kolommen `Piekbuiberging_*` in de indicatorentabellen `Indicatoren_<indeling>.csv` en `NationaleIndicatoren.csv` (`Templates/Indicatoren_T/Export.dms`).
 - Uitdraai voor de toets: `/Diagnose/Piekbuiberging/Dekking` schrijft `piekbuiberging_<casus>_<jaar>.txt`, waaruit `batch/ToetsOplevering.ps1` de dekkingsgraad leest. De opgave, het aanbod op bergingscellen en de sluiting van het aanbod zijn rijen `piekbui_*` in de controletabel `Checks` van `cfg/main/Diagnose.dms`, met hun norm.
 
-Zie ook [[Uitwerking waterberging]] voor de sector waterberging, [[Verharding]] voor de verhardingsgraad die mede bepaalt hoeveel hemelwater niet kan infiltreren, en [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] voor de BGT-capaciteitskaarten die als tif worden weggeschreven en teruggelezen.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #364: de dakensom in bestaand gebied telt wonen plus werken, omdat logiespanden via de gebruiksdoelen al in de werken-footprint zitten.
-- #550: BAG-nieuwbouwcellen dragen een gematcht ontwikkelpakket en worden aan een eigen vlag herkend.
-- #698: het toepassingsgebied van doorlatend groen is de pleistocene helft van de Basiskaart Natuurlijk Systeem Nederland.
-- #705: een blok krijgt de meest voorkomende regio van zijn cellen, zodat ook een indeling zonder geometrie meedoet.
-- #720: de naam piekbuiberging tegenover de sector waterberging, de blokmaat in de bestandsnaam, de kaart van de gedekte opgave en de posten `AanbodZonderOpgave` en `Dekkingsgraad_Ongeklemd`.
-- #741: het aanbod op hetzelfde masker als de opgave, de dieptekaart van 140 mm in twee uur, de optelling van de zeven termen elk met `MakeDefined`, dezelfde tak voor alle zeven termen op BAG-nieuwbouw, en de vragen aan Deltares over het plafond van de opgave en over water op standaardnieuwbouw.
-- #746: platte en schuine daken met de dakvormproxy, het blauwe dak op nieuwe werkpanden, het tijdprofiel voor het aanbod in bestaand gebied en de parameters van de indicator bij elkaar in `ModelParameters/Piekbuiberging`.
-- #757: de vier klassegroepen van de halfverharding, de holle weg in nieuwbouw met `AandeelWijkwegInOpenbareVerharding`, de fracties van team Stad van Deltares en het wegschrijven van de capaciteitskaarten in `WriteBaseData`.
-- #798: de aanleg- en onderhoudskosten van de maatregelen als posten van de indicator, met de kostenkolommen in `WaterretentieK`.
-- #801: het tijdprofiel in bestaand gebied vast ingebouwd, zonder schakelaar.
+Zie ook [[Uitwerking waterberging]] voor de sector waterberging, [[Regenwaterhergebruik]] voor de indicator die hetzelfde dak met dezelfde dakvorm en groendakfracties leest, [[Verharding]] voor de verhardingsgraad die mede bepaalt hoeveel hemelwater niet kan infiltreren, en [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] voor de BGT-capaciteitskaarten die als tif worden weggeschreven en teruggelezen.

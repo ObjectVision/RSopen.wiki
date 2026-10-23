@@ -27,7 +27,7 @@ Door de twee jaargangen te vergelijken onderscheidt het model vijf categorieën 
 | 2 | `NieuwVBO_NaRecentJaarWelActief` | Vbo heeft op de peildatum van het recentste jaar de status Verblijfsobject gevormd | De pijplijn: objecten die al een registratie hebben maar nog niet als voorraad tellen. |
 | 3 | `NieuwVBO_NaRecentJaar` | Vbo zit in de toekomstset maar niet in de voorraadset, zit niet al in categorie 2 en heeft geen ingetrokken status | Objecten die de BAG na de peildatum vormt of in gebruik neemt. |
 
-De pijplijn (categorie 2) kent een ouderdomsgrens: alleen voorkomens met een begindatum vanaf `ModelParameters/Advanced/PijplijnOndergrensDatum` tellen mee, `MaxLeeftijdPijplijn` jaar voor `BAG_RecentYear`. Een vergunning die nooit tot bouw kwam draagt de status gevormd nog jaren en zou anders als toevoeging in de boeken komen zonder route eruit; de grens ligt waar de bouwtijd van een normaal project ophoudt, en op nul geldt geen ondergrens. Dezelfde grens geldt voor de panden met de status bouw gestart of bouwvergunning verleend.
+De pijplijn (categorie 2) kent een ouderdomsgrens: alleen voorkomens met een begindatum vanaf `ModelParameters/Advanced/PijplijnOndergrensDatum` tellen mee, `MaxLeeftijdPijplijn` jaar voor `BAG_RecentYear`. Een vergunning die nooit tot bouw kwam draagt de status gevormd nog jaren en zou anders als toevoeging in de boeken komen zonder route eruit; de grens ligt waar de bouwtijd van een normaal project ophoudt, en op nul geldt geen ondergrens (#703). Dezelfde grens geldt voor de panden met de status bouw gestart of bouwvergunning verleend.
 
 De toekomstset bevat voorkomens en geen objecten: elke mutatie sinds de peildatum is een eigen rij. Categorie 3 en 5 worden daarom ontdubbeld naar een voorkomen per object, aan beide kanten tegelijk, want een object dat eerst wordt gevormd en daarna in gebruik genomen zou anders twee keer meetellen en een object met twee ingetrokken voorkomens twee keer worden afgetrokken. Een toekomstvoorkomen met een ingetrokken status (niet gerealiseerd, ingetrokken, ten onrechte opgevoerd) zegt dat er niets komt en telt niet als toevoeging.
 
@@ -52,7 +52,7 @@ Elke mutatiecategorie wordt vervolgens opgesplitst per BAG-gebruiksdoel (wonen, 
 
 1. Selecteert de vbo's uit een mutatiecategorie met het betreffende gebruiksdoel, volgens de CBS-afleiding op het object zelf: een woonfunctie gaat voor, een enkele utiliteitsfunctie geeft die functie, meer utiliteitsfuncties geven `utiliteit_combi`. De klasse Logistiek komt van het pand, zie [BAG verwerking](BAG-verwerking).
 2. Koppelt elk vbo aan zijn gerelateerde pand via de `gerelateerdPand`-tabel, zodat pandkenmerken (woningtype, voetafdruk, eigendomsvorm) beschikbaar zijn.
-3. Berekent per vbo zijn aandeel in de pandvoetafdruk van dat gebruiksdoel. In de categorieën van gerealiseerde mutaties (1 en 4) is de verdeelsleutel het vbo-oppervlak: de voetafdruk van het gebruiksdoel in het pand maal het oppervlak van dit object, gedeeld door het oppervlak van alle objecten van dat doel in het hele pand (`VBOopp_InPand_perGebruiksdoel`), dezelfde sleutel als aan de voorraadkant. Delen door het aantal objecten binnen de mutatiecategorie zou een enkel nieuw geregistreerd object in een bestaande hal de hele hal als nieuwbouw laten boeken. In de pijplijn- en toekomstcategorieën (2, 3 en 5) bestaat het pand alleen uit objecten van diezelfde categorie en is de voetafdruk per object de voetafdruk van het doel gedeeld door het aantal objecten van dat doel in het pand (`Footprint_perGebruiksdoel` gedeeld door `Vbos_InPand_perGebruiksdoel`).
+3. Berekent per vbo zijn aandeel in de pandvoetafdruk van dat gebruiksdoel. In de categorieën van gerealiseerde mutaties (1 en 4) is de verdeelsleutel het vbo-oppervlak: de voetafdruk van het gebruiksdoel in het pand maal het oppervlak van dit object, gedeeld door het oppervlak van alle objecten van dat doel in het hele pand (`VBOopp_InPand_perGebruiksdoel`), dezelfde sleutel als aan de voorraadkant. Delen door het aantal objecten binnen de mutatiecategorie zou een enkel nieuw geregistreerd object in een bestaande hal de hele hal als nieuwbouw laten boeken (#703). In de pijplijn- en toekomstcategorieën (2, 3 en 5) bestaat het pand alleen uit objecten van diezelfde categorie en is de voetafdruk per object de voetafdruk van het doel gedeeld door het aantal objecten van dat doel in het pand (`Footprint_perGebruiksdoel` gedeeld door `Vbos_InPand_perGebruiksdoel`).
 4. Smeert de resultaten uit naar het 25m-grid (`CompactedAdminDomain`) via het uitsmeersjabloon.
 
 ## Uitsmeren naar gridcellen: `Uitsmeren_T`
@@ -65,7 +65,7 @@ De uitsmering werkt als volgt:
 2. Toedelingsmatrix: per combinatie van pand en AdminDomain-cel wordt een toedelingsgewicht berekend. Dit gewicht is het aandeel van de 5m-cellen van dat pand dat in de betreffende 25m-cel valt.
 3. Uitsmering: het aantal woningen (of de voetafdruk, of het aantal vbo's) van een pand wordt vermenigvuldigd met het toedelingsgewicht en gesommeerd per 25m-cel.
 
-Elk verblijfsobject telt daarbij bij precies één pand, het eerste gerelateerde pand binnen de pandenset (`vbo_eerste_pand_rel`), zodat een object met meerdere gerelateerde panden niet dubbel meetelt in de aantallen en oppervlaktes.
+Elk verblijfsobject telt daarbij bij precies één pand (`vbo_eerste_pand_rel`), het pand dat de jaarset voor dat object kiest: onder de panden van zijn voorkomen het pand met het jongste bouwjaar (zie [BAG verwerking](BAG-verwerking)). Zo telt een object met meerdere gerelateerde panden niet dubbel mee in de aantallen en oppervlaktes.
 
 Het gevolg is dat een gridcel een fractie van een woning kan bevatten. Dit is een bewuste ontwerpkeuze: het voorkomt overschatting van beschikbare ruimte in aangrenzende cellen.
 
@@ -104,7 +104,7 @@ Wanneer de nettomutatie negatief is (meer sloop dan nieuwbouw) wordt het resulta
 
 ### Verblijfsrecreatie
 
-Voor logiesverblijven wordt het netto aantal vbo's per cel geteld, analoog aan de woonsector maar zonder verdere typedifferentiatie. Alleen logies-objecten in panden binnen de CBS-verblijfsrecreatiegebieden tellen mee, dezelfde afbakening als de basisjaarstand en de trendanalyse voor de claim gebruiken, zodat stand en claim over dezelfde populatie gaan.
+Voor logiesverblijven wordt het netto aantal vbo's per cel geteld, analoog aan de woonsector maar zonder verdere typedifferentiatie. Alleen logies-objecten in panden binnen de CBS-verblijfsrecreatiegebieden tellen mee, dezelfde afbakening als de basisjaarstand en de trendanalyse voor de claim gebruiken, zodat stand en claim over dezelfde populatie gaan (#364).
 
 ### Wind en zon
 
@@ -126,11 +126,11 @@ Voor de pandvoetafdruk (zowel wonen als werken) geldt een aanvullende correctie:
 
 ### Subsectorbepaling
 
-In cellen waar de BAG-nieuwbouw een positieve nettomutatie oplevert, wordt via `ArgMax` over de netto subsectorkolommen de dominante subsector bepaald. Alleen positieve nettomutaties tellen: een cel met alleen sloop, of met meer sloop dan nieuwbouw, krijgt geen subsector en is voor de allocatie beschikbaar. Dit is de initiële subsectortoewijzing van de cel in het allocatieproces.
+In cellen waar de BAG-nieuwbouw een positieve nettomutatie oplevert, wordt via `ArgMax` over de netto subsectorkolommen de dominante subsector bepaald. Alleen positieve nettomutaties tellen: een cel met alleen sloop, of met meer sloop dan nieuwbouw, krijgt geen subsector en is voor de allocatie beschikbaar (#524). Dit is de initiële subsectortoewijzing van de cel in het allocatieproces.
 
 ### OP-toekenning aan BAG-nieuwbouw
 
-Cellen die via de reguliere allocatie worden ontwikkeld krijgen een verwijzing naar het gekozen ontwikkelpakket (`OP_rel`). Indicatoren die kenmerken uit het ontwikkelpakket aflezen, met name de groenwaarde- en woningprijsbepaling, hebben zo'n verwijzing ook nodig voor de cellen met BAG-nieuwbouw. Daarom kent `OPMatch_BAGnieuwbouw` (binnen `StartState_metBAGnieuwbouw`) aan elke BAG-nieuwbouwcel met woningen een representatief ontwikkelpakket toe.
+Cellen die via de reguliere allocatie worden ontwikkeld krijgen een verwijzing naar het gekozen ontwikkelpakket (`OP_rel`). Indicatoren die kenmerken uit het ontwikkelpakket aflezen, met name de groenwaarde- en woningprijsbepaling, hebben zo'n verwijzing ook nodig voor de cellen met BAG-nieuwbouw. Daarom kent `OPMatch_BAGnieuwbouw` (binnen `StartState_metBAGnieuwbouw`) aan elke BAG-nieuwbouwcel met woningen een representatief ontwikkelpakket toe (#550).
 
 De toekenning gebeurt op basis van geobserveerde kenmerken van de gerealiseerde en geplande woningen in de cel. Het object staat er immers al, dus de stedenbouwkundige geschiktheid die bij reguliere allocatie wordt gebruikt is hier niet nodig; die zou bovendien een ongewenste afhankelijkheid van de geschiktheidsberekening introduceren.
 
@@ -185,13 +185,3 @@ BAG (volledige registratie)
 | `Templates/Allocatie_T/StartState_metBAGnieuwbouw.dms` | Voegt nettomutaties toe aan de startstaat, inclusief correcties voor celgrootte; bepaalt de subsector en kent via `OPMatch_BAGnieuwbouw` een representatief ontwikkelpakket toe aan BAG-nieuwbouwcellen |
 | `SourceData/Vastgoed/BAG.dms` | BAG-inlezing en snapshotgeneratie per jaar (inclusief het sjabloon `PerJaar_T`) |
 | `ModelParameters/Advanced.dms` | `MaxLeeftijdPijplijn` en de afgeleide `PijplijnOndergrensDatum` |
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #48 in de fork pbl-nl/model-RSopen: elk verblijfsobject telt bij precies één pand, het eerste gerelateerde pand binnen de pandenset.
-- #364: de verblijfsrecreatie telt alleen logies-objecten binnen de CBS-verblijfsrecreatiegebieden, dezelfde populatie als de claim.
-- #524: alleen een positieve nettomutatie geeft een cel een subsector; sloop alleen niet.
-- #550: het representatieve ontwikkelpakket voor BAG-nieuwbouwcellen via de kenmerkmatch, de vlag `IsBAGnieuwbouwWonen`, en de regel dat een pakket alleen komt waar de startstaat een subsector toekent.
-- #703: de verdeelsleutel op vbo-oppervlak in de gerealiseerde categorieën, de uitsluitingen en de ontdubbeling in de toekomstroute, de volle pandvoorraad bij de onttrekkingen, de route voor toevoegingen binnen bestaande panden en de ouderdomsgrens van de pijplijn.

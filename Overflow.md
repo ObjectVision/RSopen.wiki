@@ -21,13 +21,15 @@ De allocatie per sector wordt uitgevoerd op meerdere regionale schaalniveaus, va
 2. Daarna op COROP-niveau
 3. Daarna op provincieniveau
 
-Elk schaalniveau rekent zelfstandig opnieuw. Op COROP-niveau wordt de claim van de COROP genomen en daarvan de stand aan het begin van die stap afgetrokken, en hetzelfde gebeurt daarna op provincieniveau. Er wordt dus geen restclaim per NVM-regio doorgegeven en opgeteld naar het grovere niveau.
+Elk schaalniveau rekent zelfstandig opnieuw. Op COROP-niveau wordt de claim van de COROP genomen en daarvan de stand aan het begin van die stap afgetrokken, en hetzelfde gebeurt daarna op provincieniveau. Er wordt dus geen restclaim per NVM-regio doorgegeven en opgeteld naar het grovere niveau (#689).
 
 Dat onderscheid bepaalt wat een tekortregio kan verwachten. Een NVM-regio die zijn claim niet haalt krijgt op COROP-niveau alleen ruimte als die COROP als geheel nog een restclaim heeft. Komt een buurregio binnen dezelfde COROP boven zijn claim uit, dan streept dat overschot het tekort weg voordat de grovere stap begint, en krijgt de krappe regio geen tweede kans.
 
 ![Overflow op de kaart](overflow-ruimtelijk.png)
 
 Op provincieniveau zijn meer locaties beschikbaar, want de provincie omvat meerdere NVM-regio's. Een tekort in een krappe NVM-regio kan daar dus alsnog landen, mits de provincie als geheel nog een restclaim overhoudt. Het model houdt hierbij de sectorvolgorde in stand: er wordt niet teruggegaan naar een eerder gealloceerde sector.
+
+Bij wonen gelden op de grovere niveaus dezelfde regels als op het fijnste. Het quotum per woningtype verdeelt de eengezinsrestclaim op elk niveau opnieuw, naar het gebouwde aandeel van de grovere regio, zodat de overloop niet vrij naar het pakket met het hoogste saldo gaat. En de sociale huur volgt ook daar in haar rangorde de vrije-sectornieuwbouw van het zichtjaar, zodat de overloop van beide sectoren op dezelfde plekken landt. Zie [[Uitwerking wonen|Uitwerking-wonen]].
 
 Wat dit voor de uitkomsten betekent is zichtbaar in de spreiding tussen regio's. Gemeten in de toetsronde van #753, variant NbSGenuanceerd zichtjaar 2060: 22 van de 76 NVM-regio's halen de woningclaim niet en 30 zitten erboven, terwijl de landelijke realisatie op 0,998 uitkomt. Die getallen horen bij dat project en niet bij het mechanisme, maar de vorm is algemeen: een landelijke realisatie die klopt zegt niets over de verdeling eronder, juist omdat tekorten en overschotten bij het aggregeren tegen elkaar wegvallen.
 
@@ -94,10 +96,3 @@ De gebruiker bepaalt:
 - Of een sector in latere sequences opnieuw wordt doorlopen bij verdringing (`UseInLaterSequences`)
 
 Claims die na het grofste schaalniveau nog niet zijn gerealiseerd, blijven als onvervulde claims staan en worden gerapporteerd in de claimrealisatie-indicatoren.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #689: de restclaims worden per COROP gesaldeerd voordat de grovere stap begint; dat gedrag is tegen de code gelegd en als bedoeld beoordeeld.
-- #753: de spreiding van de claimrealisatie tussen regio's als toets op het overflowgedrag.

@@ -11,7 +11,7 @@ De woningstand wordt afgeleid uit de Basisregistratie Adressen en Gebouwen (BAG)
 - Aantal woningen per woningtype en eigendomsvorm (WP2 × VSSH: eengezins/meergezins × vrije sector/sociale huur)
 - Pandvoetafdruk (m² op maaiveldniveau)
 
-De BAG wordt niet als losse jaarleveringen ingelezen, maar als één volledige tabel met alle historische statussen en geldigheidsperioden. Daaruit maakt het model een snapshot per 1 januari van elk jaar, zodat het kan reconstrueren hoe de woningvoorraad er in een specifiek jaar uitzag. Welke objecten daarbij tot de voorraad worden gerekend (de CBS-definitie) hangt af van de BAG-status. Zie [BAG verwerking](BAG-verwerking) voor de hele verwerkingsketen en [BAG statussen en voorraad](BAG-statussen-en-voorraad) voor de statusselecties. Het woningtype (eengezins/meergezins, en verfijnd naar rijtjes/twee-onder-een-kap/vrijstaand/appartement) wordt afgeleid uit BAG-pandkenmerken; de eigendomsvorm uit de eigendomslaag, waarin een pand van een woningcorporatie sociale huur is en al het andere vrije sector. Hoe deze stand vervolgens in de allocatie wordt gebruikt staat op [[Uitwerking wonen|Uitwerking-wonen]].
+De BAG wordt niet als losse jaarleveringen ingelezen, maar als één volledige tabel met alle historische statussen en geldigheidsperioden, uit de compacte stores die de BAG-Tools van een levering maken. Daaruit maakt het model een snapshot per 1 januari van elk jaar, zodat het kan reconstrueren hoe de woningvoorraad er in een specifiek jaar uitzag. Welke objecten daarbij tot de voorraad worden gerekend (de CBS-definitie) hangt af van de BAG-status. Zie [BAG verwerking](BAG-verwerking) voor de hele verwerkingsketen en [BAG statussen en voorraad](BAG-statussen-en-voorraad) voor de statusselecties. Het woningtype (eengezins/meergezins, en verfijnd naar rijtjes/twee-onder-een-kap/vrijstaand/appartement) wordt afgeleid uit BAG-pandkenmerken; de eigendomsvorm uit de eigendomslaag, waarin een pand van een woningcorporatie sociale huur is en al het andere vrije sector. Een woning waarvan het pand niet in de pandenset van het basisjaar zit, omdat het op de peildatum geen voorraad is of op omvang of ligging is weggefilterd, valt niet uit de stand: zij telt op haar eigen punt als vrije sector, met het woningtype van haar pand als dat er staat (bouw gestart of sloopvergunning verleend) en anders met een vuistregel, meergezins als er meer woningen in hetzelfde pand zitten (`BaseData/StartState/Verdeling_VSSH/VBOsZonderPand`). Hoe deze stand vervolgens in de allocatie wordt gebruikt staat op [[Uitwerking wonen|Uitwerking-wonen]].
 
 ### Werken
 
@@ -33,7 +33,7 @@ De stand van windenergie wordt afgeleid uit een bestand met bestaande windturbin
 
 ### Verblijfsrecreatie
 
-De stand van verblijfsrecreatie wordt afgeleid uit de BAG voor het basisjaar, door verblijfsobjecten met het gebruiksdoel logies te selecteren, alleen binnen de verblijfsrecreatiegebieden van het CBS. Die begrenzing is nodig omdat de claim uit een trendanalyse op precies die selectie komt; zonder begrenzing zit ook het stadshotel in de stand en ligt die structureel boven de claim. Per cel worden het aantal verblijfsobjecten en de pandvoetafdruk bepaald.
+De stand van verblijfsrecreatie wordt afgeleid uit de BAG voor het basisjaar, door verblijfsobjecten met het gebruiksdoel logies te selecteren, alleen binnen de verblijfsrecreatiegebieden van het CBS. Die begrenzing is nodig omdat de claim uit een trendanalyse op precies die selectie komt; zonder begrenzing zit ook het stadshotel in de stand en ligt die structureel boven de claim (#364). Per cel worden het aantal verblijfsobjecten en de pandvoetafdruk bepaald.
 
 ### Landbouw
 
@@ -56,14 +56,14 @@ Omdat het basisjaar (`Model_StartYear`) doorgaans niet samenvalt met de meest re
 
 Dit betreft:
 - Panden die na het basisjaar zijn opgeleverd (status Pand in gebruik)
-- Panden waarvoor een bouwvergunning is verleend of de bouw is gestart (status Bouw gestart, Vergunning verleend), voor zover die status niet ouder is dan `ModelParameters/Advanced/MaxLeeftijdPijplijn` jaar, want een vergunning die nooit tot bouw kwam draagt die status nog jaren
+- Panden waarvoor een bouwvergunning is verleend of de bouw is gestart (status Bouw gestart, Bouwvergunning verleend), voor zover die status niet ouder is dan `ModelParameters/Advanced/MaxLeeftijdPijplijn` jaar, want een vergunning die nooit tot bouw kwam draagt die status nog jaren
 - Panden waarvoor een sloopvergunning is verleend
 
 Deze informatie wordt in het eerste zichtjaar verwerkt als aanpassing op de startstaat, voordat de eigenlijke allocatie begint. Zie [BAG nieuwbouw in details](BAG-nieuwbouw-in-details) voor de exacte procedure en [BAG statussen en voorraad](BAG-statussen-en-voorraad) voor de statusselecties waarop dit mechanisme is gebaseerd.
 
 ## Ontkoppeling
 
-De startstaat kan worden ontkoppeld (opgeslagen en bij vervolgberekeningen hergebruikt) via de parameter `BaseDataOntkoppeld`. Bij TRUE worden de standbestanden van schijf gelezen, een tif per standvariabele; bij FALSE worden ze opnieuw berekend uit de brondata en met `Write/Generate` in een keer weggeschreven. De leeskant toetst dat een kaart niet volledig leeg of nul is (landbouw en waterberging uitgezonderd, want die kunnen legitiem op nul uitkomen) en dat de fingerprint van de landgebruikstand nog past bij de bronnen waarmee de set is geschreven. Zie [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] voor de fingerprint en [Tijdsdynamiek](Tijdsdynamiek) voor de ontkoppelingsprocedure.
+De startstaat kan worden ontkoppeld (opgeslagen en bij vervolgberekeningen hergebruikt) via de parameter `BaseDataOntkoppeld`. Bij TRUE worden de standbestanden van schijf gelezen, een tif per standvariabele; bij FALSE worden ze opnieuw berekend uit de brondata en met `Write/Generate` in een keer weggeschreven. De leeskant toetst dat een kaart niet volledig leeg of nul is (landbouw en waterberging uitgezonderd, want die kunnen legitiem op nul uitkomen) en dat de fingerprint van de set nog past bij de bronnen waarmee zij is geschreven: onder meer de BAG-levering, het basisjaar, de beheertypenkaart en de jaargangen van BRP, LGN en BBG. Een nieuwe LISA-levering zit niet in die fingerprint. Zie [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] voor de fingerprint en [Tijdsdynamiek](Tijdsdynamiek) voor de ontkoppelingsprocedure.
 
 ## Overzicht bronregistraties
 
@@ -78,14 +78,3 @@ De startstaat kan worden ontkoppeld (opgeslagen en bij vervolgberekeningen herge
 | Waterberging | geen | | m3, in het basisjaar nul |
 | Landgebruik | LGN, BRP, beheertypenkaarten | LGN_Year, BRP_Year, Beheertype_Basisjaar_Bron | Type per cel, jaar van verandering |
 | Bodemstatistiek | BBG (CBS) | BBG_Year | Functieklasse per cel |
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #364: de stand van verblijfsrecreatie telt alleen de logies binnen de CBS-verblijfsrecreatiegebieden, dezelfde selectie als de trendanalyse achter de claim.
-- #605: de zeef kent geen toets op beschikbare ruimte per cel (MinimalLandAvailability); alleen de landbouwallocatie kent een schijftoets.
-- #703: de pijplijnstatussen van de BAG-nieuwbouw tellen alleen mee tot een maximale leeftijd.
-- #751: de stand-administratie van het landgebruik als onderdeel van de basisjaarstand.
-- #776: de fingerprint van de basisjaarstand, die de leeskant van alle standbestanden toetst.
-- #803: de landbouwstand leest het gewas rechtstreeks uit de BRP en LGN, zonder omweg langs de landgebruikskaart.

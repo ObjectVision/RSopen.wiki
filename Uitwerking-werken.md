@@ -55,7 +55,7 @@ De regionale projecties komen, net als bij wonen, uit Tigris XL, per LMS-subzone
 
 Het model kan geen banen laten krimpen, dus een verschil tussen de stand in het basisjaar en het niveau dat de claim voor datzelfde jaar geeft, wordt meteen een overschot dat er nooit meer uit gaat. Zo'n verschil bestaat, want de stand komt uit LISA en de claim uit een TIGRIS-pad dat het basisjaar niet exact op de waarneming legt.
 
-Daarom kent de claim een anker, `ModelParameters/ClaimBasisjaar/Anker`:
+Daarom kent de claim een anker, `ModelParameters/ClaimBasisjaar/Anker` (#667):
 
 | stand | wat hij doet |
 |---|---|
@@ -87,18 +87,21 @@ Het ruimtebeslag per baan verandert in de tijd, met een groeivoet per jaar per s
 
 Voor kantoren geldt daarnaast een eenmalige niveauverschuiving. De kantoorcoefficient is het aantal vierkante meters bruto vloeroppervlak per kantoorbaan, en die daalt door bureaudeling en thuiswerken. De verdikkingsfactor volgt uit de verhouding tussen het doel (`VariantK/m2BVO_job_Kantoor`) en de coefficient in het basisjaar (`ModelParameters/Werken/m2BVO_job_Kantoor_Basisjaar`), als niveauverschuiving die elk zichtjaar opnieuw op de basisjaarwaarneming wordt gelegd en dus niet cumuleert.
 
+Die bureaudeling landt als capaciteit in de bestaande voorraad, op de cellen waar zakelijke dienstverlening in het basisjaar de werkstand domineert (`ModelParameters/Werken/KantoorDominantieDrempel`), en niet als extra banen (#668). Voor overheid en kwartaire diensten geldt dezelfde constructie op de cellen van een bestaande instelling. Toewijzing aan zo'n cel is verdikking en geen sloop-nieuwbouw: het pand blijft staan en vult verder. Daarom blijven ook de woningen op die cel staan, met hun woonvoetafdruk, net zoals de verzorgende werksubsectoren blijven staan wanneer wonen een cel wint (`Allocatie_T/Impl/VerdringTenzijVerdikking_Expr`). De cel krijgt het werklabel en de woningen blijven in de stand (#868).
+
 De volledige uitwerking, inclusief de maximale werkdichtheid en de manier waarop de bureaudeling als capaciteit in de bestaande voorraad landt, staat op [[Dichtheid]].
 
 ## Beschikbaarheid
 
-De algemene zeef geldt ook voor werken: restrictiekaarten, evident benut terrein, plancapaciteit, sloopbescherming en cellen waar het model een ander landgebruik oplegt. Vier toetsen zijn specifiek voor deze sector, en alle vier staan uitgewerkt op [[Beschikbaarheid]]:
+De algemene zeef geldt ook voor werken: restrictiekaarten, evident benut terrein, plancapaciteit, sloopbescherming en cellen waar het model een ander landgebruik oplegt. Vijf toetsen zijn specifiek voor deze sector; de zeef zelf staat uitgewerkt op [[Beschikbaarheid]]:
 
 1. Volle bedrijventerreinen. Een IBIS-werklocatie waarvan de uitgegeven fractie boven de drempel `BedrijfsterreinUitgegevenFractieAlsVolBeschouwen` ligt, is voor alle zes de subsectoren uitgesloten, ook binnen harde plancapaciteit. Alleen de dominante kantoor- en instellingscellen van de verdikking zijn ervan vrijgesteld, want toewijzing is daar verdikking en geen nieuw ruimtebeslag.
 2. Minimale dichtheidstoename (`MinimumDichtheidToenameWerken`). Op een cel waar al werkgelegenheid staat moet het potentieel van de subsector die stand met meer dan de drempel overtreffen. Omdat de allocatie celexclusief is, is dit in feite een saldotoets: de subsector die de cel wint sloopt alle andere die er staan.
 3. Milieuzonering, in twee richtingen. Gevoelige functies houden afstand tot bestaande en nieuw gealloceerde nijverheid en logistiek, en nieuwe nijverheid en logistiek houden zelf afstand tot bestaand en eerder gealloceerd woongebied (`ModelParameters/Werken/OmgekeerdeMilieuzonering`), met dezelfde VNG-bufferafstand als andersom, zodat de zonering niet afhangt van de volgorde waarin wonen en werken alloceren.
 4. Bouwwijze. Een subsector valt af waar geen van de bouwwijzen die zij mag gebruiken tegen de waterdiepte op die plek bestand is. Deze toets staat in de basisjaarzeef en niet in de zichtjaarzeef, anders dan bij wonen: werken heeft geen pakketten, en alleen in de basisjaarzeef lopen teller en noemer van de dichtheidstoets over hetzelfde deeloppervlak.
+5. Sloopbescherming van woningen. Binnen harde plancapaciteit van een werksubsector geldt op een cel met woningen in het basisjaar de leeftijdstoets van wonen, `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit`, en niet de soepelere drempel `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (`Zeef_T/Impl/VolgtWoonregelInHardePlannen`). Werken dat zo'n cel wint sloopt de woningen, want de allocatie is celexclusief, en werken heeft geen exploitatiesaldo waarin de waarde van die woningen meeweegt. Zonder deze regel zou een werkplan woningen tot een veel lagere leeftijd vrijgeven dan wonen zelf doet (#868). Op de verdikkingscellen vervalt de leeftijdstoets, want daar blijven de woningen staan.
 
-Wat een subsector mag bouwen komt uit een expertoordeel van Deltares: waterbestendig bouwen en ophogen kunnen alle zes de subsectoren dragen, bouwen op palen niet voor nijverheid en logistiek, en drijvend bouwen voor geen enkele werksubsector. Nijverheid en logistiek reiken daarmee tot 2,0 meter en de vier andere subsectoren tot 2,5, tegenover 6,0 meter voor een woonpakket dat drijvend mag bouwen: in de diepe delen van de eiszone kan er dus wel gewoond maar niet gewerkt worden. Dat nijverheid en logistiek precies dezelfde bouwwijzen toelaten is bovendien geen toeval maar een bewaakte eis, want de overstromingsschade telt hun voetafdruk in een categorie op en leest die met een verschuiving langs de diepte-as, en een verschuiving kan er maar een zijn.
+Wat een subsector mag bouwen komt uit een expertoordeel van Deltares (#727): waterbestendig bouwen en ophogen kunnen alle zes de subsectoren dragen, bouwen op palen niet voor nijverheid en logistiek, en drijvend bouwen voor geen enkele werksubsector. Nijverheid en logistiek reiken daarmee tot 2,0 meter en de vier andere subsectoren tot 2,5, tegenover 6,0 meter voor een woonpakket dat drijvend mag bouwen: in de diepe delen van de eiszone kan er dus wel gewoond maar niet gewerkt worden. Dat nijverheid en logistiek precies dezelfde bouwwijzen toelaten is bovendien geen toeval maar een bewaakte eis, want de overstromingsschade telt hun voetafdruk in een categorie op en leest die met de drempel en de verschuiving van een bouwwijze, en per cel kan dat er maar een zijn. Hoe een bouwwijze de schade verlaagt staat op [[Overstromingsschade]].
 
 ## Verzorgend werken en woongebied
 
@@ -114,7 +117,7 @@ Bij dat laatste mechanisme hoort een waarschuwing. Banen zijn exogeen en zijn de
 
 ## Verdringing en volgorde
 
-De allocatie is celexclusief. Wint een werksubsector een cel, dan gaat de stand van alle andere subsectoren daar op nul, en die verdrongen eenheden komen als restclaim terug. Werken staat in de allocatievolgorde na wonen en voor de sectoren die daarna komen; alleen de fijnste regel per sector doet mee in vervolgsequenties, zodat verdringing zo lokaal mogelijk wordt opgelost. Zie [[Allocatie procedure in formules|Allocatie-procedure-in-formules]].
+De allocatie is celexclusief. Wint een werksubsector een cel, dan gaat de stand van alle andere subsectoren daar op nul, ook die van wonen, en die verdrongen eenheden komen als restclaim terug. De uitzondering is een verdikkingscel van zakelijke dienstverlening of overheid en kwartaire diensten: daar blijven de woningen staan, zie Dichtheid hierboven. Werken staat in de allocatievolgorde na wonen en voor de sectoren die daarna komen; alleen de fijnste regel per sector doet mee in vervolgsequenties, zodat verdringing zo lokaal mogelijk wordt opgelost. Zie [[Allocatie procedure in formules|Allocatie-procedure-in-formules]].
 
 ## Wat de sector oplevert
 
@@ -132,14 +135,4 @@ De vol-status van bedrijventerreinen is een momentopname. Ze komt uit het IBIS-j
 
 Leegstand komt niet voor. Een cel draagt banen of niet; er is geen voorraad die tijdelijk leegstaat en daarna weer wordt gevuld.
 
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #647: de werkengeschiktheid wordt per zichtjaar bijgewerkt met de beginstand, de allocatie rangschikt op het raw-nut en de subsectorkeuze kent een prioriteit op plancapaciteit en stimuli; de herschatting van het logitmodel staat daar als open vraag.
-- #667: de banenclaim wordt geankerd op de LISA-trend in het basisjaar, landelijk of per allocatieregio, en de BAG-restklasse utiliteit-combi wordt over de eigen functies van een object verdeeld.
-- #668: de bureaudeling landt als capaciteit in de bestaande kantoorvoorraad, met een voorrangstrede, een prioriteit in de subsectorkeuze en zeefvrijstellingen op de dominante cellen; dezelfde constructie voor overheid en kwartaire diensten.
-- #669: de omgekeerde milieuzonering, waarin nieuwe nijverheid en logistiek zelf afstand houden tot woongebied.
-- #710: de verzorgende subsectoren als kolom in de classificatie, de voorrangstrede bij de kom en de wijkrand, het behoud van verzorgende banen bij woningbouw en de verzorgende bezetting van een woonontwikkelpakket; dat nieuwe wijken nog geen voorzieningen aantrekken staat daar als open punt.
-- #727: welke bouwwijzen een werksubsector mag gebruiken, als expertoordeel van Deltares, en de bouwwijzetoets in de basisjaarzeef.
-- #801: de schakelaars op de mechanismen hierboven zijn vast ingebouwd, zodat ze geen aan- of uitstand meer kennen.
+Woningen die op een verdikkingscel onder een werklabel blijven staan, liggen daarna vast. De vervanging van woningen (#859) bereikt ze in latere zichtjaren niet.

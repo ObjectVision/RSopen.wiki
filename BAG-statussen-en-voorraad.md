@@ -6,20 +6,22 @@ De statusclassificaties staan in `Classifications/Vastgoed/BAG.dms`. Per status 
 
 De BAG kent tien pandstatussen. De vlaggen:
 
-| Status | WordtGebouwd | IsInGebruik | IsVoorraad | IsIngetrokken | IsInSloop |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Bouwvergunning verleend | ✔ | | | | |
-| Bouw gestart | ✔ | | | | |
-| Pand in gebruik | | ✔ | ✔ | | |
-| Pand in gebruik (niet ingemeten) | | ✔ | ✔ | | |
-| Verbouwing pand | | ✔ | ✔ | | |
-| Pand buiten gebruik | | | ✔ | | ✔ |
-| Sloopvergunning verleend | | | | ✔ | ✔ |
-| Pand gesloopt | | | | ✔ | ✔ |
-| Niet gerealiseerd pand | | | | ✔ | |
-| Pand ten onrechte opgevoerd | | | | ✔ | ✔ |
+| Status | WordtGebouwd | IsInGebruik | IsVoorraad | IsIngetrokken | IsInSloop | IsAanwezig |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Bouwvergunning verleend | ✔ | | | | | |
+| Bouw gestart | ✔ | | | | | ✔ |
+| Pand in gebruik | | ✔ | ✔ | | | ✔ |
+| Pand in gebruik (niet ingemeten) | | ✔ | ✔ | | | ✔ |
+| Verbouwing pand | | ✔ | ✔ | | | ✔ |
+| Pand buiten gebruik | | | ✔ | | ✔ | ✔ |
+| Sloopvergunning verleend | | | | ✔ | ✔ | ✔ |
+| Pand gesloopt | | | | ✔ | ✔ | |
+| Niet gerealiseerd pand | | | | ✔ | | |
+| Pand ten onrechte opgevoerd | | | | ✔ | ✔ | |
 
 `WordtGebouwd` is verder uitgesplitst in `IsInPlanvorming` (Bouwvergunning verleend, Niet gerealiseerd pand) en `IsInAanbouw` (Bouw gestart).
+
+`IsAanwezig` zegt of het gebouw er staat: de voorraad plus Sloopvergunning verleend, waar het er nog staat, en Bouw gestart, waar het er al staat. Zo telt ook Hestia de panden. RSopen gebruikt de vlag voor een woning zonder voorraadpand: staat haar pand er wel, dan krijgt zij in de basisjaarstand het woningtype van dat pand (zie [Startstaat](Startstaat)).
 
 ## VBO-statussen
 

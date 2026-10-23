@@ -34,7 +34,7 @@ Elke run schrijft twee tabellen: `Indicatoren_<indeling>` voor het gekozen lands
 
 Kust is een begrenzing van het kustsysteem en niet van de kustzone op land: de helft ervan ligt op zee. De levering is 1.836.437 ha; het verschil met de 1.811.344 hierboven is de 25.094 ha die ten oosten van x 280.000 buiten het modelraster valt.
 
-Zand heeft geen eigen bestand gekregen. De levering van #760 is geometrisch identiek aan `Zand_Claimregios_20260708.shp` die al op de share stond, dus de configuratie wijst daarnaar.
+Zand heeft geen eigen bestand: de levering van #760 is geometrisch identiek aan `Zand_Claimregios_20260708.shp`, dus de configuratie wijst daarnaar en houdt geen tweede kopie bij die uit elkaar kan gaan lopen.
 
 ## Veen: de peilvakken plus de gebieden zonder peilvak
 
@@ -50,13 +50,6 @@ Van Nederland valt 359.905 ha buiten alle vier de landschappen. Anders dan bij d
 
 ## Controle
 
-De rastering is naast een meting op de shapes zelf gelegd. Rivieren, zand en veen komen overeen tot op de rastering: 351.657 tegen 351.655, 1.668.976 tegen 1.668.981 en 354.144 tegen 354.173 ha. Kust wijkt 25.094 ha af en dat is exact het deel buiten het modelraster.
+De rastering is naast een meting op de shapes zelf gelegd. Rivieren en zand komen overeen tot op de rastering: 351.657 tegen 351.655 en 1.668.976 tegen 1.668.981 ha. Kust wijkt 25.094 ha af en dat is exact het deel buiten het modelraster.
 
-De veentabel is inhoudelijk getoetst voor WLO_hoog_BAU in Y2040. Veen beslaat 10,2 procent van Nederland, en de algemene indicatoren liggen daar dicht bij: verstedelijking 15,2 procent, nieuwe natuur 11,9 en overstromingsschade 10,4. De veenspecifieke indicatoren steken er ver bovenuit, met 76,1 procent van de SOMERS-emissies en 91,7 procent van de veenreserve. Dat is de bevestiging dat het masker op de goede plek ligt.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #705: de landsdekkende partitie in landschapsregio's, waarvan deze vier begrenzingen het verschil markeren.
-- #760: de begrenzingen van de landschapsteams als indeling voor de indicatorentabellen, elk als eenheid van een regel met een masker.
+Ter illustratie de inhoudelijke toets van de veentabel in de NL2120-toepassing, voor WLO_hoog_BAU in Y2040. Veen beslaat 10,2 procent van Nederland, en de algemene indicatoren liggen daar dicht bij: verstedelijking 15,2 procent, nieuwe natuur 11,9 en overstromingsschade 10,4. De veenspecifieke indicatoren steken er ver bovenuit, met 76,1 procent van de SOMERS-emissies en 91,7 procent van de veenreserve. Dat is de bevestiging dat het masker op de goede plek ligt.

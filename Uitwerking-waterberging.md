@@ -42,7 +42,7 @@ Waterberging is geen milieugevoelige functie en is daarom vrijgesteld van de buf
 
 ### Voorkeurslocatie: het open water van de veenbouwstenen
 
-De veenlevering bevat in bouwsteen 9a nieuw open water voor waterbuffering en in 9b bestaand open water met extra buffercapaciteit. Dat water draagt bij aan dezelfde opgave als deze sector, dus zonder koppeling zou het model de berging dubbel tellen. De koppeling: de veenallocatie bepaalt waar dat water komt (zie [[Uitwerking natuur|Uitwerking-natuur]]), en de geschiktheid van deze sector krijgt op die cellen een voorkeursterm (`VariantK/Weight_VeenWater_Waterberging`). Omdat de zes basistermen samen hoogstens tot 1 optellen is een gewicht van 1,0 een vrijwel strikte rangorde: de bergingsopgave landt eerst op de voorkeurscellen en raakt daar verzadigd. De som wordt teruggeschaald met 1 plus het gewicht, zodat de rangorde binnen en buiten de voorkeursgebieden intact blijft en er bij gewicht 0 letterlijk niets verandert. Alleen een variant met een veenlevering mag hier een gewicht hebben, anders verwijst de geschiktheid naar een levering die niet bestaat. In de NL2120-toepassing staat het gewicht op 1,0 in NbSGenuanceerd en op 0 in de andere varianten; die waarde hoort bij het project en niet bij de sector.
+De veenlevering bevat in bouwsteen 9a nieuw open water voor waterbuffering en in 9b bestaand open water met extra buffercapaciteit. Dat water draagt bij aan dezelfde opgave als deze sector, dus zonder koppeling zou het model de berging dubbel tellen. De koppeling: de veenallocatie bepaalt waar dat water komt (zie [[Uitwerking natuur|Uitwerking-natuur]]), en de geschiktheid van deze sector krijgt op die cellen een voorkeursterm (`VariantK/Weight_VeenWater_Waterberging`, #664). Omdat de zes basistermen samen hoogstens tot 1 optellen is een gewicht van 1,0 een vrijwel strikte rangorde: de bergingsopgave landt eerst op de voorkeurscellen en raakt daar verzadigd. De som wordt teruggeschaald met 1 plus het gewicht, zodat de rangorde binnen en buiten de voorkeursgebieden intact blijft en er bij gewicht 0 letterlijk niets verandert. Alleen een variant met een veenlevering mag hier een gewicht hebben, anders verwijst de geschiktheid naar een levering die niet bestaat. In de NL2120-toepassing staat het gewicht op 1,0 in de twee NbS-varianten en op 0 in BAU en BAU2; die waarde hoort bij het project en niet bij de sector.
 
 Bestaand open water valt buiten de term: bouwsteen 9b ligt op bestaande plassen en boezems en verandert het ruimtebeslag niet. Twee kanttekeningen. Het water van 9a en 9b gaat niet de exogene oplegging in: de veenlevering splitst het af (`Veen_Water_Sector`) en laat het aan deze sector, want opgelegd water zet de cellen voor de allocatie op slot en brengt de dubbeltelling terug. En de voorkeursterm garandeert niet dat de berging daar ook landt: de cellen moeten door de zeef komen, vooral de minimale waterschijf van een meter hierboven.
 
@@ -131,21 +131,3 @@ Dat waterberging gealloceerd wordt en niet opgelegd, bepaalt ook hoe de indicato
 - De dieptekaart als maat voor de bergbare schijf is een proxy. Is er een betere maat voor het bergbare volume, dan is `BaseData/Suitabilities/Waterberging/Diepte` de plek om die in te hangen.
 - Een minimale beukmaat (breedte) is als eis benoemd maar niet als aparte toets ingebouwd; samenhang wordt via clustergrootte en morfologische opschoning afgedwongen.
 - Hoeveel van het aangewezen volume op de cellen van 9a en 9b ligt is niet uit te splitsen. De uitdraai zet het potentieel van de bouwstenen naast het aangewezen volume per regio, maar de overlap tussen die twee vraagt de stand per cel in plaats van per regio.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staan de afweging en de metingen die eraan ten grondslag liggen.
-
-- #394: waterberging als eigen gealloceerde sector met een regionale opgave in m3, de criteria van de geschiktheid en de aangedragen waterschijf van 1 tot 2 meter.
-- #575: de opgave per veen-deelgebied van Deltares en de waterbergingsregio als allocatieregio; de cumulatieve vormtoets binnen het zichtjaar en de geclusterde rangorde, zodat een bergingsgebied als object kan aangroeien.
-- #636: de uitkoop- en sloopkosten van woningen en banen die voor waterberging in het veen wijken, op het masker van de allocatie.
-- #637: waterberging telt in de hedonische groenwaardering als water.
-- #643: afgewezen cellen blijven vanaf de eerste iteratie uitgesloten; de mildere varianten zijn afgevallen.
-- #658: de horizon van 2120, waardoor de opgave voorbij 2100 wordt geextrapoleerd.
-- #664: de schakelaar `WaterbergingClaimActief`, de voorkeursterm voor het open water van de veenbouwstenen 9a en 9b, en de regel dat dat water niet wordt opgelegd maar aan de sector wordt gelaten.
-- #665: de maximale waterschijf als eigen parameter op de plek die zowel de geschiktheid als de bergingscapaciteit voedt, los van de dieptekaart.
-- #720: de indicator voor piekbuiberging in bebouwd gebied draagt een eigen naam, zodat hij niet met deze sector wordt verward.
-- #751: de exogene oplegging als stroom per cel, waarin het 9a/9b-water apart aan de sector wordt doorgegeven (`Veen_Water_Sector`).
-- #761: de uitdraai per waterbergingsregio met opgave, aangewezen volume en het potentieel van de bouwstenen, en de lezing van onder- en overrealisatie.
-- #766: de arealenindicator voor waterberging leest de stand, en de sector heeft een eigen case in de voorrangsregel van de landgebruikskaart.
-- #770: de bergingscapaciteit als volume per cel van 25 meter, gelezen uit hetzelfde item als de geschiktheid.

@@ -1,75 +1,54 @@
-De **VolledigeTabel** (in de configuratie `VolledigeBAG` genoemd) is de geconsolideerde BAG-dataset waar het model mee rekent: één tabel per objecttype, met daarin **alle voorkomens** van alle objecten — dus inclusief alle historische statussen en geldigheidsperioden. Deze pagina beschrijft hoe die tabel wordt gemaakt (`MaakVolledigeBAG`) en hoe ze wordt ingelezen (`VolledigeBAG`). Voor de plek van deze stap in de totale keten, zie [BAG verwerking](BAG-verwerking).
+De volledige BAG (in de configuratie de container `VolledigeBAG`) is de BAG-dataset waar het model mee rekent: per objecttype alle voorkomens van alle objecten, dus inclusief alle historische statussen en geldigheidsperioden. Hij komt als compacte stores uit Xml2MMD van de [BAG-Tools](https://github.com/ObjectVision/BAG-Tools). Deze pagina beschrijft wat RSopen uit die stores leest en hoe het ze inleest. Voor de plek van deze stap in de totale keten, zie [BAG verwerking](BAG-verwerking).
 
-## Waarom deze tussenstap?
+## De stores
 
-Het resultaat van het BAG-tools-script XML2FSS is nog versnipperd: de grote objecttypen pand en vbo zijn opgeknipt in tientallen deelbestanden ("filesets"), en de geometrieën zijn nog niet vereenvoudigd. `MaakVolledigeBAG` voegt alles samen tot één tabel per objecttype, voert eenmalige bewerkingen uit (geometrievereenvoudiging, studiegebied-vlaggen, adresverrijking) en schrijft het resultaat weg. Daarna kan het model deze tabellen snel inlezen zonder de dure samenvoegstap te herhalen.
+De stores staan in `%RSo_DataDir%/Vastgoed/BAG_<BAG_file_date>_History/`, een MMD-store per objecttype. Ze worden buiten RSopen gemaakt, eenmaal per levering, en zijn compact genoeg om bij elke run rechtstreeks te lezen: identificaties als `uint64`, statussen als code met de labeltabel in de store, registratiedatums als `yyyymmdd`-getal en coördinaten in millimeters. RSopen leest er drie:
 
-## Genereren: `MaakVolledigeBAG`
+| Objecttype | Store | Wat RSopen eruit gebruikt |
+|---|---|---|
+| `pand` | `pand.mmd` | Het pandvlak (in millimeters, door BAG-Tools vereenvoudigd met een tolerantie van 0,1 meter), het oorspronkelijke bouwjaar, status, geldigheid en registratiedatums |
+| `vbo` | `vbo.mmd` | Het punt (bij een vbo met een vlak een punt binnen dat vlak), de gebruiksdoelen, de oppervlakte, status en geldigheid, de nummeraanduiding, en de relaties met panden (`gerelateerdPand`), per relatie met het voorkomen van het vbo waar zij bij hoort |
+| `nummeraanduiding` | `nummeraanduiding.mmd` | De postcode, voor de PC6-centroïden van de vbo's |
 
-Bestand: `SourceData/Vastgoed/BAG/MaakVolledigeBAG.dms`.
+Xml2MMD maakt ook stores voor ligplaats, standplaats, openbare ruimte en woonplaats; die leest RSopen niet.
 
-### Aansturing
+Elk record is een voorkomen. Een object dat bijvoorbeeld de statussen Bouwvergunning verleend, Bouw gestart en Pand in gebruik heeft doorlopen, staat drie keer in de tabel, elk met de eigen geldigheidsperiode. Hierop berust het maken van snapshots per peildatum.
 
-- **Bron**: `%BAG_DataDir%/<BAG_file_date>/` — de FSS-bestanden uit BAG-tools.
-- **Doel**: `%RSo_DataDir%/Vastgoed/VolledigeTabel_<BAG_file_date>/` — één `.mmd`-bestand per objecttype.
-- **Trigger**: het item `MaakVolledigeBAGTabel` updaten (bijvoorbeeld in de GeoDMS GUI). Via `ExplicitSuppliers` worden dan alle `write_result`-items van de objecttypen gegenereerd.
-- **Validatie**: er wordt eerst gecontroleerd of de bronmap een volledige set FSS-bestanden bevat (aanwezigheid van `pand/nr_fss.csv`). Zo niet, dan meldt `MaakVolledigeBAGTabel` welke map ontbreekt en gebeurt er niets.
+### Generieke velden
 
-### Objecttypen
-
-| Objecttype | Bron | Resultaat | Bijzonderheden |
-|---|---|---|---|
-| `pand` | `pand/fs_1.fss` … `fs_N.fss` | `pand.mmd` | Filesets; geometrievereenvoudiging; bouwjaar |
-| `vbo` | `vbo/fs_1.fss` … `fs_N.fss` | `vbo.mmd` | Filesets; gebruiksdoelen; `gerelateerdPand`- en nevenadres-subtabellen |
-| `nummeraanduiding` | `nummeraanduiding.fss` | `nummeraanduiding.mmd` | Verrijkt met straatnaam en woonplaats |
-| `openbareruimte` | `openbareruimte.fss` | `openbareruimte.mmd` | Levert de straatnaam |
-| `woonplaats` | `woonplaats.fss` | `woonplaats.mmd` | Levert de woonplaatsnaam (via point-in-polygon) |
-| `ligplaats`, `standplaats` | `ligplaats.fss`, `standplaats.fss` | `ligplaats.mmd`, `standplaats.mmd` | Aanwezig in de configuratie, maar standaard uitgeschakeld |
-
-### Filesets samenvoegen
-
-Het aantal deelbestanden staat in `nr_fss.csv`. Voor elk deelbestand wordt via een template een lees-unit aangemaakt; vervolgens worden alle deelbestanden met `union_unit`/`union_data` samengevoegd tot één grote set (`src`). Dit gebeurt voor de data-attributen, de meta-attributen én de subtabellen (`gerelateerdPand`, `nevenadres`).
-
-### Meta-attributen
-
-Elk objecttype krijgt via het template `meta_src_template` dezelfde set generieke BAG-attributen mee:
+Pand en vbo krijgen via het sjabloon `meta_src_template` dezelfde generieke velden:
 
 | Attribuut | Betekenis |
 |---|---|
-| `Status` | De BAG-status van dit voorkomen, als string (zie [BAG statussen en voorraad](BAG-statussen-en-voorraad)) |
+| `status_rel` | De BAG-status van dit voorkomen, gekoppeld aan de statusclassificatie via het label in de labeltabel van de store (hoofdletterongevoelig) en niet via de volgorde van de codes (zie [BAG statussen en voorraad](BAG-statussen-en-voorraad)) |
 | `Begindatum` / `Einddatum` | Geldigheidsperiode van dit voorkomen (`yyyymmdd` als geheel getal) |
-| `TIJDSTIPREGISTRATIE` / `EINDREGISTRATIE` | Registratiemoment in de LVBAG; gebruikt als terugvaloptie bij ontbrekende of implausibele begin-/einddatums |
 
-**Eén record = één voorkomen.** Een object dat bijvoorbeeld de statussen *Bouwvergunning verleend* → *Bouw gestart* → *Pand in gebruik* heeft doorlopen, staat drie keer in de tabel, elk met de eigen geldigheidsperiode. Hierop berust het on-the-fly snapshotmechanisme.
-
-### Overige bewerkingen
-
-- **Geometrievereenvoudiging**: pandpolygonen worden vereenvoudigd met `bg_simplify_polygon(geometry_mm, 0.1)` (tolerantie 0,1 mm-eenheden) om opslag en rekentijd te beperken.
-- **`gerelateerdPand`**: de 1-op-n-koppeltabel tussen vbo's en panden wordt meegeschreven. Deze bevat in de bron duplicaten (mutaties op velden die het model niet gebruikt); omdat de tabel enkel de associatie vbo↔pand vastlegt, wordt ze bij het inlezen veilig gecondenseerd tot unieke combinaties.
-- **Adresverrijking nummeraanduiding**: de straatnaam wordt opgezocht via de openbareruimte, de woonplaats via point-in-polygon op de woonplaatsgeometrie, en de geometrie via het gekoppelde vbo.
-- **Studiegebied-vlaggen**: per pand/vbo wordt bepaald of het in Nederland en in de voorgedefinieerde studiegebieden (provincies) ligt, zodat het model later snel op studiegebied kan filteren.
+Bij panden leest het model daarnaast `TIJDSTIPREGISTRATIE` en `EINDREGISTRATIE`, het registratiemoment in de BAG, als terugval bij implausibele begin- en einddatums.
 
 ## Inlezen: `VolledigeBAG`
 
 Bestand: `SourceData/Vastgoed/BAG.dms`, container `VolledigeBAG`.
 
-Het model leest de `.mmd`-bestanden uit `VolledigeTabel_<BAG_file_date>` in (`Import`) en bouwt daar een verrijkte laag omheen (`src`), met onder meer:
+Per objecttype leest het model de store zoals hij is (`ImportRaw`), geeft enkele velden de naam die de rest van de lezer verwacht (`Import`) en bouwt daar een verrijkte laag omheen (`src`), met onder meer:
 
 - `pand_bag_nr` / `vbo_bag_nr`: de identificatie als `uint64`, voor snelle koppelingen;
-- `status_rel`: koppeling van de statusstring aan de statusclassificatie via een (hoofdletterongevoelige) lookup;
-- `IsVoorraad`: opgezocht in de classificatie, per status (zie [BAG statussen en voorraad](BAG-statussen-en-voorraad));
-- **datumlogica**: een `Einddatum` van 0 (object nog geldig) wordt vervangen door `MaxDatum` = 20500101. Voor panden geldt bovendien: is de begin- of einddatum implausibel (vóór 1960-01-01), dan wordt het registratietijdstip (`TIJDSTIPREGISTRATIE`/`EINDREGISTRATIE`) gebruikt;
-- `Bouwjaar_trunc`: bouwjaren ≤ 1005 of in de toekomst worden null, bouwjaren vóór 1500 worden afgekapt op 1500;
-- `oppervlakte_trunc` (vbo): oppervlaktes ≥ 500.000 m² worden als ongeldig (null) beschouwd;
-- **winding-order-correctie**: pandpolygonen met een negatieve oppervlakte (verkeerde draairichting) worden omgekeerd;
-- `Footprint`: oppervlakte van de pandgeometrie in m².
+- `status_rel` en `IsVoorraad`: de status en of die tot de voorraad hoort, opgezocht in de classificatie (zie [BAG statussen en voorraad](BAG-statussen-en-voorraad));
+- de datumlogica: een `Einddatum` van 0 (object nog geldig) wordt vervangen door `MaxDatum` = 20500101. Voor panden geldt bovendien: is de begin- of einddatum implausibel (voor 1960-01-01), dan wordt het registratietijdstip (`TIJDSTIPREGISTRATIE`/`EINDREGISTRATIE`) gebruikt;
+- `Bouwjaar_trunc`: bouwjaren tot en met 1005 of na `BAG_RecentYear` worden null, bouwjaren voor 1500 worden afgekapt op 1500;
+- `oppervlakte_trunc` (vbo): de foutcodes van de BAG (999, 9999, 99999, 999999, 888888 en 999998) worden null, daarna gelden een ondergrens en bovengrenzen die voor woon- en niet-woonobjecten verschillen, zie [BAG verwerking](BAG-verwerking);
+- de pandhoogte uit de AHN-pandenset van het modeljaar, voor de bovengrens op niet-woonobjecten;
+- een correctie van de draairichting: pandvlakken met een negatieve oppervlakte worden omgekeerd;
+- `Footprint`: oppervlakte van het pandvlak in m², en een met 0,2 meter opgeblazen vlak voor de pandtypering;
+- de studiegebiedvlaggen (`IsNederland`, `IsNoord_Holland`, `IsUtrecht` en zo verder). De stores kennen ze niet, dus het model berekent ze uit de ligging van het pandmidden of het vbo-punt ten opzichte van de provinciegrenzen; `IsNederland` is altijd waar, de landsgrens zit in de selectie hieronder;
+- `IsLogistiekFunctie` en `LigtInCBSVerblijfsrecreatie`, de vlaggen voor logistiek en verblijfsrecreatie (zie [BAG verwerking](BAG-verwerking));
+- de relaties tussen vbo en pand: `Import/gerelateerdPand` heeft per relatie het voorkomen van het vbo, en daarop kiezen de jaarsets hun relaties, zodat een vbo alleen hangt aan de panden van zijn voorkomen op de peildatum (#839). `src/gerelateerdPand` is dezelfde tabel teruggebracht tot unieke paren van vbo en pand; daarlangs krijgt een vbo de voetafdruk en de hoogte van zijn pand.
 
 ### Selectie van geldige records
 
 Niet alle records doen mee. De uiteindelijke sets `panden/pand` en `VBOs/vbo` bevatten alleen records die:
 
 - een geometrie binnen de bounding box van Nederland hebben (RD-coördinaten: x tussen 0 en 300.000, y tussen 300.000 en 620.000);
-- voor panden: een omvang (x- en y-bereik) kleiner dan 1 km hebben — dit filtert kapotte geometrieën;
+- voor panden: een omvang (x- en y-bereik) kleiner dan 1 km hebben, wat kapotte geometrieën wegfiltert;
 - binnen het gekozen studiegebied (`ModelParameters/StudyArea`) liggen.
 
-Er wordt hier dus **niet** op status of datum gefilterd: dat gebeurt pas bij het maken van de jaarsnapshots, zie [BAG verwerking](BAG-verwerking#stap-5--snapshots-per-jaar).
+Er wordt hier dus niet op status of datum gefilterd: dat gebeurt pas bij het maken van de jaarsnapshots, zie [BAG verwerking](BAG-verwerking#stap-4-snapshots-per-jaar).

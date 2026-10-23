@@ -114,7 +114,7 @@ De zones over woningen en geluidgevoelige gebouwen gelden niet voor bedrijventer
 |---|---|
 | Plaatsgebonden risico 10⁻⁶ (REV-portaal, levering maart 2025) | ZeerHard (Wonen, Werken, Verblijfsrecreatie) |
 
-De laag is de unie van de risicocontouren van inrichtingen, zonder die van windturbines, en de PR 10⁻⁶-routes van het Basisnet met een aangenomen buffer van 30 meter. De aandachtsgebieden externe veiligheid staan uit; of ze aan moeten is een open punt in pbl-nl/model-RS-RuimtelijkeRestricties#5.
+De laag is de unie van de risicocontouren van inrichtingen, zonder die van windturbines, en de PR 10⁻⁶-routes van het Basisnet met een aangenomen buffer van 30 meter. De turbines blijven erbuiten omdat de windmodule van RSopen de afstanden rond turbines zelf rekent (pbl-nl/model-RS-RuimtelijkeRestricties#1). De aandachtsgebieden externe veiligheid staan uit; of ze aan moeten is een open punt in pbl-nl/model-RS-RuimtelijkeRestricties#5.
 
 ### Rijksniveau: overig
 
@@ -198,11 +198,3 @@ De paden hieronder staan in de repo pbl-nl/model-RS-RuimtelijkeRestricties, tenz
 | Omgevingsverordening updaten | Vervang het gpkg-bestand en controleer het CSV-selectiebestand op nieuwe/verdwenen laagnamen |
 | Een sector wel of niet exporteren | De kolom `Exporteren` van de sectorclassificatie in `main.dms` |
 | Een nieuwe levering in RSopen gebruiken | Kopieer de uitvoermap naar `Beleid/Restricties/` of `Beleid/Stimuli/` in de datamap van RSopen en zet `ModelParameters/Restricties_filedate` of `Stimuli_filedate` op die mapnaam |
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #686: ZeerHard beperkt tot gebiedsverboden en in de zeef als wettelijk verbod ook binnen harde plancapaciteit; de LIB-zones voor woningen en geluidgevoelige gebouwen alleen voor wonen.
-- pbl-nl/model-RS-RuimtelijkeRestricties#1: de zones rond bestaande windturbines zijn geen restrictie voor wonen en werken; die afstanden rekent de windmodule van RSopen zelf.
-- pbl-nl/model-RS-RuimtelijkeRestricties#5: de doorlichting van de configuratie: de erfgoed- en netbeheerlagen naar Hard en Middel, de provinciale reserveringslagen naar Middel, de vergridding per selectie, de schietbanen, de spoorzones en alle vier de erfgoederen erbij, Eindhoven op 65 Ke, de export van wind uit, en de open punten hierboven.

@@ -1,6 +1,6 @@
 De peiloptimalisatie is een post-allocatie analyse die per peilgebied bepaalt welke variant maatschappelijk optimaal is wanneer zowel de opbrengsten van het grondgebruik als de kosten van CO2-emissie uit veenoxidatie worden meegerekend.
 
-> Status: de analyse ligt stil. Zij staat in `cfg/main/PostAllocAnalyses/PeilOptimalisatie.dms` en rekent over de variantenlijst van dat moment, maar wordt in de NL2120-runs niet gedraaid. De leespaden zijn in 2026 uitgelijnd op de paden die de indicatoren daadwerkelijk schrijven; zie de notitie bovenin dat bestand voor wat er bij het oppakken nog moet gebeuren. De variantnamen WBS en Transformeren hieronder horen bij de Ruimtelijke Verkenningen 2023. De huidige varianten heten BAU, BAU2, NbSMax en NbSGenuanceerd; die verschillen op dit moment niet in peilbeheer.
+> Status: de analyse ligt stil. Zij staat in `cfg/main/PostAllocAnalyses/PeilOptimalisatie.dms` en rekent over de variantenlijst van dat moment, maar wordt in de NL2120-runs niet gedraaid. De leespaden zijn in 2026 uitgelijnd op de paden die de indicatoren daadwerkelijk schrijven; zie de notitie bovenin dat bestand voor wat er bij het oppakken nog moet gebeuren. De variantnamen WBS en Transformeren hieronder horen bij de Ruimtelijke Verkenningen 2023. De varianten van de huidige toepassing, en hoe die in peilbeheer verschillen, staan op [[Toepassing NL2120|Toepassing-NL2120]].
 
 ### Achtergrond
 

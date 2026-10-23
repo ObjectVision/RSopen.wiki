@@ -45,7 +45,7 @@ Of de bebouwing wijkt komt uit dezelfde drie sloopmaskers waarmee de uitkoop- en
 
 Het gemiddelde van de klasse is in de eerste tak een plafond en geen vervanging. De tak raakt vooral open land dat natuur wordt, en het gemiddelde van de bestaande natuur, met haar paden en parkeerplaatsen, ligt hoger dan dat van een kale akker of een veenweide; als vervanging zou de oplegging van natuur de landelijke verharding dus juist verhogen, en des te meer naarmate er meer natuur wordt opgelegd. Nieuwe natuur op een akker krijgt niet vanzelf de parkeerplaatsen en bezoekerscentra van de bestaande natuurgebieden.
 
-De sloop gaat voor op de klassewisseling. Daarmee komen ook twee soorten cellen op het minimum uit die geen nieuwe klasse krijgen: het bouwregime van een landschapstype dat sloopt zonder dat er iets voor in de plaats komt, en een oplegging die uitkomt op de klasse die er al lag, bijvoorbeeld nieuwe natuur binnen een bestaand natuurgebied. Deltares heeft bevestigd dat ook sloop zonder oplegging verharding hoort weg te nemen.
+De sloop gaat voor op de klassewisseling. Daarmee komen ook twee soorten cellen op het minimum uit die geen nieuwe klasse krijgen: het bouwregime van een landschapstype dat sloopt zonder dat er iets voor in de plaats komt, en een oplegging die uitkomt op de klasse die er al lag, bijvoorbeeld nieuwe natuur binnen een bestaand natuurgebied. Deltares heeft bevestigd dat ook sloop zonder oplegging verharding hoort weg te nemen (#697).
 
 ## Samenstelling van het eindresultaat
 
@@ -69,7 +69,7 @@ De uitkomst is een fractie (0-1) per cel en wordt als tif weggeschreven (`Verhar
 - Halfverharding/wadi's (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[indicator piekbuiberging in bebouwd gebied|Piekbuiberging]] verrekend.
 - Langs de landgebruiksroute kan de verharding alleen omlaag waar een sloopmasker zegt dat de bebouwing wijkt. Een klassewisseling zonder sloop laat de waargenomen basisjaarverharding staan, ook als de nieuwe klasse onverhard is; verharding die zo'n cel in werkelijkheid zou verliezen blijft in de indicator staan.
 - Landgebruiksgemiddelden voor onbebouwde en onveranderde cellen zijn basisjaargemiddelden per NVM-regio per landgebruiksklasse. De regionale gemiddelden die de indicator daarnaast levert horen bij werken en verblijfsrecreatie, volgen de instelling `IndicatorRegio_ref` en spelen in deze route geen rol. De NVM-indeling van de landgebruiksgemiddelden staat daar los van en verandert niet mee.
-- Waterberging heeft in het basisjaar geen cellen, dus het gemiddelde van die klasse is nul. Een cel die voor waterberging in het veen wordt geleegd komt daarmee op nul verharding uit. Het getal volgt dus uit een lege klasse en niet uit een aparte keuze, maar het is wel de bedoelde uitkomst: Deltares heeft bevestigd dat het om zachte bodems gaat en niet om verharde bassins.
+- Waterberging heeft in het basisjaar geen cellen, dus het gemiddelde van die klasse is nul. Een cel die voor waterberging in het veen wordt geleegd komt daarmee op nul verharding uit. Het getal volgt dus uit een lege klasse en niet uit een aparte keuze, maar het is wel de bedoelde uitkomst: Deltares heeft bevestigd dat het om zachte bodems gaat en niet om verharde bassins (#697).
 - Waar sloop en klassewisseling samenvallen wint de sloop, ook als de nieuwe klasse meer verharding zou toestaan dan er stond. Dat is met opzet zo: het model legt op zo'n cel niets nieuws aan, het maakt haar leeg.
 
 ## Configuratie
@@ -78,12 +78,3 @@ De uitkomst is een fractie (0-1) per cel en wordt als tif weggeschreven (`Verhar
 - Parameters: `ModelParameters/Wonen/DefaultVerharding`, `VariantParameters/VariantK/VerhardingTovDefault`, `VariantParameters/FractiesGroenIn{Werken,Verblijfsrecreatie}`.
 - Klassenindeling van de landgebruiksroute: `cfg/main/Classifications/Grondgebruik/LU_NL2120.dms` (`LU_Hoofdklasse_ZonderVerharding`, met de vlag `IsVerhard`).
 - Export-tif: `Verharding_<jaar>_fractie_<studyarea>.tif`.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #550: BAG-nieuwbouwcellen dragen een gematchte `OP_rel`, dus het onderscheid met gealloceerde nieuwbouw loopt via de vlag `IsBAGnieuwbouwWonen`.
-- #658: de drie sloopmaskers die ook de uitkoop- en sloopindicatoren tellen, en de regio-indeling die voor alle indicatoren tegelijk geldt.
-- #697: de drie gevallen langs de landgebruiksroute, het klassegemiddelde als plafond bij sloop, de sloop die voorgaat op de klassewisseling, en nul verharding voor waterberging in het veen.
-- #783 en #803: de landgebruiksroute leest de hoofdklassenkaart van de landgebruikskaart, zonder de verhardingsbanden, zodat de klasse niet uit de verharding zelf volgt.

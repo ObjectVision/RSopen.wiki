@@ -1,6 +1,6 @@
-De landschapsteams leveren hun eigen begrenzingen aan, en die zijn voor de rapportage leidend (#760); zie eerst [[Landschapsgebieden]]. De indeling die hieronder wordt beschreven staat in de configuratie voor het diagnoseharnas en wordt niet voor de indicatorentabellen gebruikt.
+De landschapsteams leveren hun eigen begrenzingen aan, en die zijn voor de rapportage leidend (#760); zie eerst [[Landschapsgebieden]]. De indeling die hieronder wordt beschreven staat in de configuratie, maar is geen optie van de indicatorentabellen.
 
-In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature based Nederland in 2120 op kaart. Om uitkomsten per landschap te kunnen rapporteren is er een landsdekkende regio-indeling nodig. De regio's mogen niet overlappen, en moeten samen heel Nederland afdekken, behalve de grote wateren. In RSOpen staat de indeling in `SourceData/Landschap.dms` als `LandschapsRegio`.
+In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature based Nederland in 2120 op kaart. Deze indeling verdeelt Nederland over vijf landschapsregio's die niet overlappen en samen heel Nederland afdekken, behalve de grote wateren, zodat de regio's optellen tot het land; bij de aangeleverde gebieden kan dat niet. In RSOpen staat de indeling in `SourceData/Landschap.dms` als `LandschapsRegio`.
 
 ## De gekozen kaart
 
@@ -12,17 +12,13 @@ Geel is kust, blauw rivieren, groen veen, bruin zand en grijs overig. Wit is gro
 
 ## Gebruik in RSOpen
 
-De indeling is een van de opties van `ModelParameters/Advanced/IndicatorRegio_ref`, de schakelaar die bepaalt op welke regio-indeling de indicatorentabel aggregeert; zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]]. Met de waarde `Landschap` krijgt die tabel een regel per landschap. De keuze raakt alleen de tabellen: de kaarten blijven op celniveau.
+De schakelaar die bepaalt op welke regio-indeling de indicatorentabel aggregeert, `ModelParameters/Advanced/IndicatorRegio_ref`, kent deze indeling niet; voor de landschappen biedt hij alleen de vier gebieden van [[Landschapsgebieden]], omdat de teams hun eigen berekeningen op die grenzen hebben geaggregeerd. Zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]].
 
-Een run levert twee tabellen op in plaats van een. `RegionaleIndicatoren` volgt de schakelaar en heeft dus een regel per landschap. `NationaleIndicatoren` staat er altijd naast, hard op heel Nederland en onafhankelijk van welke indeling gekozen is. Dat was een verzoek van de opdrachtgever: de landelijke getallen moeten er hoe dan ook zijn.
-
-Let op bij het lezen van die csv. De bestandsnaam `RegionaleIndicatoren` is niet veranderd maar de inhoud wel, van een regel naar vijf. Een leesregel die de landelijke waarde op een vaste positie zoekt pakt vanaf nu stil een landschapsregio; de landelijke waarden staan in het andere bestand.
-
-De twee tabellen tellen niet tot op de cent gelijk op, en dat hoort zo. De landelijke tabel telt het hele studiegebied, de regionale alleen de cellen die een regio kregen, en de grote wateren krijgen er geen. Gemeten op WLO_hoog_BAU in Y2040: van de 63 optelbare kolommen komt de landelijke regel in 42 gevallen exact overeen met de som over de vijf landschappen, en de overige 21 wijken minder dan een procent af, met een mediaan van 0,002 procent. De grootste post is de buitendijkse overstromingsschade met 0,91 procent, die deels op water ligt.
+Naast de tabel op de gekozen indeling schrijft elke run altijd `NationaleIndicatoren`, op heel Nederland en onafhankelijk van welke indeling gekozen is. Dat is een verzoek van de opdrachtgever bij deze indeling: de landelijke getallen moeten er hoe dan ook zijn.
 
 ## De aangeleverd bouwstenen van de landschapsteams bepalen de grenzen
 
-De regio's worden begrensd door de gebieden die de teams zelf aanleveren, en niet door een fysische landschapskaart. Dat is een keuze van de opdrachtgever: een landschap is hier het gebied waarover een team iets zegt qua NbS bouwstenen.
+De regio's worden begrensd door de gebieden die de teams zelf aanleveren, en niet door een fysische landschapskaart. Dat is een keuze van de opdrachtgever: een landschap is hier het gebied waarover een team iets zegt qua NbS bouwstenen (#705).
 
 | regio | buitengrens | ha |
 |---|---|---|
@@ -33,7 +29,7 @@ De regio's worden begrensd door de gebieden die de teams zelf aanleveren, en nie
 
 Wat buiten alle vier valt is de regio overig. Die is daardoor de grootste van de vijf, en dat is een bewuste uitkomst. Het is vooral het kleigebied, plus het zandige land langs de kust waar geen team een ingreep heeft.
 
-Waar twee gebieden elkaar raken geldt een vaste volgorde: eerst kust, dan veen, dan zand, dan rivieren.
+Waar twee gebieden elkaar raken geldt een volgorde: eerst kust, dan veen, dan zand, dan rivieren.
 
 Twee van de vier begrenzingen kennen een alternatief, en dat staat als schakelaar in de RSOpen configuratie met de afweging in de `Descr`. Bij veen is dat de vraag of ook de laag zonder peilvak meetelt; die dekt de Veluwe en de Utrechtse Heuvelrug, hoge zandgrond zonder polderpeil, en hoort in deze indeling bij zand. Het gaat om 10.889 ha, 2,1 procent van het veengebied. Bij zand is het alternatief de grove landschapsomhullende van ruim 3 miljoen ha, die na kust en veen alles zou opslokken wat juist overig moet worden.
 
@@ -60,31 +56,24 @@ De voorlopig gekozen waarde is 2.500 meter. Dit is wat de straal doet, in hectar
 | 3.250 | 177.749 | 214.617 | 733.405 | 1.699.335 | 672.156 |
 | 5.000 | 210.005 | 209.587 | 784.205 | 1.760.616 | 532.849 |
 
-De vereenvoudiging vult vooral de regio overig op en herverdeelt nauwelijks tussen de landschappen onderling. Sinds de zandvulling hieronder is zand bovendien bijna straalonafhankelijk; de straal bepaalt nu vooral hoeveel kust, rivieren en veen uit overig oppakken. Dat rivieren tussen 3.250 en 5.000 meter krimpt is geen fout maar de volgorde die zichtbaar wordt: zand groeit daar sneller en zand gaat voor.
+De vereenvoudiging vult vooral de regio overig op en herverdeelt nauwelijks tussen de landschappen onderling. Door de zandvulling hieronder is zand bovendien bijna straalonafhankelijk; de straal bepaalt vooral hoeveel kust, rivieren en veen uit overig oppakken. Dat rivieren tussen 3.250 en 5.000 meter krimpt is geen fout maar de volgorde die zichtbaar wordt: zand groeit daar sneller en zand gaat voor.
 
 ## De vulling van het zandlandschap
 
-De beekdallevering laat gaten op droge kernen, het duidelijkst midden op de Veluwe, waar geen beekdalen liggen. Meer straal lost dat niet op, want daar valt niets uit te smeren. Op verzoek van de opdrachtgever zijn die gaten gevuld met vier hoofdklassen uit de Basiskaart Natuurlijk Systeem: Stuwwallen, Kleileemgebied, Dekzandgebied en Voormalige hoogvenen. Rivierterrassen hoort daar niet bij. De klassen staan als `IsZandvulling` in `Classifications/Landschap`, achter de schakelaar `ZandVultUitBNSN`.
+De beekdallevering laat gaten op droge kernen, het duidelijkst midden op de Veluwe, waar geen beekdalen liggen. Meer straal lost dat niet op, want daar valt niets uit te smeren. Op verzoek van de opdrachtgever worden die gaten gevuld met vier hoofdklassen uit de Basiskaart Natuurlijk Systeem: Stuwwallen, Kleileemgebied, Dekzandgebied en Voormalige hoogvenen (#705). Rivierterrassen hoort daar niet bij. De klassen staan als `IsZandvulling` in `Classifications/Landschap`, achter de schakelaar `ZandVultUitBNSN`.
 
-Die vulling doet meer dan gaten dichten: ze voegt 1.400.304 ha aan de zandbegrenzing toe, want de klassen houden bij de rand van het zandgebied niet op. De regio zand gaat daarmee op 2 kilometer van 1.040.736 naar 1.662.449 ha, en overig van 1.349.910 naar 817.163 ha. Er is een onafhankelijke aanwijzing dat die uitkomst klopt: 1.662.449 ha ligt binnen een half procent van de eigen begrenzing van team Zand, die 1.618.033 ha hoge zandgronden plus 50.948 ha Heuvelland telt.
+Die vulling doet meer dan gaten dichten: ze voegt 1.400.304 ha aan de zandbegrenzing toe, want de klassen houden bij de rand van het zandgebied niet op. Op 2 kilometer telt de regio zand zonder vulling 1.040.736 ha en met vulling 1.662.449 ha; overig telt 1.349.910 ha zonder en 817.163 ha met. Er is een onafhankelijke aanwijzing dat die uitkomst klopt: 1.662.449 ha ligt binnen een half procent van de eigen begrenzing van team Zand, die 1.618.033 ha hoge zandgronden plus 50.948 ha Heuvelland telt.
 
-Een gevolg voor de volgorde: veen en zand overlappen elkaar sinds de vulling 95.048 ha in plaats van 6.011 ha, dus de keuze wie voorgaat is minder vrijblijvend geworden. Nu gaat veen voor.
+Een gevolg voor de volgorde: met de vulling overlappen veen en zand elkaar 95.048 ha, zonder vulling 6.011 ha, dus de keuze wie voorgaat doet ertoe. Veen gaat voor zand. Die volgorde is een schakelaar (`ModelParameters/Natuur/Landschap/VeenGaatVoorZand`), omdat de opdrachtgever beide versies wil kunnen zien.
 
 ## Grote wateren en de bestaande stad
 
-Landsdekkend betekent hier: elke cel binnen de provinciegrenzen behalve de grote wateren volgens de CBS-kaart, plus de cellen daarbuiten waar een team iets doet, zoals de buitendijkse stroken langs de Westerschelde. Waddenzee, IJsselmeer en Noordzee zonder ingreep dragen geen regio en vallen buiten de tabellen, net als het buitenland. Op een straal van 2 kilometer gaat het om 14.364 ha groot water; binnen Nederland blijft geen landcel zonder regio.
+Landsdekkend betekent hier: elke cel binnen de provinciegrenzen behalve de grote wateren volgens de CBS-kaart, plus de cellen daarbuiten waar een team iets doet, zoals de buitendijkse stroken langs de Westerschelde. Waddenzee, IJsselmeer en Noordzee zonder ingreep dragen geen regio, net als het buitenland. Het gaat om 14.364 ha groot water; binnen Nederland blijft geen landcel zonder regio.
 
 De bestaande stad is geen zesde regio maar een doorsnijding. De afbakening is `BaseData/Omgeving/UrbanContour`, de begrenzing bebouwd gebied van het peiljaar in `ModelParameters/BegrenzingBebouwdGebied_jaar`. Elke stadscel ligt dus in een van de vijf landschappen, en dat is met opzet: alleen zo is de vraag te stellen hoeveel verstedelijking er in het veengebied plaatsvindt tegenover het zandgebied. Een eigen stadsregio zou elke stadscel uit haar landschap halen en die vergelijking onmogelijk maken.
 
 ## Eisen aan een regio-indeling
 
-Elke indeling die als optie aan `IndicatorRegio_ref` wordt toegevoegd heeft een `name` en een `Per_AdminDomain` nodig; die twee gebruiken de indicatorensjablonen. Een vectorgeometrie is niet nodig: de waterbergingstabellen leiden hun blokindeling op het 500m-grid af als meest voorkomende regio van de onderliggende cellen, in plaats van met `poly2grid` op de regiogeometrie. Daardoor kan ook een rasterindeling als deze meedoen.
+Elke indeling die als optie aan `IndicatorRegio_ref` wordt toegevoegd heeft een `name` en een `Per_AdminDomain_Fijn` nodig; die twee gebruiken de indicatorensjablonen. Een vectorgeometrie is niet nodig: de piekbuibergingstabellen leiden hun blokindeling op het 500m-grid af als meest voorkomende regio van de onderliggende cellen, in plaats van met `poly2grid` op de regiogeometrie. Daardoor kan ook een rasterindeling meedoen.
 
-Die blokindeling kent wel een kleine rest. Een 500m-blok dat deels buiten het regiogebied valt krijgt geen regio, terwijl er bebouwd gebied met vraag in kan zitten. Gemeten op de waterbergingsindicator gaat het op de huidige kaart om 1.626 m3 van 497 miljoen, drie op de miljoen, en het gaat om kust- en grensblokken. Het is niet eigen aan deze indeling: op de landelijke indeling is het met 2.611 m3 iets groter. Of de oude aanpak met `poly2grid` dezelfde blokken liet vallen is niet gemeten.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #705: de landsdekkende partitie in vijf landschapsregio's, en de tweede tabel die altijd landsdekkend is.
-- #760: de begrenzingen van de landschapsteams als indeling voor de rapportage; de partitie blijft voor het diagnoseharnas.
+Die blokindeling kent wel een kleine rest. Een 500m-blok dat deels buiten het regiogebied valt krijgt geen regio, terwijl er bebouwd gebied met vraag in kan zitten. Het gaat om kust- en grensblokken, en op de landelijke indeling om enkele miljoensten van de opgave.

@@ -20,7 +20,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 - [[Tijdsdynamiek]] — Basisjaar, zichtjaren, padafhankelijkheid, sequences en iteraties
 - [Startstaat (basisjaar)](Startstaat) — Opbouw vanuit BAG, LISA en overige registraties; dit is fase 1 van de vier
   - [[BAG verwerking|BAG-verwerking]] — Van de landelijke levering naar de standen per cel
-    - [[VolledigeBAG]] — De samengestelde pand- en verblijfsobjectenset
+    - [[VolledigeBAG]] — De BAG met alle voorkomens van panden en verblijfsobjecten, uit de stores van BAG-Tools
     - [[BAG statussen en voorraad|BAG-statussen-en-voorraad]] — Welke status wanneer meetelt
   - [[BAG nieuwbouw in details]] — Opnemen van recente ontwikkelingen in het eerste zichtjaar
 
@@ -51,7 +51,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 
 - [[Landgebruikskaart]] — Dominantiebepaling en aggregatie tot een geïntegreerde kaart
   - [[Stand-administratie landgebruik|Stand-administratie-landgebruik]] — Per cel een type en een jaar van verandering, de basis voor de vegetatieafhankelijke indicatoren
-  - [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]] — De tweede kaart, met natuur uitgesplitst naar beheertype
+  - [[Klassenindeling landgebruikskaart|Klassenindeling-landgebruikskaart]] — De klassen van de kaart: sectoren naar verharding, natuur naar beheertype, landbouw naar type, en de hoofdklassen van het kaartbeeld
 - [[Effectmodules en indicatoren]] — De index van alle indicatoren, van grondgebruik en landbouw tot klimaat, water, bodem en gezondheid
 
 ## Deel III — Toepassingen
@@ -66,6 +66,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 
 - [[Installatie tutorial]]
 - [[Programmatuur en dataelementen van het model]]
+- [[Batchrun draaien|Batchrun-draaien]] — Een productierun en een oplevering draaien met de scripts in `batch`
 - [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] — Welke tussenresultaten als bestand op schijf staan, en hoe de fingerprint bewaakt dat ze nog kloppen
 - [[Enginetoets]] — Twee commits van een branch onder hetzelfde profiel doorrekenen en de uitkomst vergelijken: baseline, testprofiel, ketting van groepen commits, rapport
 - [[Referenties]]

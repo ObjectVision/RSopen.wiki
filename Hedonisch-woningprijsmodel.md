@@ -134,11 +134,12 @@ Voor de verwervingskosten wordt dezelfde prijsfunctie toegepast op de bestaande 
 
 - Per woningtype en per cel wordt de prijsfunctie ingevuld met het gemiddelde woonoppervlak van de woon-verblijfsobjecten van dat type in die cel, uit de BAG. Deze oppervlakten worden afgekapt op 10 tot 500 m2 om de invloed van registratiefouten te beperken.
 - Voor kenmerken die niet in de BAG staan (perceeloppervlak, aantal kamers, onderhoudsstaat, hoogbouw) worden de regionale gemiddelden per woningtype uit de NVM-data ingevuld. De onderhoudsstaat is dus het regionale aandeel goed onderhouden woningen, niet een aanname van 100 procent zoals bij nieuwbouw.
-- De bouwperiode-dummy's worden niet ingevuld, waarmee impliciet de referentieklasse (bouwjaar na 2001) geldt. Omdat de bouwperiode-coëfficiënten voor oudere klassen overwegend negatief zijn, benadert dit de waarde van de oude voorraad eerder aan de hoge kant; voor een uitkoopkostenpost is dat een voorzichtige keuze.
+- De bouwperiode komt uit de BAG: per woningtype en per cel gaat het naar aantal woningen gewogen gemiddelde van de bouwperiodecoëfficiënten de exponent in, net als de andere gemiddelde kenmerken. Zonder die term zou de hele voorraad tegen de referentieklasse, bouwjaar vanaf 2002, worden gewaardeerd, en dat is de duurste klasse (#675).
 - Elk woon-verblijfsobject krijgt de prijs van zijn woningtype in zijn cel; sommatie over de verblijfsobjecten geeft de totale verwervingskosten voor woningen per cel. Deze post is gelijk voor alle ontwikkelpakketten.
-- Voor niet-woningen is een hedonische schatting niet goed mogelijk vanwege de heterogeniteit van commercieel vastgoed. Daar wordt per cel het maximum genomen van de totale WOZ-waarde (2017) en een kental van 10.000 euro per m2 (geïndexeerd met de bouwkostenindex).
+- De prijsfunctie kent geen energielabel. Het waardeverschil naar label komt in de geschiktheid als aparte opslag op de verwervingskosten, met coëfficiënten uit de literatuur; zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
+- Voor niet-woningen is een hedonische schatting niet goed mogelijk vanwege de heterogeniteit van commercieel vastgoed. Hun verwervingsprijs komt uit de WOZ-brondata van het CBS, als verhouding op de woningprijs ter plaatse, gewogen naar het aandeel hallen in het vloeroppervlak; zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
 
-In het exploitatiesaldo wordt op de verwervingskosten van woningen eventueel nog een waardevermindering door [[funderingsschade|Funderingsschade]] in mindering gebracht, afhankelijk van de variantinstellingen. Dezelfde verwervingskostenkaart wordt hergebruikt in de indicator [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
+In het exploitatiesaldo komen daar per zichtjaar een factor voor de vervangingsstroom, een opslag naar het energielabel en een opslag naar het aandeel koopwoningen bij, en worden de kosten over het kadastrale perceel verdeeld; ook wordt eventueel een waardevermindering door [[funderingsschade|Funderingsschade]] in mindering gebracht, afhankelijk van de variantinstellingen. Die bewerkingen horen bij de geschiktheid. De indicator [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]] gebruikt de verwervingskostenkaart zelf, per cel.
 
 ## Toepassing 3: waardering van veranderingen
 
@@ -182,13 +183,3 @@ Doordat dezelfde `P_rest` voor beide jaren wordt gebruikt, valt alle prijsvariat
 - [Daams, M. N., Sijtsma, F. J., & van der Vlist, A. J. (2016). The Effect of Natural Space on Nearby Property Prices. Land Economics, 92(3), 389-410.](https://doi.org/10.3368/le.92.3.389)
 - Luttik, J. (2000). The value of trees, water and open space as reflected by house prices in the Netherlands. Landscape and Urban Planning, 48, 161-167.
 - Zie verder [[Referenties]].
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #566: de natuur- en waterfracties in de omgeving als termen in de prijsfunctie, geschat in de specificatie `rs_groen`.
-- #595: cellen zonder locatiegegevens krijgen de gemiddelde prijs per woning van dat pakket over Nederland.
-- #618: de pakkettabel dwingt af dat de uitgeefbare fractie niet kleiner is dan de bebouwingsgraad.
-- #628: de perceelsterm rekent met het perceel inclusief de voetafdruk, want daarop is de coefficient geschat.
-- #637: de allocatie corrigeert de opbrengsten per zichtjaar voor de natuur en het water aan het begin van dat zichtjaar.

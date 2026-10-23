@@ -81,15 +81,3 @@ De volledige aannamelijst staat in #505.
 Of een variant met deze kengetallen rekent of met de expert-judgementkaart AndersBouwen uit 2019 in de grondproductiekosten staat in de kolom `BodemdalingkostenInSaldo` van de variantentabel. Die ene kolom schakelt twee dingen tegelijk, en dat is een eis en geen gemak: aan betekent deze post in het saldo en de dummy `AndersBouwen` in de grondproductiekosten eruit. Staan ze allebei aan, dan wordt de bodem twee keer beprijsd; staan ze allebei uit, dan verdwijnt het bodemeffect helemaal. Staat de kolom uit, dan staan in de indicator ook MeerkostenBodemdaling en BeheerEnOnderhoud op nul: het bodemeffect zit dan in Regulier, en het inrichtingsalternatief waar het onderhoud bij hoort is daar niet gekozen. Welke stand een toepassing kiest staat op de toepassingspagina, zoals [[Toepassing NL2120]].
 
 Omdat die keuze per variant kan verschillen, is de grondproductiekostenmodule variantspecifiek en staat hij niet in de basisdata maar aan de variantkant.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #505: de kengetallen van bijlage E als eigen post, per inrichtingsalternatief doorgerekend op de grondgebruikfracties van het pakket, met de goedkoopste toegestane en de meerkosten tegen de zandgrondreferentie; de aannamelijst waar het rapport zwijgt; en de schakelaar die de dummy AndersBouwen vervangt.
-- #651: de netto contante waarde naast de kostenregels, per periode opgebouwd.
-- #681: de ophoging als maximum van bodemdalingsopgave en waterdiepte, begrensd op de bouwwijze van het pakket.
-- #723: de bouwwijze als keuze per cel uit wat het pakket toelaat, gedeeld door zeef, kosten en schade.
-- #726: de diepteplafonds per bouwwijze als expertinschatting, met de herkomst per plafond.
-- #727: de kostenkant van de overstromingsmaatregel voor werken als eigen indicator naast deze.
-- #763: de bouwkosten van de woningen zelf, de bouwwijzekaart en de hectares per bouwwijze als regels van deze indicator, en de opname van alle regels in de indicatorentabellen.

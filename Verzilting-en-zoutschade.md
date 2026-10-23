@@ -4,11 +4,11 @@ Verzilting kan leiden tot opbrengstderving in de landbouw. Zout kan gewassen ber
 
 Het model rekent geen zoutschade. De configuratie bevat wel een toets op verziltingsrisicoklassen uit het Deltaprogramma Zoetwater, maar die is niet aangesloten: het masker `AangetastVerziltGebied` in `SourceData/Landbouw/Verzilting` staat voor elke cel op onwaar, zodat geen enkele cel een verziltingsopslag op haar opbrengstderving krijgt (#793). Die toets staat beschreven in [[Landbouw methode, paragraaf Verzilting|Landbouw-methode#verzilting]].
 
-De onderzochte methoden om zoutschade toe te voegen aan het model bleken niet bruikbaar. Deze pagina beschrijft de onderzochte methoden en de aanbevelingen voor vervolg.
+De onderzochte methoden om zoutschade toe te voegen aan het model zijn niet bruikbaar. Deze pagina beschrijft de onderzochte methoden en de aanbevelingen voor vervolg.
 
 ## Onderzochte methoden
 
-O.a. WWL-tabel is onderzocht. Deze methode bleek niet bruikbaar, omdat zoutschade in de nieuwere versies van WWL-tabel ontbreekt. Zoutschade is wel meegenomen als component in WWL-tabel 1.0.0, alleen deze tabel is niet meer beschikbaar. 
+O.a. WWL-tabel is onderzocht. Deze methode is niet bruikbaar, omdat zoutschade in de nieuwere versies van WWL-tabel ontbreekt. Zoutschade is wel meegenomen als component in WWL-tabel 1.0.0, alleen deze tabel is niet meer beschikbaar (#616).
 
 Twee alternatieven zijn verkend en zijn niet toepasbaar. Voor Maas-Hoffman-relaties ontbreekt kennis over de omzetting van zoutconcentraties in beregeningswater naar zoutconcentraties in de wortelzone. De kaarten van de effectmodule verzilting zijn evenmin geschikt, omdat de onderliggende data (de Basisprognoses 2024) daarvoor niet betrouwbaar genoeg zijn.
 
@@ -19,10 +19,3 @@ Er loopt veel onderzoek naar verzilting en zoutschade. Het verdient aanbeveling 
 - meenemen van zoute kwel als aanvullende verziltingsroute;
 - onderscheid maken tussen groeistadia van gewassen;
 - benutten van nieuwe inzichten uit lopend onderzoek, waaronder een promotieonderzoek en een onderzoeksprogramma over zouttransport.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging.
-
-- #616: de tabel van de Waterwijzer Landbouw versie 1.0.0 als bron voor zoutschade via beregeningswater; de dataset is het openstaande werk.
-- #793: de toets op verziltingsrisicoklassen is uitgezet, zodat het model geen zoutschade rekent.

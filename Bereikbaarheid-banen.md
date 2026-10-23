@@ -67,7 +67,7 @@ Een bereikbaarheidsgetal is een gemiddelde per woning en niet op te tellen; de a
 
 met lagen per buurt en per provincie, en per laag de attributen `Banen_W_OV_W`, `Banen_BB` (fiets) en `Banen_CAR`, elk ook in een `_StartYear`-variant. De buurtlaag draagt daarnaast het aantal woningen per buurt (`Woningen`), het gewicht van de woninggewogen gemiddelden. De uitsplitsing per werk-subsector wordt in het geheugen berekend en niet naar de GeoPackage geschreven.
 
-Voor de indicatorentabellen (zie [[Effectmodules en indicatoren]]) aggregeert `PerIndicatorRegio` de buurtwaarden naar de regio-indeling uit `ModelParameters/Advanced/IndicatorRegio_ref`, met hetzelfde woninggewogen gemiddelde als voor heel Nederland; een buurt telt mee bij de regio waar de meeste van haar cellen liggen, zodat ook een rasterindeling meedoet. De kolommen heten `Bereikbaarheid_Banen_OV`, `Bereikbaarheid_Banen_Fiets` en `Bereikbaarheid_Banen_Auto`. Met `ModelParameters/TabellenUitExport` aan leest deze aggregatie de buurtwaarden en het woninggewicht terug uit de GeoPackage in plaats van ze opnieuw te berekenen.
+Voor de indicatorentabellen (zie [[Effectmodules en indicatoren]]) aggregeert `PerIndicatorRegio` de buurtwaarden naar de regio-indeling uit `ModelParameters/Advanced/IndicatorRegio_ref`, met hetzelfde woninggewogen gemiddelde als voor heel Nederland; een buurt telt mee bij de regio waar de meeste van haar cellen liggen, zodat ook een rasterindeling meedoet. De kolommen heten `Bereikbaarheid_Banen_OV`, `Bereikbaarheid_Banen_Fiets` en `Bereikbaarheid_Banen_Auto`. Met `ModelParameters/TabellenUitExport` aan leest deze aggregatie de buurtwaarden en het woninggewicht terug uit de GeoPackage in plaats van ze opnieuw te berekenen. De basisjaartabellen dragen dezelfde drie kolommen, gevuld met de `_StartYear`-kant van het exportzichtjaar, gewogen met de woningen van het basisjaar.
 
 ## Aandachtspunten
 
@@ -77,13 +77,3 @@ Voor de indicatorentabellen (zie [[Effectmodules en indicatoren]]) aggregeert `P
 ## Verwante indicatoren
 
 - [[Bereikbaarheid groen]]: dezelfde soort bereikbaarheidsmaat, maar voor groen rond woningen (zonder afstandsverval; binnen een straal).
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging.
-
-- #556: elke vervoerswijze gebruikt haar eigen vervalparameters.
-- #705: een buurt telt bij de regio waar de meeste van haar cellen liggen, zodat ook een rasterindeling meedoet.
-- #797: de woninggewogen gemiddelden per vervoerswijze als kolommen in de indicatorentabellen.
-- #824: de tabellen kunnen de buurtwaarden en het gewicht uit de GeoPackage teruglezen, die daarom het aantal woningen per buurt draagt.
-- #828: de basisjaarvariant van de bereikbaarheid in de basisjaartabellen.

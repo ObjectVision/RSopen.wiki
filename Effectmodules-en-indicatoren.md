@@ -1,6 +1,6 @@
 Overzicht van de effectmodules en indicatoren in RSopen, gegroepeerd per thema.
 
-De indicatoren worden per casus en per zichtjaar uitgerekend en staan onder `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/`, plus een basisjaarversie onder `/Indicatoren/<casus>/Basisjaar/`. Een casus is een scenario plus een variant, bijvoorbeeld `WLO_hoog_NbSGenuanceerd`. Welke varianten er zijn, hoort bij de toepassing en niet bij het model: [[Toepassing NL2120|Toepassing-NL2120]] rekent met BAU, BAU2, NbSMax en NbSGenuanceerd, de Ruimtelijke Verkenningen 2023 en de proeftoepassing Friesland met andere. Variantnamen op deze pagina's zijn dus voorbeelden; zie Deel III voor de toepassingen.
+De indicatoren worden per casus en per zichtjaar uitgerekend en staan onder `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/`, plus een basisjaarversie onder `/Indicatoren/<casus>/Basisjaar/`. Een casus is een scenario plus een variant, bijvoorbeeld `WLO_hoog_NbSGenuanceerd`. Welke varianten er zijn, hoort bij de toepassing en niet bij het model: [[Toepassing NL2120|Toepassing-NL2120]] rekent met BAU, BAU2, NbSGenuanceerder en NbSGenuanceerd, de Ruimtelijke Verkenningen 2023 en de proeftoepassing Friesland met andere. Variantnamen op deze pagina's zijn dus voorbeelden; zie Deel III voor de toepassingen.
 
 ## Uitvoer en export
 
@@ -9,6 +9,8 @@ Elke indicator schrijft zijn kaarten als GeoTIFF weg in `%LocalDataProjDir%/Indi
 Daarnaast bundelt `Templates/Indicatoren_T/Export.dms` de indicatoren die voor een oplevering nodig zijn. Die bundel schrijft standaard het laatste zichtjaar weg; een eerder zichtjaar kies je met de omgevingsvariabele `ExportZichtjaar`, zonder configuratiewijziging. Het basisjaar is geen exportjaar: elk exportitem leest de zichtjaarcontainer, en het basisjaar is een eigen container met een deel van de indicatoren. Wat daar wel een betekenis heeft staat in een eigen basisjaartabel, zie hieronder.
 
 Naast elke geëxporteerde kaart staat ook een tabelregel (#658). `Export/Tabellen/PerIndeling` (sjabloon `RegionaleIndicatoren_T`) heeft een kolom per indicator, geaggregeerd naar één regio-indeling die voor alle indicatoren tegelijk geldt. Welke dat is, staat in `ModelParameters/Advanced/IndicatorRegio_ref`: `NL`, `Provincie`, `COROP`, `Gemeente`, `NVM` of een van de vier landschapsgebieden `Landschap_Kust`, `Landschap_Rivieren`, `Landschap_Veen` en `Landschap_Zand`, de begrenzingen die de landschapsteams aanleveren (#760). Die vier overlappen elkaar, dus elk is een run met een eigen masker; zie [[Landschapsgebieden]]. Daarnaast schrijft elke run een tweede tabel, `NationaleIndicatoren`, die altijd landsdekkend is en niet van de schakelaar afhangt. De somkolommen tellen over de cellen die de indeling op 25 meter toewijst (`Per_AdminDomain_Fijn`, #748); een landelijk getal uit de tabel kan daardoor iets afwijken van dezelfde som over de kaart. De keuze raakt alleen de tabellen; de kaarten blijven op celniveau en de landelijke totalen bij de indicatoren zelf, met achtervoegsel `_Per_NL`, staan er los van.
+
+Met `ModelParameters/TabellenUitExport` aan, een omgevingsvariabele net als `ExportZichtjaar`, lezen de regionale en landelijke aggregaties de per-celkaarten terug die de export van hetzelfde zichtjaar heeft geschreven, in plaats van ze opnieuw te berekenen. Dat verandert de manier van rekenen en niet de uitkomst; een tabel per indeling hoeft zo de zware ketens van het zichtjaar niet nog eens te rekenen (#824).
 
 Twee tabellen zetten het basisjaar ernaast. `Basisjaar_NationaleIndicatoren` en `Basisjaar_Indicatoren_<indeling>` dragen de kolommen die in het basisjaar een betekenis hebben, met dezelfde namen en rekenregels als de zichtjaartabel: de stand van woningen en banen, de dichtheden, de verharding, de piekbuiopgave, de bereikbaarheid van groen en van banen, en de overstromingsschade; niet wat een verandering, een cumulatief of een contante waarde sinds het basisjaar is. En `Claims_Reeks` geeft de ruimtevraag van het scenario als reeks: de stand van het basisjaar en daarna de claim per zichtjaar, landelijk, per woningsegment en voor banen.
 
@@ -20,7 +22,7 @@ Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger
 
 ## Grondgebruik en landbouw
 - [[Landgebruikskaart]]
-- [[Landgebruikskaart NL2120|Landgebruikskaart-NL2120]]
+- [[Klassenindeling landgebruikskaart|Klassenindeling-landgebruikskaart]]
 - [[Grondgebruiksverandering]]
 - [[Verharding]]
 - [[Vruchtbare landbouwgrond]]
@@ -47,19 +49,10 @@ Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger
 - [[Koolstofopslag en vastlegging|Carbon Storage and Sequestration]]
 - [[Overstromingsschade (mbv HIS-SSM)|Overstromingsschade]]
 - [[Piekbuiberging in bebouwd gebied|Piekbuiberging]]
+- [[Regenwaterhergebruik]]
 - [[Waterberging: de indicator en de sector|Waterberging]]
 
 ## Groen, bereikbaarheid en gezondheid
 - [[Bereikbaarheid groen]]
 - [[Bereikbaarheid banen]]
 - [[Mortaliteit agv groenveranderingen]]
-
-## Verantwoording
-
-- #658 de tabelregel naast elke kaart, met de regio-indeling uit ModelParameters/Advanced.
-- #705 de landsdekkende tabel naast de regionale.
-- #748 de somkolommen op de toewijzing van de indeling op 25 meter.
-- #760 de vier landschapsgebieden als afzonderlijke indelingen.
-- #824 de export per zichtjaar ontkoppeld en de tabellen uit de geschreven kaarten.
-- #828 de basisjaartabel, de claimreeks, de tweedeling nat en droog en de basisjaararealen.
-- #836 de woningvoorraad naar bouwjaarklasse als kaarten en kolommen in beide tabellen.

@@ -16,7 +16,7 @@ Geschiktheid_totaal = Trede_offset x bereik + rangnummer(Empirische_geschiktheid
 
 De offset is zo gekozen dat hij het rangnummer altijd overstemt. De ordening is daarmee strikt lexicografisch: een cel in een hogere trede gaat altijd voor op elke cel in een lagere trede, hoe hoog de empirische score daar ook is. Pas binnen een trede geeft de empirie de doorslag, en dan alleen als rangorde en niet als hoogte.
 
-Dat maakt de ladder het zwaarste sturingsmiddel in het model. Bij wonen bezetten de harde plannen de bovenste 36 van de 144 treden van de BAU-ladder, en bij nijverheid en logistiek bestaat de ladder van acht treden uit niet meer dan plancapaciteit met stimuli en bouwterrein.
+Dat maakt de ladder het zwaarste sturingsmiddel in het model. Bij wonen bezetten de harde plannen de bovenste 54 van de 324 treden van de BAU-ladder, en bij nijverheid en logistiek bestaat de ladder van twaalf treden uit niet meer dan plancapaciteit met stimuli en bouwterrein.
 
 Twee dingen doet de ladder niet. Hij weegt niet: er is geen gewicht waarmee een hoge empirische score een trede kan compenseren. En hij is niet vergelijkbaar tussen subsectoren: het aantal treden verschilt per subsector, dus een tredescore van de ene subsector zegt niets over die van de andere. Waar subsectoren om dezelfde cel strijden wordt daarom op iets anders beslist, bij wonen op de hoogte van het exploitatiesaldo en bij werken op een uniforme prioriteit van bestaande dominante cel, plancapaciteit en stimuli die aan de kans voorafgaat. Zie [[Geschiktheid]].
 
@@ -28,13 +28,15 @@ Per cel wordt op elke as de eerste klasse gekozen waarvan de vlag waar is, en di
 
 Voor wonen in de BAU-ladder zijn de assen:
 
-1. Plancapaciteit en stimuli (4 klassen): binnen hard plan, binnen zacht plan, binnen stimuli, daarbuiten
-2. Bestaand bebouwd gebied (2): binnen, buiten
+1. Plancapaciteit en stimuli (6 klassen): binnen hard plan, binnen zacht plan, binnen harde stimuli, binnen middelstimuli, binnen zachte stimuli, daarbuiten
+2. Bestaand bebouwd gebied (3): binnen, aansluitend aan een woonkern, verder weg
 3. OV-bereikbaarheid (3): zeer nabij, nabij, rest
 4. Eigendom (3): maatschappelijke ontwikkelende partij binnen bebouwd gebied, commerciele ontwikkelende partij, rest
 5. Grondgebruik (2): bouwterrein, rest
 
-Samen 144 klassen. Let op dat de eerste as geen kruisproduct van plan en stimuli is maar een aaneenschakeling van vier klassen op volgorde: een cel valt in de eerste klasse die op haar van toepassing is, dus een cel binnen een hard plan komt in klasse 0 ongeacht de stimuli.
+Samen 324 klassen. Let op dat de eerste as geen kruisproduct van plan en stimuli is maar een aaneenschakeling van zes klassen op volgorde: een cel valt in de eerste klasse die op haar van toepassing is, dus een cel binnen een hard plan komt in klasse 0 ongeacht de stimuli, en een cel in een harde en een zachte stimulus valt in de harde. Welke stimuli meedoen bepaalt `VariantK/StimuliVariant_Wonen`; een klasse die niet meedoet of in de levering geen cellen heeft, blijft leeg en schuift niets op, want de geschiktheid sorteert per trede.
+
+De tweede as zet de uitbreiding aan de kernrand voor het open land verderop. Aansluitend is een cel buiten het bebouwd gebied maar binnen `ModelParameters/Wonen/Uitbreiding/AansluitStraal` van een BRT-woonkern. Zonder die trede kiest het saldo per hectare het open land bij dorpen, waar de grond goedkoop is en de prijzen redelijk, terwijl de nieuwbouw in de BAG bijna geheel in of vlak bij een woonkern staat (#862). Omdat de treden voor het saldo gaan, vult de kernrand eerst en is het open land verderop overloop. De schijf wordt gemeten vanaf de woonkern en niet vanaf het bebouwd gebied, want dat omvat ook linten en losse bebouwing, zodat open land ver van een kern dan toch als aansluitend zou tellen. De straal staat standaard op 250 meter, geijkt op de afstand van de BAG-nieuwbouw tot de woonkernen. Wat ook de aansluitende trede niet voorkomt: als de treden rond de kernen van een regio vol zijn, landt de rest van de claim toch in het open land.
 
 Elke as dekt elke cel, met een klasse Totaal als sluitstuk of met een laatste klasse die het complement van de eerdere is; elke cel valt zo op elke as in precies een klasse. Dat is geen nettigheid maar een eis: valt een cel op een as in geen enkele klasse, dan heeft ze geen trede en kan ze niet worden gealloceerd. Op de tredescore in de allocatie staat een `IntegrityCheck` die bewaakt dat het klassenummer onder de cardinaliteit van de ladder blijft.
 
@@ -45,9 +47,10 @@ De ladder beslist op cellen van 25 meter, dezelfde cellen waarop de allocatie ki
 | As | Klassen | Wat hij leest |
 |---|---|---|
 | plancapaciteit, in veertien varianten | 1 tot 3 | de harde en zachte plankaarten per sector, voor werken per subsector KanOp-gefilterd |
-| stimuli | 2 | de stimulikaart per sector |
-| plancapaciteit plus stimuli | 4 | de twee hierboven achter elkaar, als een reeks en niet als kruisproduct |
+| stimuli | 4 | de harde, middel- en zachte stimuli per sector, in die volgorde, en de rest |
+| plancapaciteit plus stimuli | 6 | de harde en zachte plannen en de stimuli achter elkaar, als een reeks en niet als kruisproduct |
 | bestaand bebouwd gebied | 2 | de begrenzing bebouwd gebied |
+| bebouwd gebied plus aansluitend | 3 | idem, met de schijf rond de BRT-woonkernen ertussen (#862) |
 | bebouwd gebied plus kansrijke woningbouw | 3 | idem, met de zoekgebieden woningbouw uit het landschapstype rivieren ertussen (#620) |
 | OV-bereikbaarheid | 3 | reistijd naar een railhalte, rond een kern van 20.000 inwoners of meer |
 | eigendom, in vier varianten | 2 of 3 | de eigendomskaart, gecombineerd met bebouwd gebied |
@@ -71,14 +74,14 @@ Per sector en subsector staat er een unit per trede-variant. Welke een toepassin
 
 | Sector en subsector | Beschikbare trede-varianten | Klassen in de BAU-ladder |
 |---|---|---|
-| wonen, vier subsectoren | BAU, Intensiveren, Transformeren, NbSGenuanceerd, plus twee andere | 144, en 216 in NbSGenuanceerd |
-| werken, nijverheid en logistiek | BAU, Intensiveren, Transformeren, NbSGenuanceerd, plus drie andere | 8 |
-| werken, zakelijke dienstverlening | BAU, NbSGenuanceerd | 288 |
-| werken, detailhandel en overige consumentendiensten | BAU, NbSGenuanceerd | 288, en 432 in NbSGenuanceerd |
-| werken, overheid en kwartaire diensten | BAU, NbSGenuanceerd | 432, en 648 in NbSGenuanceerd |
-| verblijfsrecreatie | BAU, Intensiveren, Transformeren, en twee andere | 4 |
-| zon | BAU en vier aliassen daarvan onder andere namen | 40 |
-| wind | BAU en vier aliassen daarvan onder andere namen | 64 |
+| wonen, vier subsectoren | BAU, Intensiveren, Transformeren, NbSGenuanceerd, plus twee andere | 324, ook in NbSGenuanceerd |
+| werken, nijverheid en logistiek | BAU, Intensiveren, Transformeren, NbSGenuanceerd, plus drie andere | 12 |
+| werken, zakelijke dienstverlening | BAU, NbSGenuanceerd | 432 |
+| werken, detailhandel en overige consumentendiensten | BAU, NbSGenuanceerd | 432, en 648 in NbSGenuanceerd |
+| werken, overheid en kwartaire diensten | BAU, NbSGenuanceerd | 648, en 972 in NbSGenuanceerd |
+| verblijfsrecreatie | BAU, Intensiveren, Transformeren, en twee andere | 6 |
+| zon | BAU en vier aliassen daarvan onder andere namen | 60 |
+| wind | BAU en vier aliassen daarvan onder andere namen | 96 |
 | waterberging | BAU en NbSGenuanceerd, beide leeg | 1 |
 | landbouw | alleen de lege ladder | 1 |
 
@@ -90,11 +93,11 @@ Let op de asymmetrie in die tabel. De ladders voor wonen en werken kennen de var
 
 De meeste assen zijn op het basisjaar geankerd: ze lezen kaarten van het basisjaar en worden niet bijgewerkt met wat het model zelf bouwt. Drie assen bewegen wel mee, elk op een eigen manier. Bij wonen zijn dat drie van de vijf assen; de werken-ladders dragen dezelfde drie assen en bewegen op dezelfde manier mee, want de dynamiek zit in de bron van de vlaggen en niet in de ladder.
 
-De plancapaciteit-as vervalt na `PlancapaciteitGeldigTotEnMet` in `ModelParameters/Advanced`, dezelfde datum als de vrijstelling in de zeef: een cel binnen een plan zakt daarna naar de stimuli-trede of de restcategorie. Vervallen in de zeef alleen zou daarvoor niet genoeg zijn. De zeef bepaalt alleen of een cel beschikbaar is, terwijl de plancapaciteit-as vooraan in de ladder staat en daardoor zwaarder weegt; een cel in een verlopen plan zou anders bovenaan blijven staan. Bij werken leest ook de prioriteit in de subsectorkeuze na die datum de bron waarin geen cel meer in een plan ligt, zodat die terugvalt op de stimuli en op de bestaande kantoorcel of instelling.
+De plancapaciteit-as vervalt na `PlancapaciteitGeldigTotEnMet` in `ModelParameters/Advanced`, dezelfde datum als de vrijstelling in de zeef: een cel binnen een plan zakt daarna naar een stimulitrede of de restcategorie. Vervallen in de zeef alleen zou daarvoor niet genoeg zijn. De zeef bepaalt alleen of een cel beschikbaar is, terwijl de plancapaciteit-as vooraan in de ladder staat en daardoor zwaarder weegt; een cel in een verlopen plan zou anders bovenaan blijven staan. Bij werken leest ook de prioriteit in de subsectorkeuze na die datum de bron waarin geen cel meer in een plan ligt, zodat die terugvalt op de stimuli en op de bestaande kantoorcel of instelling.
 
 De eigendom-as vervalt op een eigen jaartal, `EigendomGeldigTotEnMet`, omdat grondeigendom in het basisjaar weinig zegt over een zichtjaar decennia later. Het jaartal staat los van dat van de plancapaciteit, omdat een vastgesteld plan en een eigendomsverhouding niet in hetzelfde tempo verouderen. Elke cel valt daarna in de restklasse van die as. Dat kan zonder de ladder te verbouwen omdat de as een catch-all heeft. Er is geen bron voor de ontwikkeling van het eigendom, dus de as wordt uitgezet en niet vervangen.
 
-De as bestaand bebouwd gebied wordt per zichtjaar opnieuw opgebouwd, als het bebouwd gebied van het basisjaar verenigd met een schijf van 100 meter rond de cellen die het model in eerdere zichtjaren voor wonen of werken heeft gealloceerd. De ingreep moet om de omgeving van gebouwde cellen gaan en niet om die cellen zelf: een cel die het model eenmaal alloceert komt de rest van de reeks niet meer in de allocatie, dus haar aan het bebouwd gebied toevoegen verandert niets. De schijf is 100 meter, vier cellen van het allocatiegrid, dus direct aangrenzend; ruimer werkt niet, want een schijf van 500 meter zou bijna tweemaal het bebouwde gebied zelf toevoegen, en dan betekent binnenstedelijk niets meer. Deze opbouw staat in het zichtjaar zelf, in `Templates/Allocatie/Zichtjaar_T/TredeDynamischeUrbanContour`, want alleen daar is de stand van het vorige zichtjaar beschikbaar; in het eerste zichtjaar is er nog niets gebouwd. Alleen wonen en werken laten het bebouwd gebied aangroeien, want de andere sectoren bouwen geen kom. De eigendomsklasse die naar bebouwd gebied verwijst leest het bebouwd gebied van het basisjaar en groeit niet mee.
+De as bestaand bebouwd gebied wordt per zichtjaar opnieuw opgebouwd, als het bebouwd gebied van het basisjaar verenigd met een schijf van 100 meter rond de cellen die het model in eerdere zichtjaren voor wonen of werken heeft gealloceerd (#749). De ingreep moet om de omgeving van gebouwde cellen gaan en niet om die cellen zelf: een cel die het model eenmaal alloceert komt de rest van de reeks niet meer in de allocatie, dus haar aan het bebouwd gebied toevoegen verandert niets. De schijf is 100 meter, vier cellen van het allocatiegrid, dus direct aangrenzend; ruimer werkt niet, want een schijf van 500 meter zou bijna tweemaal het bebouwde gebied zelf toevoegen, en dan betekent binnenstedelijk niets meer. Deze opbouw staat in het zichtjaar zelf, in `Templates/Allocatie/Zichtjaar_T/TredeDynamischeUrbanContour`, want alleen daar is de stand van het vorige zichtjaar beschikbaar; in het eerste zichtjaar is er nog niets gebouwd. Alleen wonen en werken laten het bebouwd gebied aangroeien, want de andere sectoren bouwen geen kom. De aansluitende trede groeit op dezelfde manier mee: haar schijf ligt rond de woonkernen samen met die schijf van 100 meter rond de modelnieuwbouw. De eigendomsklasse die naar bebouwd gebied verwijst leest het bebouwd gebied van het basisjaar en groeit niet mee.
 
 De OV-bereikbaarheid en het bouwterrein bewegen niet mee. Voor de eerste is er geen bron die zegt hoe die zich ontwikkelt, en dat is een aanname die bij de resultaten hoort te worden benoemd. Voor de tweede hoeft het niet, om dezelfde reden als hierboven.
 
@@ -104,7 +107,7 @@ Om de twee vervaldatums onafhankelijk van elkaar te kunnen toepassen worden de l
 
 ## Hoe de ladder wordt gerekend
 
-Het sjabloon `Templates/VariantData/Trede_T` leest de assen uit de `combine`-unit zelf, bouwt per as een kaart van een byte met de eerste ware klasse, en telt die asindices met een mixed-radix som samen in combine-volgorde. Dat is rekenkundig hetzelfde als per klasse een kaart maken met het klassenummer waar alle asvlaggen waar zijn en daarover de laagste nemen, want de klassenconjuncties zijn per constructie het cartesisch product van de asvlaggen. Het scheelt wel veel: een kaart per klasse zou op 25 meter tot 648 kaarten van ruim 145 miljoen cellen per ladder betekenen, per zichtjaar opnieuw, terwijl de opbouw per as een handvol kaarten van een byte per cel kost. Een kaart per klasse bestaat alleen voor de visualisatie.
+Het sjabloon `Templates/VariantData/Trede_T` leest de assen uit de `combine`-unit zelf, bouwt per as een kaart van een byte met de eerste ware klasse, en telt die asindices met een mixed-radix som samen in combine-volgorde. Dat is rekenkundig hetzelfde als per klasse een kaart maken met het klassenummer waar alle asvlaggen waar zijn en daarover de laagste nemen, want de klassenconjuncties zijn per constructie het cartesisch product van de asvlaggen. Het scheelt wel veel: een kaart per klasse zou op 25 meter tot 972 kaarten van ruim 145 miljoen cellen per ladder betekenen, per zichtjaar opnieuw, terwijl de opbouw per as een handvol kaarten van een byte per cel kost. Een kaart per klasse bestaat alleen voor de visualisatie.
 
 Twee details van die constructie zijn het onthouden waard. Een alias als `NbSGenuanceerd := BAU` heeft de subitems van de combine niet zelf; het sjabloon volgt de alias tot twee niveaus diep om alsnog bij de assen te komen. En een unit zonder `first_rel` is geen combine en is dan zelf de enige as, wat de ladders met een enkele as opvangt.
 
@@ -114,23 +117,8 @@ Elke as moet elke cel dekken. Zonder sluitstuk valt een cel buiten de ladder en 
 
 De volgorde van de assen is de prioriteitsvolgorde. Een as verplaatsen is geen cosmetische ingreep maar een andere ladder.
 
-Een as toevoegen vermenigvuldigt de cardinaliteit. Van 144 naar 216 klassen kost niets bijzonders, maar de ladder is wel de plek waar dat zich opstapelt.
+Een as toevoegen of een klasse aan een as toevoegen vermenigvuldigt de cardinaliteit. Van 216 naar 324 klassen kost niets bijzonders, maar de ladder is wel de plek waar dat zich opstapelt.
 
 Een nieuwe variantnaam vraagt een unit per sector en subsector die de allocatie draait. Ontbreekt hij, dan faalt de configuratie op een niet bestaand item.
 
 En een as mag geen alias van een classificatie-unit zijn. De verwijzing die het sjabloon volgt loopt dan door tot de classificatie zelf, en daar staat geen `RefSrc`. Om die reden dragen de assen bestaand bebouwd gebied en bouwregime hun eigen klassenlijst met dezelfde namen als de classificatie.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #508: de allocatie kiest op cellen van 25 meter.
-- #620: de as bebouwd gebied plus kansrijke woningbouw, met de zoekgebieden uit het landschapstype rivieren tussen inbreiding en de rest.
-- #668: bestaand kantoorgebied en de bestaande instelling als hoogste as voor zakelijke dienstverlening en voor overheid en kwartaire diensten.
-- #682: de zichtjaarzeef kiest per zichtjaar tussen twee uitkomsten van de basisjaarzeef; de vier opbouwen van de ladder volgen dezelfde opzet.
-- #710: woongebied of kom als hoogste as voor de verzorgende werksubsectoren.
-- #739: de plancapaciteit-as vervalt op dezelfde datum als de vrijstelling in de zeef.
-- #749: de eigendom-as vervalt op een eigen datum, het bebouwd gebied groeit per zichtjaar mee met de modelnieuwbouw, en de buffers rond kernen staan op de begrenzing bebouwd gebied met het inwonertal uit de CBS-vierkanten.
-- #759: de ladder beslist op cellen van 25 meter, met de toeleverende lagen op dezelfde resolutie.
-- #775: de ladder wordt per as opgebouwd in plaats van met een kaart per klasse, en de assen bestaand bebouwd gebied en bouwregime dragen een eigen klassenlijst.
-- #801: de schakelaars achter de meebewegende assen zijn vast ingebouwd; alleen de twee vervaldatums blijven instelbaar.

@@ -28,6 +28,7 @@ De vijf klassen tellen per cel op tot de woningvoorraad van het zichtjaar.
 
 - Een gedeeltelijke afname van de stand op een cel raakt alle klassen naar rato. Sloop van vooral oude woningen kan het model niet onderscheiden.
 - Waar de BAG op dezelfde cel zowel sloop als meer nieuwbouw laat zien, telt de gesloopte basisjaarvoorraad als behouden, want de stand neemt per saldo toe.
+- De vervanging van de bestaande voorraad, sloop en terugbouw op dezelfde plek in hetzelfde type en aantal, verandert de stand niet en zit dus ook niet in deze indicator: een vervangen woning blijft in haar oude bouwjaarklasse staan, terwijl de levering aan Hestia haar als gesloopt en opnieuw gebouwd boekt. De oude klassen worden daardoor naar het eind van een lange reeks steeds meer overschat en de jongste klasse onderschat; zie [[de vervangingsstroom|Sloop-en-nieuwbouw-van-woningen#de-vervangingsstroom]].
 - De indicator is exact zodra het bouwjaar een dimensie van de woningstand zelf is. Dat vraagt een andere stand en een nieuwe allocatie; deze afleiding is de tussenstap.
 
 ## Uitvoer
@@ -43,8 +44,3 @@ De BAG-telling van het basisjaar hoort gelijk te zijn aan de basisjaarstand. De 
 ## Voorbeeld
 
 Als illustratie, uit de NL2120-toepassing (WLO hoog, variant BAU, productierun van september 2026): de BAG-telling in het basisjaar komt uit op de stand, 8,1 miljoen woningen, waarvan 3,2 miljoen van voor 1970. In 2120 staan daar nog 3,15 miljoen van; de jongste klasse groeit van 2,5 naar 5,1 miljoen door alles wat na het basisjaar is gebouwd. Die getallen horen bij de toepassing en niet bij de indicator.
-
-## Verantwoording
-
-- #828: de rekenregel als prototype voor een levering, met de grens bij 1970.
-- #836: de indicator naar de vier bouwjaarklassen, met kaarten, tabelkolommen en de controle in het diagnoseharnas.

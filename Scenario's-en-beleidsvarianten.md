@@ -12,7 +12,7 @@ Een variant beschrijft het beleid en het ontwerp: waar wel en niet gebouwd mag w
 
 De combinatie van beide heet een casus, met een naam in de vorm `<scenario>_<variant>`, bijvoorbeeld `WLO_hoog_BAU`. Alle resultaten en indicatoren staan per casus.
 
-Varianten zijn projectspecifiek. De Ruimtelijke Verkenningen 2023 werkten met vier omgevingsscenario's en met varianten die Intensiveren en Transformeren heetten; de proeftoepassing Friesland gebruikte een variant Water en Bodem Sturend; NL2120 rekent met BAU, BAU2, NbSMax en NbSGenuanceerd. Waar in deze wiki een variantnaam wordt genoemd, is dat dus een voorbeeld uit een toepassing.
+Varianten zijn projectspecifiek. De Ruimtelijke Verkenningen 2023 werkten met vier omgevingsscenario's en met varianten die Intensiveren en Transformeren heetten; de proeftoepassing Friesland gebruikte een variant Water en Bodem Sturend; NL2120 rekent met BAU, BAU2, NbSGenuanceerder en NbSGenuanceerd. Waar in deze wiki een variantnaam wordt genoemd, is dat dus een voorbeeld uit een toepassing.
 
 ## Waar de variantinstellingen staan
 

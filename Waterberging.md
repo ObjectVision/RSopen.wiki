@@ -11,9 +11,3 @@ De sector waterberging. Waar wijst het model gebieden aan om water vast te houde
 ## Kort gezegd
 
 De indicator gaat over water in de stad en rekent niet aan landgebruik. De sector gaat over land in het veen en rekent niet aan neerslag. Ze delen de eenheid m3 en verder niets: de indicator leest de allocatie alleen om te weten of een cel is (her)ontwikkeld, en een cel die aan de sector waterberging is toegewezen telt in de indicator niet mee. De indicator heet piekbuiberging, in de configuratie en in de kolomnamen van de oplevering, zodat het verschil al uit de naam blijkt (#720).
-
-## Verantwoording
-
-De keuze hierboven is gemaakt in het volgende issue; daar staat de afweging.
-
-- #720: de indicator draagt de naam piekbuiberging, zodat hij niet met de sector waterberging wordt verward.

@@ -2,11 +2,11 @@ Het RuimteScanner 2.0 model werkt niet met een enkele tijdstap, maar simuleert r
 
 ## Basisjaar en eindjaar
 
-Het model kent twee ankerjaaren:
+Het model kent drie ankerjaren, met tussen haakjes de waarde in de NL2120-toepassing:
 
-- Model_StartYear (standaard: 2023): het basisjaar van waaruit de simulatie start. De stand in dit jaar — woningen, banen, pandfootprints, landgebruik — vormt de uitgangssituatie.
-- Model_FirstZichtjaar (nu 2040): het eerste zichtjaar, en daarmee het tweede modeljaar na het basisjaar.
-- Model_FinalYear (nu 2120): het laatste jaar waarvoor de allocatie wordt doorgerekend.
+- `Model_StartYear` (2023): het basisjaar van waaruit de simulatie start. De stand in dit jaar (woningen, banen, pandfootprints, landgebruik) vormt de uitgangssituatie.
+- `Model_FirstZichtjaar` (2040): het eerste zichtjaar, en daarmee het tweede modeljaar na het basisjaar.
+- `Model_FinalYear` (2120): het laatste jaar waarvoor de allocatie wordt doorgerekend.
 
 Het basisjaar heeft een dubbele functie. Het is zowel het startpunt van de allocatie als het ijkjaar voor dichtheden: de verhouding woningen per hectare en banen per m² pandfootprint in dit jaar vormt de referentie voor alle dichtheidsberekeningen in latere zichtjaren.
 
@@ -22,14 +22,13 @@ Andere inputregistraties (BAG, BBG, BGT, NVM) hebben hun eigen peiljaren die via
 
 ## Zichtjaren
 
-Tussen het basisjaar en het eindjaar liggen de zichtjaren: de tijdstippen waarvoor het model een allocatie doorrekent. Het zijn hele decennia, en de set wordt dynamisch opgebouwd in `Classifications/Time.dms` uit drie parameters:
+Tussen het basisjaar en het eindjaar liggen de zichtjaren: de tijdstippen waarvoor het model een allocatie doorrekent. De set wordt opgebouwd in `Classifications/Time.dms`:
 
-1. Het basisjaar zelf (`Model_StartYear`, nu Y2023). Dit is geen zichtjaar in de allocatie maar het startpunt.
-2. Het eerste zichtjaar (`Model_FirstZichtjaar`, nu Y2040).
-3. Tussenliggende decennia, dynamisch gegenereerd tot aan het eindjaar.
-4. Het eindjaar (`Model_FinalYear`, nu Y2120).
+1. Het basisjaar zelf (`Model_StartYear`). Dit is geen zichtjaar in de allocatie maar het startpunt.
+2. Het eerste zichtjaar (`Model_FirstZichtjaar`).
+3. Vanaf daar een zichtjaar per `Model_ZichtjaarInterval` jaar, tot en met het eindjaar (`Model_FinalYear`). Een IntegrityCheck eist dat het eindjaar precies op dat raster valt, anders zou het wegvallen.
 
-In de huidige instelling zijn dat negen zichtjaren, Y2040 tot en met Y2120. Elk zichtjaar kent een voorganger (`PrevYear`); voor het eerste is dat het basisjaar. De allocatie voor een zichtjaar bouwt voort op de resultaten van zijn voorganger.
+In de NL2120-toepassing, met een interval van tien jaar, zijn dat negen zichtjaren, Y2040 tot en met Y2120. Elk zichtjaar kent een voorganger (`PrevYear`); voor het eerste is dat het basisjaar. De allocatie voor een zichtjaar bouwt voort op de resultaten van zijn voorganger.
 
 Het eerste zichtjaar is instelbaar; in de NL2120-toepassing staat het op 2040 (#658). De TIGRIS-claim voor 2030 ligt in veel regio's onder de stand van het basisjaar, bij de banen zelfs in vrijwel alle regio's. Het model kan geen woningen of banen slopen om een claim te halen, dus daar kon alleen overrealisatie uitkomen; zie [[Claimrealisatie]]. Met 2040 als eerste zichtjaar vervalt die klem voor het merendeel van de regio's. De eerste allocatiestap beslaat dan zeventien jaar in plaats van zeven. De groeifactoren rekenen met de werkelijke periodelengte uit `Zichtjaar/PrevYearRange_rel`, dus dat gaat vanzelf goed, maar het tussenstation 2030 ontbreekt wel in de padafhankelijkheid.
 
@@ -43,7 +42,7 @@ Bij TRUE springt het model direct van het basisjaar naar het eindjaar. De tussen
 
 Bij FALSE worden alle zichtjaren sequentieel doorlopen. De resultaten van elk zichtjaar (de stand na allocatie) vormen de input voor het volgende. Dit is de volledig padafhankelijke modus.
 
-De keuze heeft effect op de modelresultaten. Bij `AlleenEindjaar=TRUE` worden alle claims voor de gehele periode in een keer gealloceerd, waardoor het model meer ruimte in een keer opvult zonder tussentijdse terugkoppeling. In batchmodus wordt deze parameter aangestuurd via de omgevingsvariabele `AlleenEindjaar`; `RunAll.cmd` zet hem standaard op FALSE en vraagt of je toch alleen het eindjaar wilt.
+De keuze heeft effect op de modelresultaten. Bij `AlleenEindjaar=TRUE` worden alle claims voor de gehele periode in een keer gealloceerd, waardoor het model meer ruimte in een keer opvult zonder tussentijdse terugkoppeling. In batchmodus wordt deze parameter aangestuurd via de omgevingsvariabele `AlleenEindjaar`; `RunAll.cmd` zet hem standaard op FALSE en vraagt of je toch alleen het eindjaar wilt, `Run2120.ps1` zet hem niet en toont bij de start de stand uit de configuratie.
 
 Sequentieel doorrekenen is niet alleen een kwestie van nauwkeurigheid (#637). De geschiktheid voor wonen weegt de natuur en het water mee die aan het begin van een zichtjaar liggen, en dat mechanisme doet niets wanneer er maar een zichtjaar is. Zie [[Geschiktheid]].
 
@@ -65,37 +64,33 @@ Het minimale aantal sequences is 2 (`Default_NrOfSequences`, afgedwongen via Int
 
 ### Sectorvolgorde
 
-De volgorde waarin sectoren worden gealloceerd is vastgelegd in de tabel `SectorAllocRegio` in `ModelParameters.dms`, niet bij de variantparameters. Elke regel noemt een sector, het regionale schaalniveau, of de sector in latere sequences opnieuw wordt doorlopen, en het aantal iteraties in de eerste en in de latere sequences. Sectoren die niet meedraaien staan als uitgecommentarieerde regel in dezelfde tabel, zodat aanzetten een kwestie is van de regel terugzetten en het rijtotaal ophogen. In de toepassing NL2120 zijn zeven regels actief:
+De volgorde waarin sectoren worden gealloceerd is vastgelegd in de tabel `SectorAllocRegio` in `ModelParameters.dms`, niet bij de variantparameters. Elke regel noemt een sector, het regionale schaalniveau, of de sector in latere sequences opnieuw wordt doorlopen, en het aantal iteraties in de eerste en in de latere sequences. Sectoren die niet meedraaien staan als uitgecommentarieerde regel in dezelfde tabel, zodat aanzetten een kwestie is van de regel terugzetten en het rijtotaal ophogen. In de toepassing NL2120 zijn acht regels actief:
 
 1. Wonen op NVM-niveau, daarna COROP, daarna Provincie
 2. Werken op NVM-niveau, daarna COROP, daarna Provincie
 3. Waterberging op het niveau van de waterbergingsregio
+4. Landbouw op provincieniveau
 
 Verblijfsrecreatie, zon en wind staan daar uitgecommentarieerd. Dat is een keuze van die toepassing en geen eigenschap van het model.
 
-Per sector wordt de allocatie op meerdere regionale schaalniveaus uitgevoerd, van fijn naar grof. Zo worden restclaims die op NVM-niveau niet konden worden vervuld, overgeheveld naar het provinciale niveau. De parameter `UseInLaterSequences` bepaalt per sector-regiocombinatie of de sector in latere sequences opnieuw wordt doorlopen bij verdringing.
+Per sector wordt de allocatie op meerdere regionale schaalniveaus uitgevoerd, van fijn naar grof. Elk grover niveau zet de claim van zijn eigen regio opnieuw tegen de stand, zodat een tekort in een fijne regio op het grovere niveau ruimte vindt zolang de grotere regio als geheel nog een restclaim heeft; zie [[Overflow]]. De parameter `UseInLaterSequences` bepaalt per sector-regiocombinatie of de sector in latere sequences opnieuw wordt doorlopen bij verdringing.
 
 ## Ontkoppeling
 
-Het model kan in stappen worden uitgevoerd door tussenresultaten op te slaan ("ontkoppelen") en bij vervolgberekeningen te hergebruiken. Dit is essentieel voor de rekentijd tijdens ontwikkeling en debugging.
+Het model kan in stappen worden uitgevoerd door tussenresultaten op te slaan ("ontkoppelen") en bij vervolgberekeningen te hergebruiken. Dat bepaalt de rekentijd tijdens ontwikkeling en debugging, en het maakt een batchrun met een proces per zichtjaar mogelijk.
 
-Er zijn zes ontkoppelingsparameters:
+De keten van de allocatie kent drie stappen, elk met een eigen schakelaar:
 
 | Parameter | Stap | Wat wordt ontkoppeld |
 |-----------|------|----------------------|
-| `BaseDataOntkoppeld` | 1 | Generieke, scenario/variant-onafhankelijke data |
-| `VariantDataOntkoppeld` | 2 | Variant-specifieke pre-allocatie data |
-| `StandAllocatieOntkoppeld` | 3 | De allocatieresultaten per zichtjaar |
-| `BAG_WP5_rel_Ontkoppeld` | — | Debug: pandtype-afleidingen |
-| `OntkoppelStedelijkeKlasses` | — | Debug: stedelijke functies exogeen maken |
+| `BaseDataOntkoppeld` | 1 | Generieke, scenario- en variantonafhankelijke data |
+| `VariantDataOntkoppeld` | 2 | Variantspecifieke data van voor de allocatie |
+| `StandAllocatieOntkoppeld` | 3 | De stand na de allocatie per zichtjaar; een zichtjaar leest dan de stand van zijn voorganger uit de tifs |
 
-Een parameter op TRUE zetten betekent: lees dit onderdeel van schijf in plaats van het opnieuw te berekenen. Voorwaarde is dat de ontkoppelde bestanden actueel zijn voor de huidige configuratie. Bij een volledige productierun staan alle parameters op TRUE (alle stappen eerder berekend); bij een volledige herberekening op FALSE.
+De indicatoren hebben er twee: `IndicatorenOntkoppeld`, waarmee een zichtjaar wat het van zijn voorganger nodig heeft uit de ketentifs leest, en `TabellenUitExport`, waarmee de tabellen de geschreven kaarten teruglezen. De schakelaars voor losse bestanden, zoals `BAG_WP5_rel_Ontkoppeld` en `OpbrengstdervingOntkoppeld`, en het mechanisme dat bepaalt of een bestand hergebruikt mag worden, staan op [[Ontkoppelde bestanden|Ontkoppelde-bestanden]].
 
-Niet alle combinaties zijn geldig. In het bijzonder is het niet zinvol om `VariantDataOntkoppeld=FALSE` te combineren met `BaseDataOntkoppeld=FALSE`, tenzij ook de BaseData daadwerkelijk opnieuw moet worden gegenereerd. De geldige combinaties zijn nog niet formeel vastgelegd; het verdient aanbeveling deze in een toekomstige versie via IntegrityChecks af te dwingen.
+Een parameter op TRUE zetten betekent: lees dit onderdeel van schijf in plaats van het opnieuw te berekenen. Voorwaarde is dat de ontkoppelde bestanden actueel zijn voor de huidige configuratie. In een productierun schrijven eigen stappen eerst de basisdata en de variantdata weg, en rekent de allocatie daarna met alle drie de schakelaars op TRUE; zie [[Batchrun draaien|Batchrun-draaien]].
 
-## Verantwoording
+Niet alle combinaties zijn zinvol. `VariantDataOntkoppeld=FALSE` samen met `BaseDataOntkoppeld=FALSE` heeft alleen zin als ook de basisdata echt opnieuw moet worden gemaakt. Een IntegrityCheck op de combinaties is er niet.
 
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #637: de geschiktheid voor wonen weegt de natuur en het water aan het begin van een zichtjaar mee, wat alleen werkt bij sequentieel doorrekenen.
-- #658: het eerste zichtjaar instelbaar, omdat de claim voor 2030 in veel regio's onder de stand van het basisjaar ligt.
+`OntkoppelStedelijkeKlasses` hoort niet bij deze reeks. Het is een debugschakelaar waarmee alleen de landbouw alloceert en de stedelijke sectoren hun ingangsstand overnemen; in een volle reeks staat hij op FALSE.

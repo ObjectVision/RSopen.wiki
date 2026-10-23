@@ -6,7 +6,7 @@ De rekenregels worden toegepast op de huidige veenpercelen, die vergrid zijn naa
 
 Die 290 dekken 95 procent van het areaal. Voor de overige 5 procent was te weinig meetdata om een eigen rekenregel op te stellen, en heeft Deltares het perceel toegewezen aan een van de 290. Die toewijzing gaat in volgorde van de minst invloedrijke parameter (weerregio) naar de meest invloedrijke (perceelsbreedte). De kolom Koppeling laat zien of een perceel zijn eigen combinatie heeft (direct) of een toegewezen combinatie (indirect).
 
-RSopen koppelt op die basiscombinatie en leidt hem dus niet zelf af uit de vier kenmerken. Samen met de infiltratiemaatregel, de winterdrooglegging en de zomerdrooglegging verwijst de basiscombinatie naar een regel in de datasheet, waar de bijbehorende jaarlijkse emissie per hectare staat.
+RSopen koppelt op die basiscombinatie en leidt hem dus niet zelf af uit de vier kenmerken. Zo heeft elk perceel dat in de datasheet staat een rekenregel, en is het areaal met uitstoot in elke variant hetzelfde, wat de emissietotalen onderling vergelijkbaar maakt (#619). Samen met de infiltratiemaatregel, de winterdrooglegging en de zomerdrooglegging verwijst de basiscombinatie naar een regel in de datasheet, waar de bijbehorende jaarlijkse emissie per hectare staat.
 
 ## Drooglegging per variant
 
@@ -16,7 +16,7 @@ In het NL2120-project komt in de variant BAU de drooglegging uit de door Deltare
 
 Niet elk perceel heeft bruikbare peilvakdata. Percelen waarvan het zwaartepunt buiten elk peilvak valt, en peilvakken zonder mediane drooglegging, krijgen een terugvalwaarde uit de variantparameters ZomerdroogleggingK_fallback_ref en WinterdroogleggingK_fallback_ref. Daarnaast valt een deel van de gemeten peilvakken buiten het bereik van de rekenregels, doordat ze natter zijn dan de natste rekenregel. Die worden begrensd op de laagste klassegrens uit de datasheet en krijgen dus de natste rekenregel. Beide ingrepen spelen alleen in varianten die de gemeten drooglegging gebruiken, in het NL2120-project dus alleen in BAU.
 
-In de overige varianten (zoals BAU2 en NbSMax) wordt geen perceelsspecifieke drooglegging gebruikt, maar een vaste klassewaarde uit de variantparameters, gelijk voor alle veenpercelen. De zomerdrooglegging staat dan bijvoorbeeld op _0_2 (0,2 m onder maaiveld) en de winterdrooglegging op min0_2 (0,2 m minder diep dan de zomerdrooglegging, dus natter in de winter).
+In de overige varianten (in de NL2120-toepassing BAU2 en de twee NbS-varianten) wordt geen perceelsspecifieke drooglegging gebruikt, maar een vaste klassewaarde uit de variantparameters, gelijk voor alle veenpercelen. De zomerdrooglegging staat dan bijvoorbeeld op _0_2 (0,2 m onder maaiveld) en de winterdrooglegging op min0_2 (0,2 m minder diep dan de zomerdrooglegging, dus natter in de winter).
 
 
 In het basisjaar geldt die variantdrooglegging niet. Daar rekent elke variant met de gemeten drooglegging en zonder infiltratiemaatregel, ongeacht wat de variantparameters voorschrijven. De drooglegging uit de variantparameters is een eindtoestand voor het laatste zichtjaar en geen beschrijving van het basisjaar; zonder deze uitzondering verschilt de gerapporteerde basisjaaruitstoot per variant, in het jaar waarin er nog geen beleid is gevoerd en er nog geen tijd is verstreken. Voor een variant die de gemeten drooglegging toch al gebruikt verandert er niets. Zie #725.
@@ -33,11 +33,11 @@ De jaarlijkse emissie per cel (Jaarlijks) is de emissie per hectare uit de datas
 
 Bij het bepalen van de toekomstige emissie wordt verondersteld dat de uitstoot gelijk blijft zolang het landgebruik niet verandert naar stedelijk gebruik of naar water. Dit is geregeld in het attribuut NaLUC (na land use change):
 
-- wordt een cel stedelijk, dan geldt de parameter CO2_Uitstoot_StedelijkGebruik (nu ingesteld op 0 kg/ha/jaar);
-- wordt een cel water, dan geldt de parameter CO2_Uitstoot_Water (nu ook 0 kg/ha/jaar);
+- wordt een cel stedelijk, dan geldt de parameter CO2_Uitstoot_StedelijkGebruik (standaard 0 kg/ha/jaar);
+- wordt een cel water, dan geldt de parameter CO2_Uitstoot_Water (standaard ook 0 kg/ha/jaar);
 - in alle andere gevallen blijft de jaarlijkse emissie gelijk aan Jaarlijks.
 
-De landgebruiksstatus wordt per zichtjaar bepaald op basis van de dan geldende landgebruikskaart.
+Dat stedelijk gebied en water geen veenemissie meer geven, ook geen restemissie, is door Deltares bevestigd (#657). De landgebruiksstatus wordt per zichtjaar bepaald op basis van de dan geldende landgebruikskaart.
 
 ## Cumulatieve emissie en eenheden
 
@@ -54,7 +54,7 @@ De opbouw over de tijd verloopt als volgt:
 - Eerste allocatiejaar: de emissie over de periode tussen het basisjaar en het eerste allocatiejaar. De volledige periode sinds het basisjaar telt dus mee.
 - Volgende zichtjaren: de cumulatieve emissie van het vorige zichtjaar plus de emissie over de nieuwe periode.
 
-Een periode wordt steeds gewaardeerd tegen het landgebruik van het huidige zichtjaar. Voor percelen waarvan het landgebruik niet verandert, levert dit precies de emissie over de hele horizon op. Voor percelen die naar stedelijk gebruik of water omklappen, wordt de periode waarin die omzetting valt gewaardeerd tegen de parameterwaarde na omzetting (nu 0); de emissie die in die periode voorafgaand aan de omzetting nog optrad, telt daardoor niet mee. Landgebruiksveranderingen werken dus transiënt door, vanaf het zichtjaar waarin zij optreden.
+Een periode wordt steeds gewaardeerd tegen het landgebruik van het huidige zichtjaar. Voor percelen waarvan het landgebruik niet verandert, levert dit precies de emissie over de hele horizon op. Voor percelen die naar stedelijk gebruik of water omklappen, wordt de periode waarin die omzetting valt gewaardeerd tegen de parameterwaarde na omzetting (standaard 0); de emissie die in die periode voorafgaand aan de omzetting nog optrad, telt daardoor niet mee. Landgebruiksveranderingen werken dus transiënt door, vanaf het zichtjaar waarin zij optreden.
 
 ## Aannames en beperkingen
 
@@ -68,10 +68,6 @@ Voor 86 van de 290 basiscombinaties bevat de datasheet geen rekenregel met AWIS.
 
 Deze keuze is niet neutraal voor de uitkomst. Bij gelijke drooglegging geeft de rekenregel zonder maatregel een mediaan 1,37 keer hogere uitstoot dan die met AWIS, met een 10e tot 90e percentiel van 1,03 tot 2,05. In het NL2120-project raakt dit 28.242 van de 128.165 veenpercelen. PWIS is geen alternatief, want dat bestaat voor precies dezelfde 204 basiscombinaties als AWIS en mist dus dezelfde gronden. Bevestiging van deze aanname door Deltares staat nog open, zie #619.
 
-### Historie
-
-De basiscombinatie komt uit de kolom Basiscomb van de datasheet en wordt niet uit bodemtype, perceelsbreedte, kwel en weerregio afgeleid. Zo heeft elk perceel dat in de datasheet staat een rekenregel, en is het areaal met uitstoot in elke variant hetzelfde, wat de emissietotalen onderling vergelijkbaar maakt (#619).
-
 ## Monetarisering
 
 Naast de fysieke emissie berekent het model de contante waarde van de uitstoot. De jaarlijkse emissie (in ton) wordt vermenigvuldigd met een $CO_2$-prijs. Er worden twee prijsniveaus gebruikt, een minimum en een maximum, afkomstig uit de modelparameters (CO2_prijs_minimum en CO2_prijs_maximum). Gecombineerd met de drie emissieniveaus levert dit zes varianten op (de klasse EmissieXPrijsK).
@@ -80,23 +76,13 @@ Die jaarlijkse kosten worden op twee manieren contant gemaakt, en de twee zijn n
 
 | Grootheid | Voet | Peildatum | Waarvoor |
 |---|---|---|---|
-| `NPV` | landbouwrentevoet uit de modelparameters (nu 5,5 procent) | het begin van de periode | Vergelijking met de landbouw-NPV in de peiloptimalisatie, die op dezelfde voet en dezelfde peildatum staat |
+| `NPV` | landbouwrentevoet `Rentevoet` in `ModelParameters/Landbouw` (standaard 5,5 procent) | het begin van de periode | Vergelijking met de landbouw-NPV in de peiloptimalisatie, die op dezelfde voet en dezelfde peildatum staat |
 | `NCW_Cumulatief` | de MKBA-termijnstructuur | het basisjaar | Rapportage naast de andere kosten-indicatoren |
 
 De maatschappelijke variant is de netto contante waarde (#651). De emissiekosten zijn een jaarlijkse stroom, dus elk jaar van de periode krijgt zijn eigen contantewaardefactor, en de uitkomst wordt cumulatief opgeteld omdat de uitstoot van eerdere perioden niet verdwijnt. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]]. Beide kaarten worden per emissie- en prijsniveau weggeschreven; de cumulatieve variant heeft `_NCW` in de bestandsnaam.
 
 ## Relatie met de koolstofvoorraad
 
-Deze indicator is gekoppeld aan [[Koolstofopslag en vastlegging|Carbon Storage and Sequestration]]. De oxidatie die hier per jaar wordt gerapporteerd, wordt daar van de koolstofvoorraad afgeschreven, eerst uit een veenreserve onder de bovenste 30 centimeter en daarna uit de bodemvoorraad zelf. Daarvoor stonden er twee boekhoudingen naast elkaar die dezelfde koolstof beschreven, en telde op Y2030 3,3 van de 11,5 Mton CO2 in NbSGenuanceerd dubbel.
+Deze indicator is gekoppeld aan [[Koolstofopslag en vastlegging|Carbon Storage and Sequestration]]. De oxidatie die hier per jaar wordt gerapporteerd, wordt daar van de koolstofvoorraad afgeschreven, eerst uit een veenreserve onder de bovenste 30 centimeter en daarna uit de bodemvoorraad zelf. Zo staat dezelfde koolstof niet in twee losse boekhoudingen naast elkaar (#657).
 
-Twee gevolgen voor het lezen. De emissie van deze indicator en de voorraadverandering van de koolstofindicator mogen niet bij elkaar worden opgeteld. En de koolstofboekhouding gebruikt een van de drie emissievarianten, ingesteld met `ModelParameters/Advanced/Koolstof_SOMERSEmissieVariant` (standaard Mediaan), terwijl deze indicator alle drie blijft rapporteren.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #619: de basiscombinatie uit de kolom Basiscomb, zodat elk perceel een rekenregel heeft.
-- #651: de emissiekosten als jaarlijkse stroom naar de netto contante waarde.
-- #657: de koppeling met de koolstofboekhouding, waar de oxidatie van de voorraad afschrijft.
-- #725: de emissie van het basisjaar op de gemeten drooglegging.
-- #730: de rijen waarop BAU en BAU2 verschillen en wat daarvan de allocatie bereikt.
+Twee gevolgen voor het lezen. De emissie van deze indicator en de voorraadverandering van de koolstofindicator mogen niet bij elkaar worden opgeteld. En de koolstofboekhouding gebruikt een van de drie emissievarianten, ingesteld met `ModelParameters/Koolstof/Koolstof_SOMERSEmissieVariant` (standaard Mediaan), terwijl deze indicator alle drie blijft rapporteren.

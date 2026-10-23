@@ -4,14 +4,14 @@ Voordat locaties in aanmerking komen voor allocatie, worden ze getoetst op besch
 
 De zeef beoordeelt per gridcel of deze beschikbaar is voor een gegeven combinatie van sector, subsector en zichtjaar. Het resultaat is een binaire kaart (beschikbaar/restrictief) per subsector die als filter dient voor de allocatieprocedure: alleen beschikbare cellen komen in aanmerking.
 
-De zeef opereert in twee stappen: eerst in het basisjaar, daarna per zichtjaar. Beide stappen beslissen op de cellen van 25 meter van het compacted domain, dezelfde eenheid waarop de allocatie kiest. Dat is geen detail: de allocatie is celexclusief per cel van 25 meter, en wat er bij een overname sneuvelt is de stand van die cel, niet die van de hectare eromheen. Een toets op een grovere eenheid zou een lege cel naast een vol pand het oordeel van het pand geven.
+De zeef opereert in twee stappen: eerst in het basisjaar, daarna per zichtjaar. Beide stappen beslissen op de cellen van 25 meter van het compacted domain, dezelfde eenheid waarop de allocatie kiest (#770). Dat is geen detail: de allocatie is celexclusief per cel van 25 meter, en wat er bij een overname sneuvelt is de stand van die cel, niet die van de hectare eromheen. Een toets op een grovere eenheid zou een lege cel naast een vol pand het oordeel van het pand geven.
 
 ### Basisjaarzeef
 
 De basisjaarzeef (`Zeef_Basisjaar_T`) wordt eenmaal per variant opgebouwd en bevat de toetsen die niet van het zichtjaar afhangen: de restrictiekaarten, evident benut, de milieuzonering rond bestaande werklocaties, de bodem-, landschaps- en eigendomstoetsen, het bouwregime, de bouwwijzetoets voor werken en de energielabelgrens. De toetsen staan in drie groepen, naar de vrijstelling die plancapaciteit erop geeft:
 
 1. Geldt overal, ook binnen plancapaciteit (`IsRestrictief_Overal`): evident benut binnen plancapaciteit, de zeerharde restrictielaag als die apart wordt behandeld, het bouwregime uit de gevaarzonering en uit de landschapstypen, de bouwwijzetoets voor werken, de reservering voor rivierafvoer, autowegen met klaverbladen, dierentuinen en openluchtmusea uit de BRT en de Stichtse Rotonde.
-2. Geldt buiten harde plancapaciteit (`IsRestrictief_BuitenHardePlancapaciteit`): de restrictiekaarten van de variant, de energielabelgrens, de bodemtoetsen, mooi en zeer mooi landschap, de Natura 2000-buffer, woonlocaties die niet van gemeente of corporatie zijn, en de milieuzonering rond bestaande werklocaties.
+2. Geldt buiten harde plancapaciteit (`IsRestrictief_BuitenHardePlancapaciteit`): de restrictiekaarten van de variant, de energielabelgrens, de bodemtoetsen, mooi en zeer mooi landschap, de Natura 2000-buffer, woonlocaties die niet van gemeente of corporatie zijn (niet voor wonen), en de milieuzonering rond bestaande werklocaties.
 3. Geldt buiten alle plancapaciteit, hard en zacht (`IsRestrictief_BuitenPlancapaciteit`): evident benut buiten plancapaciteit, terreinen van natuurorganisaties en waterschappen, zeehavens en locaties ver van OV.
 
 Cellen die in het basisjaar al door de betreffende sector zijn benut worden als evident benut gemarkeerd en niet opnieuw gealloceerd (tenzij ze worden verdrongen). De basisjaarzeef levert twee uitkomsten, `IsRestrictief` met de planvrijstellingen en `IsRestrictief_ZonderPlanvrijstelling` zonder; welke van de twee geldt kiest de zichtjaarzeef, zie De bescherming heeft een houdbaarheidsdatum hieronder.
@@ -53,16 +53,18 @@ Naast de generieke restricties per hardheidsniveau zijn er sector-specifieke boo
 | `NietBouwenInZeerMooiLandschap<sector>` | Wonen, werken, verblijfsrecreatie, elk met een eigen schakelaar | Zeer mooi landschap |
 | `NietBouwenInNatuurorganisaties` | Wonen, werken, verblijfsrecreatie | Terreinen van natuurorganisaties |
 | `NietBouwenInWaterschappen` | Wonen, werken | Terreinen van waterschappen |
-| `BouwenInWoonlocatieNietVanGemeenteOfCorporatie` | Alle sectoren | Op FALSE zijn woonlocaties die niet van gemeente of corporatie zijn restrictief |
+| `BouwenInWoonlocatieNietVanGemeenteOfCorporatie` | Alle sectoren behalve wonen | Op FALSE zijn woonlocaties die niet van gemeente of corporatie zijn restrictief |
 | `RestrictiesOokGeldigBinnenHardePlancapaciteit` | Alle sectoren met plancapaciteit | Heft de vrijstelling van de hele groep buiten harde plancapaciteit op |
 | `ZeerHardOokGeldigBinnenHardePlancapaciteit` | Alle sectoren behalve wind en landbouw | De zeerharde restrictielaag geldt ook binnen harde plannen |
 | `HardePlannenGaanVoorOpLandschapsregime`, `ZachtePlannenGaanVoorOpLandschapsregime` | Wonen, werken | Een plan van die hardheid vrijwaart de cel van het landschapsregime |
 
 Deze parameters zijn per variant in te stellen; welke aanstaan hoort bij de toepassing, zie [[Toepassing NL2120|Toepassing-NL2120]].
 
+Voor wonen is eigendom geen toets in de zeef maar een kostenpost: een opslag op de verwervingskosten naar het aandeel koopwoningen in de omgeving, zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. Wie herontwikkelt waar veel eigenaar-bewoners wonen, moet van veel eigenaren kopen, en dat maakt een plek duurder maar sluit haar niet uit (#861).
+
 ### Bouwregime, bouwwijze en sloop
 
-Drie dingen kunnen dezelfde cel raken maar betekenen niet hetzelfde, en staan daarom los van elkaar.
+Drie dingen kunnen dezelfde cel raken maar betekenen niet hetzelfde, en staan daarom los van elkaar (#614).
 
 Opleggen zegt welk landgebruik er komt, natuur of water, ongeacht wat er stond (`VariantData/<variant>/ExogeenOpleggen`). Dat raakt de landgebruikskaart, NDVI, koolstof en de landbouwclaim.
 
@@ -94,7 +96,7 @@ Het regime van veen volgt uit de gealloceerde bouwsteen: de bouwstenentabel (`Cl
 
 De laatste rij is de bouwsteen die open water op land legt: daar kan bebouwing staan, terwijl een bouwsteen op bestaand water niets te slopen heeft. De bebouwingstypekaart voor veen geeft daarnaast alleen nog de bouwwijze-as: waar zij aangepast bouwen of wonen op water zegt, stelt zij een eis aan de bouwwijze (zie hieronder).
 
-Kust geeft `NietBouwen` over het hele ruimtebeslag: geen nieuwbouw, maar de bestaande bebouwing blijft staan. Zand geeft `NietBouwen` in de beekdalen, om dezelfde reden: de levering wil daar geen nieuwbouw meer maar laat de bestaande bebouwing staan. Rivieren is het enige landschapstype met twee regimes naast elkaar: `Slopen` in het sloopgebied, dat zijn de nieuwe uiterwaarden min de dijken die behouden blijven en min de bebouwing die maar deels in dat vlak valt, en `NietBouwen` op de rest van het ruimtebeslag, de riviertrajecten en de behouden dijken.
+Kust geeft `NietBouwen` over het hele ruimtebeslag: geen nieuwbouw, maar de bestaande bebouwing blijft staan (#707). Zand geeft `NietBouwen` in de beekdalen, om dezelfde reden: de levering wil daar geen nieuwbouw meer maar laat de bestaande bebouwing staan (#630). Rivieren is het enige landschapstype met twee regimes naast elkaar: `Slopen` in het sloopgebied, dat zijn de nieuwe uiterwaarden min de dijken die behouden blijven en min de bebouwing die maar deels in dat vlak valt, en `NietBouwen` op de rest van het ruimtebeslag, de riviertrajecten en de behouden dijken (#620).
 
 Het regime sluit alleen wonen en werken; de toetsen `TeGevaarlijk` en `OpSlotDoorLandschap` in de basisjaarzeef dragen de sectorpoort `IsThisSectorWonenOfWerken`. Verblijfsrecreatie, wind, zon, landbouw en waterberging mogen in een gevaarzone of een landschapsgebied nog landen, tenzij de exogene oplegging ze in de zichtjaarzeef tegenhoudt. Het landschapsregime draagt bovendien een eigen planvrijstelling, `HardePlannenGaanVoorOpLandschapsregime` en `ZachtePlannenGaanVoorOpLandschapsregime`, los van de vrijstelling voor de andere restricties: het masker is getekend op de schaal van hele polders, beekdalsystemen en riviertrajecten, als zoekgebied de juiste schaal, als harde uitsluiting binnen een vastgesteld plan niet.
 
@@ -112,11 +114,11 @@ Waar de dieptekaart geen waarde geeft telt de diepte als nul meter, dus als geen
 
 Dezelfde keuze werkt door voorbij de zeef: de overstromingsschade leest de schadevrije diepte van de bouwwijze die op de cel gekozen is (#681), de groenfracties lezen per cel of er drijvend gebouwd wordt, en de bouwkostenhaak leest de kostenopslag van de gekozen bouwwijze.
 
-De lijsten per pakket volgen een regel over draagvermogen die vanuit Deltares is aangeleverd. Waterbestendig bouwen en ophogen kunnen elk woonmilieu dragen, bouwen op palen en drijvend bouwen alleen de eengezinsmilieus, en elk pakket mag daarnaast zonder maatregel worden gebouwd, want dat is de normale gang van zaken en geen maatregel. Daarmee reikt een eengezinspakket tot 6,0 meter en een meergezinspakket tot 2,0 meter. De werkenkant kent dezelfde kolom, daar per subsector in `Classifications/Actor/Jobs6/BouwwijzeToegestaan`.
+De lijsten per pakket volgen een regel over draagvermogen die vanuit Deltares is aangeleverd (#726). Waterbestendig bouwen en ophogen kunnen elk woonmilieu dragen, bouwen op palen en drijvend bouwen alleen de eengezinsmilieus, en elk pakket mag daarnaast zonder maatregel worden gebouwd, want dat is de normale gang van zaken en geen maatregel. Daarmee reikt een eengezinspakket tot 6,0 meter en een meergezinspakket tot 2,0 meter. De werkenkant kent dezelfde kolom, daar per subsector in `Classifications/Actor/Jobs6/BouwwijzeToegestaan`.
 
-Die werkenkant zit op een andere plek in de zeef. Wonen toetst per ontwikkelpakket en dus in de zichtjaarzeef; werken heeft geen pakketten en toetst per subsector in de basisjaarzeef, in `Zeef_Basisjaar_T/Impl/GeenToegestaneBouwwijzeVoldoet`, bij de andere statische plekrestricties. Dat is niet alleen een kwestie van waar het netjes staat. De potentiële state maskeert teller en noemer van de dichtheidstoets allebei op de basisjaarbeschikbaarheid, dus alleen daar lopen die twee over hetzelfde deeloppervlak; in de zichtjaarzeef zou de dichtheidstoets potentieel en stand meerekenen op cellen waar de subsector nooit kan bouwen. De toets kent geen planvrijstelling, net zomin als aan de wonenkant: een vastgesteld plan maakt de grond niet droger. De twee veeneisen gelden ook voor werken, achter dezelfde schakelaar, want de bebouwingstypekaart veen geldt volgens Deltares voor alle bebouwing.
+Die werkenkant zit op een andere plek in de zeef. Wonen toetst per ontwikkelpakket en dus in de zichtjaarzeef; werken heeft geen pakketten en toetst per subsector in de basisjaarzeef, in `Zeef_Basisjaar_T/Impl/GeenToegestaneBouwwijzeVoldoet`, bij de andere statische plekrestricties. Dat is niet alleen een kwestie van waar het netjes staat. De potentiële state maskeert teller en noemer van de dichtheidstoets allebei op de basisjaarbeschikbaarheid, dus alleen daar lopen die twee over hetzelfde deeloppervlak; in de zichtjaarzeef zou de dichtheidstoets potentieel en stand meerekenen op cellen waar de subsector nooit kan bouwen. De toets kent geen planvrijstelling, net zomin als aan de wonenkant: een vastgesteld plan maakt de grond niet droger. De twee veeneisen gelden ook voor werken, achter dezelfde schakelaar, want de bebouwingstypekaart veen geldt volgens Deltares voor alle bebouwing (#793).
 
-Wat een subsector mag komt uit een expertoordeel van Deltares. Waterbestendig bouwen en ophogen kunnen alle zes de subsectoren dragen, bouwen op palen niet voor nijverheid en logistiek, en drijvend bouwen voor geen enkele werksubsector. Nijverheid en logistiek reiken daarmee tot 2,0 meter en de vier andere werksubsectoren tot 2,5, tegenover 6,0 meter voor een eengezinswoonmilieu, dus in de diepe delen van de eiszone kan er wel gewoond maar niet gewerkt worden. Zie [[Uitwerking werken|Uitwerking-werken]].
+Wat een subsector mag komt uit een expertoordeel van Deltares (#727). Waterbestendig bouwen en ophogen kunnen alle zes de subsectoren dragen, bouwen op palen niet voor nijverheid en logistiek, en drijvend bouwen voor geen enkele werksubsector. Nijverheid en logistiek reiken daarmee tot 2,0 meter en de vier andere werksubsectoren tot 2,5, tegenover 6,0 meter voor een eengezinswoonmilieu, dus in de diepe delen van de eiszone kan er wel gewoond maar niet gewerkt worden. Zie [[Uitwerking werken|Uitwerking-werken]].
 
 #### De pakkettensets per variant
 
@@ -173,7 +175,7 @@ Twee schakelaars perken die bescherming in. `RestrictiesOokGeldigBinnenHardePlan
 
 Plannen hebben een beperkte looptijd, en `ModelParameters/Advanced/PlancapaciteitGeldigTotEnMet` legt vast tot en met welk zichtjaar de bescherming geldt. In zichtjaren daarna gelden de restricties ook binnen plancapaciteit.
 
-Dat vraagt een omweg in de opbouw. De inhoudelijke restricties zitten in de basisjaarzeef, die eenmaal per variant wordt opgebouwd en het zichtjaar structureel niet kent. De basisjaarzeef levert daarom twee uitkomsten, met en zonder planvrijstelling (`IsRestrictief` en `IsRestrictief_ZonderPlanvrijstelling`), en de zichtjaarzeef kiest er per zichtjaar een van (`BasisjaarZeefItem`). De drie vrijstellingen die in de tweede uitkomst vervallen zijn die op de groep buiten alle plancapaciteit, die op de groep buiten harde plancapaciteit en die op het landschapsregime. Niet hierin: de voorrang die plancapaciteit in de tredes van de geschiktheid geeft, die staat buiten de zeef en blijft ook na de vervaldatum bestaan.
+Dat vraagt een omweg in de opbouw. De inhoudelijke restricties zitten in de basisjaarzeef, die eenmaal per variant wordt opgebouwd en het zichtjaar structureel niet kent. De basisjaarzeef levert daarom twee uitkomsten, met en zonder planvrijstelling (`IsRestrictief` en `IsRestrictief_ZonderPlanvrijstelling`), en de zichtjaarzeef kiest er per zichtjaar een van (`BasisjaarZeefItem`). De drie vrijstellingen die in de tweede uitkomst vervallen zijn die op de groep buiten alle plancapaciteit, die op de groep buiten harde plancapaciteit en die op het landschapsregime. De voorrang die plancapaciteit in de tredes van de geschiktheid geeft staat buiten de zeef, maar vervalt op dezelfde datum (#739).
 
 Zie [Plancapaciteit](Plancapaciteit) voor meer details.
 
@@ -230,7 +232,7 @@ De zichtjaarzeef bevat een sloopbescherming op basis van de leeftijd van bestaan
 * `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (vast, in `ModelParameters/Wonen`): geldt op locaties met harde plancapaciteit voor de betreffende subsector.
 * `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (per variant, in `VariantK.dms`): de strengere drempel, die daarbuiten geldt.
 
-Ondanks de plek in `ModelParameters/Wonen` geldt de eerste parameter voor elke sector die de zichtjaarzeef doorloopt, niet alleen voor wonen.
+Ondanks de plek in `ModelParameters/Wonen` geldt de eerste parameter voor elke sector die de zichtjaarzeef doorloopt, niet alleen voor wonen. Met een uitzondering: binnen harde plancapaciteit van werken geldt op een cel die in het basisjaar woningen heeft de buitendrempel, de leeftijdstoets van wonen (`Zeef_T/Impl/VolgtWoonregelInHardePlannen`). Werken dat zo'n cel wint sloopt de woningen, en werken heeft geen exploitatiesaldo waarin hun waarde meeweegt; zonder deze regel zou een werkplan woningen tot een veel lagere leeftijd vrijgeven dan wonen zelf doet (#868).
 
 Beide toetsen zijn op harde plancapaciteit gemaskeerd, zodat elk alleen geldt waar zijn naam zegt. Zonder dat masker zou de uitkomst leunen op de invariant dat de binnendrempel onder de buitendrempel ligt, en die wordt nergens bewaakt. Cellen zonder panden hebben geen pandleeftijd en vallen bij beide toetsen buiten de bescherming; dat geldt ook voor een cel waarvan geen enkel pand een bekend bouwjaar draagt.
 
@@ -248,9 +250,11 @@ Wat het model zelf bouwt is niet onbeschermd, maar dat loopt langs een andere we
 
 Die asymmetrie staat er bewust, zie #735. Dezelfde regel op modelnieuwbouw toepassen vraagt om een allocatiejaar per cel in de rollende stand, en de permanente uitsluiting is bovendien meer dan een bescherming: vier mechanismen leunen op de invariant dat een cel hoogstens een keer wordt gealloceerd. Het ontwikkelpakket en de subsector staan eerste-wint in de stand, de eindejaarsafleiding van de pandvoetafdruk eist een lege ingangswaarde, en de sloop- en nieuwbouwindicator telt uit datzelfde verschil. Op een heralloceerde cel zouden pakket en subsector daardoor naar de vorige toestand wijzen terwijl de hoeveelheden de nieuwe volgen, en zouden sloop en nieuwbouw als nul tellen. Daar komt bij dat verwervings- en sloopkosten aan de basisjaar-BAG hangen, zodat modelnieuwbouw in het exploitatiesaldo verwervingswaarde nul en sloopkosten nul heeft; vrijgegeven modelnieuwbouw zou daarmee de goedkoopste herontwikkelgrond zijn en als eerste aan de beurt komen. De volgorde is dus eerst die vier mechanismen en de waardering, en pas daarna de leeftijdsregel.
 
-Voor zakelijke dienstverlening en voor overheid en kwartaire diensten vervallen beide leeftijdstoetsen en de IBIS-vol-toets op cellen waar de eigen subsector in het basisjaar de werkstand domineert. Toewijzing is daar verdikking van de bestaande voorraad en geen sloop-nieuwbouw: het pand blijft staan en vult verder, dus een sloopwacht is er niet op zijn plaats. De overige toetsen, waaronder de restricties en de milieuzonering in de basisjaarzeef, blijven daar gewoon gelden. Zie #668 en de pagina [Dichtheid](Dichtheid) voor het volledige mechanisme.
+Voor zakelijke dienstverlening en voor overheid en kwartaire diensten vervallen beide leeftijdstoetsen en de IBIS-vol-toets op cellen waar de eigen subsector in het basisjaar de werkstand domineert. Toewijzing is daar verdikking van de bestaande voorraad en geen sloop-nieuwbouw: het pand blijft staan en vult verder, en ook de woningen op de cel blijven staan (#868), dus een sloopwacht is er niet op zijn plaats. De overige toetsen, waaronder de restricties en de milieuzonering in de basisjaarzeef, blijven daar gewoon gelden. Zie #668 en de pagina [Dichtheid](Dichtheid) voor het volledige mechanisme.
 
-Daarnaast geldt in de basisjaarzeef een energielabelgrens (`GeenSloopvanafELabel`, per variant): een cel waarvan het modale energielabel van de panden beter is dan de drempel mag niet worden gesloopt. Die grens staat in de groep die binnen harde plancapaciteit is vrijgesteld.
+Daarnaast geldt in de basisjaarzeef een energielabelgrens (`GeenSloopvanafELabel`, per variant): een cel waarvan het modale energielabel van de panden beter is dan de drempel mag niet worden gesloopt. Die grens staat in de groep die binnen harde plancapaciteit is vrijgesteld en kent geen sectorpoort. Anders dan de leeftijdsregel dooft zij niet uit, want het label is dat van het basisjaar en blijft tot het eindjaar staan. Op drempel A sluit de grens niets uit, want geen label is beter dan A.
+
+Voor wonen werkt het label daarnaast als prijs: een opslag op de verwervingskosten per label, die naar een vast jaar krimpt, zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. Grens en opslag staan naast elkaar. De grens is een klif op een kenmerk dat in werkelijkheid de kans op sloop-nieuwbouw verschuift en haar niet uitsluit; wie het label alleen als prijs wil laten werken, zet de grens op A (#860).
 
 ## Overzicht: van basisjaarzeef naar allocatie
 
@@ -284,46 +288,3 @@ Inputdata (restricties, plancapaciteit, BAG, BBG en BGT, IBIS, bouwregime, natuu
                     nieuw vervuilend werk, de windbuffers, de schijftoets voor landbouw en de
                     permanente uitsluiting van al gealloceerde cellen
 ```
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #505: de bouwwijzekosten die de bouwwijzetoets van een restrictie in een prijs moeten omzetten; open.
-- #508: de allocatie kiest op de cel van 25 meter van het compacted domain.
-- #586: de sloopleeftijdsdrempel binnen harde plancapaciteit gemaskeerd op harde plannen, zodat de twee leeftijdstoetsen elkaar uitsluiten.
-- #604: de greenfieldvrijstelling van de dichtheidstoets bij wonen expliciet in de configuratie.
-- #605: de toets op MinimalLandAvailability voor stedelijke functies verwijderd; de pandentoets alleen voor zon en wind.
-- #614: opleggen, bouwregime en sloop als drie losse assen, met de bebouwingstypekaart veen als eerste bron.
-- #620: de sloop volgt de niet-bouwen-levering en niet de natuurkaart; rivieren met twee regimes naast elkaar.
-- #630: zand geeft NietBouwen in het beekdal en spaart de bestaande bebouwing.
-- #639: de strenge sloopleeftijdsdrempel gemaskeerd op harde plancapaciteit, zodat er binnen harde plannen een soepelere regel bestaat.
-- #641: geen oplegging en geen sloop in bestaand bebouwd gebied.
-- #652 en #660: zand en veen zetten hun opgave met een allocatie op de kaart.
-- #661: het gedeelde opleggingsmasker, dat ook exogeen grondgebruik uitsluit.
-- #668: de verdikkingsvrijstelling voor dominante kantoor- en voorzieningencellen.
-- #669: de omgekeerde milieuzonering met haar twee begrenzingen; de VNG-nuances liggen bij PBL.
-- #670: de toets op het subsectoraandeel verwijderd, de dichtheidstoets als enige sloopwacht en geen tak buiten plancapaciteit in de zichtjaarzeef.
-- #681: de overstromingsschade leest de schadevrije diepte van de gekozen bouwwijze.
-- #682: de basisjaarzeef levert twee uitkomsten, met en zonder planvrijstelling, en de zichtjaarzeef kiest.
-- #683: het landschapsregime met een eigen planvrijstelling.
-- #684: sloop alleen waar ook een nieuw landgebruik landt, met het sloopgebied van rivieren als uitzondering; het veenregime uit de gealloceerde bouwsteen; de veiligheidsvraag bij rivieren is open.
-- #686: de zeerharde restrictielaag als wettelijk verbod ook binnen harde plannen.
-- #694: subcategorieën in de milieucategorie en de aanname bij een onbekende categorie.
-- #698: hoge grond als de pleistocene helft van de Basiskaart Natuurlijk Systeem Nederland.
-- #707: kust geeft NietBouwen en sloopt niet.
-- #709: de greenfieldvrijstelling van de dichtheidstoets bij werken expliciet; de toets belast alleen bestaand werkgebied.
-- #713: teller en noemer van de dichtheidstoets over hetzelfde deeloppervlak.
-- #721: de pakkettentabel gesplitst in een default en een variantblok, met een legenda naast de stand.
-- #723: een lijst toegestane bouwwijzen per pakket en de keuzeregel op een plek.
-- #726: de verruimde bouwwijzelijsten op de draagvermogensregel van Deltares.
-- #727: dezelfde bouwwijzetoets voor werken, per subsector in de basisjaarzeef.
-- #734: een ontbrekende waterdiepte telt als nul meter.
-- #735: de pandleeftijd van het jongste pand; de aflopende bescherming van de bestaande voorraad aanvaard; modelnieuwbouw permanent uitgesloten.
-- #740: de plancapaciteit op 25 meter in de zichtjaarzeef.
-- #742: de milieuzonering rond bestaande terreinen in precies een vrijstellingsgroep.
-- #768: de natuurallocatie mijdt cellen met een pand niet; de bebouwing blijft staan onder de natuur.
-- #770: beide zeven op de cel van 25 meter, de schijftoets voor landbouw en de verdikkingsvrijstelling ook op evident benut.
-- #793: de veeneisen ook voor werken; de bouwsteen met nieuw open water op land op Slopen.
-- #803: landbouw legt zijn cellen niet vast en wordt elk zichtjaar opnieuw gealloceerd.
-- pbl-nl/model-RSopen#20: de evident-benut-set uit de BGT als klassenset los van de variant.

@@ -14,7 +14,7 @@ Er is een openbare versie op buurtniveau (`funderingskosten_buurten2020.csv`, bu
 
 ## Methode: van private kalibratie naar publieke toerekening
 
-De verwerking volgt een aanpak in vijf stappen. De private pandkaart wordt uitsluitend gebruikt om geaggregeerde kentallen te schatten; de feitelijke toerekening gebruikt alleen publieke invoer.
+De verwerking volgt een aanpak in vijf stappen (#408). De private pandkaart wordt uitsluitend gebruikt om geaggregeerde kentallen te schatten; de feitelijke toerekening gebruikt alleen publieke invoer.
 
 1. Doelvariabele per pand, op de private set. De verwachte schade per pand, per funderingscomponent:
 
@@ -73,7 +73,7 @@ Per variant bepaalt `VariantParameters/VariantK/FunderingschadeWordtHersteld` we
 | Scenario (`FunderingschadeWordtHersteld`) | Herstelkosten | Waardevermindering |
 |---|---|---|
 | Ja, herstellen | `NCW(Src)`, de schade wordt hersteld en de kosten worden geïncasseerd, ongeacht eventuele sloop in een zichtjaar | 0 |
-| Nee, laten | 0 | `NCW(min(Src, woningwaarde))`, de waarde daalt, maar nooit meer dan de bestaande woningwaarde |
+| Nee, laten | 0 | `NCW(min(Src, verwervingswaarde))`, de waarde daalt, maar nooit meer dan de verwervingswaarde van de woningen in de cel |
 
 ```
 NCW(x) = x * Verdiscontering_Horizon_T(JaarWaarinFunderingschadeZichtbaar − Model_StartYear)/Factor
@@ -86,8 +86,10 @@ De schade valt niet in het zichtjaar maar in het jaar waarin zij zichtbaar wordt
 Funderingsschade verlaagt de verwervingskosten van de bestaande woningen in de wonen-suitability:
 
 ```
-Verwervingskosten_woningen = max(woningwaarde − waardevermindering, 0)
+Verwervingskosten_woningen = max(verwervingswaarde − waardevermindering, 0)
 ```
+
+De verwervingswaarde is wat het exploitatiesaldo voor de woningen van de cel betaalt: de hedonische waarde van de voorraad van het basisjaar met de factoren voor vervanging en energielabel en de opslag naar het aandeel koopwoningen, verdeeld over het kadastrale perceel van de cel. Hoe die opslagen en de verdeling werken staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. Dezelfde verwervingswaarde is de bovengrens van de waardevermindering. De schade zelf wordt niet over het perceel verdeeld en blijft op de cellen van de pandvoetafdruk staan.
 
 Daardoor wordt het opkopen en herontwikkelen van een door funderingsschade getroffen locatie goedkoper, wat sloop en nieuwbouw in het exploitatiesaldo aantrekkelijker maakt, precies de transformatieve afweging waarvoor de post is bedoeld.
 
@@ -97,7 +99,7 @@ Het funderingsrisico wordt dus niet in de hedonische woningprijs zelf gestopt; h
 
 ## Indicator-output
 
-De indicator rekent per cel (AdminDomain) waardevermindering en herstelkosten apart uit, met dezelfde formules als de geschiktheid maar met de woningwaarde zonder beschikbaarheidsmasker, zodat het totaal niet afhangt van de beschikbaarheid van een willekeurig gekozen ontwikkelpakket. Elke post is opgesplitst naar waar in dat zichtjaar (her)ontwikkeling heeft plaatsgevonden:
+De indicator rekent per cel (AdminDomain) waardevermindering en herstelkosten apart uit, met dezelfde formules als de geschiktheid maar met een andere bovengrens: de hedonische waarde van de woningen in de cel zelf (`BaseData/Suitabilities/Wonen/Verwervingskosten/Woningen/Totaal`). Die draagt geen beschikbaarheidsmasker, zodat het totaal niet afhangt van de beschikbaarheid van een willekeurig gekozen ontwikkelpakket, en ook niet de opslagen en de verdeling over het perceel, die alleen in de geschiktheid zitten. Waar de bovengrens bindt, wijkt de waardevermindering in de indicator daardoor af van wat de geschiktheid aftrekt. Elke post is opgesplitst naar waar in dat zichtjaar (her)ontwikkeling heeft plaatsgevonden:
 
 | Output | Betekenis |
 |---|---|
@@ -110,7 +112,7 @@ Elke post heeft `WaarAllocatieHeeftPlaatsgevonden` (cellen waar dit zichtjaar is
 ## Aannames en beperkingen
 
 - Capverlies: 4,4 procent van de toegerekende kosten overschrijdt ook na herverdeling de gezamenlijke buurtcap en valt weg; dit staat in de validatie-uitvoer (`Validatie`, met onder meer `OnvermijdbaarVerlies`).
-- De waardevermindering kan nooit groter zijn dan de bestaande woningwaarde in de cel. De schade staat op de pandvoetafdruk en de woningwaarde op het punt van het verblijfsobject, dus op een cel met schade maar zonder woningwaarde valt de afwaardering op nul.
+- De waardevermindering kan nooit groter zijn dan de waarde van de woningen in de cel. De schade staat op de pandvoetafdruk en de woningwaarde op het punt van het verblijfsobject, dus in de indicator, die per cel rekent, valt de afwaardering op een cel met schade maar zonder woningwaarde op nul. In de geschiktheid is de woningwaarde over het perceel verdeeld en de schade niet; daar draagt zo'n cel de waarde van haar perceel, en op een perceel met meer cellen dan pandcellen ligt de bovengrens op de pandcellen doorgaans lager dan de waarde van de woningen in die cel.
 - Discontering: de bedragen worden contant gemaakt naar het basisjaar met de termijnstructuur uit `ModelParameters/Advanced`. Staat het zichtbaarheidsjaar op het basisjaar, dan is de horizon nul en de factor 1. Welke jaren een toepassing kiest staat op de toepassingspagina, zoals [[Toepassing NL2120]].
 - Herstelkosten worden hoe dan ook geïncasseerd, ook als de woning later gesloopt zou worden.
 - Pandniveau niet betrouwbaar: zie Validatie en betrouwbaarheid; gebruik de resultaten op cel- of hoger schaalniveau.
@@ -128,12 +130,3 @@ Elke post heeft `WaarAllocatieHeeftPlaatsgevonden` (cellen waar dit zichtjaar is
 - Bronkaart, kentallen en toerekening: `cfg/main/SourceData/Vastgoed.dms` (container `Funderingsschade`, met `per_Buurt`, `per_Object`, `per_Pand`, `Write_Kentallen`/`Kentallen`, `Validatie` en `Fit`).
 - Verdiscontering: `cfg/main/Templates/Verdiscontering_T.dms` (`Verdiscontering_Horizon_T`).
 - Parameters: `ModelParameters/Advanced/{Discontovoet_TotHorizonGrens, Discontovoet_NaHorizonGrens, DiscontoHorizonGrens, VerdisconteerIndicatoren}`, `VariantParameters/VariantK/{FunderingschadeWordtHersteld, JaarWaarinFunderingschadeZichtbaar}`; de cap volgt uit het kental `Kentallen/P99_perWoning`.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #342: de meerkosten van nieuwbouw op een zakkende bodem zijn een eigen post in de geschiktheid en vallen buiten deze indicator.
-- #408: de funderingsrisicokaarten van Deltares als aftrekpost op de verwervingskosten, de toerekening in vijf stappen met de cap per woning op het 99e percentiel en herverdeling binnen de buurt, en de ontkoppelde kentallen zodat de private kaart buiten de run blijft.
-- #651: de verdiscontering via het gedeelde sjabloon met de landelijke termijnstructuur, met het zichtbaarheidsjaar als horizon.
-- #680: alleen de waardevermindering stuurt de allocatie; of het variantverschil zo bedoeld is en op welk prijspeil de buurtkosten staan liggen als open vragen bij Deltares.

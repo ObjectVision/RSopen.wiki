@@ -90,22 +90,22 @@ Hiermee telt de nieuwbouwterm alle woningen die sinds het basisjaar zijn bijgeko
 
 De fracties zijn exact dezelfde regressoren als waarop de coëfficiënten zijn geschat: schijfaandelen berekend met vlakke potentiaalkernels (`Flat2`), genormaliseerd op het LGN-gedekte deel van de schijf (randcorrectie voor kust en buitenland). De natuurschijf (0 tot 2500 m) wordt op het 100 m-grid gerekend en per AdminDomain-cel opgezocht; de waterschijf (0 tot 500 m) direct op de AdminDomain-resolutie.
 
-De teller wordt met hetzelfde masker gemeten als de noemer: alleen natuur en water op LGN-gedekte cellen tellen mee. Voor het basisjaar is dat vanzelf zo, want LGN-natuur en LGN-water liggen binnen de LGN-dekking. Voor het zichtjaar komt de celwaarde uit de modelkaart, die ook landgebruik kent op cellen waar LGN geen klasse heeft; daarom worden `NatuurCel` en `WaterCel` met `IsGedekt` vermenigvuldigd voordat de potentiaal eroverheen gaat, en bewaakt een `IntegrityCheck` dat het resultaat een fractie tussen 0 en 1 blijft. Wat het model buiten de LGN-dekking neerlegt telt dus niet mee, want de coëfficiënt hoort bij een fractie die op de LGN-dekking van 2024 is gemeten. Zou een toepassing landoppervlak maken voorbij dat masker, dan moet de noemer meegroeien; die vraag ligt bij Deltares.
+De teller wordt met hetzelfde masker gemeten als de noemer: alleen natuur en water op LGN-gedekte cellen tellen mee. Voor het basisjaar is dat vanzelf zo, want LGN-natuur en LGN-water liggen binnen de LGN-dekking. Voor het zichtjaar komt de celwaarde uit de modelkaart, die ook landgebruik kent op cellen waar LGN geen klasse heeft; daarom worden `NatuurCel` en `WaterCel` met `IsGedekt` vermenigvuldigd voordat de potentiaal eroverheen gaat, en bewaakt een `IntegrityCheck` dat het resultaat een fractie tussen 0 en 1 blijft. Wat het model buiten de LGN-dekking neerlegt telt dus niet mee, want de coëfficiënt hoort bij een fractie die op de LGN-dekking van 2024 is gemeten. Zou een toepassing landoppervlak maken voorbij dat masker, dan moet de noemer meegroeien; die vraag ligt bij Deltares (#702).
 
 De berekening staat in een gedeeld sjabloon, `Templates/Suitabilities/Groenfracties_T`, dat de fracties rekent voor een aangeleverde stand. De indicator voert er de stand aan het eind van het zichtjaar in, de allocatie de stand aan het begin. Zo gebruiken beide dezelfde definities, dezelfde kernels en dezelfde noemers.
 
 De celwaarde voor natuur en water volgt uit een vaste volgorde:
 
 1. Een fysiek ingericht ontwikkelpakket bepaalt de celwaarde via zijn eigen groen en water, ook bij herontwikkeling waar het landgebruikstype gelijk blijft.
-2. Een landbouwmutatie kan de basisjaarwaarde alleen verhogen. De landbouwallocatie wisselt elk zichtjaar gewassen over vrijwel het hele landelijk gebied, en dat is in hedonische zin geen verandering van de landsdekking. Alleen de expliciet natte klassen, riet en moerasbomen, tellen als winst.
+2. Een landbouwmutatie kan de basisjaarwaarde alleen verhogen. De landbouwallocatie wisselt elk zichtjaar gewassen over vrijwel het hele landelijk gebied, en dat is in hedonische zin geen verandering van de landsdekking. Alleen de expliciet natte klassen, riet en moerasbomen, tellen als winst (#637).
 3. Bij een andere mutatie bepaalt het nieuwe landgebruikstype de waarde, via de hedonische vlaggen `IsNatuur_hedonisch` en `IsWater_hedonisch` op de LGN-klasse achter dat type.
 4. Zonder mutatie blijft de LGN-basisjaarwaarde staan.
 
-Wat de cel is komt uit de stand-administratie van het landgebruik, wie de cel bezet uit de sector. Natuur draagt daardoor haar beheertype en landbouw haar landbouwtype. Twee afspraken daarbij: riet en moerasbomen tellen als natuur, conform de definitie in de schatting, en waterberging telt als water, want een bergingsgebied is hedonisch open water ook al houdt die sector in de landgebruikskaart de LGN-code van moeras.
+Wat de cel is komt uit de [[Stand-administratie landgebruik]], wie de cel bezet uit de sector. Natuur draagt daardoor haar beheertype en landbouw haar landbouwtype. Twee afspraken daarbij: riet en moerasbomen tellen als natuur, conform de definitie in de schatting, en waterberging telt als water, want een bergingsgebied is hedonisch open water ook al houdt die sector in de landgebruikskaart de LGN-code van moeras.
 
 Bij een drijvend ontwikkelpakket geldt binnen stap 1 een extra regel. Een drijvende buurt dempt het water waar zij op ligt niet, dus een deel van het bestaande wateroppervlak van de cel blijft staan en het pakket legt zijn eigen groen en water alleen op de rest. Welk deel dat is staat in `ModelParameters/Wonen/DrijvendBehoudtWaterFractie`: op 0 bepaalt de inrichting van het pakket de celwaarde volledig, op 1 blijft het water onder de woningen volledig bestaan. Of er in een cel drijvend is gebouwd volgt uit de bouwwijzekeuze per cel, dezelfde keuze die de zeef bij het alloceren maakt.
 
-Welk groen en water van een ontwikkelpakket meetelt is schakelbaar. `ModelParameters/Wonen/OPGroenAlsNatuur_ref` bepaalt welke pakketten hun groen als natuur inbrengen: `Inrichtingstype` (de pakketten met het inrichtingstype `Natuurinclusief`), `Alle` of `Geen`. Bij een natuurinclusief ingericht pakket telt al het groen, uitgeefbaar en openbaar, want zo een pakket is geen woonwijk met bermen maar een landschap met woningen erin; dat is de afspraak met Deltares. `ModelParameters/Wonen/OPWaterAlsWater_ref` doet hetzelfde voor het water, met dezelfde standen. De overlap met de perceelsterm in de prijs is verwaarloosbaar: een cel is 0,08 procent van de schijf van 500 m en 0,003 procent van de schijf van 2500 m, dus de fractie gaat over de omgeving.
+Welk groen en water van een ontwikkelpakket meetelt is schakelbaar. `ModelParameters/Wonen/OPGroenAlsNatuur_ref` bepaalt welke pakketten hun groen als natuur inbrengen: `Inrichtingstype` (de pakketten met het inrichtingstype `Natuurinclusief`), `Alle` of `Geen`. Bij een natuurinclusief ingericht pakket telt al het groen, uitgeefbaar en openbaar, want zo een pakket is geen woonwijk met bermen maar een landschap met woningen erin; dat is de afspraak met Deltares (#566). `ModelParameters/Wonen/OPWaterAlsWater_ref` doet hetzelfde voor het water, met dezelfde standen. De overlap met de perceelsterm in de prijs is verwaarloosbaar: een cel is 0,08 procent van de schijf van 500 m en 0,003 procent van de schijf van 2500 m, dus de fractie gaat over de omgeving.
 
 BAG-nieuwbouwcellen, de waargenomen nieuwbouw van het eerste decennium, hebben wel een gematcht ontwikkelpakket maar geen fysieke inrichting door het model, en houden daarom hun basisjaarwaarden.
 
@@ -129,7 +129,7 @@ De arbeidsdeling tussen allocatie en indicator is daarmee: de allocatie waardeer
 | `fr_natuur`, `fr_water` basisjaar | `SourceData/Grondgebruik/LGN/Groenfracties` | LGN2024-fracties, identiek aan de schattingsmeting. |
 | `fr_natuur`, `fr_water` zichtjaar | `WaardeNabijheidGroen/Fracties` | Gedeeld sjabloon `Groenfracties_T`, gevoed met de stand aan het eind van het zichtjaar. |
 | `OPGroenAlsNatuur_ref` | `ModelParameters/Wonen` | Welk groen uit de ontwikkelpakketten meetelt als natuur: `Inrichtingstype`, `Alle` of `Geen`. |
-| `OPWaterAlsWater_ref` | `ModelParameters/Wonen` | Welk water uit de ontwikkelpakketten meetelt als open water: `Alle`, `NbS` of `Geen`. |
+| `OPWaterAlsWater_ref` | `ModelParameters/Wonen` | Welk water uit de ontwikkelpakketten meetelt als open water: `Inrichtingstype`, `Alle` of `Geen`. |
 | `DrijvendBehoudtWaterFractie` | `ModelParameters/Wonen` | Welk deel van het bestaande water onder een drijvend pakket water blijft, tussen 0 en 1. |
 | `P_rest` | `Templates/Suitabilities/Woningwaarde_perWoningType_zonderGroen_T` | Hedonische woningprijs zonder de natuur- en watertermen, per WP4 per cel. |
 | Nieuwbouwprijs | `…/Suitability/src/Wonen/Impl/Woningwaarde_perOP/<OP>/Prijs_perWoning_zWeging` | Prijs van de gealloceerde pakketwoning; bevat de basisjaartermen, die er in de indicator worden uitgedeeld. |
@@ -152,7 +152,7 @@ De bedragen per woning worden per cel gesommeerd tot een bedrag per cel.
 - Geen rijping van groen: een cel telt volledig mee zodra zij in de stand van het zichtjaar natuur of water is. De meerwaarde is bereikt op het moment dat het groen ligt en groeit daarna niet verder; wat tussen twee zichtjaren nog bijkomt is groen dat later wordt aangelegd en nieuwbouw die erbij komt.
 - De contante waarde waardeert de hele meerwaarde op het moment van het zichtjaar, ook het deel dat hoort bij groen dat in een eerder zichtjaar is aangelegd. Bij een positieve meerwaarde valt de contante waarde van een laat zichtjaar daardoor lager uit dan bij een waardering op het moment van aanleg.
 - Landbouw is de impliciete referentie: landbouw draagt zelf geen positieve premie, en de omzetting van landbouw naar natuur wordt gewaardeerd via de gestegen natuurfractie. Dat is conform de schatting, waarin landbouwnabijheid geen geloofwaardige positieve prijsopslag draagt.
-- Pakketgroen telt als natuur, terwijl de coëfficiënt is geschat op natuur buiten bebouwd gebied. Of die coëfficiënt bij het groen van een NbS-pakket past hangt ervan af of LGN zo een landschap met woningen erin als bebouwd gebied zou begrenzen; de pakkettabel kent geen natuurtype, alleen boom, gras en struik. Stadsgroen als aparte fractie zit niet in de schatting, omdat die fractie buurtopbouw meet in plaats van groenwaardering.
+- Pakketgroen telt als natuur, terwijl de coëfficiënt is geschat op natuur buiten bebouwd gebied. Of die coëfficiënt bij het groen van een NbS-pakket past hangt ervan af of LGN zo een landschap met woningen erin als bebouwd gebied zou begrenzen (#677); de pakkettabel kent geen natuurtype, alleen boom, gras en struik. Stadsgroen als aparte fractie zit niet in de schatting, omdat die fractie buurtopbouw meet in plaats van groenwaardering.
 - De waterfractie van de gewone ontwikkelpakketten is geen ontwerp maar een vaste 0,40 van het onverharde deel, in alle gewone pakketten gelijk; alleen de natuurinclusief ingerichte pakketten hebben een ingeschatte waterfractie. Dat vaste aandeel gaat door de watercoëfficiënt. Met `OPWaterAlsWater_ref` op `Inrichtingstype` telt alleen ontworpen water mee; de schone oplossing is een ingeschatte waterfractie voor de gewone pakketten.
 - Zout water telt mee als water: aan de kust mengt de waterfractie zee- en binnenwater; de coëfficiënt is een gemiddelde over beide.
 - Buiten de LGN-dekking is het model blind: natuur of water dat daar wordt neergelegd telt niet mee, want teller en noemer moeten hetzelfde masker houden. Het gaat om de grensstrook en de zee, en het is de aanname die springt zodra er landoppervlak voorbij het masker van 2024 bij komt.
@@ -176,18 +176,3 @@ De bedragen per woning worden per cel gesommeerd tot een bedrag per cel.
 - Prijs zonder natuur en water: `cfg/main/Templates/Suitabilities/Woningwaarde_perWoningType_zonderGroen.dms`.
 - Coëfficiënten: `BaseData/Suitabilities/Wonen/PrijsIndex/ReadCoefficients_WP4/<WP4>/Result/{fr_natuur_tot2500m, fr_water_500m}`; schatting in de PriceIndices-repo (specificatie `rs_groen`, zie [R-pipeline](https://github.com/jipclaassens/PriceIndices/wiki/R-pipeline) en [Spatial variabelen](https://github.com/jipclaassens/PriceIndices/wiki/Spatial-variabelen) aldaar).
 - Export-tifs: `WaardeVeranderingDoorGroenVerandering_{BestaandeWoningen,NieuwbouwWoningen,Woningen}_…`, elk met een `_NCW`-tegenhanger.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #481 en #566: de hedonische waardering van natuur- en waternabijheid met twee continue fracties, geschat in de specificatie `rs_groen`; de afspraak met Deltares dat al het groen van een NbS-pakket meetelt.
-- #550: BAG-nieuwbouwcellen houden hun basisjaarwaarden.
-- #558: de nieuwbouwterm telt de cumulatieve nieuwbouw sinds het basisjaar.
-- #637: het gedeelde fractiesjabloon dat ook de allocatie voedt, de landbouwregel en de regel dat waterberging als water telt.
-- #651: de netto contante waarde met een enkele factor per zichtjaar.
-- #665 en #723: de regel voor drijvende pakketten en de bouwwijzekeuze per cel.
-- #677: de schakelaars `OPGroenAlsNatuur_ref` en `OPWaterAlsWater_ref`, en de vraag of de coëfficiënt bij pakketgroen en pakketwater past.
-- #678: de nieuwbouwterm is een verandering en geen niveau, zodat hij naast [[Woningwaarde nieuwbouw]] past.
-- #702: teller en noemer op hetzelfde LGN-masker; de vraag wat er moet gebeuren als er land bijkomt buiten de dekking ligt bij Deltares.
-- #751: de hedonische vlaggen komen uit de stand-administratie van het landgebruik, zodat natuur haar beheertype draagt.

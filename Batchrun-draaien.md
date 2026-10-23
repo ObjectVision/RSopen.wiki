@@ -12,16 +12,19 @@ In `batch/` staan meerdere scripts. Ze zijn niet gelijkwaardig.
 
 | Script | Waarvoor |
 |---|---|
+| `Preflight.py` | toetst vooraf of een productierun mag beginnen: de sleutelparameters tegen het profiel van de projectlijn en de invoer die pas laat in de run wordt gelezen |
 | `Run2120.ps1` | de reeks zelf: basisdata, variantdata en de allocatie per zichtjaar, met het diagnoseharnas achter de gekozen zichtjaren |
 | `RunIndicatoren.ps1` | de indicatorenexport, leest de stand uit de tifs en hoeft dus niet te alloceren |
 | `ToetsOplevering.ps1` | beoordeelt na afloop of de uitkomst opleverbaar is, zonder opnieuw te rekenen |
 | `MaakOplevering.ps1` | stelt uit de ruwe uitvoer een opleveringsmap samen |
-| `RunAll.cmd` en de andere `.cmd`-scripts | een enkele variant in een proces, met de stand in het geheugen; niet geschikt voor een reeks |
+| `VergelijkUitvoer.py` | legt twee uitvoermappen naast elkaar en zegt per tif of hij gelijk is, en zo niet hoeveel het scheelt |
+| `csv_naar_parquet.py` | zet een grote brontabel, zoals de LISA-punten, eenmalig om van csv naar parquet en toetst of de inhoud gelijk bleef |
+| `RunAll.cmd` en de andere `.cmd`-scripts | een run van basisdata tot indicatoren met het scenario en de varianten vast in de scripts; niet geschikt voor een reeks |
 
 De `.cmd`-scripts missen drie dingen die de PowerShell-scripts wel hebben. Ze weten niet dat een
 variant de stand van een andere variant kan lenen, dus ze alloceren zo'n variant alsnog en dat kost
 uren voor een uitkomst die identiek wordt aan die van de uitlener. Ze toetsen alleen de exitcode en
-niet het staplog, en ze schrijven alle stappen in een gedeeld logbestand. En ze zetten
+niet het staplog, en ze plakken de staplogs achter elkaar in een gedeeld logbestand. En ze zetten
 `LocalDataProjDir` op een vast pad, wat leest alsof het de uitvoer stuurt terwijl die variabele wordt
 genegeerd: de werkelijke uitvoermap volgt uit de mapnaam boven `cfg`. Gebruik ze niet voor een
 productiereeks.
@@ -40,8 +43,10 @@ verschil in uitkomst niet meer toe te wijzen.
 
 De configuratie bewaakt zelf een ondergrens. In `cfg/main.dms` staat een IntegrityCheck die
 `GeoDMSVersion() >= 17.0904` eist, dus alles onder 17.9.4 valt meteen om met een melding die zegt dat
-je een nieuwere versie nodig hebt. Dat is de ondergrens en niet het advies: neem de build die als
-standaardwaarde van `-Exe` in de scripts staat, want daarop draaien de productieruns.
+je een nieuwere versie nodig hebt. Dat is de ondergrens van de configuratie; de BAG-stores van de
+BAG-Tools lezen pas vanaf GeoDMS 20.23 (zie [BAG verwerking](BAG-verwerking)). Geen van beide is
+het advies: neem de build die als standaardwaarde van `-Exe` in de scripts staat, want daarop draaien
+de productieruns.
 
 Draai je een reeks op twee machines tegelijk, controleer dan dat beide op dezelfde build staan. Dat
 is de eerste vraag die je achteraf niet meer kunt beantwoorden.
@@ -75,10 +80,14 @@ ketentifs en indicatoren in `LocalData`: voor een volle reeks met drie varianten
 orde vijftig gigabyte. Reken op minstens 64 GB werkgeheugen; de machine waarop de
 NL2120-productieruns draaien heeft er 128.
 
-### PowerShell 7
+### PowerShell 7 en Python
 
 Zie de valkuil verderop. Kort: `Run2120.ps1` draait wel onder Windows PowerShell 5.1, maar handelt
 daar een gefaalde stap verkeerd af.
+
+`Preflight.py` en `VergelijkUitvoer.py` vragen Python 3, `csv_naar_parquet.py` daarnaast het pakket
+pyarrow. De LISA-punten leest het model als parquet naast de csv in `PrivDataDir/LISA`; wie werken
+draait vanuit een eigen `PrivDataDir`, maakt die parquet daar eerst met `csv_naar_parquet.py`.
 
 ## De reeks starten
 
@@ -87,7 +96,7 @@ machine kloppen die niet, dus geef ze expliciet mee:
 
 ```powershell
 pwsh -NoProfile -File C:\ProjDir\RSopen_NL2120_productie\batch\Run2120.ps1 `
-  -Exe       'C:\Program Files\ObjectVision\GeoDms20.17.0.m\GeoDmsRun.exe' `
+  -Exe       'C:\Program Files\ObjectVision\GeoDms20.23.1.m\GeoDmsRun.exe' `
   -Cfg       'C:\ProjDir\RSopen_NL2120_productie\cfg\main.dms' `
   -LocalData 'C:\LocalData\RSopen_NL2120_productie' `
   -LogDir    'C:\ProjDir\RSopen_NL2120_productie\batch\log\run2120' `
@@ -111,13 +120,20 @@ die controles naar de verkeerde plek en melden ze niets.
 `-DiagnoseNaZichtjaar` laat het diagnoseharnas meedraaien na de genoemde zichtjaren, en daarnaast
 een keer per variant de basisjaarcontroles. Dat kost ongeveer acht minuten per zichtjaar per variant
 en het is de moeite waard: wat er tijdens de run niet is weggeschreven, kun je achteraf niet
-beoordelen zonder opnieuw te rekenen. Het eerste zichtjaar vangt een systematische fout na een uur
+beoordelen zonder opnieuw te rekenen (#724). Het eerste zichtjaar vangt een systematische fout na een uur
 in plaats van na zeven, het laatste is het zichtjaar dat wordt opgeleverd. Een omgevallen
 diagnosestap stopt de reeks niet: hij komt als mislukt in `status.tsv` en het volgende zichtjaar
 gaat door, want de allocatie hangt van de stand af en niet van de meting.
 
 De zichtjaren zelf hoef je niet op te geven. Het script haalt ze uit de configuratie, zodat de lijst
-niet uit de pas kan lopen met `Model_FirstZichtjaar` en `Model_FinalYear`.
+niet uit de pas kan lopen met `Model_FirstZichtjaar`, `Model_ZichtjaarInterval` en `Model_FinalYear`.
+
+De basisdata gaat in vier stappen, elk in een eigen proces: Run1 met de pandtypering, Run2 en Run3
+met de rest van wat de allocatie leest, en Run4 met de basisdata voor de indicatoren. Een eigen
+proces per stap is nodig omdat GeoDMS een te lezen bestand bindt wanneer het de configuratie laadt:
+wat Run1 schrijft, is in hetzelfde proces voor Run2 niet te lezen. Run4 kost ruim een uur en heeft
+geen fingerprint; staan die bestanden er al, sla de stap dan over met `-ZonderIndicatorBasedata`.
+`RunIndicatoren.ps1` toetst later of ze er zijn.
 
 ## Wat het script controleert voordat het rekent
 
@@ -143,7 +159,7 @@ Voordat de allocatie begint, en bij `-SkipBasedata` ook al voor de variantdata, 
 de ontkoppelde invoer in `LocalData` staat: een representatief bestand per stap, zoals de
 pandtypering, de verwervingskosten, de stand van het basisjaar en per variant de opbrengsten per
 pakket. Ontbreekt er iets, dan zegt het script welk item onder `WriteBasedata` of `WriteVariantData`
-het maakt, in plaats van na een uur rekenen om te vallen op een onbekende identifier.
+het maakt, in plaats van na een uur rekenen om te vallen op een onbekende identifier (#816).
 
 Na de basisdata worden de dictionarybestanden gecontroleerd op relatieve paden. Een vers geschreven
 `0Dictionary.dms` kan een relatief pad krijgen en is dan bij het teruglezen onvindbaar.
@@ -151,6 +167,30 @@ Na de basisdata worden de dictionarybestanden gecontroleerd op relatieve paden. 
 Bij de start toont het script daarnaast de schakelaars uit de configuratie waar de run van afhangt
 zonder ze zelf te zetten, zoals `AlleenEindjaar`, `Model_FirstZichtjaar` en `Model_FinalYear`, zodat
 in het schermlog staat waarmee is gerekend.
+
+## De preflight
+
+`Run2120.ps1` toetst wat het zelf nodig heeft. Een bredere controle is `Preflight.py` (#833), die je
+draait voordat je een productiereeks start:
+
+```powershell
+python C:\ProjDir\RSopen_NL2120_productie\batch\Preflight.py
+```
+
+Het script draait drie lagen en stopt niet bij de eerste fout, zodat je in een keer hoort wat er mis
+is. De eerste laag legt de sleutelparameters naast het profiel van de projectlijn: de tabel
+`Preflight/Profiel/Regel` in `cfg/main/Preflight.dms` heeft per projectlijn een kolom met de stand die
+bij een productierun hoort, en `ModelParameters/Productieprofiel` zegt welke kolom geldt. Zo begint
+een reeks niet op een vergeten testinstelling. De tweede laag kijkt of de invoer er staat die pas laat
+in de run wordt gelezen: de ontkoppelde basisdata, de claims van het eerste zichtjaar en, in een
+projectlijn met een plancapaciteitsoplegging, de planwoningen.
+
+De derde laag, een controle of elk productie-item zijn namen oplost, staat standaard uit en gaat aan
+met `--boom`. Hij draait in een wegwerpkopie met een lege LocalData en meldt daardoor ook namen die
+op de echte configuratie gewoon bestaan; toets elke melding dus daar los na voordat je hem gelooft.
+
+Het rapport komt in `Preflight/preflight.csv` onder de LocalData, en de exitcode is 1 zodra een laag
+faalt. Het script gaat uit van `C:\LocalData` plus de mapnaam van de werkkopie.
 
 ## Meekijken en herstarten
 
@@ -176,9 +216,11 @@ Stopt de reeks halverwege, dan pak je hem op met de stapnaam uit `status.tsv`:
 ... -StartBij allocatie-BAU-Y2070 -SkipBasedata -SkipVariantData
 ```
 
-De stapnamen zijn `basedata-allocatie` en `basedata-indicatoren`, `variantdata-<variant>-run1` en
-`-run2`, `diagnose-<variant>-basisjaar`, `allocatie-<variant>-<zichtjaar>` en
-`diagnose-<variant>-<zichtjaar>`. Alles voor de genoemde stap wordt overgeslagen.
+De stapnamen zijn `basedata-run1`, `basedata-run2`, `basedata-run3` en `basedata-indicatoren`,
+`variantdata-<variant>-run1` en `-run2`, `diagnose-<variant>-basisjaar`,
+`allocatie-<variant>-<zichtjaar>` en `diagnose-<variant>-<zichtjaar>`. Alles voor de genoemde stap
+wordt overgeslagen; een naam die geen stap van de reeks is, laat het script aan het eind met een fout
+stoppen in plaats van een lege reeks als geslaagd te melden.
 
 ## Rekentijd
 
@@ -188,7 +230,8 @@ bij de scripts.
 
 | Stap | Tijd |
 |---|---|
-| basisdata, eenmalig | 8 minuten |
+| basisdata voor de allocatie (Run1 tot en met Run3), eenmalig | 8 minuten |
+| basisdata voor de indicatoren (Run4), eenmalig | ruim een uur |
 | variantdata, per variant | 5,5 minuten |
 | allocatie, per zichtjaar tot en met 2060 | 43 tot 52 minuten |
 | allocatie, per zichtjaar vanaf 2070 | 11 tot 21 minuten |
@@ -221,6 +264,10 @@ landelijke tabel en de claimrealisatie hangen niet van de indeling af. De andere
 `-IndicatorRegio` zijn `NL`, `Provincie`, `COROP`, `Gemeente`, `NVM` en elk van de vier
 `Landschap_<naam>` los.
 
+Welke bestanden de export schrijft, hangt af van `ModelParameters/Productieprofiel`: de volledige set
+of een kleinere woningbouwset. Voor de woningbouwset staan de twee schakelaars hieronder standaard
+uit, want de ketens schrijven de cumulatieve indicatoren van de volledige set.
+
 De ketens tussen de zichtjaren lopen standaard ontkoppeld (#824). De cumulatieve indicatoren
 (contante waarden per periode, koolstof, methaan, sterfte, SOMERS) lezen het vorige zichtjaar; in
 een proces, met `-Ontkoppeld:$false`, rekent een export van 2120 daarom alle zichtjaren vanaf 2040
@@ -229,7 +276,8 @@ variant eerst de zichtjaren voor het exportzichtjaar, elk in een eigen proces: h
 `Zichtjaren/<jaar>/Tijdreeks` schrijft de grootheden die het volgende zichtjaar nodig heeft als tif
 in `Indicatoren/<casus>/Ketens/` (de lijst staat in `Templates/Indicatoren/Ketens.dms`, enkele
 gigabytes per variant), plus de kaarten van de tijdreeks. De export van het exportzichtjaar leest
-dan alleen de ketentifs van zijn voorganger. Voor en na elk zichtjaar toetst het script of de
+dan alleen de ketentifs van zijn voorganger, en geeft bit voor bit dezelfde export als een run in een
+proces. Voor en na elk zichtjaar toetst het script of de
 ketentifs er staan, want een ontbrekende ketentif geeft exit 0 met alleen een GDAL-waarschuwing.
 
 De export van het exportzichtjaar gaat zelf ook in twee processen: eerst alle kaarten, daarna de
@@ -249,8 +297,10 @@ Daarna beoordelen met `ToetsOplevering.ps1`, dat de diagnose-uitdraaien van de r
 PASS, FAIL of GEEN DATA meldt. Het oordeel over de controlewaarden velt het diagnoseharnas zelf: de norm
 staat bij elke rij in `cfg/main/Diagnose.dms`, en het harnas schrijft per casus en zichtjaar een csv met
 naam, waarde, grenzen en oordeel die het script alleen leest. GEEN DATA is nadrukkelijk geen PASS. Geef met `-RunGestartOp` het
-starttijdstip van de run mee, anders telt een uitdraai van een eerdere run gewoon mee. Samenstellen
-van de opleveringsmap gaat met `MaakOplevering.ps1`.
+starttijdstip van de run mee, anders telt een uitdraai van een eerdere run gewoon mee. Die toetsen
+kosten seconden en kunnen draaien terwijl de volgende variant nog rekent; met `-TrapC` komt er een
+trap bij die zelf rekent, ongeveer twintig minuten per casus. Samenstellen van de opleveringsmap gaat
+met `MaakOplevering.ps1`.
 
 Zet ten slotte een tag op de commit die heeft gedraaid. Een reeks beslaat uren en loopt vaak op
 meerdere machines tegelijk, terwijl de branch ondertussen doorloopt; zonder tag is achteraf niet meer
@@ -374,14 +424,3 @@ De bestandsnaam van de standtifs bevat het aantal subsectoren van de actieve sec
 hele sector aan of uit in `ModelParameters/SectorAllocRegio`, dan schuift dat getal en is elke
 bestaande allocatie in een klap onbereikbaar, ook voor de indicatorenkant. Dat is dus geen
 instelling die je vlak voor een levering nog even meeneemt.
-
-## Verantwoording
-
-De werkwijze hierboven is gevormd in de volgende issues; daar staan de metingen en de afwegingen.
-
-- #705: een landsdekkende partitie in landschappen als indeling voor de regionale tabel; de vier aangeleverde gebieden van #760 zijn er de opvolger van.
-- #724: het diagnoseharnas draait mee achter de gekozen zichtjaren, omdat wat tijdens de run niet is weggeschreven achteraf niet te beoordelen is zonder opnieuw te rekenen.
-- #760: de vier aangeleverde, overlappende landschapsgebieden als indeling voor de regionale tabel, een proces per gebied.
-- #816: de toets vooraf op ontbrekende ontkoppelde invoer, met de stap die haar maakt.
-- #824: de ketens tussen de zichtjaren via tifs, een proces per zichtjaar, met het bewijs dat de export bit voor bit gelijk blijft aan die in een proces.
-- #831: de tabellen lezen de geschreven kaarten terug, in een eigen proces na de kaarten.

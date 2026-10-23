@@ -50,7 +50,7 @@ De periodefactor is de som over de jaren sinds het vorige zichtjaar; voor 2040 t
 
 ## Drie soorten bedragen
 
-Een bedrag hoort de factor te krijgen van het jaar waarin het optreedt, en dat is niet voor elke indicator het zichtjaar zelf. Het sjabloon levert daarom twee factoren, en de indicatoren gebruiken ze op drie manieren.
+Een bedrag hoort de factor te krijgen van het jaar waarin het optreedt, en dat is niet voor elke indicator het zichtjaar zelf. Het sjabloon levert daarom twee factoren, en de indicatoren gebruiken ze op drie manieren (#651).
 
 Een waardering van een toestand op een moment krijgt `Verdiscontering/Factor`, de contantewaardefactor van dit zichtjaar, over het hele bedrag. Dat geldt voor de overstromingsschade bij een doorbraak in dit zichtjaar en voor de waardeverandering van de woningvoorraad door veranderd groen: de indicator zegt hoeveel de voorraad in dit zichtjaar meer waard is, en dat bedrag wordt als geheel naar het basisjaar gebracht. Er is geen opbouw per periode, dus ook het deel van de meerwaarde dat bij groen uit een eerder zichtjaar hoort krijgt de factor van het gerapporteerde zichtjaar.
 
@@ -80,9 +80,3 @@ De NCW-kaarten staan naast de nominale in de exportbundel, met hun eigen bestand
 - Bij een waardering van een toestand krijgt het hele bedrag de factor van het gerapporteerde zichtjaar, ook het deel dat in een eerder zichtjaar is ontstaan. Voor een reeks zichtjaren valt de contante waarde van een laat zichtjaar daardoor lager uit dan bij een opbouw per periode zoals bij uitkoop en sloop. Wie een positieve waardeverandering door groen in 2120 als contante waarde gebruikt, hanteert dus een ondergrens.
 - De richtlijn kent naast de standaardvariant ook een lage variant voor onvermijdbare vaste kosten en een hoge variant voor baten die met de conjunctuur meebewegen. Die keuze is hier niet gemaakt: alle posten krijgen dezelfde standaardtermijnstructuur.
 - Verdiscontering is geen weging tussen indicatoren. Ze maakt bedragen in de tijd vergelijkbaar, niet euro's uit verschillende effectmodules onderling optelbaar; over dubbeltelling tussen indicatoren zegt ze niets.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in het volgende issue; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #651: de netto contante waarde naast elk nominaal bedrag, de termijnstructuur uit het Rapport Werkgroep discontovoet 2025, en de drie manieren waarop de indicatoren de factor gebruiken.

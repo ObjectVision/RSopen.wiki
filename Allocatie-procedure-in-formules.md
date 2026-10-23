@@ -25,6 +25,8 @@ De ontwikkelkosten $c^{ow}_i$ van land unit $i$ voor subsector $j$ worden bereke
 
 $$c^{ow}_i := K^w_i + K^p_i + K^g_i + \sum_j [ (K^v_{ij} + c^s_{ij}) \cdot E_{ij} ] $$
 
+Bij wonen is de som over het bestaande opstal niet die van de land unit zelf maar haar aandeel in het kadastrale perceel waarop ze ligt: de verwervings- en sloopkosten van alle panden op het perceel, gelijk verdeeld over de cellen van dat perceel. Zo kost een tuincel wat het huis kost; zie Sloop en herbouw op [[Uitwerking wonen|Uitwerking-wonen#sloop-en-herbouw]].
+
 De ontwikkelwinst $S_{ij}$ van land unit $i$ voor subsector $j$ wordt berekend als:
 
 $$S_{ij} = (p_{ij} - c^b_{ij}) \cdot D_{ij} - c^{ow}_i$$
@@ -102,8 +104,8 @@ Het alloceren start altijd op het laagste ruimtelijke niveau (bijvoorbeeld regio
 - Eerst wordt geprobeerd alle claims binnen regio A te plaatsen.
 - Indien dit niet lukt (te weinig geschikte locaties), wordt de restclaim bepaald:  
   $$\text{restclaim} = \text{claim} - \text{gerealiseerd in A}$$  
-- Deze restclaim wordt vervolgens doorgeschoven naar een hoger ruimtelijk niveau (regio B, dat A bevat).  
-- Het allocatieproces verloopt in regio B identiek, maar nu met de resterende claims. Zo kunnen claims die lokaal niet passen alsnog regionaal worden opgevangen.
+- Op het hogere ruimtelijke niveau (regio B, dat A bevat) wordt de claim van B opnieuw tegen de stand op dat moment gelegd. Wat in A niet paste komt zo als restclaim van B terug, gesaldeerd met wat andere delen van B boven hun claim uitkwamen; een restclaim per regio A wordt niet doorgegeven.  
+- Het allocatieproces verloopt in regio B identiek, maar nu met de restclaim van B. Zo kunnen claims die lokaal niet passen alsnog regionaal worden opgevangen. Zie [[Overflow]].
 
 <img width="536" height="618" alt="image" src="https://github.com/user-attachments/assets/278c3649-3cf4-40c5-be3b-d094beccda10" />
 
@@ -136,7 +138,7 @@ De stappen binnen één iteratie (zie `Templates/Allocatie/Iter_T/Iter_Allocatie
 
 ![De afkapgrens per subsector en allocatieregio](allocatie-afkapgrens.png)
 
-1. Afkapgrens en arg_max (zie hierboven). Per subsector wordt met de [weighted nth element](https://github.com/ObjectVision/GeoDMS/wiki/Nth_element_weighted) de afkapgrens bepaald en met [arg_max](https://github.com/ObjectVision/GeoDMS/wiki/Argmax) per cel de winnende subsector gekozen. Dit levert een ruw allocatieresultaat op 25 m op. Voor werken is deze onderlinge keuze lexicografisch: eerst wint de subsector met de hoogste plancapaciteit- of stimuliprioriteit op die cel (een bestaande dominante kantoor- of voorzieningencel van de eigen subsector boven hard boven zacht boven stimuli, KanOp-gefilterd), pas daarbinnen de hoogste MNL-kans (`IterSubsector_T/SubsectorKeuzePrioriteit`). De tredescores zelf zijn hiervoor onbruikbaar, omdat het aantal treden per subsector verschilt. Binnen een subsector rangschikt werken bovendien op het raw-nut in plaats van de kans, omdat de MNL-noemer per cel verschilt en de rangorde verstoort; zie [[Geschiktheid]].
+1. Afkapgrens en arg_max (zie hierboven). Per subsector wordt met de [weighted nth element](https://github.com/ObjectVision/GeoDMS/wiki/Nth_element_weighted) de afkapgrens bepaald en met [arg_max](https://github.com/ObjectVision/GeoDMS/wiki/Argmax) per cel de winnende subsector gekozen. Dit levert een ruw allocatieresultaat op 25 m op. Voor werken is deze onderlinge keuze lexicografisch: eerst wint de subsector met de hoogste plancapaciteit- of stimuliprioriteit op die cel (een bestaande dominante kantoor- of voorzieningencel van de eigen subsector boven hard boven zacht boven stimuli, KanOp-gefilterd), pas daarbinnen de hoogste MNL-kans (`IterSubsector_T/SubsectorKeuzePrioriteit`). De tredescores zelf zijn hiervoor onbruikbaar, omdat het aantal treden per subsector verschilt. Binnen een subsector rangschikt werken bovendien op het raw-nut in plaats van de kans, omdat de MNL-noemer per cel verschilt en de rangorde verstoort; zie [[Geschiktheid]]. Bij wonen wint tussen de subsectoren het hoogste saldo, en kent de rangorde binnen een subsector twee aanvullingen: binnen eengezins heeft elke woningtypegroep een eigen zaaglijn naar het gebouwde aandeel van dat type, en de sociale huur krijgt binnen een trede een bonus op de rang naar de vrije-sectornieuwbouw van het zichtjaar in de buurt; zie [[Uitwerking wonen|Uitwerking-wonen]].
 
 2. Morfologische opschoning (lintfilter). Smalle linten, bijvoorbeeld het volbouwen van een weg dwars door de stad, worden eruit gefilterd via een erosie-dilatie (opening):
    - Erosie: een cel overleeft alleen als minimaal een instelbaar aantal van zijn acht buren ook is gealloceerd (`ModelParameters/Advanced/MorfologischeCleaning_BuurCellen_<sector>`, per sector instelbaar omdat een bedrijventerrein van 50 meter breed vreemd is en een woonstraat van 50 meter niet; standaard 6 voor alle sectoren). Dat is de minimale beukmaat: 6 buren komt neer op 75 meter, 5 op 50 meter.
@@ -189,17 +191,3 @@ Let daarbij op de rol van `IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc`. Dat
 Een minimale beukmaat (minimale breedte van een cluster) staat als de erosie-eis per sector in de morfologische opening; een aparte breedtetoets is er niet. Samenhang wordt verder via de minimale clusteromvang afgedwongen.
 
 Geclusterd alloceren is generiek over de sectoren wonen, werken, verblijfsrecreatie en waterberging; die laatste heeft een eigen, uniforme drempel.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #508: geclusterd alloceren op de cel van 25 meter van het compacted domain, met de morfologische opening, de districten en de minimale clusteromvang per sector, binnen- en buitenstedelijk verschillend.
-- #575: de inregeling van de waterbergingsallocatie, met een uniforme clusterdrempel en een rangorde op de geschiktheid van de omgeving.
-- #643: de cumulatieve vormtoets waardoor clusters over iteraties heen aangroeien, de afbakening van wat daarbij meetelt, en de uitsluiting van afgewezen cellen vanaf de eerste iteratie; mildere varianten zijn daar afgewogen en afgevallen.
-- #668: de voorrang van een bestaande dominante kantoor- of voorzieningencel van de eigen subsector in de subsectorkeuze van werken.
-- #710: verzorgend werken blijft staan waar wonen de cel wint, en een woonontwikkelpakket brengt zelf verzorgende werkgelegenheid mee naar de op de basisjaarstand waargenomen verhouding; de toets dat de pakketbezetting onder de claim blijft.
-- #716: de pandvoetafdruk van verzorgend werken blijft mee staan waar wonen de cel wint.
-- #770: de minimale beschikbaarheid voor landbouw als aandeel van een schijf van 50 meter rond de cel van 25 meter.
-- #801: de lexicografische subsectorkeuze en het raw-nut bij werken en de twee regels voor verzorgend werken vast ingebouwd, zonder schakelaar.
-- #803: een landbouwlabel legt de cel niet vast en telt daarom niet mee als aanhechting in de vormtoetsen.

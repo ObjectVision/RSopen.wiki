@@ -2,7 +2,7 @@ Terug naar [[Effectmodules en indicatoren]]
 
 ------
 
-Deze indicator schat de verandering in sterfte onder bewoners als gevolg van een toename of afname van groen in hun woonomgeving, op basis van de verandering in de groenindex NDVI binnen 500 meter rond de woning. Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/SterfteAfnameDoorGroenToename` en is gebouwd in #484.
+Deze indicator schat de verandering in sterfte onder bewoners als gevolg van een toename of afname van groen in hun woonomgeving, op basis van de verandering in de groenindex NDVI binnen 500 meter rond de woning. Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/SterfteAfnameDoorGroenToename`; de afweging achter de opzet staat in #484.
 
 ## Achtergrond en bron
 
@@ -70,7 +70,7 @@ Voor de verandering van de groenindex worden twee groepen bewoners onderscheiden
 
 Wie er in het basisjaar al woonde verhuist niet, dus voor die groep telt wat er in de eigen omgeving verandert. Wie er sinds het basisjaar is bijgekomen, wordt verondersteld uit een gemiddelde bestaande woning te komen; voor die groep is de winst het verschil tussen de nieuwe woonomgeving en dat gemiddelde. De twee bijdragen worden per cel opgeteld tot `AfnamePerPeriode`.
 
-Zonder die splitsing kreeg de hele bestaande voorraad elk zichtjaar een effect zonder dat er in de omgeving iets veranderde. Landelijk gaf dat over de periode 2023 tot 2060 ruim 12.000 vermeden sterfgevallen uit een ongewijzigd basisjaar.
+Zonder die splitsing zou de hele bestaande voorraad elk zichtjaar een effect krijgen, ook waar er in de omgeving niets verandert.
 
 ### Referentiesterfte en huishoudensgrootte per buurt
 
@@ -110,18 +110,18 @@ Gras in primair bebouwd gebied (NDVI 0,20 tot 0,45) wordt omgezet in loofbos (ND
 
 De NDVI per cel wordt in volgorde van betrouwbaarheid bepaald. De eerste regel die past, wint:
 
-1. Nieuwbouw met een ontwikkelpakket: de cel heeft een gealloceerd ontwikkelpakket (`Stand/OP_rel`) en krijgt de naar oppervlakte gewogen NDVI van de inrichting van dat pakket (gebouwvoetafdruk, verharding, water, bruin, gras, boom en struik).
-2. Veranderd naar een gealloceerde functie: de NDVI van de LGN-klasse die bij de gealloceerde sector hoort.
-3. Veranderd naar exogeen opgelegde natuur: de NDVI van het beheertype waarmee die natuur is aangeleverd.
+1. Nieuwbouw met een ontwikkelpakket: de cel draagt een ontwikkelpakket (`Stand/OP_rel`) en krijgt de naar oppervlakte gewogen NDVI van de inrichting van dat pakket (gebouwvoetafdruk, verharding, water, bruin, gras, boom en struik).
+2. Veranderd en bezet door een gealloceerde sector: de NDVI van de LGN-klasse die bij die sector hoort (tabel 2).
+3. Veranderd van type: de NDVI van het type in de [[Stand-administratie landgebruik]], via de best passende LGN-klasse van dat type. Voor opgelegde natuur is dat het beheertype waarmee de levering is aangeleverd (tabel 3), voor een opgelegde omzetting van landbouw het landbouwtype.
 4. Onveranderde cel: de waargenomen LGN-klasse van het basisjaar.
 
-Een cel geldt als veranderd wanneer het landgebruik van het zichtjaar (`Landgebruikskaart/Result_SA`) afwijkt van dat van het basisjaar. Onveranderde cellen houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet vervuild raakt door een verschil in meetmethode (#608).
+Een cel geldt als veranderd wanneer haar type in de stand-administratie of haar klasse op de [[Landgebruikskaart]] afwijkt van het basisjaar. Het type vangt de oplegging, ook die van natuur op natuur; de kaart vangt de gealloceerde sectoren, die het type niet veranderen. Onveranderde cellen houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet vervuild raakt door een verschil in meetmethode (#608).
 
 Het NDVI-bereik zelf is op één plek gedefinieerd, de LGN-klassetabel hieronder. Alle andere classificaties verwijzen via een `LGN_code` naar de best passende LGN-klasse; er worden geen NDVI-waarden gedupliceerd. Alleen de ontwikkelpakketten hebben een eigen tabel, omdat een pakket geen landgebruiksklasse is maar een mengsel van oppervlaktesoorten.
 
 ### Waarom deze gelaagde aanpak?
 
-In zichtjaren is voor veranderde cellen geen LGN-klasse beschikbaar; alleen het gemodelleerde landgebruik (`LU_ModelType`) is bekend, en dat aggregeert meerdere natuurtypen tot één klasse (`Natuur_Totaal`). De grootste onzekerheid zit juist bij natuur, waar de NDVI in werkelijkheid varieert van ongeveer 0,15 (heide, hoogveen) tot 0,85 (loofbos). Daarom wordt voor nieuw opgelegde natuur teruggegrepen op de bron van die natuur. De exogene natuurlevering draagt per cel een beheertype uit de Index Natuur en Landschap (`ExogeenOpleggen/Natuur_BT`, per variant een eigen levering), en daar hoort een eigen NDVI-klasse bij. Alleen wanneer dat beheertype-detail ontbreekt, valt de indicator terug op het generieke `Natuur_Totaal`-bereik. Zie [[Uitwerking natuur|Uitwerking-natuur]] voor waar die leveringen vandaan komen.
+In zichtjaren is voor veranderde cellen geen waargenomen LGN-klasse beschikbaar, alleen wat het model er neerlegt. De grootste onzekerheid zit bij natuur, waar de NDVI in werkelijkheid varieert van ongeveer 0,15 (heide, hoogveen) tot 0,85 (loofbos). Daarom wordt voor nieuw opgelegde natuur teruggegrepen op de bron van die natuur. De exogene natuurlevering draagt per cel een beheertype uit de Index Natuur en Landschap (per variant een eigen levering), dat beheertype landt als type in de stand-administratie, en daar hoort een eigen NDVI-klasse bij. Zie [[Uitwerking natuur|Uitwerking-natuur]] voor waar die leveringen vandaan komen.
 
 Voor nieuwbouw geldt hetzelfde argument een schaalniveau lager. Een woonwijk is geen enkele landgebruiksklasse: de ene wijk is vrijwel volledig verhard, de andere heeft wadi's, bomen en struiken. Een NbS-pakket zou met een enkele stedelijke NDVI dezelfde uitkomst krijgen als een gewone wijk. Daarom komt de NDVI van een nieuwbouwcel uit de inrichting van het gealloceerde pakket.
 
@@ -147,7 +147,7 @@ De NDVI-bereiken zijn afgeleid uit het RIVM-rapport en de LGN-classificatie. Dit
 
 | LGN-code | Klasse | NDVI min | NDVI max | Uitgesloten |
 |---|---|---|---|---|
-| 0 | onbekend | – | – | ✓ |
+| 0 | onbekend | 0,00 | 0,00 | ✓ |
 | 1 | agrarisch gras | 0,30 | 0,55 | |
 | 3 | aardappelen | 0,40 | 0,65 | |
 | 4 | bieten | 0,45 | 0,75 | |
@@ -180,34 +180,16 @@ De NDVI-bereiken zijn afgeleid uit het RIVM-rapport en de LGN-classificatie. Dit
 
 > Volledige LGN-tabel: zie `Classifications/Grondgebruik/LGNKlasse`.
 
-### 2. LU_ModelType → LGN-klasse (veranderde cellen, geen natuurdetail)
+### 2. Sector naar LGN-klasse (veranderde cellen met een gealloceerde sector)
 
-Voor cellen die in een zichtjaar van functie veranderen verwijst elk gemodelleerd landgebruik naar de best passende LGN-klasse; het NDVI-bereik volgt uit tabel 1.
+Een veranderde cel die een gealloceerde sector draagt, krijgt de NDVI van de LGN-klasse die bij die sector hoort (`LGN_code` per sector in `Classifications/Actor`); het NDVI-bereik volgt uit tabel 1. Een sector kent een code, ook waar zijn subsectoren of gewassen verschillen. Welke sectoren een toepassing alloceert staat in `ModelParameters/SectorAllocRegio`, en een sector die daar bij komt brengt zijn eigen `LGN_code` mee.
 
-| LU_ModelType | LGN-code | NDVI min | NDVI max | Toelichting |
+| Sector | LGN-code | NDVI min | NDVI max | Toelichting |
 |---|---|---|---|---|
-| Wonen_Totaal | 19 | 0,05 | 0,20 | analoog secundair bebouwd |
-| Werken_Totaal | 18 | 0,00 | 0,15 | analoog primair bebouwd |
-| Verblijfsrecreatie_Totaal | 26 | 0,05 | 0,25 | bebouwing in buitengebied |
-| Waterberging_Totaal | 41 | 0,05 | 0,30 | moeras/rietveld |
-| Infra_Totaal | 252 | 0,00 | 0,10 | halfverharde/verharde infra |
-| Water_Totaal | 16 | −0,15 | 0,05 | uitgesloten |
-| Overig_Totaal | 27 | 0,00 | 0,20 | overig grondgebruik buitengebied |
-| Natuur_Totaal | 11 | 0,60 | 0,85 | generieke terugval; alleen zonder beheertype |
-| Landbouw_Rietteelt | 42 | 0,05 | 0,30 | |
-| Landbouw_Aardappelen | 3 | 0,40 | 0,65 | |
-| Landbouw_Bieten | 4 | 0,45 | 0,75 | |
-| Landbouw_Granen | 5 | 0,40 | 0,75 | |
-| Landbouw_Cranberry | 1 | 0,30 | 0,55 | aanname |
-| Landbouw_Boomgaard | 9 | 0,30 | 0,60 | |
-| Landbouw_Moerasbomen | 43 | 0,35 | 0,60 | bos in moerasgebied |
-| Landbouw_Rijst | 5 | 0,40 | 0,75 | aanname, analoog graan |
-| Landbouw_Yacon | 3 | 0,40 | 0,65 | aanname, analoog knolgewas |
-| Landbouw_GG_vee_extensief | 1 | 0,30 | 0,55 | |
-| Landbouw_GG_vee | 1 | 0,30 | 0,55 | |
-| Landbouw_GG_vee_intensief | 1 | 0,30 | 0,55 | |
-
-> De `Natuur_Totaal`-terugval (loofbos, 0,60 tot 0,85) wordt uitsluitend gebruikt wanneer voor een cel geen beheertype beschikbaar is. In de bovengrens reikt natuur bewust tot 0,85, omdat de NDVI van loof- en naaldbos hoger ligt dan een middenwaarde en bos naar verwachting ook daadwerkelijk meer bijdraagt aan gezondheid.
+| Wonen | 18 | 0,00 | 0,15 | bebouwing in primair bebouwd gebied, de woonklasse van LGN |
+| Werken | 19 | 0,05 | 0,20 | bebouwing in secundair bebouwd gebied, de bedrijfsklasse van LGN |
+| Waterberging | 41 | 0,05 | 0,30 | overige moerasvegetatie |
+| Landbouw | 1 | 0,30 | 0,55 | agrarisch gras, de grootste landbouwklasse, voor alle gewassen |
 
 ### 3. Beheertype naar LGN-klasse (nieuw opgelegde natuur)
 
@@ -216,7 +198,7 @@ Wanneer een cel naar exogeen opgelegde natuur verandert, wordt het beheertype va
 | Beheertype | LGN-code | Klasse |
 |---|---|---|
 | N00.01 Nog om te vormen naar natuur | 0 | onbekend (uitgesloten) |
-| N00.02 Omvorming – kwaliteitsimpuls | 0 | onbekend (uitgesloten) |
+| N00.02 Omvorming, kwaliteitsimpuls | 0 | onbekend (uitgesloten) |
 | N01.01 Zee en wad | 17 | zout water (uitgesloten) |
 | N01.02 Duin- en kwelderlandschap | 32 | duinen lage veg. (uitgesloten) |
 | N01.03 Rivier- en moeraslandschap | 41 | overige moerasvegetatie |
@@ -273,9 +255,9 @@ Wanneer een cel naar exogeen opgelegde natuur verandert, wordt het beheertype va
 | N14.02 Hoog- en laagveenbos | 40 | bos in hoogveengebied |
 | N14.03 Haagbeuken- en essenbos | 11 | loofbos |
 | N15.01 Duinbos | 12 | naaldbos |
-| N15.01.01 Duinbos – gemengd bos | 11 | loofbos |
-| N15.01.02 Duinbos – loofbos | 11 | loofbos |
-| N15.01.03 Duinbos – naaldbos | 12 | naaldbos |
+| N15.01.01 Duinbos, gemengd bos | 11 | loofbos |
+| N15.01.02 Duinbos, loofbos | 11 | loofbos |
+| N15.01.03 Duinbos, naaldbos | 12 | naaldbos |
 | N15.02 Dennen-, eiken- en beukenbos | 11 | loofbos |
 | N15.02.01 … gemengd bos | 11 | loofbos |
 | N15.02.02 … loofbos | 11 | loofbos |
@@ -316,24 +298,17 @@ Een cel met een gealloceerd ontwikkelpakket krijgt geen enkele landgebruiksklass
 
 > De waarden staan in `Classifications/Grondgebruik/OPSubklasseK`, naast de carbonklassen die dezelfde subklassen gebruiken voor de koolstofindicator.
 
-BAG-nieuwbouwcellen hebben wel een gematcht ontwikkelpakket (#550), maar geen fysiek ingerichte cel. Ze horen dus niet via deze route te lopen; zie de aannames hieronder.
+BAG-nieuwbouwcellen dragen ook een gematcht ontwikkelpakket (#550), maar het model heeft ze niet ingericht. Deze indicator maakt dat onderscheid niet en geeft ze de NDVI van het pakket, anders dan [[Verharding]] en de groenfracties van [[Woningwaarde agv groenveranderingen]], die daar de waarneming van het basisjaar laten staan.
 
 ## Aannames en beperkingen
 
 - De relatie tussen NDVI en mortaliteit is een correlatie, geen vastgesteld causaal verband.
 - Het NDVI-bereik per landgebruiksklasse is een bandbreedte, geen exacte waarde; de werkelijke NDVI hangt onder meer af van natuurkwaliteit, seizoen en beheer. Daarom worden min-, mid- en max-varianten doorgerekend.
 - Water, duinen en kwelders worden uitgesloten van de analyse (lage of niet-representatieve NDVI).
-- De koppeling van LU_ModelType en beheertypen aan een LGN-klasse betreft een best passende toekenning; deze is per regel verfijnbaar.
-- De terugval voor `Natuur_Totaal` (loofbos, 0,60 tot 0,85) wordt alleen gebruikt waar het beheertype-detail ontbreekt; dit kan natuur overschatten in varianten die op laag-NDVI-natuur (heide, hoogveen) inzetten.
+- De koppeling van sectoren, beheertypen en landbouwtypen aan een LGN-klasse betreft een best passende toekenning; deze is per regel verfijnbaar.
+- Een veranderde cel die een gealloceerde sector draagt krijgt de NDVI van die sector, ook als haar type in dezelfde periode is veranderd. Voor landbouw is dat agrarisch gras, voor elk gewas.
+- BAG-nieuwbouwcellen krijgen de NDVI van hun gematchte pakket, terwijl het model ze niet heeft ingericht; de andere groenindicatoren houden daar de basisjaarwaarde.
 - De sterftekans per buurt is die van het waarnemingsjaar en loopt niet mee in de tijd: vergrijzing, verandering van de bevolkingssamenstelling en medische vooruitgang zitten er niet in. Alleen de woningvoorraad en de groenindex veranderen per zichtjaar.
 - De huishoudensgrootte is de verhouding tussen het CBS-inwonertal en de modelwoningvoorraad van de buurt. Waar het model de voorraad anders telt dan het CBS, zit dat verschil in de huishoudensgrootte; de begrenzing op 1,0 tot 4,0 vangt de uitschieters af.
 - Nieuwe bewoners worden afgezet tegen het landelijke gemiddelde in het basisjaar (`Regio_ref` staat op NL). Een fijnere regio-indeling zou de veronderstelde herkomst van nieuwe bewoners realistischer maken; die keuze staat op één plek in de configuratie.
 - De cumulatieve reeks houdt de vermeden sterfgevallen per jaar constant binnen een periode, op het niveau aan het eind van die periode. Bij lange perioden overschat dat het effect van groen dat pas laat in de periode is aangelegd.
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #484: de opzet van de indicator op de relatie tussen NDVI en sterfte, met de groenindex per landgebruiksklasse.
-- #550: BAG-nieuwbouwcellen hebben een gematcht pakket zonder fysieke inrichting en lopen niet via de pakketroute.
-- #608: cellen zonder fysieke inrichting houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet uit een verschil in meetmethode komt.

@@ -38,7 +38,7 @@ Per ontwikkelpakket wordt de verwachte opbrengst berekend als de gesommeerde waa
 
 ### Dynamische groennabijheid
 
-De geschiktheid voor wonen is niet statisch. Per zichtjaar wordt de natuur- en waterfractie opnieuw bepaald voor de stand aan het begin van dat zichtjaar, met hetzelfde sjabloon dat de indicator gebruikt (`Templates/Suitabilities/Groenfracties_T`). Het verschil met het basisjaar levert per woningtype een relatieve prijsopslag, waarmee de opbrengsten in de allocatie worden vermenigvuldigd. Alleen de opbrengsten worden gecorrigeerd, niet het exploitatiesaldo als geheel.
+De geschiktheid voor wonen is niet statisch. Per zichtjaar wordt de natuur- en waterfractie opnieuw bepaald voor de stand aan het begin van dat zichtjaar, met hetzelfde sjabloon dat de indicator gebruikt (`Templates/Suitabilities/Groenfracties_T`). Het verschil met het basisjaar levert per woningtype een relatieve prijsopslag, waarmee de opbrengsten in de allocatie worden vermenigvuldigd (#637). Alleen de opbrengsten worden gecorrigeerd, niet het exploitatiesaldo als geheel.
 
 De vertraging van een zichtjaar is opzet: wat in een zichtjaar wordt gebouwd, is gebouwd in de periode ervoor en kan dus niet beprijsd zijn met natuur die in diezelfde periode is aangelegd. Daardoor is er ook geen endogeniteit binnen een zichtjaar, want de kaart ligt vast voordat de eerste iteratie begint. In het eerste zichtjaar is de opslag nul, want dan is er nog niets gerealiseerd dat mee kan tellen. Wie alleen het eindjaar doorrekent, heeft maar een zichtjaar en merkt dus niets van dit mechanisme.
 
@@ -58,9 +58,11 @@ De kostenkant bestaat uit acht posten:
 
 6. Piekbuibergingkosten: de aanleg van de bergingsmaatregelen die bij het pakket horen, met dezelfde maatregelfracties per variant als de bergingsindicator; in een variant zonder maatregelen is de post nul.
 
-7. Verwervingskosten: het opkopen van het bestaande vastgoed en van de grond. Voor woningen uit de hedonische waardeschatting, voor niet-woningen uit de WOZ-brondata, voor onbebouwde grond uit een prijs per bodemgebruiksklasse.
+7. Verwervingskosten: het opkopen van het bestaande vastgoed en van de grond. Voor woningen uit de hedonische waardeschatting, met een opslag naar het energielabel en een naar het aandeel koopwoningen, voor niet-woningen uit de WOZ-brondata, voor onbebouwde grond uit een prijs per bodemgebruiksklasse.
 
 8. Sloopkosten: het slopen van de bestaande bebouwing, met een basiskental per bouwtype plus een asbesttoeslag voor panden van voor 1994.
+
+De verwervings- en sloopkosten van de bebouwing worden over het kadastrale perceel verdeeld, zodat een tuin kost wat het huis kost.
 
 Het exploitatiesaldo per locatie per ontwikkelpakket is:
 
@@ -147,9 +149,9 @@ De geschiktheid voor windenergie combineert de op het maximum genormeerde capaci
 
 De volledige beschrijving van de ladder staat op [[Tredes]]: hoe een ladder uit assen wordt opgebouwd, welke assen er zijn, welke ladders er per sector en subsector bestaan, welke assen met de tijd meebewegen en waar je op moet letten als je er een aanpast. Hieronder alleen wat je nodig hebt om een geschiktheidskaart te lezen.
 
-Een ladder is een cartesisch product van assen, per sector, per subsector en per trede-variant gedefinieerd in `VariantParameters/Tredes/`. Voor wonen in de BAU-ladder zijn de assen plancapaciteit met stimuli (4 klassen), bestaand bebouwd gebied (2), OV-bereikbaarheid (3), eigendom (3) en grondgebruik (2), samen 144 klassen. De volgorde van de assen is de prioriteitsvolgorde: de eerste as weegt het zwaarst, en harde plannen bezetten daarmee de bovenste 36 van de 144 treden. Een locatie binnen harde plancapaciteit, buiten bebouwd gebied en zonder OV krijgt dus nog steeds voorrang boven een locatie buiten plancapaciteit, binnen bebouwd gebied en nabij OV.
+Een ladder is een cartesisch product van assen, per sector, per subsector en per trede-variant gedefinieerd in `VariantParameters/Tredes/`. Voor wonen in de BAU-ladder zijn de assen plancapaciteit met stimuli (6 klassen), bestaand bebouwd gebied (3: binnen, aansluitend aan een woonkern, verder weg), OV-bereikbaarheid (3), eigendom (3) en grondgebruik (2), samen 324 klassen. De volgorde van de assen is de prioriteitsvolgorde: de eerste as weegt het zwaarst, en harde plannen bezetten daarmee de bovenste 54 van de 324 treden. Een locatie binnen harde plancapaciteit, buiten bebouwd gebied en zonder OV krijgt dus nog steeds voorrang boven een locatie buiten plancapaciteit, binnen bebouwd gebied en nabij OV.
 
-De eerste as is geen kruisproduct van plan en stimuli maar een aaneenschakeling van vier klassen op volgorde: een cel valt in de eerste klasse die op haar van toepassing is.
+De eerste as is geen kruisproduct van plan en stimuli maar een aaneenschakeling van zes klassen op volgorde (hard plan, zacht plan, harde, middel- en zachte stimuli, daarbuiten): een cel valt in de eerste klasse die op haar van toepassing is.
 
 De ladder beslist op cellen van 25 meter, dezelfde waarop de allocatie kiest, en wordt per as opgebouwd: elke as levert per cel de eerste klasse die waar is, en de trede volgt uit de combinatie van die asklassen in de volgorde van de assen.
 
@@ -168,21 +170,3 @@ Geschiktheid_totaal = Trede_offset x bereik + rangnummer(Empirische_geschiktheid
 ```
 
 Dit mechanisme waarborgt dat de ontwerpvoorkeur leidend is, terwijl binnen de ontwerpvoorkeur de empirische onderbouwing de doorslag geeft. Binnen een trede telt daardoor alleen de rangorde van de empirische score, niet de hoogte. De concurrentie tussen subsectoren van dezelfde sector om dezelfde cel wordt beslist op de hoogte van de empirische score; voor werken gaat daar de prioriteit van bestaande dominante cel, plancapaciteit en stimuli aan vooraf (zie Rol in de allocatie onder de werken-paragraaf).
-
-## Verantwoording
-
-De keuzes hierboven zijn gemaakt in de volgende issues; daar staat de afweging en de meting die eraan ten grondslag ligt.
-
-- #566: de natuur- en waterfracties in de omgeving als termen in de hedonische prijs waaruit de opbrengsten per ontwikkelpakket volgen.
-- #599: cellen met ontbrekende data krijgen in de logit kans 0, de provinciale fixed effects en de beleidsdummy's blijven buiten de werkenformule, en de toepassing voedt de coefficienten met de actuele stand.
-- #614: het onderscheid tussen bouwregime, een eigenschap van de plek, en bouwwijze, een eigenschap van het ontwikkelpakket.
-- #637: de allocatie corrigeert de opbrengsten voor wonen per zichtjaar voor de natuur en het water aan het begin van dat zichtjaar, met het fractiesjabloon dat ook de indicator gebruikt.
-- #647: de werken-geschiktheid per zichtjaar bijgewerkt met de beginstand, het raw-nut als allocatie-input en de plancapaciteitsprioriteit in de subsectorkeuze; de herschatting van het werken-logitmodel staat daar als open vraag.
-- #649: de logit voor verblijfsrecreatie in het model herschat op precies de toegepaste termen.
-- #668: verdikking van kantoren en instellingen in de bestaande voorraad, met een potentieelvloer, een voorrangstrede en een vrijstelling van de sloopleeftijd- en IBIS-vol-toetsen.
-- #710: de verzorgende werksubsectoren volgen het woongebied via een voorrangstrede; dat nieuwe wijken nog geen voorzieningen aantrekken staat daar als open punt.
-- #739: de plancapaciteit vervalt in de trede op dezelfde vervaldatum als in de zeef.
-- #749: het eigendom vervalt op een eigen vervaldatum en het bebouwd gebied in de trede groeit mee met de modelnieuwbouw.
-- #759: de ladder beslist op cellen van 25 meter.
-- #775: de ladder wordt per as opgebouwd in plaats van met een kaart per klasse.
-- #801: de besliste schakelaars zijn vast ingebouwd, zodat de mechanismen hierboven geen aan- of uitstand meer kennen.
