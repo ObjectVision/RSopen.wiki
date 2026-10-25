@@ -110,12 +110,12 @@ Gras in primair bebouwd gebied (NDVI 0,20 tot 0,45) wordt omgezet in loofbos (ND
 
 De NDVI per cel wordt in volgorde van betrouwbaarheid bepaald. De eerste regel die past, wint:
 
-1. Nieuwbouw met een ontwikkelpakket: de cel draagt een ontwikkelpakket (`Stand/OP_rel`) en krijgt de naar oppervlakte gewogen NDVI van de inrichting van dat pakket (gebouwvoetafdruk, verharding, water, bruin, gras, boom en struik).
+1. Nieuwbouw met een ontwikkelpakket dat het model zelf heeft ingericht: de cel draagt een ontwikkelpakket (`Stand/OP_rel`) en krijgt de naar oppervlakte gewogen NDVI van de inrichting van dat pakket (gebouwvoetafdruk, verharding, water, bruin, gras, boom en struik).
 2. Veranderd en bezet door een gealloceerde sector: de NDVI van de LGN-klasse die bij die sector hoort (tabel 2).
 3. Veranderd van type: de NDVI van het type in de [[Stand-administratie landgebruik]], via de best passende LGN-klasse van dat type. Voor opgelegde natuur is dat het beheertype waarmee de levering is aangeleverd (tabel 3), voor een opgelegde omzetting van landbouw het landbouwtype.
-4. Onveranderde cel: de waargenomen LGN-klasse van het basisjaar.
+4. Onveranderde cel, en BAG-nieuwbouw: de waargenomen LGN-klasse van het basisjaar.
 
-Een cel geldt als veranderd wanneer haar type in de stand-administratie of haar klasse op de [[Landgebruikskaart]] afwijkt van het basisjaar. Het type vangt de oplegging, ook die van natuur op natuur; de kaart vangt de gealloceerde sectoren, die het type niet veranderen. Onveranderde cellen houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet vervuild raakt door een verschil in meetmethode (#608).
+Een cel geldt als veranderd wanneer haar type in de stand-administratie of haar klasse op de [[Landgebruikskaart]] afwijkt van het basisjaar. Het type vangt de oplegging, ook die van natuur op natuur; de kaart vangt de gealloceerde sectoren, die het type niet veranderen. Onveranderde cellen houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet vervuild raakt door een verschil in meetmethode (#608). Een veranderde cel waarvan de sector of het type buiten de groenindex valt, zoals nieuw water, telt niet mee, net als in het basisjaar. De cellen met nieuwbouw uit de BAG houden de waarneming van het basisjaar: de LGN-jaargang en de BGT zijn jonger dan het basisjaar en zien die woningen al, net als bij [[Verharding]] en de groenfracties van [[Woningwaarde agv groenveranderingen]] (#550).
 
 Het NDVI-bereik zelf is op één plek gedefinieerd, de LGN-klassetabel hieronder. Alle andere classificaties verwijzen via een `LGN_code` naar de best passende LGN-klasse; er worden geen NDVI-waarden gedupliceerd. Alleen de ontwikkelpakketten hebben een eigen tabel, omdat een pakket geen landgebruiksklasse is maar een mengsel van oppervlaktesoorten.
 
@@ -298,7 +298,7 @@ Een cel met een gealloceerd ontwikkelpakket krijgt geen enkele landgebruiksklass
 
 > De waarden staan in `Classifications/Grondgebruik/OPSubklasseK`, naast de carbonklassen die dezelfde subklassen gebruiken voor de koolstofindicator.
 
-BAG-nieuwbouwcellen dragen ook een gematcht ontwikkelpakket (#550), maar het model heeft ze niet ingericht. Deze indicator maakt dat onderscheid niet en geeft ze de NDVI van het pakket, anders dan [[Verharding]] en de groenfracties van [[Woningwaarde agv groenveranderingen]], die daar de waarneming van het basisjaar laten staan.
+BAG-nieuwbouwcellen dragen ook een gematcht ontwikkelpakket (#550), maar het model heeft ze niet ingericht en de waarneming van het basisjaar ziet ze al; ze houden daarom de NDVI van het basisjaar, net als bij [[Verharding]] en de groenfracties van [[Woningwaarde agv groenveranderingen]].
 
 ## Aannames en beperkingen
 
@@ -307,7 +307,7 @@ BAG-nieuwbouwcellen dragen ook een gematcht ontwikkelpakket (#550), maar het mod
 - Water, duinen en kwelders worden uitgesloten van de analyse (lage of niet-representatieve NDVI).
 - De koppeling van sectoren, beheertypen en landbouwtypen aan een LGN-klasse betreft een best passende toekenning; deze is per regel verfijnbaar.
 - Een veranderde cel die een gealloceerde sector draagt krijgt de NDVI van die sector, ook als haar type in dezelfde periode is veranderd. Voor landbouw is dat agrarisch gras, voor elk gewas.
-- BAG-nieuwbouwcellen krijgen de NDVI van hun gematchte pakket, terwijl het model ze niet heeft ingericht; de andere groenindicatoren houden daar de basisjaarwaarde.
+- BAG-nieuwbouwcellen houden de NDVI van het basisjaar; woningen die na de LGN-jaargang van het basisjaar zijn gebouwd zitten dan nog niet in de index.
 - De sterftekans per buurt is die van het waarnemingsjaar en loopt niet mee in de tijd: vergrijzing, verandering van de bevolkingssamenstelling en medische vooruitgang zitten er niet in. Alleen de woningvoorraad en de groenindex veranderen per zichtjaar.
 - De huishoudensgrootte is de verhouding tussen het CBS-inwonertal en de modelwoningvoorraad van de buurt. Waar het model de voorraad anders telt dan het CBS, zit dat verschil in de huishoudensgrootte; de begrenzing op 1,0 tot 4,0 vangt de uitschieters af.
 - Nieuwe bewoners worden afgezet tegen het landelijke gemiddelde in het basisjaar (`Regio_ref` staat op NL). Een fijnere regio-indeling zou de veronderstelde herkomst van nieuwe bewoners realistischer maken; die keuze staat op één plek in de configuratie.

@@ -89,7 +89,7 @@ Funderingsschade verlaagt de verwervingskosten van de bestaande woningen in de w
 Verwervingskosten_woningen = max(verwervingswaarde − waardevermindering, 0)
 ```
 
-De verwervingswaarde is wat het exploitatiesaldo voor de woningen van de cel betaalt: de hedonische waarde van de voorraad van het basisjaar met de factoren voor vervanging en energielabel en de opslag naar het aandeel koopwoningen, verdeeld over het kadastrale perceel van de cel. Hoe die opslagen en de verdeling werken staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. Dezelfde verwervingswaarde is de bovengrens van de waardevermindering. De schade zelf wordt niet over het perceel verdeeld en blijft op de cellen van de pandvoetafdruk staan.
+De verwervingswaarde is wat het exploitatiesaldo voor de woningen van de cel betaalt: de hedonische waarde van de voorraad van het basisjaar met de korting voor corporatiebezit, de vervangingsfactor en de opslagen naar energielabel, aandeel koopwoningen en bouwperiode, verdeeld over het kadastrale perceel van de cel. Hoe die opslagen en de verdeling werken staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. Dezelfde verwervingswaarde is de bovengrens van de waardevermindering, en de schade wordt op dezelfde manier over het perceel verdeeld, zodat de bovengrens schade en waarde van hetzelfde perceel vergelijkt.
 
 Daardoor wordt het opkopen en herontwikkelen van een door funderingsschade getroffen locatie goedkoper, wat sloop en nieuwbouw in het exploitatiesaldo aantrekkelijker maakt, precies de transformatieve afweging waarvoor de post is bedoeld.
 
@@ -107,12 +107,12 @@ De indicator rekent per cel (AdminDomain) waardevermindering en herstelkosten ap
 | `Herstelkosten` | Kosten van funderingsherstel (scenario *herstellen*). |
 | `Totaal` | Som van beide. |
 
-Elke post heeft `WaarAllocatieHeeftPlaatsgevonden` (cellen waar dit zichtjaar is gealloceerd), `Resterend` (overige cellen) en `Totaal`. De indicator schrijft geen kaarten of tabellen weg en staat niet in de exportbundel, omdat de brondata gevoelig zijn. De waardevermindering komt wel terug in de post Verwerving van [[Grondexploitatie]], en indirect in de allocatie.
+Elke post heeft `WaarAllocatieHeeftPlaatsgevonden` (cellen waar dit zichtjaar is gealloceerd), `Resterend` (overige cellen) en `Totaal`. De indicator schrijft geen kaarten of tabellen weg en staat niet in de exportbundel, omdat de brondata gevoelig zijn. De waardevermindering komt wel terug in de post Verwerving van [[Grondexploitatie]], daar verdeeld over het perceel zoals in de geschiktheid, en indirect in de allocatie.
 
 ## Aannames en beperkingen
 
 - Capverlies: 4,4 procent van de toegerekende kosten overschrijdt ook na herverdeling de gezamenlijke buurtcap en valt weg; dit staat in de validatie-uitvoer (`Validatie`, met onder meer `OnvermijdbaarVerlies`).
-- De waardevermindering kan nooit groter zijn dan de waarde van de woningen in de cel. De schade staat op de pandvoetafdruk en de woningwaarde op het punt van het verblijfsobject, dus in de indicator, die per cel rekent, valt de afwaardering op een cel met schade maar zonder woningwaarde op nul. In de geschiktheid is de woningwaarde over het perceel verdeeld en de schade niet; daar draagt zo'n cel de waarde van haar perceel, en op een perceel met meer cellen dan pandcellen ligt de bovengrens op de pandcellen doorgaans lager dan de waarde van de woningen in die cel.
+- De waardevermindering kan nooit groter zijn dan de waarde van de woningen. De schade staat op de pandvoetafdruk en de woningwaarde op het punt van het verblijfsobject, dus in de indicator, die per cel rekent, valt de afwaardering op een cel met schade maar zonder woningwaarde op nul. In de geschiktheid en in de grondexploitatie zijn schade en waarde beide over het perceel verdeeld, zodat die bovengrens per perceel geldt en niet per cel.
 - Discontering: de bedragen worden contant gemaakt naar het basisjaar met de termijnstructuur uit `ModelParameters/Advanced`. Staat het zichtbaarheidsjaar op het basisjaar, dan is de horizon nul en de factor 1. Welke jaren een toepassing kiest staat op de toepassingspagina, zoals [[Toepassing NL2120]].
 - Herstelkosten worden hoe dan ook geïncasseerd, ook als de woning later gesloopt zou worden.
 - Pandniveau niet betrouwbaar: zie Validatie en betrouwbaarheid; gebruik de resultaten op cel- of hoger schaalniveau.

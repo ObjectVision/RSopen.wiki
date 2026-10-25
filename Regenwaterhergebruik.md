@@ -18,7 +18,7 @@ met `x` de tank in mm over het aangesloten dak en `y` de drinkwatervraag in mm p
 
 De provincies zijn grove klimaatzones. Provinciegrenzen hebben niets met het klimaat te maken, maar Deltares gebruikt ze als twaalf grote pixels om iets van ruimtelijk verschil te geven; fijnere klimaatzones zouden veel meer analyse vooraf vragen.
 
-De leveringszekerheid is een herhalingstijd: eens in hoeveel jaar de tank langer dan zeven dagen achter elkaar leeg mag staan. `Herhalingstijd` kiest welke set curves de indicator leest (`CurveGekozen`). Een kortere herhalingstijd is een ruimere norm en geeft bij dezelfde tank een grotere besparing. De configuratie leest de curves van tien jaar; Deltares stelt voorlopig eens per vijf jaar voor als standaard (#507).
+De leveringszekerheid is een herhalingstijd: eens in hoeveel jaar de tank langer dan zeven dagen achter elkaar leeg mag staan. `Herhalingstijd` kiest welke set curves de indicator leest (`CurveGekozen`). Een kortere herhalingstijd is een ruimere norm en geeft bij dezelfde tank een grotere besparing. De configuratie leest de curves van eens per vijf jaar, de standaard die Deltares voorlopig voorstelt (#507).
 
 ## Het dak
 
@@ -42,7 +42,7 @@ De tweede vraag is welke tank per woning nodig is om het deel `Besparingsdoel` v
 x = (b · y / (a - y))^(1/n)
 ```
 
-Twee gevallen tellen als niet haalbaar. Ligt de vraag op of boven het plafond `a`, dan vangt het dak bij geen enkele tankgrootte genoeg regen. En vraagt hij een tank boven `MaximaleTank`, 200 mm of 0,2 m3 per m2 dak, dan valt hij buiten het bereik waarop de curve rust. De tankgrootte in de simulaties van het rapport uit 2023 loopt tot 200 mm; daarboven is de curve een extrapolatie, en bij een vraag vlak onder het plafond loopt de benodigde tank naar oneindig. De simulaties achter de geleverde curves lopen volgens Deltares van 1 tot 500 mm (#507). De uitkomsten zijn het tankvolume en de tank per woning waar het doel haalbaar is, en het aantal woningen waarvoor dat geldt.
+Twee gevallen tellen als niet haalbaar. Ligt de vraag op of boven het plafond `a`, dan vangt het dak bij geen enkele tankgrootte genoeg regen. En vraagt hij een tank boven `MaximaleTank`, 500 mm of 0,5 m3 per m2 dak, dan valt hij buiten het bereik waarop de curve rust: de simulaties achter de geleverde curves lopen van 1 tot 500 mm (#507). Daarboven is de curve een extrapolatie, en bij een vraag vlak onder het plafond loopt de benodigde tank naar oneindig. De uitkomsten zijn het tankvolume en de tank per woning waar het doel haalbaar is, en het aantal woningen waarvoor dat geldt.
 
 ## Welke cellen meedoen
 

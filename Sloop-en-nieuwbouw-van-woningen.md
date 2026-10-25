@@ -17,7 +17,7 @@ De aanname daarachter komt uit de allocatie: een cel die in een periode is vastg
 | Grootheid | Definitie |
 |---|---|
 | `Nieuwbouw/<WP4>` | De dichtheid van het gealloceerde ontwikkelpakket maal het celoppervlak, voor de cellen die deze periode zijn ontwikkeld, toegerekend aan het woningtype van het pakket |
-| `Sloop/<WP4>` | De woningen die op diezelfde cellen in de startstaat stonden, per woningtype |
+| `Sloop/<WP4>` | De woningen die op diezelfde cellen in de startstaat stonden, per woningtype; niet op een cel die werken als verdikking wint, want daar blijven de woningen staan (#868) |
 
 De startstaat is hier de basisjaarvoorraad plus de waargenomen BAG-nieuwbouw en min de waargenomen BAG-sloop tussen het basisjaar en de recentste BAG-jaargang, met de pijplijn van vergunde bouw en sloop (`StartState_metBAGSloopNieuwbouwWonen`). De sloop in deze indicator is dus de sloop die bij herontwikkeling hoort: bestaande woningen die wijken voor een nieuw ontwikkelpakket. Of een cel met bestaande woningen daarvoor in aanmerking komt beslist de zeef, met de sloopbescherming op pandleeftijd en voor wonen de ondergrens op het exploitatiesaldo; zie [[Beschikbaarheid]]. Welke van die cellen het model kiest, beslist het exploitatiesaldo, waarin de verwervings- en sloopkosten van de bestaande panden over het kadastrale perceel zijn uitgesmeerd; zie [[Sloop en herbouw|Uitwerking-wonen#sloop-en-herbouw]] bij de uitwerking van wonen. Sloop die uit het beleid volgt, zoals het leegmaken van gebieden voor nieuwe natuur of voor waterberging in het veen, loopt niet via de allocatie en staat in [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
 
@@ -38,7 +38,7 @@ De stroom komt op twee plekken terug:
 - In de levering aan Hestia, `SloopNieuwbouwPerWoningtype`, staan de vervangen woningen per periode in de sloopkaart en in de nieuwbouwkaart van hetzelfde type, op de cellen die het model in die periode niet aanraakt, zodat Hestia ze met een nieuw bouwjaar ziet. Een op een, want de stand kent geen krimp bij vervanging; met minder woningen terugbouwen zou de balans tussen stand en stromen breken.
 - In de verwervingskosten van woningen in het exploitatiesaldo, want een vervangen woning koopt het model terug als nieuwbouw. De verwervingskosten gaan omhoog met het aandeel van de voorraad dat voor het begin van de periode is vervangen, maal de waardeverhouding van nieuw tegen oud (`BaseData/Suitabilities/Wonen/Vervanging/Waardefactor`). In het eerste zichtjaar is die factor een. Zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
 
-De zeef kent de vervanging niet: een cel met vervangen woningen houdt in de sloopbescherming op pandleeftijd het bouwjaar van het basisjaar. De rij `vervanging_per_jaar` in `ChecksBasisjaar` van het diagnoseharnas bewaakt wat de kansen samen op de voorraad van het basisjaar geven. De levering aan Hestia telt ook op andere punten anders dan deze indicator: zonder de waargenomen BAG-periode, met de opgelegde sloop, en zonder sloop van de woningen die blijven staan wanneer werken een cel als verdikking wint.
+De zeef kent de vervanging niet: een cel met vervangen woningen houdt in de sloopbescherming op pandleeftijd het bouwjaar van het basisjaar. De rij `vervanging_per_jaar` in `ChecksBasisjaar` van het diagnoseharnas bewaakt wat de kansen samen op de voorraad van het basisjaar geven. De levering aan Hestia telt ook op andere punten anders dan deze indicator: zonder de waargenomen BAG-periode en met de opgelegde sloop.
 
 ## Uitvoer
 
