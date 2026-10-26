@@ -14,7 +14,7 @@
     * [[BAG statussen en voorraad|BAG-statussen-en-voorraad]]
   * [[BAG nieuwbouw in details]]
 * [Beschikbaarheid](Beschikbaarheid)
-  * [[Restrictie generatie]]
+  * [[Restricties]]
   * [Plancapaciteit](Plancapaciteit)
 * [Geschiktheid](Geschiktheid)
   * [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]
