@@ -27,7 +27,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 ### De fasen twee tot en met vier, vóór allocatie
 
 - [[Beschikbaarheid]] — Restricties, stimuli, zeefanalyse, plancapaciteit en evident benut
-  - [[Restrictie generatie]]
+  - [[Restricties]]
   - [[Plancapaciteit]]
 - [[Geschiktheid]] — Empirische component, ontwerpcomponent en het tredeconcept
   - [[Hedonisch woningprijsmodel]] — De prijsfunctie achter verwervingskosten, nieuwbouwopbrengsten en woningwaarde-indicatoren
