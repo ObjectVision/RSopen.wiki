@@ -2,60 +2,51 @@ Terug naar [[Effectmodules en indicatoren]]
 
 ------
 
-Deze indicator telt per cel hoeveel woningen er in een periode zijn bijgebouwd en hoeveel er op diezelfde cellen zijn verdwenen, uitgesplitst naar woningtype (WP4). Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/SloopNieuwbouwWonen`, met de berekening in `Templates/Indicatoren/SloopNieuwbouwWonen.dms`.
+Deze indicator telt per cel hoeveel woningen er in een periode zijn gebouwd en hoeveel er zijn gesloopt, uitgesplitst naar woningtype (WP4). Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/SloopNieuwbouwPerWoningtype`, met de berekening in `Templates/Indicatoren/SloopNieuwbouwPerWoningtype.dms`. Hij is de levering aan Hestia (pbl-nl/model-hestia-development#180) en de bron voor de sloop- en nieuwbouwcontroles in het diagnoseharnas.
 
-Anders dan [[Woningwaarde nieuwbouw]], dat de cumulatieve voorraadtoename sinds het basisjaar waardeert, gaat het hier om de stroom in een periode: wat er tussen het vorige en dit zichtjaar is gebouwd en gesloopt.
+Anders dan [[Woningwaarde nieuwbouw]], dat de cumulatieve voorraadtoename sinds het basisjaar waardeert, gaat het hier om de stroom in een periode: wat er tussen het vorige en dit zichtjaar is gebouwd en gesloopt. De waargenomen BAG-nieuwbouw en BAG-sloop tussen het basisjaar en de BAG-peildatum zitten er niet in; Hestia leest die uit de BAG zelf.
 
 ## Welke cellen tellen mee
 
-Een cel telt mee wanneer zij in dit zichtjaar een gealloceerde subsector draagt en aan het begin van de periode nog niet vastlag. In het eerste zichtjaar is die beginstand de startstaat inclusief BAG-nieuwbouw. Of een cel vastligt hangt aan de subsector: alles wat het model bouwt legt de cel vast, landbouw niet, want die sector wordt elk zichtjaar opnieuw gealloceerd. Een gewas op de vorige stand betekent dus niet dat de cel bezet was, en een woning op voormalige landbouwgrond telt gewoon als nieuwbouw.
+Een cel telt als gealloceerd wanneer zij in dit zichtjaar een label draagt dat haar vastlegt en aan het begin van de periode nog niet vastlag. In het eerste zichtjaar is die beginstand de startstaat, waarin alleen de BAG-nieuwbouw een label draagt; daarna de stand van het vorige zichtjaar. Of een label vastlegt hangt aan de subsector: alles wat het model bouwt legt de cel vast, landbouw niet, want het gewas wordt elk zichtjaar opnieuw gekozen en verdringt niets (#803).
 
-De aanname daarachter komt uit de allocatie: een cel die in een periode is vastgelegd, wordt in een latere periode niet nog eens gealloceerd (#735). Zonder die aanname zou een tweede ontwikkeling op dezelfde cel als nieuwbouw en als sloop dubbel meetellen.
+De beginstand van een cel verdwijnt in deze periode op twee manieren: de allocatie bouwt er, of de oplegging maakt de cel in het eerste zichtjaar leeg voor nieuwe natuur, water of het bouwregime (dezelfde bron als de sloopmaskers). Een cel waar werken als verdikking wint, houdt haar woningen (#868) en telt niet als sloop. Na het eerste zichtjaar telt een cel alleen mee als haar beginstand er aan het begin van de periode nog stond: niet vastgelegd, geen opgelegde sloop, en woningen in de vorige stand. Zo telt een cel nooit twee keer, en telt een woning onder een gewas wel mee zodra er wordt gebouwd.
 
-## De twee grootheden
+## De grootheden
 
 | Grootheid | Definitie |
 |---|---|
-| `Nieuwbouw/<WP4>` | De dichtheid van het gealloceerde ontwikkelpakket maal het celoppervlak, voor de cellen die deze periode zijn ontwikkeld, toegerekend aan het woningtype van het pakket |
-| `Sloop/<WP4>` | De woningen die op diezelfde cellen in de startstaat stonden, per woningtype; niet op een cel die werken als verdikking wint, want daar blijven de woningen staan (#868) |
+| `Nieuwbouw/<WP4>` | De dichtheid van het gealloceerde ontwikkelpakket maal het celoppervlak, op de cellen die deze periode zijn gealloceerd, toegerekend aan het woningtype van het pakket, plus de vervangen woningen van dat type |
+| `Sloop/<WP4>` | De beginstand per woningtype op de cellen waar die beginstand in deze periode verdwijnt, plus de vervangen woningen van dat type |
+| `Vervanging/PerType/<WP4>` | De vervangen woningen per type: het aandeel van de beginstand dat in deze periode aan de beurt is, maal de beginstand van dat type |
 
-De startstaat is hier de basisjaarvoorraad plus de waargenomen BAG-nieuwbouw en min de waargenomen BAG-sloop tussen het basisjaar en de recentste BAG-jaargang, met de pijplijn van vergunde bouw en sloop (`StartState_metBAGSloopNieuwbouwWonen`). De sloop in deze indicator is dus de sloop die bij herontwikkeling hoort: bestaande woningen die wijken voor een nieuw ontwikkelpakket. Of een cel met bestaande woningen daarvoor in aanmerking komt beslist de zeef, met de sloopbescherming op pandleeftijd en voor wonen de ondergrens op het exploitatiesaldo; zie [[Beschikbaarheid]]. Welke van die cellen het model kiest, beslist het exploitatiesaldo, waarin de verwervings- en sloopkosten van de bestaande panden over het kadastrale perceel zijn uitgesmeerd; zie [[Sloop en herbouw|Uitwerking-wonen#sloop-en-herbouw]] bij de uitwerking van wonen. Sloop die uit het beleid volgt, zoals het leegmaken van gebieden voor nieuwe natuur of voor waterberging in het veen, loopt niet via de allocatie en staat in [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
-
-Naast het aantal woningen bestaat de nieuwbouw ook in woonoppervlakte (`Nieuwbouw_opp`), langs dezelfde weg maar met de woonoppervlakte van het pakket in plaats van de dichtheid. Die variant wordt niet weggeschreven. De oppervlaktetegenhanger van de sloop staat uitgeschakeld in de configuratie.
-
-## Met of zonder de waargenomen BAG-periode
-
-De container `InclBAGnb` telt in het eerste zichtjaar de waargenomen BAG-nieuwbouw en BAG-sloop erbij. In latere zichtjaren gebeurt dat niet, want die gerealiseerde voorraad zou dan elk zichtjaar opnieuw meetellen. Wie de gemodelleerde ontwikkeling wil zien, leest de gewone containers; wie de totale ontwikkeling sinds het basisjaar wil zien, leest `InclBAGnb`. De landelijke totalen per woningtype (`PerNL`) staan alleen onder `InclBAGnb`.
+De beginstand is de basisjaarvoorraad plus de waargenomen BAG-nieuwbouw en min de waargenomen BAG-sloop tot de BAG-peildatum, met de pijplijn van vergunde bouw en sloop (`StartState_metBAGSloopNieuwbouwWonen`). De sloop is dus de sloop die bij herontwikkeling en oplegging hoort: bestaande woningen die wijken voor wat het model op die plek zet.
 
 ## De vervangingsstroom
 
-Naast de sloop bij herontwikkeling kent het model een vervangingsstroom: woningen van de bestaande voorraad die worden gesloopt en op dezelfde plek in hetzelfde type en aantal terugkomen. In de BAG van 2013 tot en met 2024 was dat bijna twee derde van de sloop op locaties met sloop en nieuwbouw, maar omdat de voorraad er niet door verandert, ziet een allocatie op netto claims haar niet (#859). Het model boekt haar daarom als stroom naast de allocatie, en niet in deze indicator.
+Naast de sloop bij herontwikkeling kent het model een vervangingsstroom: woningen van de bestaande voorraad die worden gesloopt en op dezelfde plek in hetzelfde type en aantal terugkomen. In de BAG van 2013 tot en met 2024 was dat bijna twee derde van de sloop op locaties met sloop en nieuwbouw, maar omdat de voorraad er niet door verandert ziet de allocatie die stroom niet (#859).
 
-De stroom rekent met een jaarlijkse vervangingskans per bouwperiode van het pand, de klassen van het hedonische prijsmodel (`ModelParameters/Wonen/Vervanging`). Per cel is de kans het gemiddelde over de woningen van het basisjaar (`BaseData/Suitabilities/Wonen/Vervanging/Kans`), en de beginstand van de cel dunt daarmee exponentieel uit vanaf het basisjaar. Alleen de beginstand wordt vervangen, en alleen op cellen die het model niet aanraakt: wat het model zelf bouwt wordt nooit vervangen, en de BAG-nieuwbouw in de beginstand deelt de kans van haar cel. De klasse vanaf 2002 heeft kans nul, omdat de gemeten vervanging daar vooral uit correcties in de registratie van jonge panden bestaat. De kansen zijn landelijk, want gemeten per stedelijkheidsklasse verschillen ze weinig en niet eenduidig.
+De stroom rekent met een jaarlijkse vervangingskans per bouwperiode van het pand, de klassen van het hedonische prijsmodel (`ModelParameters/Wonen/Vervanging`). Per cel is de kans het gemiddelde over de woningen van het basisjaar (`BaseData/Suitabilities/Wonen/Vervanging/Kans`), en de beginstand van de cel dunt daarmee exponentieel uit vanaf het basisjaar. Het aandeel dat in een periode aan de beurt is, is wat er aan het begin van de periode nog stond min wat er aan het eind nog staat, op cellen die het model in die periode niet aanraakt.
 
 De stroom komt op twee plekken terug:
 
-- In de levering aan Hestia, `SloopNieuwbouwPerWoningtype`, staan de vervangen woningen per periode in de sloopkaart en in de nieuwbouwkaart van hetzelfde type, op de cellen die het model in die periode niet aanraakt, zodat Hestia ze met een nieuw bouwjaar ziet. Een op een, want de stand kent geen krimp bij vervanging; met minder woningen terugbouwen zou de balans tussen stand en stromen breken.
-- In de verwervingskosten van woningen in het exploitatiesaldo, want een vervangen woning koopt het model terug als nieuwbouw. De verwervingskosten gaan omhoog met het aandeel van de voorraad dat voor het begin van de periode is vervangen, maal de waardeverhouding van nieuw tegen oud (`BaseData/Suitabilities/Wonen/Vervanging/Waardefactor`). In het eerste zichtjaar is die factor een. Zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
+- In deze indicator staan de vervangen woningen per periode in de sloopkaart en in de nieuwbouwkaart van hetzelfde type, zodat Hestia ze met een nieuw bouwjaar ziet. Een op een, want de stand kent geen krimp bij vervanging; terugbouwen met minder woningen staat open in #859.
+- In de verwervingskosten van woningen in het exploitatiesaldo, want een vervangen woning koopt het model terug als nieuwbouw; zie [[Exploitatiesaldo wonen]].
 
-De zeef kent de vervanging niet: een cel met vervangen woningen houdt in de sloopbescherming op pandleeftijd het bouwjaar van het basisjaar. De rij `vervanging_per_jaar` in `ChecksBasisjaar` van het diagnoseharnas bewaakt wat de kansen samen op de voorraad van het basisjaar geven. De levering aan Hestia telt ook op andere punten anders dan deze indicator: zonder de waargenomen BAG-periode en met de opgelegde sloop.
+De zeef kent de vervanging niet: een cel met vervangen woningen houdt in de sloopbescherming op pandleeftijd het bouwjaar van het basisjaar. De rij `vervanging_per_jaar` in `ChecksBasisjaar` van het diagnoseharnas bewaakt wat de kansen samen op de voorraad van het basisjaar geven.
+
+## De balans
+
+De container `Balans` sluit de stromen aan op de stand, per eengezins en meergezins en landelijk: de stand van dit zichtjaar hoort gelijk te zijn aan die aan het begin van de periode plus nieuwbouw min sloop, en in de eerste periode ook plus BAG-nieuwbouw min BAG-sloop. De rest staat apart voor de cellen waar het model iets doet en voor de overige cellen. Op de modelcellen hoort hij nul te zijn; wijkt hij af, dan mist er sloop of nieuwbouw op een cel die het model heeft aangeraakt. De balans gaat als `Balans_<jaar>.csv` mee in de levering.
 
 ## Uitvoer
 
-Vier kaarten per casus en zichtjaar in `%LocalDataProjDir%/Indicatoren/<casus>/`:
+De levering aan Hestia staat in `%LocalDataProjDir%/Hestia_<studiegebied>/<exportdatum>_RO_<casus>/`, met per zichtjaar de submappen `Nieuwbouw<jaar>` en `Sloop<jaar>` en daarin een tif per woningtype, elk met een xml met de metadata en de jaren die de kaart beslaat, en de balanstabel `Balans_<jaar>.csv`. De exportdatum is `ModelParameters/Hestia_Exportdatum`. Het item `Hestia` in `Templates/Indicatoren_T/Export.dms` vraagt de levering voor alle zichtjaren op; `batch/RunIndicatoren.ps1` draait hem in de productiereeks.
 
-| Bestand | Inhoud |
-|---|---|
-| `NieuwbouwWonen_<jaar>_Won_<studiegebied>.tif` | Gemodelleerde nieuwbouw in deze periode |
-| `SloopWonen_<jaar>_Won_<studiegebied>.tif` | Gesloopte bestaande woningen op die cellen |
-| `NieuwbouwWonen_InclBAGnb_<jaar>_Won_<studiegebied>.tif` | Idem, in het eerste zichtjaar inclusief de waargenomen BAG-nieuwbouw |
-| `SloopWonen_InclBAGnb_<jaar>_Won_<studiegebied>.tif` | Idem voor de sloop |
-
-Deze indicator zit niet in de exportbundel van `Templates/Indicatoren_T/Export.dms`. De bestanden verschijnen dus alleen wanneer het item zelf wordt opgevraagd, bijvoorbeeld vanuit de GUI of via een gerichte run.
+Tot #870 (oktober 2026) bestond daarnaast de oudere container `SloopNieuwbouwWonen`, met vier kaarten `NieuwbouwWonen_<jaar>` en `SloopWonen_<jaar>`, met en zonder de BAG-periode. Die telde de opgelegde sloop en de vervanging niet mee en werd nergens meer gelezen; hij is verwijderd en zit alleen nog in de git-geschiedenis.
 
 ## Aannames en beperkingen
 
 - De nieuwbouw komt uit de kenmerken van het gealloceerde ontwikkelpakket, niet uit het verschil in voorraad. Bij BAG-nieuwbouwcellen dragen die kenmerken de inrichting van een volledig ontwikkelde cel; zie [[BAG nieuwbouw in details|BAG-nieuwbouw-in-details]].
-- De sloop kijkt naar de voorraad in de startstaat en niet naar de stand van het vorige zichtjaar. Dat klopt zolang een cel maar een keer wordt ontwikkeld, wat precies de aanname hierboven is.
-- Sloop uit exogene oplegging zit hier niet in, en sloop bij herontwikkeling zit niet in de uitkoop- en sloopkosten. De twee indicatoren zijn complementair en overlappen niet.
-- De vervanging van de bestaande voorraad zit hier niet in; zie de paragraaf daarover hierboven.
+- Een cel wordt hoogstens een keer ontwikkeld (#735): modelnieuwbouw blijft de rest van de reeks vastgelegd. De sloop van een cel kan daardoor in geen twee periodes tellen.
+- De vervanging zit in sloop en nieuwbouw beide en heft elkaar in de stand op; wie alleen de herontwikkeling wil zien, trekt `Vervanging/PerType` van beide af.

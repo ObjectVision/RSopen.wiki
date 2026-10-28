@@ -56,7 +56,7 @@ Ook de ophoging tegen het water telt mee. De benodigde ophoging is het maximum v
 
 ## Weegt het door in de allocatie?
 
-Ja, maar als tweederangs term. Dat is te meten zonder een tweede allocatie te draaien: de post gaat lineair het saldo in, dus het saldo zonder die post is exact het saldo plus de post. `ControleBodemdaling` in `Suitability_Wonen_perOP_T` neemt van beide standen de bovenste cellen en telt de overlap. Omdat de allocator de hoogste saldi kiest, telt niet de hoogte van de post maar of hij de rangorde verandert.
+Ja, maar als tweederangs term. Dat is te meten zonder een tweede allocatie te draaien: de post gaat lineair het saldo in, dus het saldo zonder die post is exact het saldo plus de post. Zo'n telling neemt van beide standen de bovenste cellen en telt de overlap; tot #870 stond hij als `ControleBodemdaling` in `Suitability_Wonen_perOP_T` en hij is uit de git-geschiedenis terug te halen. Omdat de allocator de hoogste saldi kiest, telt niet de hoogte van de post maar of hij de rangorde verandert.
 
 Als voorbeeld, gemeten in de NL2120-toepassing voor casus `WLO_hoog_NbSGenuanceerd`, zichtjaar 2040, ontwikkelpakket LaagStedelijkEGVS: van de bovenste twee procent van de kandidaatcellen zit 93,1 procent in beide standen en van de bovenste vijf procent 94,9 procent. De post verzet dus ongeveer één op de vijftien toplocaties. Die getallen horen bij dat project en die run; ze zijn een illustratie van de methode en geen eigenschap van de indicator.
 
