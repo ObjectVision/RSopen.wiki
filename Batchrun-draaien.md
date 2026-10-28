@@ -180,7 +180,8 @@ python C:\ProjDir\RSopen_NL2120_productie\batch\Preflight.py
 Het script draait drie lagen en stopt niet bij de eerste fout, zodat je in een keer hoort wat er mis
 is. De eerste laag legt de sleutelparameters naast het profiel van de projectlijn: de tabel
 `Preflight/Profiel/Regel` in `cfg/main/Preflight.dms` heeft per projectlijn een kolom met de stand die
-bij een productierun hoort, en `ModelParameters/Productieprofiel` zegt welke kolom geldt. Zo begint
+bij een productierun hoort, en `ModelParameters/Productieprofiel` zegt welke kolom geldt (zie
+[[Productieprofielen]]). Zo begint
 een reeks niet op een vergeten testinstelling. De tweede laag kijkt of de invoer er staat die pas laat
 in de run wordt gelezen: de ontkoppelde basisdata, de claims van het eerste zichtjaar en, in een
 projectlijn met een plancapaciteitsoplegging, de planwoningen.
@@ -264,9 +265,10 @@ landelijke tabel en de claimrealisatie hangen niet van de indeling af. De andere
 `-IndicatorRegio` zijn `NL`, `Provincie`, `COROP`, `Gemeente`, `NVM` en elk van de vier
 `Landschap_<naam>` los.
 
-Welke bestanden de export schrijft, hangt af van `ModelParameters/Productieprofiel`: de volledige set
-of een kleinere woningbouwset. Voor de woningbouwset staan de twee schakelaars hieronder standaard
-uit, want de ketens schrijven de cumulatieve indicatoren van de volledige set.
+Welke bestanden de export schrijft, hangt af van `ModelParameters/Productieprofiel`: de
+indicatordomeinen die het profiel levert (zie [[Productieprofielen]]), en in RuimteVoorWoningbouw de
+woningbouwset. Voor de woningbouwset staan de twee schakelaars hieronder standaard uit, want de
+woningbouwtabel leest kolommen waarvan de kaart niet in de set zit.
 
 De ketens tussen de zichtjaren lopen standaard ontkoppeld (#824). De cumulatieve indicatoren
 (contante waarden per periode, koolstof, methaan, sterfte, SOMERS) lezen het vorige zichtjaar; in

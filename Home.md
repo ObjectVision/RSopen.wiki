@@ -67,6 +67,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 - [[Installatie tutorial]]
 - [[Programmatuur en dataelementen van het model]]
 - [[Batchrun draaien|Batchrun-draaien]] — Een productierun en een oplevering draaien met de scripts in `batch`
+- [[Productieprofielen]] — Welke indicatordomeinen een projectlijn levert en welke stand de preflight verwacht
 - [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] — Welke tussenresultaten als bestand op schijf staan, en hoe de fingerprint bewaakt dat ze nog kloppen
 - [[Enginetoets]] — Twee commits van een branch onder hetzelfde profiel doorrekenen en de uitkomst vergelijken: baseline, testprofiel, ketting van groepen commits, rapport
 - [[Referenties]]
