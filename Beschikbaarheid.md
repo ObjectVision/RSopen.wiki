@@ -14,19 +14,20 @@ De basisjaarzeef (`Zeef_Basisjaar_T`) wordt eenmaal per variant opgebouwd en bev
 2. Geldt buiten harde plancapaciteit (`IsRestrictief_BuitenHardePlancapaciteit`): de restrictiekaarten van de variant, de energielabelgrens, de bodemtoetsen, mooi en zeer mooi landschap, de Natura 2000-buffer, woonlocaties die niet van gemeente of corporatie zijn (niet voor wonen), en de milieuzonering rond bestaande werklocaties.
 3. Geldt buiten alle plancapaciteit, hard en zacht (`IsRestrictief_BuitenPlancapaciteit`): evident benut buiten plancapaciteit, terreinen van natuurorganisaties en waterschappen, zeehavens en locaties ver van OV.
 
-Cellen die in het basisjaar al door de betreffende sector zijn benut worden als evident benut gemarkeerd en niet opnieuw gealloceerd (tenzij ze worden verdrongen). De basisjaarzeef levert twee uitkomsten, `IsRestrictief` met de planvrijstellingen en `IsRestrictief_ZonderPlanvrijstelling` zonder; welke van de twee geldt kiest de zichtjaarzeef, zie De bescherming heeft een houdbaarheidsdatum hieronder.
+Cellen die in het basisjaar al door de betreffende sector zijn benut worden als evident benut gemarkeerd en niet opnieuw gealloceerd (tenzij ze worden verdrongen). De basisjaarzeef levert drie uitkomsten: `IsRestrictief` met de planvrijstellingen, `IsRestrictief_ZonderPlanvrijstelling` zonder, en voor wonen `IsRestrictief_OpVrijgekomenPerceel`; welke geldt kiest de zichtjaarzeef, zie De bescherming heeft een houdbaarheidsdatum en Herontwikkeling van bestaande woningen hieronder.
 
 ### Zichtjaarzeef
 
 De zichtjaarzeef (`Zeef_T`) bouwt voort op de basisjaarzeef en voegt de toetsen toe die per zichtjaar veranderen. Een cel is restrictief als aan ten minste een van de volgende voorwaarden is voldaan:
 
-1. Restrictief in het basisjaar: de cel is restrictief in de basisjaarzeef, in de uitkomst met of zonder planvrijstelling naargelang de plancapaciteit in dit zichtjaar nog geldt.
+1. Restrictief in het basisjaar: de cel is restrictief in de basisjaarzeef, in de uitkomst met of zonder planvrijstelling naargelang de plancapaciteit in dit zichtjaar nog geldt. Op een perceel dat de herontwikkelingskans van wonen heeft vrijgelaten leest de zeef een derde uitkomst, zie Herontwikkeling van bestaande woningen hieronder.
 2. Restrictief ook binnen plancapaciteit (`IsRestrictief_OokBinnenPlancapaciteit`), per sector een andere toets: voor zon en wind de pandentoets (een BAG-pand in de cel), voor werken de dichtheidstoename en de vol-toets op IBIS, voor de overige sectoren niets.
-3. Te hoog bouwjaar: het jongste pand in de cel is te jong om te slopen (zie Sloopbescherming hieronder).
+3. Te hoog bouwjaar, voor elke sector behalve wonen: het jongste pand in de cel is te jong om te slopen (zie Sloopbescherming hieronder).
 4. Exogeen opgelegd: het model legt hier een ander landgebruik op, natuur of water, en waar nieuwe natuur komt hoort geen nieuwbouw. Deze toets geldt voor alle sectoren, anders dan het landschapsregime in de basisjaarzeef, dat alleen wonen en werken sluit.
 5. Te ondiep voor waterberging: alleen voor die sector, waar de cel de minimale waterschijf niet haalt.
+6. Perceel nog niet aan de beurt, alleen voor wonen: de cel heeft woningen en ligt op een kadastraal perceel dat de [[Herontwikkelingskans]] in dit zichtjaar nog niet heeft vrijgelaten.
 
-De zichtjaarzeef kent geen tak die alleen buiten plancapaciteit geldt; wat de plannen vrijstellen zit in de basisjaarzeef. Voor wonen komt er nog een zeef per ontwikkelpakket bij (`Zeef_Wonen_perOP_T`), die per pakket toetst op hoogbouw en dichtheid in mooi landschap, de maximale dichtheid, de dichtheidstoename, het exploitatiesaldo, het toepassingsgebied van het pakket, de beperking van de default-pakketten tot de plancapaciteit in een variant die daarom vraagt, en de bouwwijze.
+De zichtjaarzeef kent geen tak die alleen buiten plancapaciteit geldt; wat de plannen vrijstellen zit in de basisjaarzeef. Voor wonen komt er nog een zeef per ontwikkelpakket bij (`Zeef_Wonen_perOP_T`), die per pakket toetst op hoogbouw en dichtheid in mooi landschap, de maximale dichtheid van de omgeving (op een vrijgekomen perceel verruimd, zie Herontwikkeling van bestaande woningen hieronder), de dichtheidstoename ten opzichte van wat er op het perceel staat, het exploitatiesaldo, het toepassingsgebied van het pakket, de beperking van de default-pakketten tot de plancapaciteit in een variant die daarom vraagt, en de bouwwijze.
 
 Het onderscheid tussen de groepen is cruciaal: sommige restricties gelden overal, andere alleen buiten de plancapaciteit. Locaties met plancapaciteit worden daardoor minder snel restrictief verklaard, wat de beleidsintentie weerspiegelt dat geplande ontwikkellocaties beschermd zijn tegen bepaalde restricties. De schakelaars `HardePlannenGeldigInZeef` en `ZachtePlannenGeldigInZeef` bepalen of harde en zachte plannen die vrijstelling geven; beide zeven lezen ze, en de vrijstelling vervalt in zichtjaren na `ModelParameters/Advanced/PlancapaciteitGeldigTotEnMet`, omdat plannen een beperkte looptijd hebben.
 
@@ -60,7 +61,7 @@ Naast de generieke restricties per hardheidsniveau zijn er sector-specifieke boo
 
 Deze parameters zijn per variant in te stellen; welke aanstaan hoort bij de toepassing, zie [[Toepassing NL2120|Toepassing-NL2120]].
 
-Voor wonen is eigendom geen toets in de zeef maar een kostenpost: een opslag op de verwervingskosten naar het aandeel koopwoningen in de omgeving, zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. Wie herontwikkelt waar veel eigenaar-bewoners wonen, moet van veel eigenaren kopen, en dat maakt een plek duurder maar sluit haar niet uit (#861).
+Voor wonen is eigendom geen toets in de zeef. Het aandeel eigenaar-bewoners in de buurt is een term in de [[Herontwikkelingskans]], die bepaalt welke percelen met woningen beschikbaar komen: wie herontwikkelt waar veel eigenaar-bewoners wonen, moet van veel eigenaren kopen, en dat verlaagt de kans maar sluit de plek niet uit (#861).
 
 ### Bouwregime, bouwwijze en sloop
 
@@ -227,12 +228,12 @@ Zie [Dichtheid](Dichtheid) voor de relatie met dichtheidsparameters.
 
 ## Sloopbescherming
 
-De zichtjaarzeef bevat een sloopbescherming op basis van de leeftijd van bestaande panden. De pandleeftijd is het zichtjaar min `BouwjaarPand`, het bouwjaar van het jongste BAG-pand in de cel. Het jongste pand en niet een gemiddeld pand, omdat de toets beslist over sloop van de hele cel: dan gaat elk pand erin tegen de vlakte, dus het pand dat er het meeste bezwaar tegen heeft hoort het antwoord te geven. Een gewogen celgemiddelde zou een cel met een pand uit 1900 en een uit 2020 onbeschermd laten. Twee parameters regelen de bescherming, en ze sluiten elkaar uit:
+De zichtjaarzeef bevat voor elke sector behalve wonen een sloopbescherming op basis van de leeftijd van bestaande panden; voor wonen bepaalt de [[Herontwikkelingskans]] welke percelen met woningen beschikbaar komen, zie Herontwikkeling van bestaande woningen hieronder. De pandleeftijd is het zichtjaar min `BouwjaarPand`, het bouwjaar van het jongste BAG-pand in de cel. Het jongste pand en niet een gemiddeld pand, omdat de toets beslist over sloop van de hele cel: dan gaat elk pand erin tegen de vlakte, dus het pand dat er het meeste bezwaar tegen heeft hoort het antwoord te geven. Een gewogen celgemiddelde zou een cel met een pand uit 1900 en een uit 2020 onbeschermd laten. Twee parameters regelen de bescherming, en ze sluiten elkaar uit:
 
 * `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (vast, in `ModelParameters/Wonen`): geldt op locaties met harde plancapaciteit voor de betreffende subsector.
 * `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (per variant, in `VariantK.dms`): de strengere drempel, die daarbuiten geldt.
 
-Ondanks de plek in `ModelParameters/Wonen` geldt de eerste parameter voor elke sector die de zichtjaarzeef doorloopt, niet alleen voor wonen. Met een uitzondering: binnen harde plancapaciteit van werken geldt op een cel die in het basisjaar woningen heeft de buitendrempel, de leeftijdstoets van wonen (`Zeef_T/Impl/VolgtWoonregelInHardePlannen`). Werken dat zo'n cel wint sloopt de woningen, en werken heeft geen exploitatiesaldo waarin hun waarde meeweegt; zonder deze regel zou een werkplan woningen tot een veel lagere leeftijd vrijgeven dan wonen zelf doet (#868).
+Ondanks de plek in `ModelParameters/Wonen` geldt de eerste parameter voor elke sector die de zichtjaarzeef doorloopt, behalve juist voor wonen. Met een uitzondering: binnen harde plancapaciteit van werken geldt op een cel die in het basisjaar woningen heeft de buitendrempel, de leeftijdstoets van wonen (`Zeef_T/Impl/VolgtWoonregelInHardePlannen`). Werken dat zo'n cel wint sloopt de woningen, en werken heeft geen exploitatiesaldo waarin hun waarde meeweegt; zonder deze regel zou een werkplan woningen tot een veel lagere leeftijd vrijgeven dan wonen zelf doet (#868).
 
 Beide toetsen zijn op harde plancapaciteit gemaskeerd, zodat elk alleen geldt waar zijn naam zegt. Zonder dat masker zou de uitkomst leunen op de invariant dat de binnendrempel onder de buitendrempel ligt, en die wordt nergens bewaakt. Cellen zonder panden hebben geen pandleeftijd en vallen bij beide toetsen buiten de bescherming; dat geldt ook voor een cel waarvan geen enkel pand een bekend bouwjaar draagt.
 
@@ -244,7 +245,7 @@ De bescherming binnen harde plancapaciteit werkt alleen zolang die plancapacitei
 
 Het aantal cellen dat de buitendrempel wegzeeft loopt daarmee monotoon naar nul, en een hogere drempel verplaatst alleen het zichtjaar waarin dat gebeurt. Een drempel die in het laatste zichtjaar van een lange reeks nog bijt moet boven de leeftijd liggen die het jongste pand van het land dan heeft, en dat is geen afschrijvingstermijn meer maar een sloopverbod.
 
-De leeftijdsregel is daarmee een overgangsrem en niet de staande rem op sloop. De staande rem is voor wonen het exploitatiesaldo, via `MinimumExploitatieSaldo` in de zeef per ontwikkelpakket: dat zet de verwervings- en sloopkosten van de zittende voorraad tegen de opbrengst van het pakket en vervaagt niet met het zichtjaar. Voor werken bestaat die rem niet, want de werkgeschiktheid is een kansfunctie zonder kostenkant; daar blijft alleen de dichtheidstoets over.
+De leeftijdsregel is daarmee een overgangsrem en niet de staande rem op sloop. Voor wonen is de staande rem de herontwikkelingskans, die per perceel zegt wanneer het aan de beurt is, met daarachter het exploitatiesaldo via `MinimumExploitatieSaldo` in de zeef per ontwikkelpakket: dat zet de verwervings- en sloopkosten van de zittende voorraad tegen de opbrengst van het pakket en vervaagt niet met het zichtjaar. Voor werken bestaat zo'n rem niet, want de werkgeschiktheid is een kansfunctie zonder kostenkant; daar blijft alleen de dichtheidstoets over.
 
 Wat het model zelf bouwt is niet onbeschermd, maar dat loopt langs een andere weg: `IterSubsector_T/Beschikbaar_Init` sluit cellen met een gealloceerde subsector die de cel vastlegt permanent uit van verdere allocatie. Landbouw legt zijn cellen niet vast, want die sector wordt elk zichtjaar opnieuw gealloceerd. De bestaande voorraad kent dus een aflopende bescherming en de nieuwbouw van het model een onbeperkte.
 
@@ -252,9 +253,19 @@ Die asymmetrie staat er bewust, zie #735. Dezelfde regel op modelnieuwbouw toepa
 
 Voor zakelijke dienstverlening en voor overheid en kwartaire diensten vervallen beide leeftijdstoetsen en de IBIS-vol-toets op cellen waar de eigen subsector in het basisjaar de werkstand domineert. Toewijzing is daar verdikking van de bestaande voorraad en geen sloop-nieuwbouw: het pand blijft staan en vult verder, en ook de woningen op de cel blijven staan (#868), dus een sloopwacht is er niet op zijn plaats. De overige toetsen, waaronder de restricties en de milieuzonering in de basisjaarzeef, blijven daar gewoon gelden. Zie #668 en de pagina [Dichtheid](Dichtheid) voor het volledige mechanisme.
 
-Daarnaast geldt in de basisjaarzeef een energielabelgrens (`GeenSloopvanafELabel`, per variant): een cel waarvan het meest voorkomende energielabel van de woningen erin beter is dan de drempel mag niet worden gesloopt. De labels komen uit EP-online, per woning het nieuwste geldige label (`SourceData/Vastgoed/Energielabels`); een cel zonder gelabelde woningen draagt geen label en valt buiten de grens, en een werkcel draagt alleen een label als er woningen in staan. De grens staat in de groep die binnen harde plancapaciteit is vrijgesteld, geldt voor elke sector die de zeef doorloopt, en niet op de verdikkingscellen van zakelijke dienstverlening en overheid, want daar wordt niets gesloopt (#668). Anders dan de leeftijdsregel dooft zij niet uit, want het label is dat van het basisjaar en blijft tot het eindjaar staan. Op drempel A sluit de grens niets uit, want geen label is beter dan A.
+Daarnaast geldt in de basisjaarzeef een energielabelgrens (`GeenSloopvanafELabel`, per variant): een cel waarvan het meest voorkomende energielabel van de woningen erin beter is dan de drempel mag niet worden gesloopt. De labels komen uit EP-online, per woning het nieuwste geldige label (`SourceData/Vastgoed/Energielabels`); een cel zonder gelabelde woningen draagt geen label en valt buiten de grens, en een werkcel draagt alleen een label als er woningen in staan. De grens staat in de groep die binnen harde plancapaciteit is vrijgesteld, geldt voor elke sector die de zeef doorloopt behalve wonen, en niet op de verdikkingscellen van zakelijke dienstverlening en overheid, want daar wordt niets gesloopt (#668). Anders dan de leeftijdsregel dooft zij niet uit, want het label is dat van het basisjaar en blijft tot het eindjaar staan. Op drempel A sluit de grens niets uit, want geen label is beter dan A.
 
-Voor wonen werkt het label daarnaast als prijs: een opslag op de verwervingskosten per label, die naar een vast jaar krimpt, zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. Grens en opslag staan naast elkaar. De grens is een klif op een kenmerk dat in werkelijkheid de kans op sloop-nieuwbouw verschuift en haar niet uitsluit; wie het label alleen als prijs wil laten werken, zet de grens op A (#860).
+Voor wonen is het label een term in de [[Herontwikkelingskans]], met een effect dat naar een vast jaar krimpt. Een grens is een klif op een kenmerk dat in werkelijkheid de kans op sloop-nieuwbouw verschuift en haar niet uitsluit; daarom werkt het label bij wonen alleen via de kans (#860).
+
+## Herontwikkeling van bestaande woningen
+
+Voor wonen beslist de zeef niet zelf of een perceel met woningen mag wijken. Dat doet de [[Herontwikkelingskans]]: per kadastraal perceel met woningen de kans dat het in een jaar wordt herontwikkeld, uit de schatting van sloop-nieuwbouw in de BAG, met een vaste trekking per perceel die zegt in welk zichtjaar het aan de beurt is. De zeef leest daar drie dingen uit.
+
+Een cel met woningen op een perceel dat nog niet aan de beurt is, is voor wonen niet beschikbaar (`Zeef_T/Impl/PerceelNietAanDeBeurt`). Dat vervangt voor wonen de sloopleeftijdstoetsen en de energielabelgrens: de bouwperiode en het label zitten als term in de kans. Een cel met woningen die in geen perceel ligt valt buiten de kans en blijft beschikbaar zoals elke andere cel.
+
+Op een perceel dat wel aan de beurt is leest de zichtjaarzeef een eigen uitkomst van de basisjaarzeef, `IsRestrictief_OpVrijgekomenPerceel`: de groep die overal geldt, zonder evident benut, plus de zeerharde restrictielaag als wettelijk gebiedsverbod. De restricties die een hard plan opheft, zoals de restrictiekaarten van hard en middel, de milieuzonering, de bodemtoetsen, het landschap, de Natura 2000-buffer en de afstand tot OV, gelden er niet. De reden is dat de kans is geschat op alle sloop-nieuwbouw in de BAG, ook in geluidszones, naast bedrijventerreinen en in beschermd landschap: wat herontwikkeling daar in werkelijkheid tegenhoudt zit al in de kans, en de zeef zou het dubbel tellen. Evident benut geldt er niet omdat die laag op een perceel met woningen alleen zegt dat de openbare ruimte of de bodemstatistiek de cel domineert, en niet dat er niets te herontwikkelen valt.
+
+In de zeef per ontwikkelpakket botsen op een bebouwd perceel twee toetsen: een pakket moet dichter zijn dan wat er op het perceel staat (`MinimumDichtheidToenameWonen`), en het mag niet dichter zijn dan de maximale dichtheid van de omgeving, een blokdichtheid die over twee kilometer is geglad en in de stad meestal onder de dichtheid van het perceel zelf ligt. Op een vrijgekomen perceel geldt daarom het ruimste van dat omgevingsmaximum en `ModelParameters/Wonen/Herontwikkelingskans/MaxDichtheidFactorVrijPerceel` maal de eigen dichtheid van het perceel, zodat er een pakket past dat het perceel verdicht. De dichtheidstoename en de saldodrempel gelden er onverkort.
 
 ## Overzicht: van basisjaarzeef naar allocatie
 
@@ -269,14 +280,16 @@ Inputdata (restricties, plancapaciteit, BAG, BBG en BGT, IBIS, bouwregime, natuu
     │     Drie groepen: overal, buiten harde plancapaciteit, buiten alle plancapaciteit
     │     Bepaalt: evident benut, restrictiekaarten, bodem- en landschapstoetsen, bouwregime,
     │              bouwwijzetoets werken, milieuzonering rond bestaande terreinen, energielabel
-    │     Levert: IsRestrictief (met planvrijstelling) en IsRestrictief_ZonderPlanvrijstelling
+    │     Levert: IsRestrictief (met planvrijstelling), IsRestrictief_ZonderPlanvrijstelling en
+    │              IsRestrictief_OpVrijgekomenPerceel (wonen)
     │
     └─→ Zichtjaarzeef (per sector × subsector × zichtjaar, op CompactedAdminDomain 25 m)
           Combineert:
           ├── Basisjaarzeef, met of zonder planvrijstelling naar PlancapaciteitGeldigTotEnMet
           ├── Dichtheidstoename en volle IBIS-terreinen (alleen werken)
           ├── Pandentoets (alleen zon en wind)
-          ├── Sloopbescherming op pandleeftijd
+          ├── Sloopbescherming op pandleeftijd (niet voor wonen)
+          ├── Perceel aan de beurt volgens de herontwikkelingskans (alleen wonen)
           ├── Exogene oplegging (alle sectoren)
           └── Minimale waterschijf (alleen waterberging)
           │

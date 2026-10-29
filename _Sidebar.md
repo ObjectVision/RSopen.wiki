@@ -18,6 +18,7 @@
   * [Plancapaciteit](Plancapaciteit)
 * [Geschiktheid](Geschiktheid)
   * [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]
+  * [[Herontwikkelingskans]]
   * [[Hedonisch woningprijsmodel]]
   * [[Tredes]]
 * [Dichtheid](Dichtheid)

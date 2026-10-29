@@ -58,11 +58,11 @@ De kostenkant bestaat uit acht posten:
 
 6. Piekbuibergingkosten: de aanleg van de bergingsmaatregelen die bij het pakket horen, met dezelfde maatregelfracties per variant als de bergingsindicator; in een variant zonder maatregelen is de post nul.
 
-7. Verwervingskosten: het opkopen van het bestaande vastgoed en van de grond. Voor woningen uit de hedonische waardeschatting, met een opslag naar het energielabel en een naar het aandeel koopwoningen, voor niet-woningen uit de WOZ-brondata, voor onbebouwde grond uit een prijs per bodemgebruiksklasse.
+7. Verwervingskosten: het opkopen van het bestaande vastgoed en van de grond. Voor woningen uit de hedonische waardeschatting, met een korting voor corporatiebezit en de vervangingsfactor, voor niet-woningen uit de WOZ-brondata, voor onbebouwde grond uit een prijs per bodemgebruiksklasse.
 
 8. Sloopkosten: het slopen van de bestaande bebouwing, met een basiskental per bouwtype plus een asbesttoeslag voor panden van voor 1994.
 
-De verwervings- en sloopkosten van de bebouwing worden over het kadastrale perceel verdeeld, zodat een tuin kost wat het huis kost.
+De verwervings- en sloopkosten van de bebouwing worden over het kadastrale perceel verdeeld, zodat een tuin kost wat het huis kost. Welke percelen met woningen in een zichtjaar aan de beurt zijn om te wijken bepaalt niet het saldo maar de [[Herontwikkelingskans]].
 
 Het exploitatiesaldo per locatie per ontwikkelpakket is:
 
@@ -149,15 +149,15 @@ De geschiktheid voor windenergie combineert de op het maximum genormeerde capaci
 
 De volledige beschrijving van de ladder staat op [[Tredes]]: hoe een ladder uit assen wordt opgebouwd, welke assen er zijn, welke ladders er per sector en subsector bestaan, welke assen met de tijd meebewegen en waar je op moet letten als je er een aanpast. Hieronder alleen wat je nodig hebt om een geschiktheidskaart te lezen.
 
-Een ladder is een cartesisch product van assen, per sector, per subsector en per trede-variant gedefinieerd in `VariantParameters/Tredes/`. Voor wonen in de BAU-ladder zijn de assen plancapaciteit met stimuli (6 klassen), bestaand bebouwd gebied (3: binnen, aansluitend aan een woonkern, verder weg), OV-bereikbaarheid (3), eigendom (3) en grondgebruik (2), samen 324 klassen. De volgorde van de assen is de prioriteitsvolgorde: de eerste as weegt het zwaarst, en harde plannen bezetten daarmee de bovenste 54 van de 324 treden. Een locatie binnen harde plancapaciteit, buiten bebouwd gebied en zonder OV krijgt dus nog steeds voorrang boven een locatie buiten plancapaciteit, binnen bebouwd gebied en nabij OV.
+Een ladder is een cartesisch product van assen, per sector, per subsector en per trede-variant gedefinieerd in `VariantParameters/Tredes/`. Voor wonen in de BAU-ladder zijn de assen herontwikkeling (2: de percelen die de herontwikkelingskans vrij liet, en de rest), plancapaciteit met stimuli (6 klassen), bestaand bebouwd gebied (3: binnen, aansluitend aan een woonkern, verder weg), OV-bereikbaarheid (3), eigendom (3) en grondgebruik (2), samen 648 klassen. De volgorde van de assen is de prioriteitsvolgorde: de eerste as weegt het zwaarst, dus een vrijgekomen perceel gaat voor op elke andere cel, en daarbinnen bezetten harde plannen de bovenste treden. Een locatie binnen harde plancapaciteit, buiten bebouwd gebied en zonder OV krijgt dus nog steeds voorrang boven een locatie buiten plancapaciteit, binnen bebouwd gebied en nabij OV.
 
-De eerste as is geen kruisproduct van plan en stimuli maar een aaneenschakeling van zes klassen op volgorde (hard plan, zacht plan, harde, middel- en zachte stimuli, daarbuiten): een cel valt in de eerste klasse die op haar van toepassing is.
+De plancapaciteitsas is geen kruisproduct van plan en stimuli maar een aaneenschakeling van zes klassen op volgorde (hard plan, zacht plan, harde, middel- en zachte stimuli, daarbuiten): een cel valt in de eerste klasse die op haar van toepassing is.
 
 De ladder beslist op cellen van 25 meter, dezelfde waarop de allocatie kiest, en wordt per as opgebouwd: elke as levert per cel de eerste klasse die waar is, en de trede volgt uit de combinatie van die asklassen in de volgorde van de assen.
 
 De trede-variant per sector wordt aangestuurd via `Trede_Variant` in `VariantK.dms`. De namen van de trede-sets zijn niet dezelfde als de namen van de varianten van een toepassing: Intensiveren en Transformeren komen uit de Ruimtelijke Verkenningen 2023, en een latere toepassing kan er met een andere variantnaam naar verwijzen. Zie Deel III voor de toepassingen. De as bouwregime is een eigenschap van de plek en niet te verwarren met de bouwwijze, een eigenschap van het ontwikkelpakket; zie #614 voor dat onderscheid.
 
-Drie van de vijf wonen-assen bewegen met de tijd mee: de plancapaciteit vervalt na het zichtjaar in `PlancapaciteitGeldigTotEnMet`, het eigendom na het zichtjaar in `EigendomGeldigTotEnMet` (beide in `ModelParameters/Advanced`), en het bebouwd gebied groeit per zichtjaar aan met een schijf van 100 meter rond wat het model in eerdere zichtjaren heeft gebouwd. De OV-bereikbaarheid en het bouwterrein staan op het basisjaar. Zie [[Tredes]] voor de redenen en de uitwerking.
+Vier van de zes wonen-assen bewegen met de tijd mee: de herontwikkelingsas wordt per zichtjaar gezet uit de [[Herontwikkelingskans]], de plancapaciteit vervalt na het zichtjaar in `PlancapaciteitGeldigTotEnMet`, het eigendom na het zichtjaar in `EigendomGeldigTotEnMet` (beide in `ModelParameters/Advanced`), en het bebouwd gebied groeit per zichtjaar aan met een schijf van 100 meter rond wat het model in eerdere zichtjaren heeft gebouwd. De OV-bereikbaarheid en het bouwterrein staan op het basisjaar. Zie [[Tredes]] voor de redenen en de uitwerking.
 
 ## Samenspel empirisch en ontwerp
 

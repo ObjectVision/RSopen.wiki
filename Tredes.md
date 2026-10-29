@@ -28,15 +28,16 @@ Per cel wordt op elke as de eerste klasse gekozen waarvan de vlag waar is, en di
 
 Voor wonen in de BAU-ladder zijn de assen:
 
-1. Plancapaciteit en stimuli (6 klassen): binnen hard plan, binnen zacht plan, binnen harde stimuli, binnen middelstimuli, binnen zachte stimuli, daarbuiten
-2. Bestaand bebouwd gebied (3): binnen, aansluitend aan een woonkern, verder weg
-3. OV-bereikbaarheid (3): zeer nabij, nabij, rest
-4. Eigendom (3): maatschappelijke ontwikkelende partij binnen bebouwd gebied, commerciele ontwikkelende partij, rest
-5. Grondgebruik (2): bouwterrein, rest
+1. Herontwikkeling (2): de cellen van de percelen die de [[Herontwikkelingskans]] in dit zichtjaar heeft vrijgelaten, en de rest
+2. Plancapaciteit en stimuli (6 klassen): binnen hard plan, binnen zacht plan, binnen harde stimuli, binnen middelstimuli, binnen zachte stimuli, daarbuiten
+3. Bestaand bebouwd gebied (3): binnen, aansluitend aan een woonkern, verder weg
+4. OV-bereikbaarheid (3): zeer nabij, nabij, rest
+5. Eigendom (3): maatschappelijke ontwikkelende partij binnen bebouwd gebied, commerciele ontwikkelende partij, rest
+6. Grondgebruik (2): bouwterrein, rest
 
-Samen 324 klassen. Let op dat de eerste as geen kruisproduct van plan en stimuli is maar een aaneenschakeling van zes klassen op volgorde: een cel valt in de eerste klasse die op haar van toepassing is, dus een cel binnen een hard plan komt in klasse 0 ongeacht de stimuli, en een cel in een harde en een zachte stimulus valt in de harde. Welke stimuli meedoen bepaalt `VariantK/StimuliVariant_Wonen`; een klasse die niet meedoet of in de levering geen cellen heeft, blijft leeg en schuift niets op, want de geschiktheid sorteert per trede.
+Samen 648 klassen. De bovenste as zorgt dat de allocatie een vrijgekomen perceel bebouwt voordat zij elders uitbreidt: zonder die as wint een uitbreidingslocatie zonder verwervingskosten bijna altijd op saldo en blijft het perceel liggen, terwijl de kans de economische afweging al in zich heeft en de allocatie op zo'n perceel alleen nog het pakket hoeft te kiezen (#869). Let op dat de plancapaciteitsas geen kruisproduct van plan en stimuli is maar een aaneenschakeling van zes klassen op volgorde: een cel valt in de eerste klasse die op haar van toepassing is, dus een cel binnen een hard plan komt in klasse 0 ongeacht de stimuli, en een cel in een harde en een zachte stimulus valt in de harde. Welke stimuli meedoen bepaalt `VariantK/StimuliVariant_Wonen`; een klasse die niet meedoet of in de levering geen cellen heeft, blijft leeg en schuift niets op, want de geschiktheid sorteert per trede.
 
-De tweede as zet de uitbreiding aan de kernrand voor het open land verderop. Aansluitend is een cel buiten het bebouwd gebied maar binnen `ModelParameters/Wonen/Uitbreiding/AansluitStraal` van een BRT-woonkern. Zonder die trede kiest het saldo per hectare het open land bij dorpen, waar de grond goedkoop is en de prijzen redelijk, terwijl de nieuwbouw in de BAG bijna geheel in of vlak bij een woonkern staat (#862). Omdat de treden voor het saldo gaan, vult de kernrand eerst en is het open land verderop overloop. De schijf wordt gemeten vanaf de woonkern en niet vanaf het bebouwd gebied, want dat omvat ook linten en losse bebouwing, zodat open land ver van een kern dan toch als aansluitend zou tellen. De straal staat standaard op 250 meter, geijkt op de afstand van de BAG-nieuwbouw tot de woonkernen. Wat ook de aansluitende trede niet voorkomt: als de treden rond de kernen van een regio vol zijn, landt de rest van de claim toch in het open land.
+De as bestaand bebouwd gebied zet de uitbreiding aan de kernrand voor het open land verderop. Aansluitend is een cel buiten het bebouwd gebied maar binnen `ModelParameters/Wonen/Uitbreiding/AansluitStraal` van een BRT-woonkern. Zonder die trede kiest het saldo per hectare het open land bij dorpen, waar de grond goedkoop is en de prijzen redelijk, terwijl de nieuwbouw in de BAG bijna geheel in of vlak bij een woonkern staat (#862). Omdat de treden voor het saldo gaan, vult de kernrand eerst en is het open land verderop overloop. De schijf wordt gemeten vanaf de woonkern en niet vanaf het bebouwd gebied, want dat omvat ook linten en losse bebouwing, zodat open land ver van een kern dan toch als aansluitend zou tellen. De straal staat standaard op 250 meter, geijkt op de afstand van de BAG-nieuwbouw tot de woonkernen. Wat ook de aansluitende trede niet voorkomt: als de treden rond de kernen van een regio vol zijn, landt de rest van de claim toch in het open land.
 
 Elke as dekt elke cel, met een klasse Totaal als sluitstuk of met een laatste klasse die het complement van de eerdere is; elke cel valt zo op elke as in precies een klasse. Dat is geen nettigheid maar een eis: valt een cel op een as in geen enkele klasse, dan heeft ze geen trede en kan ze niet worden gealloceerd. Op de tredescore in de allocatie staat een `IntegrityCheck` die bewaakt dat het klassenummer onder de cardinaliteit van de ladder blijft.
 
@@ -46,6 +47,7 @@ De ladder beslist op cellen van 25 meter, dezelfde cellen waarop de allocatie ki
 
 | As | Klassen | Wat hij leest |
 |---|---|---|
+| herontwikkeling | 2 | de percelen die de herontwikkelingskans van wonen in dit zichtjaar vrij laat, en de rest |
 | plancapaciteit, in veertien varianten | 1 tot 3 | de harde en zachte plankaarten per sector, voor werken per subsector KanOp-gefilterd |
 | stimuli | 4 | de harde, middel- en zachte stimuli per sector, in die volgorde, en de rest |
 | plancapaciteit plus stimuli | 6 | de harde en zachte plannen en de stimuli achter elkaar, als een reeks en niet als kruisproduct |
@@ -91,7 +93,9 @@ Let op de asymmetrie in die tabel. De ladders voor wonen en werken kennen de var
 
 ## Welke assen met de tijd meebewegen
 
-De meeste assen zijn op het basisjaar geankerd: ze lezen kaarten van het basisjaar en worden niet bijgewerkt met wat het model zelf bouwt. Drie assen bewegen wel mee, elk op een eigen manier. Bij wonen zijn dat drie van de vijf assen; de werken-ladders dragen dezelfde drie assen en bewegen op dezelfde manier mee, want de dynamiek zit in de bron van de vlaggen en niet in de ladder.
+De meeste assen zijn op het basisjaar geankerd: ze lezen kaarten van het basisjaar en worden niet bijgewerkt met wat het model zelf bouwt. Vier assen bewegen wel mee, elk op een eigen manier. Bij wonen zijn dat vier van de zes assen; de werken-ladders dragen drie daarvan, de plancapaciteit, het eigendom en het bebouwd gebied, en bewegen op dezelfde manier mee, want de dynamiek zit in de bron van de vlaggen en niet in de ladder.
+
+De herontwikkelingsas wordt per zichtjaar gezet uit de herontwikkelingskans: welke percelen vrij zijn hangt aan het zichtjaar, dus de vlag `AanDeBeurt` is in de variantdata nergens waar en wordt in `Templates/Allocatie/Zichtjaar_T` per zichtjaar ingevuld, net als de contourvlaggen. Een perceel dat eenmaal vrij is blijft vrij, dus de as kan alleen groeien.
 
 De plancapaciteit-as vervalt na `PlancapaciteitGeldigTotEnMet` in `ModelParameters/Advanced`, dezelfde datum als de vrijstelling in de zeef: een cel binnen een plan zakt daarna naar een stimulitrede of de restcategorie. Vervallen in de zeef alleen zou daarvoor niet genoeg zijn. De zeef bepaalt alleen of een cel beschikbaar is, terwijl de plancapaciteit-as vooraan in de ladder staat en daardoor zwaarder weegt; een cel in een verlopen plan zou anders bovenaan blijven staan. Bij werken leest ook de prioriteit in de subsectorkeuze na die datum de bron waarin geen cel meer in een plan ligt, zodat die terugvalt op de stimuli en op de bestaande kantoorcel of instelling.
 

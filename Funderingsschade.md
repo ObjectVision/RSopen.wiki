@@ -89,7 +89,7 @@ Funderingsschade verlaagt de verwervingskosten van de bestaande woningen in de w
 Verwervingskosten_woningen = max(verwervingswaarde − waardevermindering, 0)
 ```
 
-De verwervingswaarde is wat het exploitatiesaldo voor de woningen van de cel betaalt: de hedonische waarde van de voorraad van het basisjaar met de korting voor corporatiebezit, de vervangingsfactor en de opslagen naar energielabel, aandeel koopwoningen en bouwperiode, verdeeld over het kadastrale perceel van de cel. Hoe die opslagen en de verdeling werken staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. Dezelfde verwervingswaarde is de bovengrens van de waardevermindering, en de schade wordt op dezelfde manier over het perceel verdeeld, zodat de bovengrens schade en waarde van hetzelfde perceel vergelijkt.
+De verwervingswaarde is wat het exploitatiesaldo voor de woningen van de cel betaalt: de hedonische waarde van de voorraad van het basisjaar met de korting voor corporatiebezit en de vervangingsfactor, verdeeld over het kadastrale perceel van de cel. Hoe die korting, die factor en de verdeling werken staat op [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]. Dezelfde verwervingswaarde is de bovengrens van de waardevermindering, en de schade wordt op dezelfde manier over het perceel verdeeld, zodat de bovengrens schade en waarde van hetzelfde perceel vergelijkt.
 
 Daardoor wordt het opkopen en herontwikkelen van een door funderingsschade getroffen locatie goedkoper, wat sloop en nieuwbouw in het exploitatiesaldo aantrekkelijker maakt, precies de transformatieve afweging waarvoor de post is bedoeld.
 

@@ -31,6 +31,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
   - [[Plancapaciteit]]
 - [[Geschiktheid]] — Empirische component, ontwerpcomponent en het tredeconcept
   - [[Hedonisch woningprijsmodel]] — De prijsfunctie achter verwervingskosten, nieuwbouwopbrengsten en woningwaarde-indicatoren
+  - [[Herontwikkelingskans]] — Welke percelen met woningen in een zichtjaar aan de beurt zijn voor sloop en nieuwbouw
   - [[Tredes]] — De ladder: assen, ladders per sector, en welke assen met de tijd meebewegen
 - [[Dichtheid]] — Woningdichtheid, werkdichtheid, energiedichtheid en dichtheidsfactoren
 

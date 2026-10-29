@@ -21,9 +21,7 @@ In `batch/` staan meerdere scripts. Ze zijn niet gelijkwaardig.
 | `csv_naar_parquet.py` | zet een grote brontabel, zoals de LISA-punten, eenmalig om van csv naar parquet en toetst of de inhoud gelijk bleef |
 | `RunAll.cmd` en de andere `.cmd`-scripts | een run van basisdata tot indicatoren met het scenario en de varianten vast in de scripts; niet geschikt voor een reeks |
 
-De `.cmd`-scripts missen drie dingen die de PowerShell-scripts wel hebben. Ze weten niet dat een
-variant de stand van een andere variant kan lenen, dus ze alloceren zo'n variant alsnog en dat kost
-uren voor een uitkomst die identiek wordt aan die van de uitlener. Ze toetsen alleen de exitcode en
+De `.cmd`-scripts missen twee dingen die de PowerShell-scripts wel hebben. Ze toetsen alleen de exitcode en
 niet het staplog, en ze plakken de staplogs achter elkaar in een gedeeld logbestand. En ze zetten
 `LocalDataProjDir` op een vast pad, wat leest alsof het de uitvoer stuurt terwijl die variabele wordt
 genegeerd: de werkelijke uitvoermap volgt uit de mapnaam boven `cfg`. Gebruik ze niet voor een
@@ -137,18 +135,13 @@ geen fingerprint; staan die bestanden er al, sla de stap dan over met `-ZonderIn
 
 ## Wat het script controleert voordat het rekent
 
-Vijf toetsen, allemaal bedoeld om een reeks van uren niet op een verkeerde aanname te laten
+Vier toetsen, allemaal bedoeld om een reeks van uren niet op een verkeerde aanname te laten
 beginnen.
 
 De schakelaar `ModelParameters/OntkoppelStedelijkeKlasses` wordt naast de bedoeling van de aanroeper
 gelegd. Staat die op TRUE, dan alloceert alleen de landbouw en nemen de stedelijke sectoren hun
 ingangsstand over. Dat is een geldige route, maar niets in het log zegt het, dus het script eist dat
 je die bedoeling met `-AlleenLandbouw` bevestigt.
-
-Leent een variant zijn stand van een andere, dan wordt de aanname daaronder omgekeerd getoetst: de
-kolommen waarop de twee varianten verschillen moeten precies de bekende zijn, en de sector landbouw
-mag niet alloceren. Komt er ooit een afwijkende kolom bij, dan stopt de reeks in plaats van stil een
-verkeerde stand te lenen. De uitlener moet wel in dezelfde aanroep meedraaien.
 
 Staan er al standen van deze reeks, dan weigert het script de basisdata of de variantdata opnieuw weg
 te schrijven. Verse invoer halverwege een reeks laat de vroege en de late zichtjaren met verschillende
@@ -245,7 +238,7 @@ De late zichtjaren zijn sneller doordat ze met een verkorte allocatieopzet reken
 `ModelParameters/Skeleton` en geldt vanaf het zichtjaar dat daar is ingesteld, in deze reeks 2070. De
 spreiding komt verder vooral van wat er nog meer op de machine draait en niet van de vordering van
 de reeks: op een drukke avond loopt een zichtjaar op tot het dubbele van wat het op een lege machine
-kost. Een variant die zijn stand leent, kost niets.
+kost.
 
 ## Na de reeks
 
