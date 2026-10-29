@@ -14,33 +14,33 @@ De kans wordt per kadastraal perceel met woningen berekend, dezelfde eenheid waa
 
 ## De schatting
 
-De kans komt uit de schatting van herontwikkeling in het EconLogic-paper (VU, in voorbereiding), op alle sloop-nieuwbouw in de BAG over een venster van twaalf jaar. Die schatting heeft twee stappen. De eerste stap beschrijft welk ontwikkeltype een ontwikkelaar kiest als hij herontwikkelt, als keuze tussen zes typen (de herbouw van een vrijstaande woning, een vrijstaande woning op een groot kavel, twee-onder-een-kap, rij, en appartementen in middelhoge en in hoge dichtheid), op de residuele waarde per hectare van elk type en een constante per type. De tweede stap beschrijft de kans dat een perceel binnen het venster wordt herontwikkeld, als een logit op de waarde van herontwikkeling uit de eerste stap (de inclusive value van de pakketkeuze) en op de kenmerken van het perceel en zijn omgeving. Beide stappen zijn apart geschat voor de stad en voor het platteland.
+De kans komt uit de schatting van herontwikkeling in het EconLogic-paper (VU, in voorbereiding), op de sloop-nieuwbouw in de BAG die netto woningen toevoegt, over een venster van ruim veertien jaar (januari 2012 tot de jaargang van de BAG). De een-op-een vervanging van een woning door een woning telt in die schatting niet mee, want die stroom modelleert het model apart. Die schatting heeft twee stappen. De eerste stap beschrijft welk ontwikkeltype een ontwikkelaar kiest als hij herontwikkelt, als keuze tussen zes typen (de herbouw van een vrijstaande woning, een vrijstaande woning op een groot kavel, twee-onder-een-kap, rij, en appartementen in middelhoge en in hoge dichtheid), op de residuele waarde per hectare van elk type en een constante per type. De tweede stap beschrijft de kans dat een perceel binnen het venster wordt herontwikkeld, als een logit op de waarde van herontwikkeling uit de eerste stap (de inclusive value van de pakketkeuze) en op de kenmerken van het perceel en zijn omgeving. Beide stappen zijn apart geschat voor de stad en voor het platteland.
 
 De termen van de tweede stap, per zone:
 
 | term | wat hij meet |
 |---|---|
 | constante | de log-odds van een perceel waarvan alle andere termen nul zijn |
-| inclusive value | de waarde van herontwikkeling: de logsom over de zes ontwikkeltypen van het nut van het beste pakket van dat type |
-| verwervingskosten per hectare perceel | de hedonische waarde van de woningen op het perceel, in miljoen euro per hectare perceel |
-| perceeloppervlak | de log van het oppervlak van het perceel in hectare |
+| inclusive value | de waarde van herontwikkeling: de logsom over de zes ontwikkeltypen van het nut van het pakket dat dat type vertegenwoordigt |
+| verwervingskosten per hectare site | de hedonische waarde van de woningen op het perceel, in miljoen euro per hectare site |
+| site-oppervlak | de log van het oppervlak van de site in hectare |
 | eigenaar-bewoners | het aandeel koopwoningen rond het perceel in procentpunten, uit de CBS-vierkanten van 100 meter: wie herontwikkelt waar veel eigenaren wonen, moet van veel eigenaren kopen |
 | sociale huur | het aandeel sociale huur in de woningvoorraad van de buurt in procentpunten |
 | rijksbeschermd stads- of dorpsgezicht | ligt een cel van het perceel in zo'n gezicht |
 | bouwperiode | het effect van de bouwperiode van de woningen, ten opzichte van 2002 en later; wat voor 1966 staat gaat veel vaker dan wat erna staat |
 | energielabel | het label van de woningen ten opzichte van wat bij hun woningtype en bouwperiode gewoon is |
 
-De coefficienten staan in `ModelParameters/Wonen/Herontwikkelingskans`, per zone onder `Stedelijk` en `Landelijk` en per bouwperiode onder `Bouwperiode`, met de specificatie en de jaargang van de BAG in de `Source`. De prijsvolatiliteit uit de schatting is weggelaten omdat zij niet significant is.
+De coefficienten staan in `ModelParameters/Wonen/Herontwikkelingskans`, per zone onder `Stedelijk` en `Landelijk` en per bouwperiode onder `Bouwperiode`, met de specificatie en de jaargang van de BAG in de `Source`. De prijsvolatiliteit uit de schatting is weggelaten omdat het model haar niet kan invullen; de specificatie is zonder die term geschat, zodat de constante haar opvangt.
 
 ## Van schatting naar model
 
-Twee dingen moesten anders dan in de schatting. De verwervingskosten per hectare delen door het oppervlak van het perceel en niet door de voetafdruk van de panden, want de sites van de schatting zijn clusters van panden met het erf erbij, en per hectare voetafdruk komt een perceel een factor drie te hoog uit. En de waarde van herontwikkeling neemt per ontwikkeltype het beste pakket van de variant, zoals de schatting dat doet, en niet de logsom over alle pakketten. Het nut van een pakket komt uit dezelfde posten als het saldo, met de sloop maar zonder de verwerving, want die is de eigen term van de kans.
+Twee dingen moesten anders dan in de schatting, omdat het model andere eenheden kent. De site van de schatting is geen kadastraal perceel maar de bebouwing met een strook van tien meter eromheen, geknipt op weg en spoor. Het model benadert dat oppervlak als de voetafdruk van de woonpanden op het perceel maal een vaste verhouding per zone en per klasse van het aantal woningen, uit de steekproef van de schatting (`SiteOppervlak`); de verwervingskosten per hectare en de omvangterm rekenen daarmee. Met het kadastrale perceel zelf kreeg een complex met veel grond eromheen een laag bedrag per hectare en een grote omvang, en daarmee een veel te hoge kans. Het kadastrale perceel blijft wel de eenheid die vrijkomt en waarover het saldo de kosten uitsmeert. En de waarde van herontwikkeling neemt per ontwikkeltype het pakket van de variant dat in dichtheid het dichtst bij het clustercentrum van de schatting ligt, niet het beste van alle pakketten van dat type: de schatting kent per type een pakket, en het maximum over meerdere pakketten ligt daar stelselmatig boven. Het nut van een pakket komt uit dezelfde posten als het saldo, met de sloop maar zonder de verwerving, want die is de eigen term van de kans.
 
 De waarde van herontwikkeling hangt aan de ontwikkelpakketten van de variant en staat daarom aan de variantkant (`Templates/VariantData_T/Herontwikkelingskans`); de vaste termen staan in `BaseData/Suitabilities/Herontwikkelingskans`.
 
 ## Van kans naar zichtjaar
 
-De schatting geeft de kans dat een perceel binnen het venster van twaalf jaar wordt herontwikkeld. Het model rekent die om naar een jaarlijkse kans, als een constante hazard, en vermenigvuldigt die met het deel van de sloop-nieuwbouw dat netto woningen toevoegt (`Verdichtingsaandeel`, per zone). Dat laatste is nodig omdat de schatting elke sloop-nieuwbouw telt, ook de een-op-een vervanging van een woning door een woning, en die stroom modelleert het model apart; zie [[de vervangingsstroom|Sloop-en-nieuwbouw-van-woningen#de-vervangingsstroom]].
+De schatting geeft de kans dat een perceel binnen het venster van de schatting (`Venster_Jaren`) wordt herontwikkeld met netto meer woningen. Het model rekent die om naar een jaarlijkse kans, als een constante hazard. De een-op-een vervanging van een woning door een woning zit niet in die kans en modelleert het model apart; zie [[de vervangingsstroom|Sloop-en-nieuwbouw-van-woningen#de-vervangingsstroom]].
 
 Per zichtjaar volgt daaruit de cumulatieve kans dat het perceel voor het eind van dat zichtjaar is herontwikkeld. De blootstelling waarover de jaarlijkse kans geldt is de som van de periodes tot en met het zichtjaar, elk maal de labelfactor aan haar begin: het effect van het energielabel krimpt lineair naar nul in `ModelParameters/Wonen/Energielabel/KrimpJaar`, omdat het model het label van het basisjaar vasthoudt terwijl de voorraad door renovatie naar de goede labels toegroeit.
 
@@ -65,7 +65,7 @@ Een cel met woningen op een perceel dat nog niet aan de beurt is, is voor wonen 
 |---|---|
 | de vaste termen per perceel, de zone en de trekking | `BaseData/Suitabilities/Herontwikkelingskans.dms` |
 | de waarde van herontwikkeling, de kans en de beschikbaarheid per zichtjaar | `Templates/VariantData_T/Herontwikkelingskans.dms` |
-| de coefficienten, het venster, het verdichtingsaandeel, de ontwikkeltypen en de dichtheidsfactor | `ModelParameters/Wonen.dms`, container `Herontwikkelingskans` |
+| de coefficienten, het venster, het site-oppervlak, de ontwikkeltypen en de dichtheidsfactor | `ModelParameters/Wonen.dms`, container `Herontwikkelingskans` |
 | de as in de woonladder | `VariantParameters/Tredes.dms` (`HerontwikkelingK`) en `Templates/Allocatie/Zichtjaar_T.dms` |
 | de vrijstelling van de vormtoets | `Templates/Allocatie/Iter_T/Iter_Allocatie.dms` |
 | de zeef | `Templates/Beschikbaarheden/Zeef_T.dms`, `Zeef_Basisjaar_T.dms` en `Zeef_Wonen_perOP_T.dms` |
