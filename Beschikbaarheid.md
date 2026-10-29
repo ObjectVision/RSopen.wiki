@@ -8,11 +8,11 @@ De zeef opereert in twee stappen: eerst in het basisjaar, daarna per zichtjaar. 
 
 ### Basisjaarzeef
 
-De basisjaarzeef (`Zeef_Basisjaar_T`) wordt eenmaal per variant opgebouwd en bevat de toetsen die niet van het zichtjaar afhangen: de restrictiekaarten, evident benut, de milieuzonering rond bestaande werklocaties, de bodem-, landschaps- en eigendomstoetsen, het bouwregime, de bouwwijzetoets voor werken en de energielabelgrens. De toetsen staan in drie groepen, naar de vrijstelling die plancapaciteit erop geeft:
+De basisjaarzeef (`Zeef_Basisjaar_T`) wordt eenmaal per variant opgebouwd en bevat de toetsen die niet van het zichtjaar afhangen: de restrictiekaarten, evident benut, de milieuzonering rond bestaande werklocaties, de bodem- en landschapstoetsen, het bouwregime, de bouwwijzetoets voor werken en de energielabelgrens. De toetsen staan in drie groepen, naar de vrijstelling die plancapaciteit erop geeft:
 
 1. Geldt overal, ook binnen plancapaciteit (`IsRestrictief_Overal`): evident benut binnen plancapaciteit, de zeerharde restrictielaag als die apart wordt behandeld, het bouwregime uit de gevaarzonering en uit de landschapstypen, de bouwwijzetoets voor werken, de reservering voor rivierafvoer, autowegen met klaverbladen, dierentuinen en openluchtmusea uit de BRT en de Stichtse Rotonde.
-2. Geldt buiten harde plancapaciteit (`IsRestrictief_BuitenHardePlancapaciteit`): de restrictiekaarten van de variant, de energielabelgrens, de bodemtoetsen, mooi en zeer mooi landschap, de Natura 2000-buffer, woonlocaties die niet van gemeente of corporatie zijn (niet voor wonen), en de milieuzonering rond bestaande werklocaties.
-3. Geldt buiten alle plancapaciteit, hard en zacht (`IsRestrictief_BuitenPlancapaciteit`): evident benut buiten plancapaciteit, terreinen van natuurorganisaties en waterschappen, zeehavens en locaties ver van OV.
+2. Geldt buiten harde plancapaciteit (`IsRestrictief_BuitenHardePlancapaciteit`): de restrictiekaarten van de variant, de energielabelgrens, de bodemtoetsen, mooi en zeer mooi landschap, de Natura 2000-buffer en de milieuzonering rond bestaande werklocaties.
+3. Geldt buiten alle plancapaciteit, hard en zacht (`IsRestrictief_BuitenPlancapaciteit`): evident benut buiten plancapaciteit, zeehavens en locaties ver van OV.
 
 Cellen die in het basisjaar al door de betreffende sector zijn benut worden als evident benut gemarkeerd en niet opnieuw gealloceerd (tenzij ze worden verdrongen). De basisjaarzeef levert drie uitkomsten: `IsRestrictief` met de planvrijstellingen, `IsRestrictief_ZonderPlanvrijstelling` zonder, en voor wonen `IsRestrictief_OpVrijgekomenPerceel`; welke geldt kiest de zichtjaarzeef, zie De bescherming heeft een houdbaarheidsdatum en Herontwikkeling van bestaande woningen hieronder.
 
@@ -52,16 +52,13 @@ Naast de generieke restricties per hardheidsniveau zijn er sector-specifieke boo
 | `NietBouwenWaarBeheerkostenInfraTeHoog` | Wonen, werken | Bodemdaling tot 2050 boven `ModelParameters/Wonen/MaxBodemdaling` op slappe of zettingsgevoelige grond |
 | `NietBouwenInMooiLandschap` | Wonen, werken, verblijfsrecreatie | Mooi landschap |
 | `NietBouwenInZeerMooiLandschap<sector>` | Wonen, werken, verblijfsrecreatie, elk met een eigen schakelaar | Zeer mooi landschap |
-| `NietBouwenInNatuurorganisaties` | Wonen, werken, verblijfsrecreatie | Terreinen van natuurorganisaties |
-| `NietBouwenInWaterschappen` | Wonen, werken | Terreinen van waterschappen |
-| `BouwenInWoonlocatieNietVanGemeenteOfCorporatie` | Alle sectoren behalve wonen | Op FALSE zijn woonlocaties die niet van gemeente of corporatie zijn restrictief |
 | `RestrictiesOokGeldigBinnenHardePlancapaciteit` | Alle sectoren met plancapaciteit | Heft de vrijstelling van de hele groep buiten harde plancapaciteit op |
 | `ZeerHardOokGeldigBinnenHardePlancapaciteit` | Alle sectoren behalve wind en landbouw | De zeerharde restrictielaag geldt ook binnen harde plannen |
 | `HardePlannenGaanVoorOpLandschapsregime`, `ZachtePlannenGaanVoorOpLandschapsregime` | Wonen, werken | Een plan van die hardheid vrijwaart de cel van het landschapsregime |
 
 Deze parameters zijn per variant in te stellen; welke aanstaan hoort bij de toepassing, zie [[Toepassing NL2120|Toepassing-NL2120]].
 
-Voor wonen is eigendom geen toets in de zeef. Het aandeel eigenaar-bewoners in de buurt is een term in de [[Herontwikkelingskans]], die bepaalt welke percelen met woningen beschikbaar komen: wie herontwikkelt waar veel eigenaar-bewoners wonen, moet van veel eigenaren kopen, en dat verlaagt de kans maar sluit de plek niet uit (#861).
+Grondeigendom is geen toets in de zeef en geen as in de ladders: er is geen actuele kaart van grondposities, en wat zo'n kaart moest benaderen, wie waar kan ontwikkelen, zit in de plancapaciteit en voor bestaande woningen in de herontwikkelingskans (#874). Voor wonen is het aandeel eigenaar-bewoners in de buurt een term in de [[Herontwikkelingskans]], die bepaalt welke percelen met woningen beschikbaar komen: wie herontwikkelt waar veel eigenaar-bewoners wonen, moet van veel eigenaren kopen, en dat verlaagt de kans maar sluit de plek niet uit (#861).
 
 ### Bouwregime, bouwwijze en sloop
 
@@ -170,7 +167,7 @@ Plancapaciteit geeft aan waar concrete bouwplannen bestaan. Het model onderschei
 
 Plancapaciteit speelt een bijzondere rol in de zeef: locaties met plancapaciteit worden beschermd tegen een deel van de restricties. De parameters `HardePlannenGeldigInZeef` en `ZachtePlannenGeldigInZeef` bepalen of harde en/of zachte plannen deze bescherming bieden.
 
-Twee schakelaars perken die bescherming in. `RestrictiesOokGeldigBinnenHardePlancapaciteit` heft de vrijstelling voor de hele groep buiten harde plancapaciteit op, dus ook voor de landschaps-, bodem- en eigendomstoetsen in die groep. `ZeerHardOokGeldigBinnenHardePlancapaciteit` haalt alleen de zeerharde restrictielaag uit de vrijstelling: die gaat dan als wettelijk verbod naar de groep die overal geldt, want een wettelijk verbod is niet iets wat een gemeentelijk plan opzij kan zetten. Wind valt daarbuiten omdat de hele restrictietoets daar aan de uitzondering voor bestaande turbines hangt, landbouw omdat die sector geen restrictiekaarten heeft.
+Twee schakelaars perken die bescherming in. `RestrictiesOokGeldigBinnenHardePlancapaciteit` heft de vrijstelling voor de hele groep buiten harde plancapaciteit op, dus ook voor de landschaps- en bodemtoetsen in die groep. `ZeerHardOokGeldigBinnenHardePlancapaciteit` haalt alleen de zeerharde restrictielaag uit de vrijstelling: die gaat dan als wettelijk verbod naar de groep die overal geldt, want een wettelijk verbod is niet iets wat een gemeentelijk plan opzij kan zetten. Wind valt daarbuiten omdat de hele restrictietoets daar aan de uitzondering voor bestaande turbines hangt, landbouw omdat die sector geen restrictiekaarten heeft.
 
 ### De bescherming heeft een houdbaarheidsdatum
 

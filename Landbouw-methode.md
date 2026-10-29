@@ -319,7 +319,7 @@ Plancapaciteit. Harde en zachte plannen staan voor landbouw op onwaar. Er is dus
 
 Het landschapsregime. `OpSlotDoorLandschap` sluit alleen wonen en werken. Landbouw mag in een landschapsgebied gealloceerd worden, behalve waar de exogene oplegging haar alsnog tegenhoudt.
 
-De bodem- en gevaartoetsen. Te slap, te nat, te gevaarlijk, reserveren voor rivierafvoer, eigendom van een natuurorganisatie of waterschap, nabijheid van openbaar vervoer, milieuzonering en de bouwwijzetoets zijn allemaal aan wonen of werken gekoppeld. De hydrologie werkt bij de landbouw niet via de zeef maar via de opbrengstderving in de geschiktheid.
+De bodem- en gevaartoetsen. Te slap, te nat, te gevaarlijk, reserveren voor rivierafvoer, nabijheid van openbaar vervoer, milieuzonering en de bouwwijzetoets zijn allemaal aan wonen of werken gekoppeld. De hydrologie werkt bij de landbouw niet via de zeef maar via de opbrengstderving in de geschiktheid.
 
 Er is ook geen pandentoets. Die geldt alleen voor zon en wind; bij de landbouw hoort het erf bij het agrarisch bedrijf, en de drempel uit punt 4 beantwoordt dezelfde vraag beter.
 
