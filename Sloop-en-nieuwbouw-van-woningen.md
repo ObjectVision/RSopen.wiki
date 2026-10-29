@@ -17,7 +17,7 @@ De beginstand van een cel verdwijnt in deze periode op twee manieren: de allocat
 | Grootheid | Definitie |
 |---|---|
 | `Nieuwbouw/<WP4>` | De dichtheid van het gealloceerde ontwikkelpakket maal het celoppervlak, op de cellen die deze periode zijn gealloceerd, toegerekend aan het woningtype van het pakket, plus de vervangen woningen van dat type |
-| `Sloop/<WP4>` | De beginstand per woningtype op de cellen waar die beginstand in deze periode verdwijnt, plus de vervangen woningen van dat type |
+| `Sloop/<WP4>` | De beginstand per woningtype op de cellen waar die beginstand in deze periode verdwijnt (door de allocatie, door de opgelegde sloop van de variant of doordat de [[herontwikkelingskans|Herontwikkelingskans]] het perceel vrij liet), plus de vervangen woningen van dat type |
 | `Vervanging/PerType/<WP4>` | De vervangen woningen per type: het aandeel van de beginstand dat in deze periode aan de beurt is, maal de beginstand van dat type |
 
 De beginstand is de basisjaarvoorraad plus de waargenomen BAG-nieuwbouw en min de waargenomen BAG-sloop tot de BAG-peildatum, met de pijplijn van vergunde bouw en sloop (`StartState_metBAGSloopNieuwbouwWonen`). De sloop is dus de sloop die bij herontwikkeling en oplegging hoort: bestaande woningen die wijken voor wat het model op die plek zet. Welke percelen met woningen voor herontwikkeling door wonen in aanmerking komen bepaalt de [[Herontwikkelingskans]].
@@ -26,7 +26,7 @@ De beginstand is de basisjaarvoorraad plus de waargenomen BAG-nieuwbouw en min d
 
 Naast de sloop bij herontwikkeling kent het model een vervangingsstroom: woningen van de bestaande voorraad die worden gesloopt en op dezelfde plek in hetzelfde type en aantal terugkomen. In de BAG van 2013 tot en met 2024 was dat bijna twee derde van de sloop op locaties met sloop en nieuwbouw, maar omdat de voorraad er niet door verandert ziet de allocatie die stroom niet (#859).
 
-De stroom rekent met een jaarlijkse vervangingskans per bouwperiode van het pand, de klassen van het hedonische prijsmodel (`ModelParameters/Wonen/Vervanging`). Per cel is de kans het gemiddelde over de woningen van het basisjaar (`BaseData/Suitabilities/Wonen/Vervanging/Kans`), en de beginstand van de cel dunt daarmee exponentieel uit vanaf het basisjaar. Het aandeel dat in een periode aan de beurt is, is wat er aan het begin van de periode nog stond min wat er aan het eind nog staat, op cellen die het model in die periode niet aanraakt.
+De stroom rekent met een jaarlijkse vervangingskans per bouwperiode van het pand, de klassen van het hedonische prijsmodel (`ModelParameters/Wonen/Vervanging`). Per cel is de kans het gemiddelde over de woningen van het basisjaar (`BaseData/Suitabilities/Wonen/Vervanging/Kans`), en de beginstand van de cel dunt daarmee exponentieel uit vanaf het basisjaar. Het aandeel dat in een periode aan de beurt is, is wat er aan het begin van de periode nog stond min wat er aan het eind nog staat, op cellen die het model in die periode niet aanraakt. Een woning op een perceel met een rijksmonument wordt niet vervangen, zoals de herontwikkelingskans zo'n perceel ook nooit vrij laat (#869).
 
 De stroom komt op twee plekken terug:
 

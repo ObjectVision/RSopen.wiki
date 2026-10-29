@@ -50,14 +50,19 @@ Het niveau van de kans is niet op de BAG geijkt: het volgt uit de constante van 
 
 ## Wat er met een vrijgekomen perceel gebeurt
 
-Een perceel dat vrijkomt is beschikbaar voor wonen; of het model er bouwt beslist het saldo, en welk pakket ook. Vier dingen zijn op zo'n perceel anders dan op een gewone cel.
+Een perceel dat vrijkomt wordt in dat zichtjaar gesloopt voordat de allocatie begint: de woningen gaan uit de stand en de restclaim van de regio stijgt met hetzelfde aantal (`Zichtjaar_T/StateVoorAllocatie/Herontwikkeling`). De kans is geschat op wat er in de BAG werkelijk is gesloopt en met meer woningen is teruggebouwd, dus de kans beslist over de herontwikkeling en de allocatie alleen nog over wat er terugkomt. Zij bouwt de gesloopte woningen bij voorkeur op het perceel zelf terug en anders elders in de regio. Vijf dingen zijn op zo'n perceel anders dan op een gewone cel.
 
 1. De ladder. De cellen van vrijgekomen percelen vormen de bovenste as van de woonladders (`HerontwikkelingK` in `VariantParameters/Tredes`), zodat de allocatie een vrijgekomen perceel bebouwt voordat zij elders uitbreidt. Zonder die as wint een uitbreidingslocatie zonder verwervingskosten bijna altijd op saldo en blijft het perceel liggen. Zie [[Tredes]].
 2. De vormtoets. De eis dat nieuwbouw een cluster van een minimale omvang vormt, met genoeg gealloceerde buren, geldt niet op een vrijgekomen perceel (`Iter_Allocatie/IsVrijgekomenPerceel`). Die toets is bedoeld tegen linten en snippers in het landschap; een perceel met bestaande woningen ligt al in bebouwd gebied en is vaak maar een of twee cellen groot.
 3. De zeef. In de basisjaarzeef gelden op een vrijgekomen perceel alleen de regels die ook binnen harde plancapaciteit gelden, plus de zeerharde restrictielaag (`Zeef_Basisjaar_T/IsRestrictief_OpVrijgekomenPerceel`). De restricties die een hard plan opheft, zoals de milieuzonering, de bodemtoetsen en het landschap, zitten al in de kans: die is geschat op alle sloop-nieuwbouw in de BAG, ook in die zones, en de zeef zou ze anders dubbel tellen. Evident benut geldt er ook niet, want op een perceel met woningen zegt die laag alleen dat de openbare ruimte of de bodemstatistiek de cel domineert. Zie [[Beschikbaarheid]].
-4. Het dichtheidsmaximum. De zeef per ontwikkelpakket toetst de dichtheid van het pakket aan de maximale dichtheid van de omgeving, een blokdichtheid die over twee kilometer is geglad en in de stad meestal onder de dichtheid van het perceel zelf ligt, terwijl een pakket op een bebouwd perceel juist dichter moet zijn dan wat er stond. Op een vrijgekomen perceel geldt daarom het ruimste van dat maximum en `MaxDichtheidFactorVrijPerceel` maal de eigen dichtheid van het perceel. De waarde van die factor volgt de dichtheidssprong bij sloop-nieuwbouw in de BAG (#869). Zie [[Dichtheid]].
+4. De pakketzeef. De drempel op het exploitatiesaldo en de eis dat een pakket minstens tien procent dichter is dan wat er stond gelden niet (`Zeef_Wonen_perOP_T/Impl/ExploitatieSaldo` en `DichtheidToenameWonen`): de kans heeft de economie van het perceel al gewogen, met dezelfde posten, en op een dicht perceel sloot de drempel van tien procent elk pakket uit. Elke toename volstaat. De indicator [[Grondexploitatie]] laat deze cellen daarom buiten zijn minimum.
+5. Het dichtheidsmaximum. De zeef per ontwikkelpakket toetst de dichtheid van het pakket aan de maximale dichtheid van de omgeving, een blokdichtheid die over twee kilometer is geglad en in de stad meestal onder de dichtheid van het perceel zelf ligt, terwijl een pakket op een bebouwd perceel juist dichter moet zijn dan wat er stond. Op een vrijgekomen perceel geldt daarom het ruimste van dat maximum en `MaxDichtheidFactorVrijPerceel` maal de eigen dichtheid van het perceel. De waarde van die factor volgt de dichtheidssprong bij sloop-nieuwbouw in de BAG (#869). Zie [[Dichtheid]].
 
 Een cel met woningen op een perceel dat nog niet aan de beurt is, is voor wonen niet beschikbaar (`Zeef_T/Impl/PerceelNietAanDeBeurt`). De kans vervangt daarmee voor wonen de sloopleeftijdstoetsen en de energielabelgrens van de zeef; voor de andere sectoren blijven die bestaan.
+
+Een perceel waarop in het zichtjaar van de sloop geen pakket past, of waarvoor de regio geen restclaim overhoudt, blijft leeg en bovenaan de ladder tot een later zichtjaar het bebouwt. De levering aan Hestia telt de sloop in het zichtjaar waarin het perceel vrijkomt (`SloopNieuwbouwPerWoningtype/IsHerontwikkeld`); zie [[Sloop en nieuwbouw van woningen|Sloop-en-nieuwbouw-van-woningen]].
+
+Een rijksmonument beschermt zijn hele perceel, niet alleen in de kans: de [[vervangingsstroom|Sloop-en-nieuwbouw-van-woningen#de-vervangingsstroom]] slaat de woningen op zo'n perceel over en de zeef van de andere sectoren laat een cel met woningen op zo'n perceel niet aan werken (`SourceData/Omgevingsrecht/Rijksmonumenten/IsRijksmonumentPerceel`, `Zeef_T/Impl/WoningenOpRijksmonumentPerceel`).
 
 ## Waar het staat
 
@@ -69,5 +74,7 @@ Een cel met woningen op een perceel dat nog niet aan de beurt is, is voor wonen 
 | de as in de woonladder | `VariantParameters/Tredes.dms` (`HerontwikkelingK`) en `Templates/Allocatie/Zichtjaar_T.dms` |
 | de vrijstelling van de vormtoets | `Templates/Allocatie/Iter_T/Iter_Allocatie.dms` |
 | de zeef | `Templates/Beschikbaarheden/Zeef_T.dms`, `Zeef_Basisjaar_T.dms` en `Zeef_Wonen_perOP_T.dms` |
+| de sloop voor de allocatie en de sloop in de levering aan Hestia | `Templates/Allocatie/Zichtjaar_T.dms` (`StateVoorAllocatie/Herontwikkeling`) en `Templates/Indicatoren/SloopNieuwbouwPerWoningtype.dms` (`IsHerontwikkeld`) |
+| de rijksmonumenten, ook voor de vervanging en de andere sectoren | `SourceData/Omgevingsrecht/Rijksmonumenten.dms` (`IsRijksmonumentPerceel`) |
 | het energielabel en het koopaandeel als termen | `BaseData/Suitabilities/Energielabel.dms` en `Koopaandeel.dms` |
 | de controlewaarde | `Diagnose.dms`, rij `herontwikkeling_verwacht_per_jaar` |
