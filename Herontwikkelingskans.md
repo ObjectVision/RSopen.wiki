@@ -65,6 +65,17 @@ Een cel wordt alleen geleegd waar wonen terug mag komen: de zeef van wonen laat 
 
 Een rijksmonument beschermt zijn hele perceel, niet alleen in de kans: de [[vervangingsstroom|Sloop-en-nieuwbouw-van-woningen#de-vervangingsstroom]] slaat de woningen op zo'n perceel over en de zeef van de andere sectoren laat een cel met woningen op zo'n perceel niet aan werken (`SourceData/Omgevingsrecht/Rijksmonumenten/IsRijksmonumentPerceel`, `Zeef_T/Impl/WoningenOpRijksmonumentPerceel`).
 
+## Bekende beperking
+
+In de stad sloopt het model te oude woningen. Het niveau van de herontwikkeling valt binnen de norm van de controlewaarde, maar de verdeling over de bouwperiodes niet. In een landelijke run van zichtjaar 2040 (WLO hoog, BAU, oktober 2026) was dit het aandeel van elke bouwperiode in de woningen die in de stad op een teruggebouwd perceel verdwijnen, naast de sloop op winstlocaties in de BAG:
+
+| aandeel van de sloop in de stad | voor 1951 | 1951–1965 | 1966 en later |
+|---|---|---|---|
+| BAG | 0,29 | 0,44 | 0,27 |
+| model | 0,49 | 0,27 | 0,24 |
+
+Op het platteland ligt het model dicht bij de BAG. De oorzaak is niet gevonden: de bouwperiode zit als term in de kans, dus het verschil komt uit iets anders dat in de stad met de leeftijd van de woningen samenhangt.
+
 ## Waar het staat
 
 | Onderdeel | Plaats |
