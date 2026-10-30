@@ -112,7 +112,7 @@ Elke post heeft `WaarAllocatieHeeftPlaatsgevonden` (cellen waar dit zichtjaar is
 ## Aannames en beperkingen
 
 - Capverlies: 4,4 procent van de toegerekende kosten overschrijdt ook na herverdeling de gezamenlijke buurtcap en valt weg; dit staat in de validatie-uitvoer (`Validatie`, met onder meer `OnvermijdbaarVerlies`).
-- De waardevermindering kan nooit groter zijn dan de waarde van de woningen. De schade staat op de pandvoetafdruk en de woningwaarde op het punt van het verblijfsobject, dus in de indicator, die per cel rekent, valt de afwaardering op een cel met schade maar zonder woningwaarde op nul. In de geschiktheid en in de grondexploitatie zijn schade en waarde beide over het perceel verdeeld, zodat die bovengrens per perceel geldt en niet per cel.
+- De waardevermindering kan nooit groter zijn dan de waarde van de woningen. Schade en woningwaarde staan allebei op de pandvoetafdruk, dus in de indicator, die per cel rekent, geldt die bovengrens per cel. In de geschiktheid en in de grondexploitatie zijn schade en waarde beide over het perceel verdeeld, zodat die bovengrens per perceel geldt en niet per cel.
 - Discontering: de bedragen worden contant gemaakt naar het basisjaar met de termijnstructuur uit `ModelParameters/Advanced`. Staat het zichtbaarheidsjaar op het basisjaar, dan is de horizon nul en de factor 1. Welke jaren een toepassing kiest staat op de toepassingspagina, zoals [[Toepassing NL2120]].
 - Herstelkosten worden hoe dan ook geïncasseerd, ook als de woning later gesloopt zou worden.
 - Pandniveau niet betrouwbaar: zie Validatie en betrouwbaarheid; gebruik de resultaten op cel- of hoger schaalniveau.
