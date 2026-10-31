@@ -54,10 +54,10 @@ Op `Sloopmaskers/AantalOorzaken` staat een IntegrityCheck die eist dat geen enke
 |---|---|---|
 | Gesloopte woningen | `masker ? woningen_basisjaar : 0` | `StandBasisjaar/Aantal_Woningen_Totaal` |
 | Gesloopte banen | `masker ? banen_basisjaar : 0` | `StandBasisjaar/Aantal_Banen_Totaal` |
-| Uitkoopkosten | `masker ? verwervingskosten_woningen : 0` | `BaseData/Suitabilities/Wonen/Verwervingskosten/Woningen/Totaal` |
-| Sloopkosten | `masker ? sloopkosten_woningen : 0` | `BaseData/Suitabilities/Wonen/Sloopkosten/Totaal` |
+| Uitkoopkosten | `masker ? verwervingskosten_woningen + verwervingskosten_niet_woningen : 0` | `BaseData/Suitabilities/Wonen/Verwervingskosten/Woningen/Totaal` en `.../Niet_Woningen/Totaal` |
+| Sloopkosten | `masker ? sloopkosten_woningen + sloopkosten_niet_woningen : 0` | `BaseData/Suitabilities/Wonen/Sloopkosten/Totaal` en `.../Totaal_niet_woningen` |
 
-Er is dus geen eigen rekenregel en geen eigen parameter: beide kostenkaarten bestaan al voor het exploitatiesaldo in de geschiktheid voor wonen en worden hier hergebruikt, gemaskeerd met de cellen die leeg moeten.
+Er is dus geen eigen rekenregel en geen eigen parameter: de kostenkaarten van woningen en niet-woningen bestaan al voor het exploitatiesaldo in de geschiktheid voor wonen en worden hier hergebruikt, gemaskeerd met de cellen die leeg moeten. Zo krijgen ook de bedrijfspanden die verdwijnen hun verwerving en sloop mee (#679).
 
 Naast de nominale uitkoop- en sloopkosten staat de netto contante waarde in het basisjaar, die ook wordt weggeschreven. Dit zijn eenmalige uitgaven bij een gebeurtenis, en de nominale reeks is cumulatief sinds het basisjaar. De netto contante waarde wordt daarom per periode opgebouwd: alleen wat er in deze periode is uitgekocht of gesloopt krijgt de factor van dit zichtjaar, opgeteld bij de netto contante waarde van het vorige zichtjaar. Het zichtjaar aan het eind van de periode geldt als het jaar van de uitgave, want binnen een periode is niet bekend wanneer de cel aan de beurt was. Zie [[Verdiscontering en netto contante waarde|Verdiscontering]].
 
@@ -65,7 +65,7 @@ Alleen kosten waar het ruimtegebruik verandert ten opzichte van het basisjaar te
 
 ### Uitkoopkosten zijn de vastgoedwaarde
 
-De uitkoopkosten zijn de vastgoedwaarde van de gesloopte woningen, gelijkgesteld aan de verwervingskosten uit de geschiktheid. Die verwervingskosten zijn per cel bepaald met het [[hedonische woningprijsmodel|Hedonisch woningprijsmodel]] per woningtype (WP4) op de bestaande BAG-voorraad. Het is dus de waarde die nodig is om de bestaande woningen in de cel op te kopen.
+De uitkoopkosten zijn de vastgoedwaarde van de gesloopte gebouwen, gelijkgesteld aan de verwervingskosten uit de geschiktheid. Voor woningen zijn die per cel bepaald met het [[hedonische woningprijsmodel|Hedonisch woningprijsmodel]] per woningtype (WP4) op de bestaande BAG-voorraad; voor niet-woningen met een prijs per vierkante meter vloer, gecorrigeerd voor het aandeel hallen (zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]]). Het is dus de waarde die nodig is om wat er in de cel staat op te kopen.
 
 ### Sloopkosten
 
@@ -83,7 +83,7 @@ Het niveau is geijkt op de marktstudies van het Economisch Instituut voor de Bou
 ## Aannames en beperkingen
 
 - De drie oorzaken mogen bij elkaar worden opgeteld. De maskers sluiten elkaar uit en de IntegrityCheck hierboven bewaakt dat. `SloopTotaal` doet die optelling.
-- Banen worden geteld maar niet beprijsd. De twee kostenposten gaan alleen over woningen, terwijl het model voor niet-woningen wel verwervings- en sloopkentallen kent (#674, #701). Het beprijzen van de gesloopte banen is een open punt.
+- De gebouwen van de banen worden beprijsd via de niet-woningen: hun verwerving en sloop tellen mee in de twee kostenposten (#679). De banen zelf, dus de bedrijvigheid die moet verhuizen, krijgen geen eigen bedrag.
 - Een masker is alleen gevuld waar de oorzaak in de variant voorkomt. Zonder waterbergingsclaim in het veen is het tweede masker overal onwaar, en zonder landschapslevering is het derde per definitie leeg en het eerste alleen gevuld wanneer de sloop de oplegging volgt.
 - Woningen en banen komen uit de stand van het basisjaar, net als de twee kostenkaarten. De BAG-nieuwbouw van het eerste decennium (#550) zit er dus niet in. Die valt vrijwel volledig binnen bestaand bebouwd gebied, en daar legt het model niets op (#641), dus het verschil met de startstand is klein.
 - Hele cel wordt leeggemaakt. Zowel de oplegging als de toewijzing aan waterberging ruimt de volledige voorraad in een cel; de kosten betreffen dus de totale bestaande voorraad per leeggemaakte cel.
