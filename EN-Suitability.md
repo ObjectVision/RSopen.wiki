@@ -1,4 +1,4 @@
-This is an English translation of the Dutch page [[Geschiktheid]], which is leading. Translated on 8 November 2026 from wiki commit 428045e.
+This is an English translation of the Dutch page [[Geschiktheid]], which is leading. Translated on 8 November 2026 from the Dutch text committed together with this page, on top of wiki commit 2eddf6a.
 
 The suitability of a location determines how attractive that location is for a particular sector or subsector. Suitability is, together with availability and density, one of the three filters that determine where and how much is allocated. In the allocation procedure, available locations are sorted by suitability: the location with the highest suitability is developed first, until the regional claim has been met.
 
@@ -36,7 +36,7 @@ The suitability for housing is based on a development balance: the difference be
 
 The expected revenue is derived from a hedonic price analysis of NVM transaction data (2000 up to and including 2023). This analysis estimates the dwelling value per dwelling type (WP4) as a function of dwelling characteristics (floor area, rooms, maintenance, high-rise) and location characteristics: accessibility (travel time to 500k inhabitants and to public transport hubs), urban attractiveness (UAI, network-based) and the nature and water fractions in the surroundings (`fr_natuur_tot2500m`: share of nature within 2.5 km; `fr_water_500m`: share of water within 500 m, both from LGN2024). The revenues per development package are calculated with the nature and water fractions of the base year; the allocation corrects those revenues in each projection year for the nature and water that are present at the start of that projection year, see the section Dynamic green proximity below. The change relative to the base year is valued afterwards in [[Dwelling value due to changes in green|Woningwaarde-agv-groenveranderingen]] (in Dutch). The coefficients are estimated externally ([PriceIndices](https://github.com/jipclaassens/PriceIndices/wiki), spec `rs_groen`) and read in via `NVM_filedate` and `NVM_coeff_Year`. The full price function, the choice of variables and the assumptions per application are described on [[Hedonic house price model|Hedonisch-woningprijsmodel]] (in Dutch).
 
-For each development package, the expected revenue is calculated as the summed value of the dwellings in that package, multiplied by the number of dwellings per hectare.
+For each development package and each cell, the expected revenue is calculated as the hedonic price of a dwelling of that package, multiplied by the number of dwellings per hectare of the package and the area of the cell in hectares.
 
 ### Dynamic green proximity
 
@@ -139,7 +139,7 @@ The coefficients are estimated in the model itself, on exactly the terms that th
 
 ### Solar
 
-The suitability for solar energy is based on the solar ladder, a hierarchy of location types ordered by societal preference. The solar ladder is entirely design-based (no empirical component) and is defined in `VariantParameters/Tredes/Zon.dms`. Within each rung of the solar ladder, locations are sorted on the empirical suitability: half the capacity factor normalised on the maximum, half the (inverted) landscape perception map (`BaseData/Suitabilities/Zon`), so that locations with a higher yield and a lower landscape perception are used first.
+The suitability for solar energy is based on the solar ladder, a hierarchy of location types ordered by societal preference. The solar ladder is design-based and is defined in `VariantParameters/Tredes/Zon.dms`. Within each rung of the solar ladder, locations are sorted on the empirical suitability: half the capacity factor normalised on the maximum, half the (inverted) landscape perception map (`BaseData/Suitabilities/Zon`), so that locations with a higher yield and a lower landscape perception are used first.
 
 The rungs of the solar ladder are in `Classifications/Zonneladder`, with the map per rung in `BaseData/Zonneladder`, and include categories such as verges, car parks, noise barriers, and agricultural land.
 

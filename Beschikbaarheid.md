@@ -33,7 +33,7 @@ Het onderscheid tussen de groepen is cruciaal: sommige restricties gelden overal
 
 ## Restricties
 
-Restricties zijn ruimtelijke beperkingen die locaties uitsluiten voor bepaalde sectoren. Ze worden als boolean rasterkaarten (25×25 m) aangeleverd door een apart GeoDMS-project dat beleidsbronnen van EU-, rijks- en provinciaal niveau vertaalt naar het modelgrid. Zie [Restrictie-generatie](Restrictie-generatie) voor een volledig overzicht van de brondata, de classificatiemethode en de geëxporteerde kaartlagen.
+Restricties zijn ruimtelijke beperkingen die locaties uitsluiten voor bepaalde sectoren. Ze worden als boolean rasterkaarten (25×25 m) aangeleverd door een apart GeoDMS-project dat beleidsbronnen van EU-, rijks- en provinciaal niveau vertaalt naar het modelgrid. Zie [Restricties](Restricties) voor een volledig overzicht van de brondata, de classificatiemethode en de geëxporteerde kaartlagen.
 
 Per sector bestaan vier hardheidscategorieën (ZeerHard, Hard, Middel, Zacht) die de juridische of beleidsmatige bindendheid weerspiegelen. De parameter `RestrictiesVariant_<sector>` in `VariantK.dms` selecteert welke combinatie van hardheidsniveaus in een bepaalde beleidsvariant actief is. Bijvoorbeeld `ZeerHardHardMiddel` activeert de eerste drie niveaus. De beschikbare opties moeten overeenkomen met de containernamen in het restrictiesbestand (aangestuurd via `Restricties_filedate` in `ModelParameters.dms`). Voor wind komen de eigen windrestricties erbij en vervalt de hele restrictietoets waar in het basisjaar al een turbine staat; landbouw heeft geen restrictiekaarten.
 
@@ -157,7 +157,7 @@ De natuurallocaties van zand en veen zetten hun opgave op de kaart zonder cellen
 
 ## Stimuli
 
-Stimuli werken als het omgekeerde van restricties: ze markeren locaties die extra geschikt zijn voor bepaalde functies. Net als restricties worden ze in het [restrictie-generatieproces](Restrictie-generatie#stimuli) opgebouwd uit beleidsbronnen en ingedeeld naar hardheid (Hard, Middel, Zacht), en per variant geselecteerd via `StimuliVariant_<sector>`.
+Stimuli werken als het omgekeerde van restricties: ze markeren locaties die extra geschikt zijn voor bepaalde functies. Net als restricties worden ze in het [restrictie-generatieproces](Restricties#stimuli) opgebouwd uit beleidsbronnen en ingedeeld naar hardheid (Hard, Middel, Zacht), en per variant geselecteerd via `StimuliVariant_<sector>`.
 
 Stimuli beïnvloeden niet de beschikbaarheid (de zeef) maar de geschiktheid. Ze worden meegenomen in de [geschiktheidsbepaling](Geschiktheid) als onderdeel van de ontwerpcomponent (tredes).
 
@@ -173,7 +173,7 @@ Twee schakelaars perken die bescherming in. `RestrictiesOokGeldigBinnenHardePlan
 
 Plannen hebben een beperkte looptijd, en `ModelParameters/Advanced/PlancapaciteitGeldigTotEnMet` legt vast tot en met welk zichtjaar de bescherming geldt. In zichtjaren daarna gelden de restricties ook binnen plancapaciteit.
 
-Dat vraagt een omweg in de opbouw. De inhoudelijke restricties zitten in de basisjaarzeef, die eenmaal per variant wordt opgebouwd en het zichtjaar structureel niet kent. De basisjaarzeef levert daarom twee uitkomsten, met en zonder planvrijstelling (`IsRestrictief` en `IsRestrictief_ZonderPlanvrijstelling`), en de zichtjaarzeef kiest er per zichtjaar een van (`BasisjaarZeefItem`). De drie vrijstellingen die in de tweede uitkomst vervallen zijn die op de groep buiten alle plancapaciteit, die op de groep buiten harde plancapaciteit en die op het landschapsregime. De voorrang die plancapaciteit in de tredes van de geschiktheid geeft staat buiten de zeef, maar vervalt op dezelfde datum (#739).
+Dat vraagt een omweg in de opbouw. De inhoudelijke restricties zitten in de basisjaarzeef, die eenmaal per variant wordt opgebouwd en het zichtjaar structureel niet kent. De basisjaarzeef levert daarom een uitkomst met en een uitkomst zonder planvrijstelling (`IsRestrictief` en `IsRestrictief_ZonderPlanvrijstelling`), en de zichtjaarzeef kiest er per zichtjaar een van (`BasisjaarZeefItem`). De derde uitkomst, `IsRestrictief_OpVrijgekomenPerceel`, staat buiten die keuze: de zichtjaarzeef leest hem voor wonen op een vrijgekomen perceel, in elk zichtjaar. De drie vrijstellingen die in de tweede uitkomst vervallen zijn die op de groep buiten alle plancapaciteit, die op de groep buiten harde plancapaciteit en die op het landschapsregime. De voorrang die plancapaciteit in de tredes van de geschiktheid geeft staat buiten de zeef, maar vervalt op dezelfde datum (#739).
 
 Zie [Plancapaciteit](Plancapaciteit) voor meer details.
 
@@ -230,7 +230,7 @@ De zichtjaarzeef bevat voor elke sector behalve wonen een sloopbescherming op ba
 * `GeenSlooptotLeeftijd_BinnenHardePlancapaciteit` (vast, in `ModelParameters/Wonen`): geldt op locaties met harde plancapaciteit voor de betreffende subsector.
 * `GeenSlooptotLeeftijd_BuitenHardePlancapaciteit` (per variant, in `VariantK.dms`): de strengere drempel, die daarbuiten geldt.
 
-Ondanks de plek in `ModelParameters/Wonen` geldt de eerste parameter voor elke sector die de zichtjaarzeef doorloopt, behalve juist voor wonen. Met een uitzondering: binnen harde plancapaciteit van werken geldt op een cel die in het basisjaar woningen heeft de buitendrempel, de leeftijdstoets van wonen (`Zeef_T/Impl/VolgtWoonregelInHardePlannen`). Werken dat zo'n cel wint sloopt de woningen, en werken heeft geen exploitatiesaldo waarin hun waarde meeweegt; zonder deze regel zou een werkplan woningen tot een veel lagere leeftijd vrijgeven dan wonen zelf doet (#868).
+Ondanks de plek in `ModelParameters/Wonen` geldt de eerste parameter voor elke sector die de zichtjaarzeef doorloopt, behalve juist voor wonen. Met een uitzondering: binnen harde plancapaciteit van werken geldt op een cel die in het basisjaar woningen heeft de buitendrempel (`Zeef_T/Impl/VolgtWoonregelInHardePlannen`). Werken dat zo'n cel wint sloopt de woningen, en werken heeft geen exploitatiesaldo waarin hun waarde meeweegt; zonder deze regel zou een werkplan woningen al vrijgeven vanaf de lagere leeftijd die binnen harde plannen geldt (#868).
 
 Beide toetsen zijn op harde plancapaciteit gemaskeerd, zodat elk alleen geldt waar zijn naam zegt. Zonder dat masker zou de uitkomst leunen op de invariant dat de binnendrempel onder de buitendrempel ligt, en die wordt nergens bewaakt. Cellen zonder panden hebben geen pandleeftijd en vallen bij beide toetsen buiten de bescherming; dat geldt ook voor een cel waarvan geen enkel pand een bekend bouwjaar draagt.
 
@@ -262,7 +262,7 @@ Een cel met woningen op een perceel dat nog niet aan de beurt is, is voor wonen 
 
 Op een perceel dat wel aan de beurt is leest de zichtjaarzeef een eigen uitkomst van de basisjaarzeef, `IsRestrictief_OpVrijgekomenPerceel`: de groep die overal geldt, zonder evident benut, plus de zeerharde restrictielaag als wettelijk gebiedsverbod. De restricties die een hard plan opheft, zoals de restrictiekaarten van hard en middel, de milieuzonering, de bodemtoetsen, het landschap, de Natura 2000-buffer en de afstand tot OV, gelden er niet. De reden is dat de kans is geschat op alle sloop-nieuwbouw in de BAG, ook in geluidszones, naast bedrijventerreinen en in beschermd landschap: wat herontwikkeling daar in werkelijkheid tegenhoudt zit al in de kans, en de zeef zou het dubbel tellen. Evident benut geldt er niet omdat die laag op een perceel met woningen alleen zegt dat de openbare ruimte of de bodemstatistiek de cel domineert, en niet dat er niets te herontwikkelen valt.
 
-In de zeef per ontwikkelpakket botsen op een bebouwd perceel twee toetsen: een pakket moet dichter zijn dan wat er op het perceel staat (`MinimumDichtheidToenameWonen`), en het mag niet dichter zijn dan de maximale dichtheid van de omgeving, een blokdichtheid die over twee kilometer is geglad en in de stad meestal onder de dichtheid van het perceel zelf ligt. Op een vrijgekomen perceel geldt daarom het ruimste van dat omgevingsmaximum en `ModelParameters/Wonen/Herontwikkelingskans/MaxDichtheidFactorVrijPerceel` maal de eigen dichtheid van het perceel, zodat er een pakket past dat het perceel verdicht. De dichtheidstoename en de saldodrempel gelden er onverkort.
+In de zeef per ontwikkelpakket botsen op een bebouwd perceel twee toetsen: een pakket moet dichter zijn dan wat er op het perceel staat (`MinimumDichtheidToenameWonen`), en het mag niet dichter zijn dan de maximale dichtheid van de omgeving, een blokdichtheid die over twee kilometer is geglad en in de stad meestal onder de dichtheid van het perceel zelf ligt. Op een vrijgekomen perceel geldt daarom het ruimste van dat omgevingsmaximum en `ModelParameters/Wonen/Herontwikkelingskans/MaxDichtheidFactorVrijPerceel` maal de eigen dichtheid van het perceel, zodat er een pakket past dat het perceel verdicht. De saldodrempel geldt er niet, want de kans heeft de economie van het perceel al gewogen, met dezelfde posten als het saldo. Van de dichtheidstoename blijft alleen de eis over dat het pakket dichter is dan wat er op het perceel stond; elke toename volstaat, want de drempel van `MinimumDichtheidToenameWonen` sloot op een dicht perceel elk pakket uit.
 
 ## Overzicht: van basisjaarzeef naar allocatie
 
@@ -271,7 +271,7 @@ De volledige keten van beschikbaarheidsbepaling is als volgt:
 ```
 Inputdata (restricties, plancapaciteit, BAG, BBG en BGT, IBIS, bouwregime, natuurlevering)
     │           │
-    │           └─→ Restricties en stimuli opgebouwd via apart project (zie Restrictie-generatie)
+    │           └─→ Restricties en stimuli opgebouwd via apart project (zie Restricties)
     │
     ├─→ Basisjaarzeef (per sector × subsector, eenmaal per variant, op CompactedAdminDomain 25 m)
     │     Drie groepen: overal, buiten harde plancapaciteit, buiten alle plancapaciteit

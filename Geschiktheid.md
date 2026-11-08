@@ -34,7 +34,7 @@ De geschiktheid voor wonen is gebaseerd op een exploitatiesaldo: het verschil tu
 
 De verwachte opbrengst is afgeleid uit een hedonische prijsanalyse van NVM-transactiedata (2000 tot en met 2023). Deze analyse schat de woningwaarde per woningtype (WP4) als functie van woningkenmerken (oppervlak, kamers, onderhoud, hoogbouw) en locatiekenmerken: bereikbaarheid (reistijd naar 500k inwoners en naar OV-knooppunten), stedelijke aantrekkelijkheid (UAI, netwerkgebaseerd) en de natuur- en waterfracties in de omgeving (`fr_natuur_tot2500m`: aandeel natuur binnen 2,5 km; `fr_water_500m`: aandeel water binnen 500 m, beide uit LGN2024). De opbrengsten per ontwikkelpakket worden gerekend met de natuur- en waterfracties van het basisjaar; de allocatie corrigeert die opbrengsten per zichtjaar voor de natuur en het water die er aan het begin van dat zichtjaar liggen, zie de paragraaf Dynamische groennabijheid hieronder. De verandering ten opzichte van het basisjaar wordt achteraf gewaardeerd in [[Woningwaarde agv groenveranderingen]]. De coefficienten worden extern geschat ([PriceIndices](https://github.com/jipclaassens/PriceIndices/wiki), spec `rs_groen`) en ingelezen via `NVM_filedate` en `NVM_coeff_Year`. De volledige prijsfunctie, de variabelenkeuze en de aannames per toepassing staan op [[Hedonisch woningprijsmodel]].
 
-Per ontwikkelpakket wordt de verwachte opbrengst berekend als de gesommeerde waarde van de woningen in dat pakket, vermenigvuldigd met het aantal woningen per hectare.
+Per ontwikkelpakket en per cel wordt de verwachte opbrengst berekend als de hedonische prijs van een woning van dat pakket, vermenigvuldigd met het aantal woningen per hectare van het pakket en het oppervlak van de cel in hectare.
 
 ### Dynamische groennabijheid
 
@@ -137,7 +137,7 @@ De coefficienten worden in het model zelf geschat, op precies de termen die de f
 
 ### Zon
 
-De geschiktheid voor zonne-energie is gebaseerd op de zonneladder, een hierarchie van locatietypen geordend naar maatschappelijke voorkeur. De zonneladder is volledig ontwerpmatig (geen empirische component) en wordt gedefinieerd in `VariantParameters/Tredes/Zon.dms`. Binnen elke trede van de zonneladder wordt gesorteerd op de empirische geschiktheid: half de op het maximum genormeerde capacity factor, half de (geinverteerde) belevingskaart landschap (`BaseData/Suitabilities/Zon`), zodat locaties met een hogere opbrengst en een lagere landschapsbeleving eerder worden benut.
+De geschiktheid voor zonne-energie is gebaseerd op de zonneladder, een hierarchie van locatietypen geordend naar maatschappelijke voorkeur. De zonneladder is ontwerpmatig en wordt gedefinieerd in `VariantParameters/Tredes/Zon.dms`. Binnen elke trede van de zonneladder wordt gesorteerd op de empirische geschiktheid: half de op het maximum genormeerde capacity factor, half de (geinverteerde) belevingskaart landschap (`BaseData/Suitabilities/Zon`), zodat locaties met een hogere opbrengst en een lagere landschapsbeleving eerder worden benut.
 
 De treden van de zonneladder staan in `Classifications/Zonneladder`, met de kaart per trede in `BaseData/Zonneladder`, en omvatten categorieen als bermen, parkeerplaatsen, geluidswallen, en landbouwgrond.
 
