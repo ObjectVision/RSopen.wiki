@@ -56,3 +56,15 @@
 * [Programmatuur en dataelementen](Programmatuur-en-dataelementen-van-het-model)
 * [[Ontkoppelde bestanden|Ontkoppelde-bestanden]]
 * [Referenties](Referenties)
+
+**English**
+* [Home](EN-Home)
+* [Introduction](EN-Introduction)
+* [Model structure overview](EN-Model-structure-overview)
+* [Scope of application](EN-Scope-of-application)
+* [Time dynamics](EN-Time-dynamics)
+* [Availability](EN-Availability)
+* [Suitability](EN-Suitability)
+* [Density](EN-Density)
+* [Scenarios and policy variants](EN-Scenarios-and-policy-variants)
+* [Impact modules and indicators](EN-Impact-modules-and-indicators)
