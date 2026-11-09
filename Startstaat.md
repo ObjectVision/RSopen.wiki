@@ -46,7 +46,6 @@ Naast de sectorale standen kent het basisjaar twee grondgebruiksbronnen, die naa
 De stand-administratie van het landgebruik (`BaseData/StartState/Landgebruik`) geeft elke cel een landgebruikstype: een natuurbeheertype waar LGN natuur of water ziet, een landbouwtype uit de BRP of LGN waar LGN landbouw ziet, en anders de LGN-klasse zelf. Dat type en het jaar van verandering gaan als twee standvariabelen mee door de allocatie. De landgebruikskaart van het basisjaar wordt uit die stand afgeleid, met daaroverheen de dominante bebouwde functie uit de BAG- en LISA-stand. Zie [[Stand-administratie landgebruik|Stand-administratie-landgebruik]] en [Landgebruikskaart](Landgebruikskaart).
 
 De bodemstatistiek van het CBS (`BaseData/StartState/Bodemstatistiek`, jaargang `BBG_Year`) levert functie in plaats van bedekking, als vlaggen per cel. Zij is van belang voor:
-- De bepaling van evident benut op basis van het BBG (zie [Beschikbaarheid](Beschikbaarheid))
 - De noemer in de dichtheidsberekening voor werken (zie [Dichtheid](Dichtheid))
 - De woonlocatie- en bouwterreintoetsen in de zeef en de tredes, en het exogene grondgebruik dat de landgebruikskaart met rust laat
 

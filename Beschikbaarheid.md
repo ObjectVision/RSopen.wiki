@@ -10,11 +10,11 @@ De zeef opereert in twee stappen: eerst in het basisjaar, daarna per zichtjaar. 
 
 De basisjaarzeef (`Zeef_Basisjaar_T`) wordt eenmaal per variant opgebouwd en bevat de toetsen die niet van het zichtjaar afhangen: de restrictiekaarten, evident benut, de milieuzonering rond bestaande werklocaties, de bodem- en landschapstoetsen, het bouwregime, de bouwwijzetoets voor werken en de energielabelgrens. De toetsen staan in drie groepen, naar de vrijstelling die plancapaciteit erop geeft:
 
-1. Geldt overal, ook binnen plancapaciteit (`IsRestrictief_Overal`): evident benut binnen plancapaciteit, de zeerharde restrictielaag als die apart wordt behandeld, het bouwregime uit de gevaarzonering en uit de landschapstypen, de bouwwijzetoets voor werken, de reservering voor rivierafvoer, autowegen met klaverbladen, dierentuinen en openluchtmusea uit de BRT en de Stichtse Rotonde.
+1. Geldt overal, ook binnen plancapaciteit (`IsRestrictief_Overal`): evident benut, de zeerharde restrictielaag als die apart wordt behandeld, het bouwregime uit de gevaarzonering en uit de landschapstypen, de bouwwijzetoets voor werken, de reservering voor rivierafvoer, autowegen met klaverbladen en de Stichtse Rotonde.
 2. Geldt buiten harde plancapaciteit (`IsRestrictief_BuitenHardePlancapaciteit`): de restrictiekaarten van de variant, de energielabelgrens, de bodemtoetsen, mooi en zeer mooi landschap, de Natura 2000-buffer en de milieuzonering rond bestaande werklocaties.
-3. Geldt buiten alle plancapaciteit, hard en zacht (`IsRestrictief_BuitenPlancapaciteit`): evident benut buiten plancapaciteit, zeehavens en locaties ver van OV.
+3. Geldt buiten alle plancapaciteit, hard en zacht (`IsRestrictief_BuitenPlancapaciteit`): zeehavens en locaties ver van OV.
 
-Cellen die in het basisjaar al door de betreffende sector zijn benut worden als evident benut gemarkeerd en niet opnieuw gealloceerd (tenzij ze worden verdrongen). De basisjaarzeef levert drie uitkomsten: `IsRestrictief` met de planvrijstellingen, `IsRestrictief_ZonderPlanvrijstelling` zonder, en voor wonen `IsRestrictief_OpVrijgekomenPerceel`; welke geldt kiest de zichtjaarzeef, zie De bescherming heeft een houdbaarheidsdatum en Herontwikkeling van bestaande woningen hieronder.
+Grond die al voor iets anders in gebruik is, zoals water, infrastructuur of een voorziening, telt als evident benut; zie Evident benut hieronder. De basisjaarzeef levert drie uitkomsten: `IsRestrictief` met de planvrijstellingen, `IsRestrictief_ZonderPlanvrijstelling` zonder, en voor wonen `IsRestrictief_OpVrijgekomenPerceel`; welke geldt kiest de zichtjaarzeef, zie De bescherming heeft een houdbaarheidsdatum en Herontwikkeling van bestaande woningen hieronder.
 
 ### Zichtjaarzeef
 
@@ -203,9 +203,11 @@ De omgekeerde richting kent twee begrenzingen, in te stellen in `ModelParameters
 
 ## Evident benut
 
-"Evident benut" markeert locaties die in het basisjaar al in gebruik zijn door een bepaalde sector en daarom niet opnieuw hoeven te worden gealloceerd. Dit is een classificatie van bestaand landgebruik die per sector en per variant kan worden ingesteld via `EvidentBenutVariant_<sector>` in `VariantK.dms`.
+"Evident benut" markeert grond die al in gebruik is en waar een sector daarom niet terechtkan, zoals water, infrastructuur, voorzieningen en groen. Het staat in `IsRestrictief_Overal` en geldt dus ook binnen plancapaciteit.
 
-Evident benut is gedefinieerd in `VariantParameters/EvidentBenut.dms` en wordt opgebouwd uit twee bronnen. De CBS-bodemstatistiek (BBG) geeft per sector een selectie van klassen, apart voor binnen en buiten plancapaciteit, want binnen plancapaciteit worden minder klassen als benut beschouwd; welke set een variant leest staat in `EvidentBenutVariant_<sector>`. De BGT vult dat aan met lokale, generieke benutting die de BAG niet vangt, zoals benzinestations, waterbergingsgebieden en begraafplaatsen, als een klassenset die `EvidentBenutVariant_BGT` aanwijst en die voor alle sectoren en ook binnen plannen geldt; wind telt uit de BGT alleen autowegen en spoorbanen als benut, en zon leest dezelfde klassenset met een uitzondering voor waterlopen. Welke set een variant gebruikt is een variantinstelling; zie [[Toepassing NL2120|Toepassing-NL2120]] voor de invulling daar.
+De bron is de evident-benut-kaart (`BaseData/StartState/EvidentBenutKaart`), die elke cel een klasse uit de CBS-indeling geeft, opgebouwd uit de BGT, de BRT en de BAG (#872). Wat fysiek ligt gaat voor op de functie van het terrein, en die functie voor het gebouw en de bedekking: water uit de BGT en de BRT, wegen met hun bermen, spoor en vliegbanen uit de BGT, functionele gebieden zoals parken, sportterreinen, begraafplaatsen en recreatieterreinen uit de BRT, de functie van gebouwen uit de BAG, en bos en open natuur uit de BGT en de BRT. Een BGT-klasse telt pas waar hij meer dan de halve cel dekt, zodat een smalle weg met bermen een cel niet vult. Per sector staat in `VariantParameters/EvidentBenut/<sector>` een lijst van de klassen die als benut gelden. Die lijst is gelijk binnen en buiten plancapaciteit en in alle varianten; werken leest de lijst van wonen plus woonterrein en detailhandel. Zon en wind hebben daarnaast een eigen keuze uit de BGT: wind telt autowegen en spoorbanen, zon de klassenset `VariantParameters/EvidentBenut/BGT/Default` zonder waterlopen. Op IJburg geldt evident benut niet voor andere sectoren dan wind, en een cel die werken verdikt is daarvoor vrijgesteld.
+
+Grond in gebruik staat zo helemaal dicht of helemaal open. Of dat voor sportvelden, voorzieningen en groen beter een kans kan zijn, staat in #882.
 
 ## MinimalLandAvailability
 
