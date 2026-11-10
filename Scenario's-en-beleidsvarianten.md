@@ -30,7 +30,7 @@ Een deel van de instellingen staat bewust niet per variant maar in `ModelParamet
 
 De vier plaatsen waar een variant ingrijpt, in de volgorde waarin het model ze tegenkomt:
 
-1. Beschikbaarheid. De zeef bepaalt waar een sector terecht kan. Restricties, bouwregimes en de selectie van evident benut zijn variantinstellingen. Zie [[Beschikbaarheid]].
+1. Beschikbaarheid. De zeef bepaalt waar een sector terecht kan. Restricties en bouwregimes zijn variantinstellingen. Evident benut is dat niet: de lijst per sector geldt in elke variant. Zie [[Beschikbaarheid]].
 2. Geschiktheid. De tredes bepalen de grove voorkeursvolgorde, de empirische component de fijne. Alleen de tredes zijn variantafhankelijk. Zie [[Geschiktheid]].
 3. Dichtheid en inrichting. De ontwikkelpakketten en de dichtheidsfactoren bepalen hoeveel woningen er per hectare komen en hoe die wijk is ingericht. Zie [[Dichtheid]].
 4. Exogene oplegging. Wat een variant zelf neerlegt, natuur en water, gaat aan de allocatie vooraf en wordt daarna vrijgehouden.

@@ -32,7 +32,7 @@ Part of the settings is deliberately not set per variant but in `ModelParameters
 
 The four places where a variant intervenes, in the order in which the model meets them:
 
-1. Availability. The sieve determines where a sector can go. Restrictions, building regimes and the selection of evidently in use are variant settings. See [[Availability|EN-Availability]].
+1. Availability. The sieve determines where a sector can go. Restrictions and building regimes are variant settings. Evidently in use is not: the list per sector is the same in every variant. See [[Availability|EN-Availability]].
 2. Suitability. The rungs determine the coarse order of preference, the empirical component the fine order. Only the rungs depend on the variant. See [[Suitability|EN-Suitability]].
 3. Density and layout. The development packages and the density factors determine how many dwellings come per hectare and how the neighbourhood is laid out. See [[Density|EN-Density]].
 4. Exogenous imposition. What a variant puts down itself, nature and water, precedes the allocation and is kept free afterwards.
