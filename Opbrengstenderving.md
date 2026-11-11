@@ -1,4 +1,4 @@
-GeoDMS-locatie: `/SourceData/Landbouw/Yield_Reduction`
+GeoDMS-locatie: `/BaseData/Landbouw/Yield_Reduction`
 
 ## Doel
 

@@ -153,7 +153,7 @@ Van boven naar beneden. De ruwe allocatie bevat een compact blok van 8 bij 8, ee
 
 3. Clusteren met `district_8`. De opgeschoonde cellen worden met `district_8` gegroepeerd tot aaneengesloten districten (8-connectiviteit). Per district wordt het oppervlak bepaald (`pcount` maal ha per cel). Aaneengeslotenheid mag ontstaan door cellen van verschillende subsectoren, en ook door cellen van andere sectoren die dit zichtjaar zijn gealloceerd; waterberging is daarop de uitzondering, en een landbouwlabel telt niet mee omdat het de cel niet vastlegt. Zie [Hoe ver de aangroei reikt](#hoe-ver-de-aangroei-reikt).
 
-4. Toets op minimale clustergrootte. Een cluster wordt alleen behouden als het oppervlak boven de minimumdrempel ligt. De drempel verschilt binnenstedelijk versus buitenstedelijk, bepaald uit de BRT-woonkernkaart (`SourceData/Grondgebruik/BRT/IsWoonkern`):
+4. Toets op minimale clustergrootte. Een cluster wordt alleen behouden als het oppervlak boven de minimumdrempel ligt. De drempel verschilt binnenstedelijk versus buitenstedelijk, bepaald uit de BRT-woonkernkaart (`BaseData/Grondgebruik/BRT/IsWoonkern`):
 
    | Sector | Binnenstedelijk (woonkern) | Buitenstedelijk |
    | --- | --- | --- |

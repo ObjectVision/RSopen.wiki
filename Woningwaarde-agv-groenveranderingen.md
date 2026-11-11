@@ -126,7 +126,7 @@ De arbeidsdeling tussen allocatie en indicator is daarmee: de allocatie waardeer
 | Parameter | Bron | Toelichting |
 |---|---|---|
 | `β_natuur`, `β_water` (per WP4) | `BaseData/Suitabilities/Wonen/PrijsIndex/ReadCoefficients_WP4/<WP4>/Result/fr_natuur_tot2500m` resp. `.../fr_water_500m` | Hedonische coëfficiënten uit de rs_groen-set (`Estimates_<NVM_filedate>_<type>.csv`). |
-| `fr_natuur`, `fr_water` basisjaar | `SourceData/Grondgebruik/LGN/Groenfracties` | LGN2024-fracties, identiek aan de schattingsmeting. |
+| `fr_natuur`, `fr_water` basisjaar | `BaseData/Grondgebruik/LGN/Groenfracties` | LGN2024-fracties, identiek aan de schattingsmeting. |
 | `fr_natuur`, `fr_water` zichtjaar | `WaardeNabijheidGroen/Fracties` | Gedeeld sjabloon `Groenfracties_T`, gevoed met de stand aan het eind van het zichtjaar. |
 | `OPGroenAlsNatuur_ref` | `ModelParameters/Wonen` | Welk groen uit de ontwikkelpakketten meetelt als natuur: `Inrichtingstype`, `Alle` of `Geen`. |
 | `OPWaterAlsWater_ref` | `ModelParameters/Wonen` | Welk water uit de ontwikkelpakketten meetelt als open water: `Inrichtingstype`, `Alle` of `Geen`. |
@@ -172,7 +172,7 @@ De bedragen per woning worden per cel gesommeerd tot een bedrag per cel.
 
 - Indicator: `/Indicatoren/<casus>/Zichtjaren/<jaar>/WaardeNabijheidGroen` (`cfg/main/Templates/Indicatoren.dms`).
 - Fracties: `cfg/main/Templates/Suitabilities/Groenfracties_T.dms`, gedeeld met de allocatie (`cfg/main/Templates/Allocatie/Zichtjaar_T.dms`, `GroenNabijheid`).
-- Fracties basisjaar: `cfg/main/SourceData/Grondgebruik/LGN.dms` (`Groenfracties`); natuur- en waterdefinitie in `cfg/main/Classifications/Grondgebruik.dms` (`IsNatuur_hedonisch`, `IsWater_hedonisch`).
+- Fracties basisjaar: `cfg/main/BaseData/Grondgebruik/LGN.dms` (`Groenfracties`); natuur- en waterdefinitie in `cfg/main/Classifications/Grondgebruik.dms` (`IsNatuur_hedonisch`, `IsWater_hedonisch`).
 - Prijs zonder natuur en water: `cfg/main/Templates/Suitabilities/Woningwaarde_perWoningType_zonderGroen.dms`.
 - Coëfficiënten: `BaseData/Suitabilities/Wonen/PrijsIndex/ReadCoefficients_WP4/<WP4>/Result/{fr_natuur_tot2500m, fr_water_500m}`; schatting in de PriceIndices-repo (specificatie `rs_groen`, zie [R-pipeline](https://github.com/jipclaassens/PriceIndices/wiki/R-pipeline) en [Spatial variabelen](https://github.com/jipclaassens/PriceIndices/wiki/Spatial-variabelen) aldaar).
 - Export-tifs: `WaardeVeranderingDoorGroenVerandering_{BestaandeWoningen,NieuwbouwWoningen,Woningen}_…`, elk met een `_NCW`-tegenhanger.

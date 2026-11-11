@@ -34,7 +34,7 @@ De uitsluiting van stadsgroen in de fractietak is geen omissie maar een gevolg v
 
 ## Wat telt als groen volgens de BGT
 
-De BGT kent geen kant-en-klaar veld groen. Het groenoppervlak wordt afgeleid in twee stappen: eerst bepalen hoeveel van een BGT-object onverhard is, en daarna welk deel van dat onverharde oppervlak groen is (in plaats van water of kale grond). De codering staat in `Classifications/Grondgebruik/BGT` met de groenfractietabel in `BGT/BGT_Fractiegroen.dms`; de vergridding in `SourceData/Grondgebruik/bgt.dms`.
+De BGT kent geen kant-en-klaar veld groen. Het groenoppervlak wordt afgeleid in twee stappen: eerst bepalen hoeveel van een BGT-object onverhard is, en daarna welk deel van dat onverharde oppervlak groen is (in plaats van water of kale grond). De codering staat in `Classifications/Grondgebruik/BGT` met de groenfractietabel in `BGT/BGT_Fractiegroen.dms`; de vergridding in `BaseData/Grondgebruik/BGT.dms`.
 
 ### Stap 1: onverhard deel per BGT-klasse
 
