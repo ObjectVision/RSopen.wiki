@@ -13,7 +13,6 @@ De economische kentallen komen uit KWIN Veehouderij 2025-2026, KWIN-AGV 2026 en 
   - [Melkvee](#melkvee)
   - [Akkerbouw](#akkerbouw)
   - [Opbrengstderving](#opbrengstderving)
-  - [Verzilting](#verzilting)
   - [Variant-afhankelijke prijzen](#variant-afhankelijke-prijzen)
   - [Landbouwbeleid en subsidies (GLB)](#landbouwbeleid-en-subsidies-glb)
   - [Transitiekosten](#transitiekosten)
@@ -37,25 +36,25 @@ Grondgebonden vee (intensief) heeft in het basisjaar geen areaal. Het landbouwge
 
 ### De gewassen onder een klasse
 
-Onderliggend zijn de klassen uitgesplitst in gewassen. Zo telt de klasse Rietteelt twee gewassen: Riet en Lisdodde. De meeste andere klassen bevatten een enkel gewas, maar de structuur (`GewasSoortYR/perLandbouwK_domain`) is zo dat elke klasse er meer kan bevatten. Elk gewas heeft een eigen opbrengstderving en kan wel of niet worden aangetast door verzilting.
+Onderliggend zijn de klassen uitgesplitst in gewassen. Zo telt de klasse Rietteelt twee gewassen: Riet en Lisdodde. De meeste andere klassen bevatten een enkel gewas, maar de structuur (`GewasSoortYR/perLandbouwK_domain`) is zo dat elke klasse er meer kan bevatten. Elk gewas heeft een eigen opbrengstderving.
 
-| Gewas | LandbouwKlasse | Opbrengstderving bron (`YR_bron`) | Aantasting door verzilting |
-| --- | --- | --- | --- |
-| Riet | Rietteelt | Exotisch | Ja |
-| Lisdodde | Rietteelt | Exotisch | Ja |
-| Aardappelen | Aardappelen | WWL (dynamisch) | Ja |
-| Bieten | Bieten | WWL (dynamisch) | Nee |
-| Granen | Granen | WWL (dynamisch) | Nee |
-| Cranberry | Cranberry | Exotisch | Nee |
-| Boomgaard | Boomgaard | WWL (dynamisch) | Ja |
-| Moerasbomen | Moerasbomen | Exotisch | Nee |
-| Rijst | Rijst | Exotisch | Nee |
-| Yacon | Yacon | Exotisch | Nee |
-| Gras | GG vee | WWL (dynamisch) | Nee |
-| Mais | GG vee | WWL (dynamisch) | Ja |
-| Uien | Akkerbouw | WWL (dynamisch) | Ja |
-| Tulpen | Bollen | WWL (dynamisch) | Ja |
-| Laanbomen | Boomkwekerij | WWL (dynamisch) | Ja |
+| Gewas | LandbouwKlasse | Opbrengstderving bron (`YR_bron`) |
+| --- | --- | --- |
+| Riet | Rietteelt | Exotisch |
+| Lisdodde | Rietteelt | Exotisch |
+| Aardappelen | Aardappelen | WWL (dynamisch) |
+| Bieten | Bieten | WWL (dynamisch) |
+| Granen | Granen | WWL (dynamisch) |
+| Cranberry | Cranberry | Exotisch |
+| Boomgaard | Boomgaard | WWL (dynamisch) |
+| Moerasbomen | Moerasbomen | Exotisch |
+| Rijst | Rijst | Exotisch |
+| Yacon | Yacon | Exotisch |
+| Gras | GG vee | WWL (dynamisch) |
+| Mais | GG vee | WWL (dynamisch) |
+| Uien | Akkerbouw | WWL (dynamisch) |
+| Tulpen | Bollen | WWL (dynamisch) |
+| Laanbomen | Boomkwekerij | WWL (dynamisch) |
 
 De grondgebonden vee-klasse kent op gewasniveau twee gewassen, Gras en Mais; het onderscheid tussen de drie intensiteitsklassen wordt niet op gewasniveau gemaakt maar via klasseparameters in `ModelParameters/Landbouw/per_LandbouwKlasse`. De kolom `YR_bron` verwijst naar de classificatie `GewasSoortYR` in `Classifications/Landbouw.dms`, die per gewas bepaalt uit welke bron de opbrengstderving komt. Riet en Lisdodde staan daar op de bron Exotisch, maar hun derving staat op nul zolang de schakelaar `DervingUitKansenkaartActief` uit staat; zie [Opbrengstderving](#opbrengstderving).
 
@@ -173,7 +172,7 @@ Bij de kansenkaarten horen twee waarschuwingen. Zij dekken maar een klein deel v
 
 En het blijft een categoriefout die is begrensd en niet opgelost. Een kansenkaart zegt of een gewas ergens kan staan, niet welke fractie van de maximale opbrengst het haalt. Zolang `1 min kans` als opbrengstderving wordt gelezen staat er een geschiktheidsindex op de plaats van een opbrengstfractie. De nette oplossing is de kaart als beschikbaarheidsmasker gebruiken en de opbrengst apart schatten, en daarvoor is een uitspraak van WUR nodig. Dit is een van de redenen dat de exotische gewassen uit de allocatie kunnen worden gezet; zie [Regionale vraag](#regionale-vraag-claims).
 
-De twee bronnen komen samen in `Templates/Landbouw.dms`, container `YieldReduction/Result`: de derving uit de bron plus de verziltingsopslag, afgekapt op een, met een IntegrityCheck die eist dat elke waarde tussen nul en een ligt. Die afkapping is de werkzame route waar een kansenkaart ontbreekt, want het minimum van een ontbrekende waarde en een is een, en niet opnieuw een ontbrekende waarde.
+De twee bronnen komen samen in `Templates/Landbouw.dms`, container `YieldReduction/Result`: de derving uit de bron, afgekapt op een, met een IntegrityCheck die eist dat elke waarde tussen nul en een ligt. Die afkapping is de werkzame route waar een kansenkaart ontbreekt, want het minimum van een ontbrekende waarde en een is een, en niet opnieuw een ontbrekende waarde.
 
 #### Wat de derving per variant en per zichtjaar laat verschillen
 
@@ -186,20 +185,6 @@ Het beregeningsregime komt uit `ModelParameters/Landbouw/BeregeningScenario_name
 De klimaatband van de schaderelatie is een scenariokenmerk en geen variantkenmerk, en staat in `ModelParameters/Landbouw/Scenario`: een klimaathelft en een groeihelft, die samen de band in de relatiedatabase aanwijzen, Referentie of WarmHoog. De groeihelft volgt uit het scenario dat de casus draait. Het basisjaar houdt de referentieband, want daar staan waargenomen grondwaterstanden tegenover. Een variant die referentiestanden leest krijgt zo een warme schaderelatie op referentiestanden; of zo'n variant daarmee nog de bedoelde gevoeligheidsvariant is, is een open vraag aan Deltares (#782).
 
 De derving is daarmee ook tijdsafhankelijk. De WWL-kaarten bestaan voor drie ankerjaren, 2017, 2050 en 2085 (`Classifications/Landbouw/WWL_Zichtjaren`). Een zichtjaar krijgt het gewogen gemiddelde van de kaarten van de twee ankers die het omsluiten, lineair naar de afstand tot elk anker; een zichtjaar op een anker leest alleen dat anker, en een zichtjaar voorbij het laatste anker leest de kaarten van 2085. Zo verloopt de derving geleidelijk over de reeks in plaats van in een sprong tussen twee niveaus. Waar maar een van de twee ankers een waarde heeft telt die ene; waar geen van beide iets geeft blijft de waarde ontbreken en wordt de derving via de afkapping een.
-
-### Verzilting
-
-Verzilting is een aparte vorm van opbrengstderving die ruimtelijk en in de tijd anders verloopt dan de hydrologische derving. De bron is het Deltaprogramma Zoetwater, dat per deltascenario kaarten heeft gemaakt met de verandering van het verziltingsrisico tussen het huidige klimaat en 2050, en voor twee scenario's ook 2100. Daarin zijn twee processen verwerkt: brakke kwel die in de wortelzone komt, en verzilting van beregeningswater.
-
-De kaart onderscheidt vijf klassen, van kleiner risico tot aanzienlijk groter risico. Omdat niet exact te duiden is welke klasse zoutschade oplevert (een kleine toename op al licht verzilte grond kan ernstig zijn, terwijl dezelfde toename elders onbeduidend is), zijn de drie hoogste klassen samengevoegd tot een klasse die verziltingsgevoelig heet.
-
-Binnen dat gebied wordt een instelbaar deel van de cellen als aangetast aangemerkt, parameter `Verzilt_Areaal_Fractie`, die op 0,40 staat. De selectie gebeurt door per cel een random getal te trekken, dat met de gevoeligheidskaart te vermenigvuldigen, ruimtelijk te clusteren met een kernel van 1000 meter en dan een zaaglijn te leggen bij het gewenste aandeel.
-
-De mate van aantasting groeit met het zichtjaar. In 2030 staat zij op `Verzilt_OpbrengstDerving_Y2030` en daarna loopt zij lineair op naar `Verzilt_OpbrengstDerving` in het laatste zichtjaar van de configuratie. Op een aangetaste cel met een gevoelig gewas wordt die opslag bij de derving uit de bron opgeteld, waarna het totaal op een wordt afgekapt. Begint de reeks na 2030, dan vuurt de tak voor 2030 nooit.
-
-De zaaglijn is in de configuratie niet aangesloten: het masker `AangetastVerziltGebied` in `SourceData/Landbouw/Verzilting` staat voor elke cel op onwaar, zodat geen enkele cel zoutschade krijgt (#793). De risicokaart, de loting en de opslag per zichtjaar blijven in de configuratie staan, zodat de toets aan te sluiten is. Een eigen bron voor zoutschade is er niet: de tabel van de Waterwijzer Landbouw versie 1.0.0, de enige versie met zoutschade, is niet meer beschikbaar (#616); zie [[Verzilting en zoutschade|Verzilting-en-zoutschade]].
-
-Welke gewassen gevoelig zijn is bepaald met de Maas-Hoffman-relaties, in twee clusters: beperkt gevoelig (in het model op niet gevoelig gezet) en sterker gevoelig (op gevoelig gezet). De parameters komen uit [Mulder et al. (2018)](https://research.wur.nl/en/publications/waterwijzer-landbouw-instrumentarium-voor-kwantificeren-van-effec).
 
 ### Variant-afhankelijke prijzen
 
@@ -412,7 +397,7 @@ De regionale arealen per gebied ontbreken. De claim is daarom een band rond het 
 
 De akkerbouwkentallen voor de veentak zijn de zandkentallen, want KWIN-AGV is voor de dalgrond nog niet gelezen. Daarom staat akkerbouw op veen begrensd tot waar zij in het basisjaar al voorkomt.
 
-Zoutschade telt niet mee: het masker van aangetaste cellen staat op onwaar, en er is geen bruikbare bron voor zoutschade.
+Zoutschade aan het gewas telt niet mee, want er is geen bruikbare bron voor zoutschade. Wel staat de beregening uit oppervlaktewater uit waar dat water te zout is voor het gewas; zie [[Verzilting en zoutschade|Verzilting-en-zoutschade]].
 
 De vijf gedragsgetallen van de boervarianten zijn niet onderbouwd, en het restwaardeverlies in de transitiekosten is een verwachtingswaarde en geen meting.
 
