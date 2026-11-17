@@ -29,7 +29,7 @@ Naast de dichtheid uit het ontwikkelpakket gelden er bovengrenzen die locatiespe
    - `DichtheidFactorGeneriek`: basisfactor, geldt overal. Bestaat net als de locatiespecifieke factoren in drie smaken: `_EG`, `_MG` en `_NietWonen`. In de toepassing NL2120 staat hij op 1,0, met een uitzondering: eengezins in de twee NbS-varianten staat op 0,80. Die getallen horen bij het project en niet bij de methode.
    - `DichtheidFactorOV`: bij nabijheid van een railhalte
    - `DichtheidFactorWater`: bij nabijheid van groot water binnen bestaand bebouwd gebied
-   - `DichtheidFactorBevKern100kPlus/20kPlus/20kMin`: bij ligging rond een bevolkingskern van die grootte
+   - `DichtheidFactorBevKern100kPlus/20kPlus/20kMin`: bij ligging in of rond een bevolkingskern van die grootte, zie [De factoren voor de kerngrootte](#de-factoren-voor-de-kerngrootte)
 
    Elk van de locatiespecifieke factoren bestaat in drie smaken: eengezins, meergezins en niet-wonen. Ze worden additief gecombineerd, niet multiplicatief: de uiteindelijke factor is `1 + (OV - 1) + (Water - 1) + (Kern - 1) + (Generiek - 1)`. Van de drie kernfactoren telt er hooguit een mee; een cel valt in de grootste categorie die van toepassing is. De omgevingskenmerken staan op 25 meter; omdat de maximale woningdichtheid een blokgrootheid is, wordt de factor over de zestien cellen van het blok van 100 meter gemiddeld.
 
@@ -37,9 +37,21 @@ Naast de dichtheid uit het ontwikkelpakket gelden er bovengrenzen die locatiespe
 
 3. Landschapsbeperkingen: in mooi en zeer mooi landschap gelden afzonderlijke maxima (`MaxDichtheidInMooiLandschap`, `MaxDichtheidInZeerMooiLandschap`).
 
-4. Minimale dichtheden: het plafond zakt nooit onder de laagste dichtheid die de ontwikkelpakketten van dat woningtype kennen. Die ondergrens komt uit de pakketten zelf en niet uit een aparte variantparameter per woningtype.
+4. Minimale dichtheden: het plafond zakt nooit onder de laagste dichtheid die de ontwikkelpakketten van dat woningtype kennen. Binnen de buffer rond een bevolkingskern (`Bevolkingskern_Bufferstraal`, een kilometer) is de ondergrens ten minste de dichtheid van het minst dichte rijpakket van de subsector, als die er een heeft: aan de kernrand komt de uitbreidingswijk met rijwoningen, en zonder die grens zou een dun bebouwde omgeving rij daar uitsluiten, zodat twee-onder-een-kap dezelfde grond kreeg (#847). De ondergrenzen komen uit de pakketten zelf en niet uit een aparte variantparameter per woningtype.
 
 5. Vrijgekomen percelen: op een kadastraal perceel dat de [[Herontwikkelingskans]] voor wonen heeft vrijgelaten geldt het ruimste van het omgevingsmaximum en `ModelParameters/Wonen/Herontwikkelingskans/MaxDichtheidFactorVrijPerceel` maal de dichtheid van het perceel zelf. Het omgevingsmaximum is over twee kilometer geglad en ligt in de stad meestal onder de dichtheid van een bebouwd perceel, terwijl een pakket daar juist dichter moet zijn dan wat er stond; zonder die ruimte past er op zo'n perceel geen pakket.
+
+Het maximum werkt als een rem en niet als een doel. Een pakket waarvan de dichtheid boven het maximum van zijn blok uitkomt, valt voor die cel in de zeef af (`Zeef_Wonen_perOP_T/Impl/Dichtheid`), en de allocatie kiest op het saldo tussen de pakketten die overblijven. Bij meergezins is het dichtste pakket dat overblijft bijna altijd ook het pakket met het hoogste saldo. Daar bepaalt de rem dus de dichtheid van de nieuwbouw vrijwel rechtstreeks, tot aan het dichtste pakket van de set; boven dat pakket kan het model niet bouwen, hoe ruim de rem ook is.
+
+### De factoren voor de kerngrootte
+
+Nieuwbouw is vaak veel dichter dan wat er al omheen staat, vooral meergezins in en rond de grotere kernen. Een rem die alleen de dichtheid van de omgeving toelaat, houdt daar de nieuwbouw onder de bouwpraktijk, en wat de stad dan niet kwijt kan loopt over naar de rest van de regio (zie [[Overflow]]). Daarom heeft de factor voor de kerngrootte een waarde per woningtype (`_EG` en `_MG`). De ijking op de BAG geeft voor meergezins in de grotere kernen een veel hogere factor dan voor eengezins.
+
+De factoren zijn geijkt op de werkelijke nieuwbouw (#879). De ijking legt de nieuwe woningen uit de BAG van een periode van tien jaar per blok van 100 meter naast de rem die het model rekent uit de woningvoorraad aan het begin van die periode. Dat gebeurt per woningtype en per kernklasse, met de factoren voor OV en water zoals ze in het model staan en met de ondergrens van de vrije sector. Per kernklasse zoekt de ijking de factor waarbij 90 procent van de nieuwe woningen van dat type onder de rem blijft. De Descr van elk van de zes kernfactoren voor wonen in `VariantK.dms` noemt die waarde, landelijk en voor Noord- en Zuid-Holland, zodat wie een variant inregelt kan zien of een factor onder of boven de bouwpraktijk ligt. Een variant mag daar bewust van afwijken. Zo kan een factor onder de ijkwaarde blijven waar de meting buiten het bestaand bebouwd gebied onzeker is en een hogere factor het meergezins aan de rand van de dorpen dichter maakt.
+
+Een voorbeeld, bij de ijking op de nieuwbouw van 2012 tot en met 2021 uit de BAG-levering van 8 oktober 2026: voor meergezins bleef 90 procent onder de rem bij een factor van 4,38 in kernen vanaf 100.000 inwoners en 2,43 in kernen van 20.000 tot 100.000; voor eengezins lag die factor in elke kernklasse onder 1,25. In de kleinste kernklasse kwam meergezins landelijk op 2,75 uit en in Noord- en Zuid-Holland op 1,37. Die getallen horen bij die levering en niet bij de methode.
+
+De rem rekent in woningen per hectare, de eenheid van de claim en van de pakketten. Een rem op vloeroppervlak zou andere en veel kleinere factoren vragen, omdat nieuwe woningen kleiner zijn dan de woningen in de voorraad eromheen.
 
 ### MinimumDichtheidToenameWonen
 
@@ -129,6 +141,8 @@ De kolom Standaard toont de waarden in de NL2120-toepassing als voorbeeld; ze ho
 | MaxDichtheidInZeerMooiLandschap | Wonen | woning/ha | 50 | Bovengrens in zeer mooi landschap |
 | DichtheidFactorGeneriek_EG/_MG/_NietWonen | Wonen/Werken | factor | 0.80 tot 1.00 | Generieke vermenigvuldigingsfactor |
 | DichtheidFactorOV_* | Wonen/Werken | factor | 1.10 tot 2.00 | Extra dichtheid nabij OV |
+| DichtheidFactorBevKern*_EG | Wonen | factor | 1.10 tot 1.70 | Extra dichtheid voor eengezins in en rond een kern, naar kerngrootte |
+| DichtheidFactorBevKern*_MG | Wonen | factor | 1.10 tot 3.00 | Extra dichtheid voor meergezins in en rond een kern, naar kerngrootte |
 | MinimumDichtheidToenameWonen | Wonen | fractie | 0.10 | Min. relatieve verdichting, per cel van 25 meter |
 | MinimumDichtheidToenameWerken | Werken | fractie | 0.10 | Min. relatieve verdichting, per cel van 25 meter |
 | MinimalLandAvailability | Wonen/Werken | ha | 0.40 | Geen effect; de kolom blijft alleen voor het exportformaat staan |

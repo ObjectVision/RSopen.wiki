@@ -29,20 +29,20 @@ Dat onderscheid bepaalt wat een tekortregio kan verwachten. Een NVM-regio die zi
 
 Op provincieniveau zijn meer locaties beschikbaar, want de provincie omvat meerdere NVM-regio's. Een tekort in een krappe NVM-regio kan daar dus alsnog landen, mits de provincie als geheel nog een restclaim overhoudt. Het model houdt hierbij de sectorvolgorde in stand: er wordt niet teruggegaan naar een eerder gealloceerde sector.
 
-Bij wonen gelden op de grovere niveaus dezelfde regels als op het fijnste. Het quotum per woningtype verdeelt de eengezinsrestclaim op elk niveau opnieuw, naar het gebouwde aandeel van de grovere regio, zodat de overloop niet vrij naar het pakket met het hoogste saldo gaat. En de sociale huur volgt ook daar in haar rangorde de vrije-sectornieuwbouw van het zichtjaar, zodat de overloop van beide sectoren op dezelfde plekken landt. Zie [[Uitwerking wonen|Uitwerking-wonen]].
+Bij wonen gelden op de grovere niveaus dezelfde regels als op het fijnste. Het quotum per woningtype verdeelt de eengezinsrestclaim op elk niveau opnieuw, naar het gebouwde aandeel van de grovere regio, zodat de overloop niet vrij naar het pakket met het hoogste saldo gaat. En de sociale huur volgt ook daar in haar rangorde de vrije-sectornieuwbouw van het zichtjaar, zodat de overloop van beide sectoren op dezelfde plekken landt. De omzetting van eengezins naar meergezins waar de grond tekortschiet, toetst op elk niveau opnieuw met de grond van de grovere regio: de overloop van een stad neemt de omzetting van die stad niet mee. Wat een fijner niveau als meergezins bouwde in plaats van als eengezins, telt in de restclaim van het grovere niveau mee voor de eengezinsclaim, zodat het niet nog eens als eengezins wordt gebouwd. Zie [[Uitwerking wonen|Uitwerking-wonen]].
 
 Wat dit voor de uitkomsten betekent is zichtbaar in de spreiding tussen regio's. Gemeten in de toetsronde van #753, variant NbSGenuanceerd zichtjaar 2060: 22 van de 76 NVM-regio's halen de woningclaim niet en 30 zitten erboven, terwijl de landelijke realisatie op 0,998 uitkomt. Die getallen horen bij dat project en niet bij het mechanisme, maar de vorm is algemeen: een landelijke realisatie die klopt zegt niets over de verdeling eronder, juist omdat tekorten en overschotten bij het aggregeren tegen elkaar wegvallen.
 
 ## De restclaim wordt op nul geknipt
 
-De restclaim van een regio is de claim min de stand aan het begin van de allocatie:
+De restclaim van een regio is de claim min de stand aan het begin van de allocatie. Bij wonen gaat daar ook af wat het andere woningtype van dezelfde sector boven zijn claim bouwde, ten hoogste zoveel als er van eengezins naar meergezins is omgezet (`Meegeteld`, zie [[Uitwerking wonen|Uitwerking-wonen]]):
 
 ```
-RestClaim = Claim_in_regio - Stand_voor_allocatie
+RestClaim = Claim_in_regio - Stand_voor_allocatie - Meegeteld   (Meegeteld alleen bij wonen)
 allocatiedoel = max(RestClaim, 0)
 ```
 
-Die `max` is klein maar bepalend. Een regio waar de stand al boven de claim ligt, krijgt geen negatief doel maar een doel van nul: het model bouwt daar niets bij, maar sloopt er ook niets en verrekent het overschot nergens anders. Zie `IterSubsector_T_Wonen.dms`, `IterSubsector_T.dms` en `IterSubsector_T_Wind.dms`, waar dit `max_elem(RestClaim, 0f)` als allocatiedoel staat.
+Die `max` is klein maar bepalend. Een regio waar de stand al boven de claim ligt, krijgt geen negatief doel maar een doel van nul: het model bouwt daar niets bij en sloopt er ook niets. Het overschot gaat niet naar een andere regio of een ander niveau; alleen bij wonen telt het binnen de regio mee voor het andere woningtype van dezelfde sector, en ten hoogste zoveel als er is omgezet. Zie `IterSubsector_T_Wonen.dms`, `IterSubsector_T.dms` en `IterSubsector_T_Wind.dms`, waar dit `max_elem(RestClaim, 0f)` als allocatiedoel staat.
 
 Het gevolg is asymmetrisch. Tekorten schuiven door naar een hoger schaalniveau en kunnen daar alsnog worden ingevuld, overschotten blijven staan waar ze staan. De landelijke stand is daarmee de som van de claims plus de som van de regionale overschotten min wat er landelijk niet is ingevuld:
 

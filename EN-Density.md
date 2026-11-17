@@ -31,7 +31,7 @@ Besides the density from the development package, there are upper limits that ar
    - `DichtheidFactorGeneriek`: base factor, applies everywhere. Like the location-specific factors, it exists in three versions: `_EG`, `_MG` and `_NietWonen`. In the NL2120 application it is set to 1.0, with one exception: single-family in the two NbS variants is set to 0.80. Those numbers belong to the project and not to the method.
    - `DichtheidFactorOV`: near a rail stop
    - `DichtheidFactorWater`: near large water bodies within existing built-up area
-   - `DichtheidFactorBevKern100kPlus/20kPlus/20kMin`: when located around a population centre of that size
+   - `DichtheidFactorBevKern100kPlus/20kPlus/20kMin`: when located in or around a population centre of that size, see [The factors for centre size](#the-factors-for-centre-size)
 
    Each of the location-specific factors exists in three versions: single-family, multi-family and non-residential. They are combined additively, not multiplicatively: the final factor is `1 + (OV - 1) + (Water - 1) + (Kern - 1) + (Generiek - 1)`. Of the three population-centre factors, at most one counts; a cell falls into the largest category that applies. The characteristics of the surroundings are at 25 metres; because the maximum housing density is a block quantity, the factor is averaged over the sixteen cells of the 100-metre block.
 
@@ -39,9 +39,21 @@ Besides the density from the development package, there are upper limits that ar
 
 3. Landscape limits: separate maxima apply in beautiful and very beautiful landscape (`MaxDichtheidInMooiLandschap`, `MaxDichtheidInZeerMooiLandschap`).
 
-4. Minimum densities: the ceiling never drops below the lowest density that the development packages of that dwelling type have. That lower bound comes from the packages themselves and not from a separate variant parameter per dwelling type.
+4. Minimum densities: the ceiling never drops below the lowest density that the development packages of that dwelling type have. Within the buffer around a population centre (`Bevolkingskern_Bufferstraal`, one kilometre) the lower bound is at least the density of the least dense terraced-housing package of the subsector, if it has one: the urban extension with terraced houses goes at the edge of the centre, and without that bound thinly built-up surroundings would exclude terraced housing there, so that semi-detached housing got the same land (#847). The lower bounds come from the packages themselves and not from a separate variant parameter per dwelling type.
 
 5. Released parcels: on a cadastral parcel that the [[Redevelopment probability|Herontwikkelingskans]] (in Dutch) has released for housing, the more generous of the surroundings maximum and `ModelParameters/Wonen/Herontwikkelingskans/MaxDichtheidFactorVrijPerceel` times the density of the parcel itself applies. The surroundings maximum is smoothed over two kilometres and in the city usually lies below the density of a built-up parcel, while a package there has to be denser than what stood there before; without that room, no package fits on such a parcel.
+
+The maximum works as a brake and not as a target. A package whose density exceeds the maximum of its block drops out of the sieve for that cell (`Zeef_Wonen_perOP_T/Impl/Dichtheid`), and the allocation chooses on the balance among the packages that remain. For multi-family housing, the densest remaining package is nearly always also the package with the highest balance. There the brake thus sets the density of new construction almost directly, up to the densest package of the set; above that package the model cannot build, however generous the brake.
+
+### The factors for centre size
+
+New construction is often much denser than what already stands around it, especially multi-family housing in and around the larger centres. A brake that only allows the density of the surroundings keeps new construction there below building practice, and what the city then cannot accommodate overflows to the rest of the region (see [[Overflow]], in Dutch). The factor for centre size therefore has a value per dwelling type (`_EG` and `_MG`). The calibration on the BAG gives a much higher factor for multi-family housing in the larger centres than for single-family housing.
+
+The factors are calibrated on actual new construction (#879). The calibration sets the new dwellings from the BAG of a ten-year period, per block of 100 metres, against the brake that the model calculates from the housing stock at the start of that period. It does so per dwelling type and per centre class, with the factors for public transport and water as they are in the model and with the lower bound of the private sector. For each centre class it finds the factor at which 90 percent of the new dwellings of that type stay below the brake. The Descr of each of the six centre factors for housing in `VariantK.dms` gives that value, nationally and for Noord- and Zuid-Holland, so that whoever configures a variant can see whether a factor lies below or above building practice. A variant may deliberately deviate from it. For instance, a factor can stay below the calibrated value where the measurement outside the existing built-up area is uncertain and a higher factor makes the multi-family housing at the edge of the villages denser.
+
+An example, for the calibration on new construction from 2012 to 2021 in the BAG delivery of 8 October 2026: for multi-family housing, 90 percent stayed below the brake at a factor of 4.38 in centres of 100,000 inhabitants or more and 2.43 in centres of 20,000 to 100,000; for single-family housing that factor was below 1.25 in every centre class. In the smallest centre class, multi-family housing came out at 2.75 nationally and at 1.37 in Noord- and Zuid-Holland. These numbers belong to that delivery and not to the method.
+
+The brake is expressed in dwellings per hectare, the unit of the claim and of the packages. A brake on floor area would require different and much smaller factors, because new dwellings are smaller than the dwellings in the stock around them.
 
 ### MinimumDichtheidToenameWonen
 
@@ -131,6 +143,8 @@ The column Default shows the values in the NL2120 application as an example; the
 | MaxDichtheidInZeerMooiLandschap | Housing | dwelling/ha | 50 | Upper limit in very beautiful landscape |
 | DichtheidFactorGeneriek_EG/_MG/_NietWonen | Housing/Employment | factor | 0.80 to 1.00 | Generic multiplication factor |
 | DichtheidFactorOV_* | Housing/Employment | factor | 1.10 to 2.00 | Extra density near public transport |
+| DichtheidFactorBevKern*_EG | Housing | factor | 1.10 to 1.70 | Extra single-family density in and around a centre, by centre size |
+| DichtheidFactorBevKern*_MG | Housing | factor | 1.10 to 3.00 | Extra multi-family density in and around a centre, by centre size |
 | MinimumDichtheidToenameWonen | Housing | fraction | 0.10 | Min. relative densification, per 25-metre cell |
 | MinimumDichtheidToenameWerken | Employment | fraction | 0.10 | Min. relative densification, per 25-metre cell |
 | MinimalLandAvailability | Housing/Employment | ha | 0.40 | No effect; the column only remains for the export format |
