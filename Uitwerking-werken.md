@@ -67,7 +67,7 @@ Het landelijke verschil tussen de twee bronnen is vooral conjunctureel: de waarn
 
 ## Geschiktheid
 
-Het empirische deel van de geschiktheid kan, anders dan bij wonen, niet op transactieprijzen worden gebaseerd; die data zijn er niet. In plaats daarvan is de kans op voorkomen geschat: een multinomiaal logitmodel dat de groei van de pandvoetafdruk per BAG-functie tussen 2012 en 2022 verklaart uit locatiefactoren, met geen groei als referentiecategorie. Elke locatie krijgt zo per subsector een kans op ontwikkeling. De volledige beschrijving, de variabelen, welke geschatte termen wel en niet worden toegepast en de vintage van de invoerdata staan op [[Geschiktheid]].
+Het empirische deel van de geschiktheid kan, anders dan bij wonen, niet op transactieprijzen worden gebaseerd; die data zijn er niet. In plaats daarvan is de kans op voorkomen geschat: een multinomiaal logitmodel dat verklaart in welke cellen tussen 2017 en 2022 werkpanden per subsector zijn gebouwd, uit locatiefactoren, met geen bouw als referentiecategorie. Elke locatie krijgt zo per subsector een kans op ontwikkeling. De volledige beschrijving, de variabelen, welke geschatte termen wel en niet worden toegepast en de vintage van de invoerdata staan op [[Geschiktheid]].
 
 In de allocatie wijkt de werkengeschiktheid op drie punten af van die statische kaart, alle drie vast ingebouwd en uitgewerkt op [[Geschiktheid]]:
 
@@ -125,7 +125,7 @@ Per zichtjaar en per casus schrijft het model de banenstand per subsector en de 
 
 ## Aannames en beperkingen
 
-De schatting onder de geschiktheid dateert van voor corona en voor het verdozingsbeleid, en menging van verdichting en uitleg zit erin. Een herschatting staat als open vraag in #647.
+De geschiktheid is geschat op de bouw van werkpanden van 2017 tot 2022, een enkele periode met de top van de logistieke bouwgolf erin; de schatting en zijn beperkingen staan op [[Geschiktheid]].
 
 Er zijn geen ontwikkelpakketten. Waar wonen een keuze uit woonmilieus kent, kiest werken alleen de subsector; de dichtheid ligt per regio vast. Beleid dat op de inrichting van werklocaties aangrijpt, kan alleen via de dichtheidsfactoren of via restricties worden nagebootst.
 
