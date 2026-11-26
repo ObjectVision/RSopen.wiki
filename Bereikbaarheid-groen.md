@@ -153,6 +153,27 @@ BGT (zonder groenklasse-niveau):
 /Indicatoren/<casus>/Zichtjaren/<zichtjaar>/BereikbaarheidGroen/obv_BGT/PerRegios/Nationaal/Afstanden/Tot300m/Indicatoren/Drukte_gecorrigeerd_groenaanbod_per_woning/Indicator
 ```
 
+## Toetsing aan een referentie
+
+Naast de drie maten toetst de container `BereikbaarheidGroen/Normtoets` het groen aan twee referenties (#400). De waarden staan in `ModelParameters/Indicatoren/Groennorm`, met de herkomst van elke referentie in de property `Source`. Geen van de referenties is een wettelijke of landelijk vastgestelde norm.
+
+| Toets | Vraag | Referentie |
+|---|---|---|
+| Beschikbaarheid | hoeveel m2 groen heeft een woning binnen de straal, als ze dat groen deelt met alle woningen die het binnen dezelfde straal hebben? | 75 m2 per woning (`GroenPerWoning`), als gemiddelde over een gebied |
+| Bereikbaarheid | ligt er binnen de straal een groenplek van minstens `MinOppervlakteGroenplek`? | 3+30+300: een groenplek binnen 300 m van elke woning |
+
+De straal (`Straal`) geldt voor beide toetsen en is hemelsbreed. Hij kan 300, 500 of 1000 m zijn, omdat daarvoor afstandsmatrices bestaan.
+
+Het groen van een cel is de ruimste van twee bestaande maten. De eerste is de klassetak: de hele cel telt als groen als de landgebruikskaart er groen behalve overig agrarisch gebruik heeft, zodat parken, sportvelden en volkstuinen meetellen. De tweede is de natuurfractie van de fractietak, zonder water, zodat nieuwe natuur en het groen in een ontwikkelpakket meetellen en een meer of de zee niet. Elk van de twee mist afzonderlijk een kant: de klassetak ziet de nieuwe natuur van een zichtjaar niet en de natuurfractie ziet stadsparken niet.
+
+De beschikbaarheid verdeelt het groen van elke cel over alle woningen binnen de straal en telt per woning op wat zij zo binnen de straal krijgt. Over een regio gemiddeld, gewogen naar woningen, is dat het groen bij de woningen gedeeld door het aantal woningen, de gebiedsmaat van de referentie. Een groenplek is een aaneengesloten gebied (8-connectiviteit) van cellen die voor minstens de helft groen zijn en hooguit `MaxWoningenInGroen` woningen per ha hebben, dezelfde grens als in de klassetak.
+
+Anders dan de drie maten tellen beide toetsen alle woningen van de cel (`Woningen0`), dus ook die op cellen die het model niet heeft gealloceerd. De toets gaat over de hele woningvoorraad.
+
+De indicatorentabel telt de toetsen per regio op, landelijk en op de gekozen regio-indeling, in de kolommen `Groennorm_*`: het aantal woningen, het gemiddelde groen per woning, de referentie en de afwijking ervan, het aantal woningen onder de referentie, en het aantal en aandeel woningen met een groenplek binnen de straal. De kolommen zijn gevuld als het productieprofiel het domein natuur levert.
+
+Een referentie van 50 m2 openbaar groen per inwoner zit er niet in. Geen van de twee groenbronnen onderscheidt openbaar van privé groen.
+
 ## Wat de indicator niet ziet
 
 De klassetak van de BBG-variant laat nieuwe natuur niet als nieuw groen zien (#696). Dat is de belangrijkste beperking bij het lezen van die cijfers. Het groen is daar de klasse uit het basisjaar: een groencel die de allocatie bebouwt valt uit het groen, en een cel die natuur opgelegd krijgt houdt haar basisjaarklasse, bij omgezette landbouwgrond overig agrarisch gebruik, precies de klasse die `InDezeStudie` buitensluit. Nieuwe natuur komt in het model uit de exogene oplegging en niet uit een sector die de cel vastlegt, dus zij verandert in deze tak niets. De uitkomst kan in de klassetak wel dalen, waar bebouwing een groencel wegneemt, maar niet stijgen. In varianten waarin op grote schaal natuur wordt aangelegd, is een gelijkblijvende of dalende groenbereikbaarheid uit de klassetak daarom geen uitspraak over die natuur.
