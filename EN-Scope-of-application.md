@@ -2,7 +2,7 @@ This is an English translation of the Dutch page [[Toepassinggebied]], which is 
 
 ## Status and use
 
-RSopen is research software and under active development. The outcomes are explorations under assumptions about scenarios and policy, not predictions. The software comes without warranty and without liability, as sections 15 and 16 of the GPL v3 provide. Anyone who uses outcomes for advice or a decision checks them independently and states which version of the model was used: the branch and the commit or the tag.
+The RuimteScanner is research software and under active development. The outcomes are explorations under assumptions about scenarios and policy, not predictions. The software comes without warranty and without liability, as sections 15 and 16 of the GPL v3 provide. Anyone who uses outcomes for advice or a decision checks them independently and states which version of the model was used: the branch and the commit or the tag.
 
 ---
 

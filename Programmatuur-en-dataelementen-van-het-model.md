@@ -1,5 +1,5 @@
 ## Overzicht
-De Ruimtescanner is opgebouwd als een modulair GeoDMS-model waarin ruimtelijke datasets en berekeningen zijn georganiseerd in een hiërarchische containerstructuur.  De programmatuur beschrijft de logische relaties tussen domeinen (ruimtelijke eenheden), datasets (bronbestanden) en functies (afgeleide indicatoren en allocatieregels).  
+De RuimteScanner is opgebouwd als een modulair GeoDMS-model waarin ruimtelijke datasets en berekeningen zijn georganiseerd in een hiërarchische containerstructuur.  De programmatuur beschrijft de logische relaties tussen domeinen (ruimtelijke eenheden), datasets (bronbestanden) en functies (afgeleide indicatoren en allocatieregels).  
 
 Met programmatuur wordt hier bedoeld: de modelinterne programmatische structuur en logica binnen GeoDMS, niet de softwareapplicatie zelf.
 
@@ -10,7 +10,7 @@ Het model bestaat uit vier hoofdcomponenten:
 4. Outputcontainers – indicatoren, aggregatie, analyse en export.
 
 ## Containerstructuur en logica
-De Ruimtescanner volgt de standaard GeoDMS-opzet, bovenop de generieke setup (zie [naming conventions](https://github.com/ObjectVision/GeoDMS/wiki/Naming-conventions#typical-setup)).  
+De RuimteScanner volgt de standaard GeoDMS-opzet, bovenop de generieke setup (zie [naming conventions](https://github.com/ObjectVision/GeoDMS/wiki/Naming-conventions#typical-setup)).  
 Hieronder wordt de containerstructuur en bijbehorende logica kort toegelicht.
 
 - Modelparameters: bevat alle modelbrede instellingen die in elke variant gelden.  
@@ -42,7 +42,7 @@ Deze structuur komt één-op-één terug in de modelhiërarchie:
 `/Allocatie/Zichtjaren/Y2050/Sequences/Seq_0/SectorAllocRegios/Wonen_NVM/Iters_Normaal/Iter_0/Subsectoren/eengezins_VrijeSector`
 
 ## CompactedDomain
-De Ruimtescanner maakt gebruik van het concept `CompactedDomain` om rekenprestaties (geheugengebruik en rekentijd) te verbeteren.  
+De RuimteScanner maakt gebruik van het concept `CompactedDomain` om rekenprestaties (geheugengebruik en rekentijd) te verbeteren.  
 In plaats van over alle cellen te itereren, worden alleen cellen opgenomen die potentieel relevant zijn — dat wil zeggen: cellen die op land liggen.  
 
 In het geval van Nederland op 100 meter resolutie wordt het aantal cellen zo teruggebracht van circa 9.1 miljoen naar ongeveer 3.5 miljoen, omdat de Noordzee en Waddenzee buiten beschouwing blijven. Bij kleinere celgroottes wordt het efficiëntievoordeel nog groter.

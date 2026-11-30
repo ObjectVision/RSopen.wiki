@@ -4,7 +4,7 @@ Back to [[Home|EN-Home]]
 
 ------
 
-RSopen never computes a single future, but a combination of a scenario and a variant. This page describes that structure. Which scenarios and variants exist belongs to the application and not to the model; see Part III for the applications and their names.
+The RuimteScanner never computes a single future, but a combination of a scenario and a variant. This page describes that structure. Which scenarios and variants exist belongs to the application and not to the model; see Part III for the applications and their names.
 
 ## Scenario, variant and case
 

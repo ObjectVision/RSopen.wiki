@@ -1,4 +1,4 @@
-Deze pagina zet de belangrijkste veranderingen in RSopen op een rij, voor wie het model kent zoals het was bij de oplevering voor de Herijking Klimaatrisico's (tag `oplevering_HerijkingKlimaatRisicos_20260309`, 9 maart 2026). De rest van de wiki beschrijft hoe het model nu werkt; deze pagina zegt wat er veranderd is en wat dat doet met de uitkomsten, met bij elk punt het issue waar de afweging en de metingen staan. De methode staat op de pagina's waarnaar elk thema verwijst.
+Deze pagina zet de belangrijkste veranderingen in de RuimteScanner op een rij, voor wie het model kent zoals het was bij de oplevering voor de Herijking Klimaatrisico's (tag `oplevering_HerijkingKlimaatRisicos_20260309`, 9 maart 2026). De rest van de wiki beschrijft hoe het model nu werkt; deze pagina zegt wat er veranderd is en wat dat doet met de uitkomsten, met bij elk punt het issue waar de afweging en de metingen staan. De methode staat op de pagina's waarnaar elk thema verwijst.
 
 Het overzicht gaat over de tak `main`. Het werk dat eerst op de projecttak NL2120 is gedaan, is daar in oktober en november in opgenomen; wat alleen bij de varianten van NL2120 hoort, staat hier niet. Een getal over een effect komt uit een meting in het genoemde issue en hoort bij de casus en het zichtjaar die erbij staan; het is een voorbeeld en geen eigenschap van het model. Nieuwe veranderingen komen maandelijks bovenaan deze pagina.
 
@@ -49,7 +49,7 @@ Ontkoppelde bestanden en LocalData
 
 Brondata
 
-- De BAG moet klaarstaan als store `BAG_<datum>_History` van BAG-Tools; `MaakVolledigeBAG.dms` in RSopen is weg.
+- De BAG moet klaarstaan als store `BAG_<datum>_History` van BAG-Tools; `MaakVolledigeBAG.dms` is uit de configuratie.
 - De LISA-punten worden als parquet gelezen. Wie werken draait met een eigen `PrivDataDir`, maakt die eerst met `batch/csv_naar_parquet.py` naast de csv in `LISA`.
 - `RegioIndelingen_CBSjaar` en `TIGRIS_claims_CBSjaar` (beide 2024) moeten gelijk zijn, anders stopt de run. Wie claims op een andere jaargang maakt, zet beide om (#691).
 - `UsePrivPlanCapaciteit` staat op FALSE, omdat de plancapaciteit van oktober openbaar is. De grondeigendomslaag (`PrivData/Grondposities`) is niet meer nodig (#874). BOFEK staat in `RSOpen/Omgeving/Bodem`.

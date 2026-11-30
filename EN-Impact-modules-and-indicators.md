@@ -1,6 +1,6 @@
 This is an English translation of the Dutch page [[Effectmodules-en-indicatoren]], which is leading. Translated on 8 November 2026 from wiki commit 428045e.
 
-Overview of the impact modules and indicators in RSopen, grouped by theme.
+Overview of the impact modules and indicators in the RuimteScanner, grouped by theme.
 
 The indicators are computed per case and per projection year and are stored under `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/`, plus a base-year version under `/Indicatoren/<casus>/Basisjaar/`. A case is a scenario plus a variant, for example `WLO_hoog_NbSGenuanceerd`. Which variants exist belongs to the application and not to the model: [[NL2120 application|Toepassing-NL2120]] (in Dutch) computes with BAU, BAU2, NbSGenuanceerder and NbSGenuanceerd, the Ruimtelijke Verkenningen 2023 and the pilot application Friesland with others. Variant names on these pages are therefore examples; see Part III for the applications.
 

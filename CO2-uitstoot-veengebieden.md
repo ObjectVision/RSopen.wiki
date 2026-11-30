@@ -1,12 +1,12 @@
 Om $CO_2$ uitstoot van veengebieden te kunnen berekenen wordt het registratiesysteem SOMERS ([Subsurface Organic Matter Emission Registration System](https://www.nobveenweiden.nl/bevindingen-rekenregels/)) gebruikt. Dit is ontwikkeld om de landelijke CO2-uitstootreductie in het veenweidegebied jaarlijks bij te houden. Met SOMERS 2.0 zijn [rekenregels](https://www.nobveenweiden.nl/wp-content/uploads/2024/01/Rekenregels_excel_SOMERS_2.0-1.xlsx) opgesteld om de toekomstige uitstoot te bepalen onder gestandaardiseerde omstandigheden.
 
-## Toepassing in RSopen
+## Toepassing in de RuimteScanner
 
 De rekenregels worden toegepast op de huidige veenpercelen, die vergrid zijn naar het 25-meter grid van het model. Elk perceel draagt in de brondata een basiscombinatie (kolom Basiscomb), die staat voor een combinatie van bodemtype, perceelsbreedte, kwelsituatie en weerregio. De SOMERS 2.0 datasheet kent 290 van zulke basiscombinaties.
 
 Die 290 dekken 95 procent van het areaal. Voor de overige 5 procent was te weinig meetdata om een eigen rekenregel op te stellen, en heeft Deltares het perceel toegewezen aan een van de 290. Die toewijzing gaat in volgorde van de minst invloedrijke parameter (weerregio) naar de meest invloedrijke (perceelsbreedte). De kolom Koppeling laat zien of een perceel zijn eigen combinatie heeft (direct) of een toegewezen combinatie (indirect).
 
-RSopen koppelt op die basiscombinatie en leidt hem dus niet zelf af uit de vier kenmerken. Zo heeft elk perceel dat in de datasheet staat een rekenregel, en is het areaal met uitstoot in elke variant hetzelfde, wat de emissietotalen onderling vergelijkbaar maakt (#619). Samen met de infiltratiemaatregel, de winterdrooglegging en de zomerdrooglegging verwijst de basiscombinatie naar een regel in de datasheet, waar de bijbehorende jaarlijkse emissie per hectare staat.
+De RuimteScanner koppelt op die basiscombinatie en leidt hem dus niet zelf af uit de vier kenmerken. Zo heeft elk perceel dat in de datasheet staat een rekenregel, en is het areaal met uitstoot in elke variant hetzelfde, wat de emissietotalen onderling vergelijkbaar maakt (#619). Samen met de infiltratiemaatregel, de winterdrooglegging en de zomerdrooglegging verwijst de basiscombinatie naar een regel in de datasheet, waar de bijbehorende jaarlijkse emissie per hectare staat.
 
 ## Drooglegging per variant
 

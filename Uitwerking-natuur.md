@@ -1,4 +1,4 @@
-Natuur komt in RSopen niet uit de allocatie maar uit kaarten die per variant worden opgelegd. Deze pagina beschrijft waar die kaarten vandaan komen, wat er precies mee gebeurt en hoe het model omgaat met een levering die geen kaart geeft maar een opgave of een verdeling.
+Natuur komt in de RuimteScanner niet uit de allocatie maar uit kaarten die per variant worden opgelegd. Deze pagina beschrijft waar die kaarten vandaan komen, wat er precies mee gebeurt en hoe het model omgaat met een levering die geen kaart geeft maar een opgave of een verdeling.
 
 De indicatoren over natuur staan op [[Grondgebruiksverandering]] en [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]]. De klasse-indeling van natuur op de kaart staat op [[Klassenindeling landgebruikskaart|Klassenindeling-landgebruikskaart]]. Welke varianten er in een toepassing zijn en welke leveringen die dragen staat op [[Toepassing NL2120|Toepassing-NL2120]]; de voorbeelden hieronder komen uit die toepassing, variant NbSGenuanceerd, en horen bij het project en niet bij de methode.
 

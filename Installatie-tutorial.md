@@ -1,4 +1,4 @@
-Met GeoDMS, de RSopen projectbestanden en de geografische brondata kun je scenario's doorrekenen voor
+Met GeoDMS, de projectbestanden van de RuimteScanner en de geografische brondata kun je scenario's doorrekenen voor
 het toekomstige landgebruik in Nederland, met de nadruk op het stedelijk gebied.
 
 Deze pagina gaat over het opzetten van een werkende installatie en over het draaien vanuit de GUI.

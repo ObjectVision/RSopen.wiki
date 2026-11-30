@@ -157,7 +157,7 @@ De bedragen per woning worden per cel gesommeerd tot een bedrag per cel.
 - Zout water telt mee als water: aan de kust mengt de waterfractie zee- en binnenwater; de coëfficiënt is een gemiddelde over beide.
 - Buiten de LGN-dekking is het model blind: natuur of water dat daar wordt neergelegd telt niet mee, want teller en noemer moeten hetzelfde masker houden. Het gaat om de grensstrook en de zee, en het is de aanname die springt zodra er landoppervlak voorbij het masker van 2024 bij komt.
 - Vintage-meetfout: de fracties zijn voor de hele transactieperiode 2000 tot en met 2023 op LGN2024 gemeten. Natuur en water zijn persistent, maar rond uitbreidingswijken kan de omgeving van vroege transacties afwijken.
-- Definitiesynchronisatie: de fractiedefinities (klassen, stralen, kernels, randcorrectie) moeten identiek blijven tussen schatting (PriceIndices) en toepassing (RSopen); anders zijn de coëfficiënten niet overdraagbaar. Ook de LGN-klassenvolgorde moet synchroon blijven (de `_m25.tif` bevat klasse-indices).
+- Definitiesynchronisatie: de fractiedefinities (klassen, stralen, kernels, randcorrectie) moeten identiek blijven tussen schatting (PriceIndices) en toepassing (RuimteScanner); anders zijn de coëfficiënten niet overdraagbaar. Ook de LGN-klassenvolgorde moet synchroon blijven (de `_m25.tif` bevat klasse-indices).
 - Hedonisch is correlationeel: de betalingsbereidheid is geschat op historische transacties; de aanname is dat die overdraagbaar is naar de situatie in het zichtjaar.
 
 ## Literatuur

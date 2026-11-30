@@ -1,4 +1,4 @@
-Waterberging zit op twee plekken in RSopen, en die twee gaan over verschillende vragen. Deze pagina is er om ze uit elkaar te houden.
+Waterberging zit op twee plekken in de RuimteScanner, en die twee gaan over verschillende vragen. Deze pagina is er om ze uit elkaar te houden.
 
 ## [[Piekbuiberging|Piekbuiberging]]
 

@@ -1,6 +1,6 @@
 This is an English translation of the Dutch page [[Tijdsdynamiek]], which is leading. Translated on 8 November 2026 from wiki commit 428045e.
 
-The RuimteScanner 2.0 model does not work with a single time step, but simulates spatial developments over a series of projection years. This page describes how the temporal structure is built, which choices were made in it and which dependencies exist between parameters.
+The RuimteScanner does not work with a single time step, but simulates spatial developments over a series of projection years. This page describes how the temporal structure is built, which choices were made in it and which dependencies exist between parameters.
 
 ## Base year and final year
 

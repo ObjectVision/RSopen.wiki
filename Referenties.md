@@ -1,6 +1,6 @@
 * Bemmel, B. v., & Rijken, B. (2019). GIS analysis of the technical potential of wind energy in the Netherlands AGILE 2019. Limassol.
 * [Borsboom-van Beurden, J. A. M., & Zondag, B. (2011). Developing a new, market-based land-use model. In E. Koomen & J. Borsboom-van Beurden (Reds.), Land-use modeling in planning practice (pp. 191-209). Dordrecht: Springer.](https://doi.org/10.1007/978-94-007-1822-7_11)
-* Bouwkompas. (2020). van [www.bouwkompas.nl](https://github.com/ObjectVision/RSopen/wiki/www.bouwkompas.nl)
+* Bouwkompas. (2020). van [www.bouwkompas.nl](https://www.bouwkompas.nl)
 * [CBS, PBL, RIVM, & WUR. (2009, 17 december 2009). Belevingskaart van het Nederlandse landschap. Geraadpleegd op 12 december.](https://www.clo.nl/indicatoren/nl1023-belevingskaart-van-het-nederlandse-landschap)
 * [Claassens, J., Hilferink, M., Rijken, B., & Koomen, E. (2019). The financial feasibility of residential development options in the existing city (pp. 41). Amsterdam, The Netherlands: Vrije Universiteit.](https://hdl.handle.net/1871.1/1570eb2e-e732-4653-b8cc-3c86c35fcfc0)
 * [Claassens, J., & Koomen, E. (2017). Constructing high-resolution housing price indices for the Netherlands Spinlab Research Memorandum SL-14. Amsterdam: Vrije Universiteit.](https://hdl.handle.net/1871.1/06a75545-3e5e-4a10-83ca-c5b35d3c2806)

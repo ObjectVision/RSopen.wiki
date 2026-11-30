@@ -1,6 +1,6 @@
 De landschapsteams leveren hun eigen begrenzingen aan, en die zijn voor de rapportage leidend (#760); zie eerst [[Landschapsgebieden]]. De indeling die hieronder wordt beschreven staat in de configuratie, maar is geen optie van de indicatorentabellen.
 
-In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature based Nederland in 2120 op kaart. Deze indeling verdeelt Nederland over vijf landschapsregio's die niet overlappen en samen heel Nederland afdekken, behalve de grote wateren, zodat de regio's optellen tot het land; bij de aangeleverde gebieden kan dat niet. In RSOpen staat de indeling in `SourceData/Landschap.dms` als `LandschapsRegio`.
+In het project NL2120 zetten vijf landschapsteams bouwstenen voor een nature based Nederland in 2120 op kaart. Deze indeling verdeelt Nederland over vijf landschapsregio's die niet overlappen en samen heel Nederland afdekken, behalve de grote wateren, zodat de regio's optellen tot het land; bij de aangeleverde gebieden kan dat niet. In de RuimteScanner staat de indeling in `SourceData/Landschap.dms` als `LandschapsRegio`.
 
 ## De gekozen kaart
 
@@ -10,7 +10,7 @@ De projectgroep heeft voorlopig gekozen voor een vereenvoudigingsstraal van 2.50
 
 Geel is kust, blauw rivieren, groen veen, bruin zand en grijs overig. Wit is groot water of buitenland en draagt geen regio. De keuze is voorlopig: de straal is een parameter, dus een andere waarde is een run en geen verbouwing.
 
-## Gebruik in RSOpen
+## Gebruik in de RuimteScanner
 
 De schakelaar die bepaalt op welke regio-indeling de indicatorentabel aggregeert, `ModelParameters/Advanced/IndicatorRegio_ref`, kent deze indeling niet; voor de landschappen biedt hij alleen de vier gebieden van [[Landschapsgebieden]], omdat de teams hun eigen berekeningen op die grenzen hebben geaggregeerd. Zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]].
 
@@ -31,7 +31,7 @@ Wat buiten alle vier valt is de regio overig. Die is daardoor de grootste van de
 
 Waar twee gebieden elkaar raken geldt een volgorde: eerst kust, dan veen, dan zand, dan rivieren.
 
-Twee van de vier begrenzingen kennen een alternatief, en dat staat als schakelaar in de RSOpen configuratie met de afweging in de `Descr`. Bij veen is dat de vraag of ook de laag zonder peilvak meetelt; die dekt de Veluwe en de Utrechtse Heuvelrug, hoge zandgrond zonder polderpeil, en hoort in deze indeling bij zand. Het gaat om 10.889 ha, 2,1 procent van het veengebied. Bij zand is het alternatief de grove landschapsomhullende van ruim 3 miljoen ha, die na kust en veen alles zou opslokken wat juist overig moet worden.
+Twee van de vier begrenzingen kennen een alternatief, en dat staat als schakelaar in de configuratie van de RuimteScanner met de afweging in de `Descr`. Bij veen is dat de vraag of ook de laag zonder peilvak meetelt; die dekt de Veluwe en de Utrechtse Heuvelrug, hoge zandgrond zonder polderpeil, en hoort in deze indeling bij zand. Het gaat om 10.889 ha, 2,1 procent van het veengebied. Bij zand is het alternatief de grove landschapsomhullende van ruim 3 miljoen ha, die na kust en veen alles zou opslokken wat juist overig moet worden.
 
 ## De vereenvoudiging
 

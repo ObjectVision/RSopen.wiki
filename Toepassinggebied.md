@@ -1,6 +1,6 @@
 ## Status en gebruik
 
-RSopen is onderzoekssoftware en volop in ontwikkeling. De uitkomsten zijn verkenningen onder aannames over scenario's en beleid, geen voorspellingen. De software komt zonder garantie en zonder aansprakelijkheid, zoals de artikelen 15 en 16 van de GPL v3 bepalen. Wie uitkomsten gebruikt voor een advies of een besluit, toetst ze zelf en vermeldt welke versie van het model is gebruikt: de tak en de commit of de tag.
+De RuimteScanner is onderzoekssoftware en volop in ontwikkeling. De uitkomsten zijn verkenningen onder aannames over scenario's en beleid, geen voorspellingen. De software komt zonder garantie en zonder aansprakelijkheid, zoals de artikelen 15 en 16 van de GPL v3 bepalen. Wie uitkomsten gebruikt voor een advies of een besluit, toetst ze zelf en vermeldt welke versie van het model is gebruikt: de tak en de commit of de tag.
 
 ---
 

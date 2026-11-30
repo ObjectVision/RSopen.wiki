@@ -80,7 +80,7 @@ De volledige beschrijving van elke post, met de bronnen, de coefficienten, de la
 
 ## Geschiktheid werken: multinomiaal logitmodel
 
-De geschiktheid voor werken komt uit een multinomiaal logitmodel dat de kans schat op bouw voor elk van de zes werksubsectoren (Jobs6), met geen bouw als referentiecategorie. Het is geschat op cellen van 100 m en wordt toegepast op de cellen van de allocatie (`AdminDomain`). Wat die zes subsectoren zijn en hoe de sector verder is uitgewerkt staat op [[Uitwerking werken|Uitwerking-werken]]. Het model wordt in RSopen zelf geschat, in `BaseData/Suitabilities/Werken/Herschatting` met de schatter `Templates/Statistiek/Mlogit_T`, op de bouw van werkpanden van 2017 tot 2022 (#708). De coefficienten worden ingelezen uit een gedateerde CSV (`logitcoeff_mlogit_devType_<datum>.csv` in de map Vastgoed van `%RSo_DataDir%`, met de datum uit `Werken_coeff_date`).
+De geschiktheid voor werken komt uit een multinomiaal logitmodel dat de kans schat op bouw voor elk van de zes werksubsectoren (Jobs6), met geen bouw als referentiecategorie. Het is geschat op cellen van 100 m en wordt toegepast op de cellen van de allocatie (`AdminDomain`). Wat die zes subsectoren zijn en hoe de sector verder is uitgewerkt staat op [[Uitwerking werken|Uitwerking-werken]]. Het model wordt in de RuimteScanner zelf geschat, in `BaseData/Suitabilities/Werken/Herschatting` met de schatter `Templates/Statistiek/Mlogit_T`, op de bouw van werkpanden van 2017 tot 2022 (#708). De coefficienten worden ingelezen uit een gedateerde CSV (`logitcoeff_mlogit_devType_<datum>.csv` in de map Vastgoed van `%RSo_DataDir%`, met de datum uit `Werken_coeff_date`).
 
 ### Wat als bouw telt
 
@@ -109,7 +109,7 @@ P(sector_j) = exp(V_j) / (1 + sum(exp(V_k)))
 
 ### Wat niet in de schatting zit
 
-De schatting heeft geen provinciale constanten, omdat die harde grenseffecten tussen provincies zouden geven (#599). De constante is daardoor het landelijke niveau. Ook beleidsdummy's staan er niet in: ruimtelijke restricties legt RSopen op via de [[Beschikbaarheid]] (zeef en restrictiekaarten), en het beleid uit de schattingsperiode is geen toekomstbeleid. Netcongestie en de beleidskaarten van nu zijn te nieuw om de bouw in de schattingsperiode te verklaren; die horen als apart onderwerp in de toepassing (#647).
+De schatting heeft geen provinciale constanten, omdat die harde grenseffecten tussen provincies zouden geven (#599). De constante is daardoor het landelijke niveau. Ook beleidsdummy's staan er niet in: ruimtelijke restricties legt de RuimteScanner op via de [[Beschikbaarheid]] (zeef en restrictiekaarten), en het beleid uit de schattingsperiode is geen toekomstbeleid. Netcongestie en de beleidskaarten van nu zijn te nieuw om de bouw in de schattingsperiode te verklaren; die horen als apart onderwerp in de toepassing (#647).
 
 ### Vintage van de invoerdata
 
@@ -144,7 +144,7 @@ De geschiktheid voor verblijfsrecreatie volgt een vergelijkbare benadering als w
 - Landschapskwaliteit (belevingskaart)
 - Landgebruiksaandelen in de omgeving (1000m radius): landbouw, infrastructuur, bos, overige natuur, wonen, water, diversiteit
 
-De coefficienten worden in het model zelf geschat, op precies de termen die de formule toepast: de afhankelijke variabele is de overgang naar verblijfsrecreatie tussen BBG 1996 en BBG 2015, de covariaten zijn dezelfde kaarten en transformaties als in de formule, en de schatting loopt met het logitsjabloon `Templates/Statistiek/Logit_T`. De herschatte set staat als ontkoppeld bestand met een fingerprint; de oorspronkelijke csv (gekozen via `Verblijfsrec_coeff_date`) draagt dezelfde termnamen en blijft als referentie. De herschatting is nodig omdat de formule maar een deel van de termen uit die oorspronkelijke schatting gebruikt: de beleidsdummy's en de EHS-afstand blijven weg, want restricties lopen in RSopen via de zeef en niet via de geschiktheid, en de constante van het volle model past niet bij een formule met minder termen. Cellen met ontbrekende data krijgen kans 0, dezelfde nodata-afhandeling als voor werken (#599).
+De coefficienten worden in het model zelf geschat, op precies de termen die de formule toepast: de afhankelijke variabele is de overgang naar verblijfsrecreatie tussen BBG 1996 en BBG 2015, de covariaten zijn dezelfde kaarten en transformaties als in de formule, en de schatting loopt met het logitsjabloon `Templates/Statistiek/Logit_T`. De herschatte set staat als ontkoppeld bestand met een fingerprint; de oorspronkelijke csv (gekozen via `Verblijfsrec_coeff_date`) draagt dezelfde termnamen en blijft als referentie. De herschatting is nodig omdat de formule maar een deel van de termen uit die oorspronkelijke schatting gebruikt: de beleidsdummy's en de EHS-afstand blijven weg, want restricties lopen in de RuimteScanner via de zeef en niet via de geschiktheid, en de constante van het volle model past niet bij een formule met minder termen. Cellen met ontbrekende data krijgen kans 0, dezelfde nodata-afhandeling als voor werken (#599).
 
 ## Geschiktheid zon en wind
 

@@ -21,7 +21,7 @@ De BAG kent tien pandstatussen. De vlaggen:
 
 `WordtGebouwd` is verder uitgesplitst in `IsInPlanvorming` (Bouwvergunning verleend, Niet gerealiseerd pand) en `IsInAanbouw` (Bouw gestart).
 
-`IsAanwezig` zegt of het gebouw er staat: de voorraad plus Sloopvergunning verleend, waar het er nog staat, en Bouw gestart, waar het er al staat. Zo telt ook Hestia de panden. RSopen gebruikt de vlag voor een woning zonder voorraadpand: staat haar pand er wel, dan krijgt zij in de basisjaarstand het woningtype van dat pand (zie [Startstaat](Startstaat)).
+`IsAanwezig` zegt of het gebouw er staat: de voorraad plus Sloopvergunning verleend, waar het er nog staat, en Bouw gestart, waar het er al staat. Zo telt ook Hestia de panden. De RuimteScanner gebruikt de vlag voor een woning zonder voorraadpand: staat haar pand er wel, dan krijgt zij in de basisjaarstand het woningtype van dat pand (zie [Startstaat](Startstaat)).
 
 ## VBO-statussen
 

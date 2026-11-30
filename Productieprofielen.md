@@ -1,4 +1,4 @@
-Een werkkopie van RSopen rekent voor een projectlijn, en die heet het productieprofiel (`ModelParameters/Productieprofiel`). Het profiel bepaalt niet wat het model alloceert; dat staat in de sectortabel `ModelParameters/SectorAllocRegio`. Het profiel bepaalt wat de werkkopie oplevert: welke indicatordomeinen, en welke stand van de sleutelparameters bij een productierun hoort.
+Een werkkopie van de RuimteScanner rekent voor een projectlijn, en die heet het productieprofiel (`ModelParameters/Productieprofiel`). Het profiel bepaalt niet wat het model alloceert; dat staat in de sectortabel `ModelParameters/SectorAllocRegio`. Het profiel bepaalt wat de werkkopie oplevert: welke indicatordomeinen, en welke stand van de sleutelparameters bij een productierun hoort.
 
 ## De profielen
 

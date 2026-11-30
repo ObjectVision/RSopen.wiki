@@ -1,8 +1,8 @@
-Vrijwel alle bedragen die in RSopen aan woningen hangen komen uit één statistisch model: een hedonische prijsfunctie die waargenomen transactieprijzen verklaart uit kenmerken van de woning en van haar locatie. Die functie levert de verwervingskosten van de bestaande voorraad, de verwachte verkoopopbrengst van nieuwbouw per ontwikkelpakket, en de euro-waardering in verschillende effectindicatoren. Deze pagina beschrijft de specificatie, de variabelen, de manier waarop de coëfficiënten het model in komen, en de aannames bij elke toepassing.
+Vrijwel alle bedragen die in de RuimteScanner aan woningen hangen komen uit één statistisch model: een hedonische prijsfunctie die waargenomen transactieprijzen verklaart uit kenmerken van de woning en van haar locatie. Die functie levert de verwervingskosten van de bestaande voorraad, de verwachte verkoopopbrengst van nieuwbouw per ontwikkelpakket, en de euro-waardering in verschillende effectindicatoren. Deze pagina beschrijft de specificatie, de variabelen, de manier waarop de coëfficiënten het model in komen, en de aannames bij elke toepassing.
 
-De schatting zelf gebeurt buiten RSopen, in de PriceIndices-pipeline. Hoe die pipeline werkt (van ruwe NVM-levering tot coëfficiëntenbestand) staat beschreven in de [PriceIndices-wiki](https://github.com/jipclaassens/PriceIndices/wiki); de methodische basis is [Claassens en Koomen (2017)](https://research.vu.nl/en/publications/constructing-high-resolution-housing-price-indices-for-the-nether).
+De schatting zelf gebeurt buiten de RuimteScanner, in de PriceIndices-pipeline. Hoe die pipeline werkt (van ruwe NVM-levering tot coëfficiëntenbestand) staat beschreven in de [PriceIndices-wiki](https://github.com/jipclaassens/PriceIndices/wiki); de methodische basis is [Claassens en Koomen (2017)](https://research.vu.nl/en/publications/constructing-high-resolution-housing-price-indices-for-the-nether).
 
-## Waar het model in RSopen wordt gebruikt
+## Waar het prijsmodel in de RuimteScanner wordt gebruikt
 
 | Toepassing | Wat het model levert | Waar |
 |---|---|---|
@@ -47,7 +47,7 @@ Door de semi-logaritmische vorm werkt elke term multiplicatief door in de prijs:
 | `fr_natuur_tot2500m` | aandeel natuur (0 tot 1) binnen 2,5 km | LGN2024, hedonische natuurdefinitie (bos, duin, heide, moeras, natuurgras; exclusief stadsgroen en landbouw) |
 | `fr_water_500m` | aandeel water (0 tot 1) binnen 500 m | LGN2024, zoet en zout |
 
-De precieze definitie en berekening van de twee groenblauwvariabelen staat in [Spatial variabelen](https://github.com/jipclaassens/PriceIndices/wiki/Spatial-variabelen) op de PriceIndices-wiki. Die definitie moet identiek blijven aan de toepassing in RSopen (`cfg/main/Classifications/Grondgebruik.dms`, `IsNatuur_hedonisch` en `IsWater_hedonisch`); zie [[Woningwaarde agv groenveranderingen]].
+De precieze definitie en berekening van de twee groenblauwvariabelen staat in [Spatial variabelen](https://github.com/jipclaassens/PriceIndices/wiki/Spatial-variabelen) op de PriceIndices-wiki. Die definitie moet identiek blijven aan de toepassing in de RuimteScanner (`cfg/main/Classifications/Grondgebruik.dms`, `IsNatuur_hedonisch` en `IsWater_hedonisch`); zie [[Woningwaarde agv groenveranderingen]].
 
 ### Keuze van de locatievariabelen
 
@@ -162,7 +162,7 @@ Doordat dezelfde `P_rest` voor beide jaren wordt gebruikt, valt alle prijsvariat
 - De ruimtelijke variabelen zijn voor de hele transactieperiode 2000 tot en met 2023 op één vintage gemeten. Voor persistente kenmerken (natuur, water, reistijden) is dat een beperkte meetfout, maar rond uitbreidingswijken kan de omgeving van vroege transacties afwijken.
 - Alle prijzen staan op het prijspeil van `NVM_coeff_Year` en worden met een landelijke factor naar het startjaar gebracht; regionale verschillen in prijsontwikkeling na dat jaar blijven buiten beeld. Toekomstige zichtjaren rekenen in het prijspeil van het startjaar, er wordt geen reële prijsstijging verondersteld.
 - De verwervingskosten gebruiken celgemiddelden en regionale gemiddelde kenmerken in plaats van individuele woningkenmerken; binnen een cel wordt de heterogeniteit van de voorraad dus afgevlakt.
-- De definities van de ruimtelijke variabelen moeten identiek blijven tussen schatting (PriceIndices) en toepassing (RSopen); anders zijn de coëfficiënten niet overdraagbaar. Dat geldt in het bijzonder voor de natuur- en waterdefinitie en de gebruikte kernels.
+- De definities van de ruimtelijke variabelen moeten identiek blijven tussen schatting (PriceIndices) en toepassing (RuimteScanner); anders zijn de coëfficiënten niet overdraagbaar. Dat geldt in het bijzonder voor de natuur- en waterdefinitie en de gebruikte kernels.
 
 ## Configuratie
 

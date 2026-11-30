@@ -33,11 +33,11 @@ De meerkosten door bodemdaling komen uit het Landelijk afwegingskader bodemdalin
 
 De rest van bijlage E zijn platte tarieven per m². De vier kaarten staan in `SourceData/Bodem/Bodemdalingbestendig`, de kengetallen in `ModelParameters/Wonen/Bodemdalingkosten` en de locatiegebonden tarieven die daaruit volgen in `BaseData/Suitabilities/Wonen/Bodemdalingkosten`.
 
-Het rapport levert ook kostenkaarten per alternatief, maar die gebruikt RSopen niet. Die kaarten liggen vast op één verhouding tussen bebouwing, tuinen, straten, parken en water, terwijl de virtuele ontwikkelaar in RSopen zelf een dichtheid kiest en daarmee een andere verdeling. Die verhouding is hier dus een uitkomst en geen invoer. Bijkomend voordeel: de kaarten van het rapport laten bestaand stedelijk gebied, N2000 en buitendijks gebied bewust open, samen ruim 8.000 km² land waarvan het grootste deel woonterrein, en RSopen bouwt daar wel.
+Het rapport levert ook kostenkaarten per alternatief, maar die gebruikt de RuimteScanner niet. Die kaarten liggen vast op één verhouding tussen bebouwing, tuinen, straten, parken en water, terwijl de virtuele ontwikkelaar in de RuimteScanner zelf een dichtheid kiest en daarmee een andere verdeling. Die verhouding is hier dus een uitkomst en geen invoer. Bijkomend voordeel: de kaarten van het rapport laten bestaand stedelijk gebied, N2000 en buitendijks gebied bewust open, samen ruim 8.000 km² land waarvan het grootste deel woonterrein, en de RuimteScanner bouwt daar wel.
 
 ## Hoe de keuze wordt gemaakt
 
-Het rapport onderscheidt zes inrichtingsalternatieven, in RSopen als `Classifications/Modellering/InrichtingsalternatiefK`:
+Het rapport onderscheidt zes inrichtingsalternatieven, in het model als `Classifications/Modellering/InrichtingsalternatiefK`:
 
 | | Alternatief |
 |---|---|

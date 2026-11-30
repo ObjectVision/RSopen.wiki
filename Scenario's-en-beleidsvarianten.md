@@ -2,7 +2,7 @@ Terug naar [[Home]]
 
 ------
 
-RSopen rekent nooit een enkele toekomst door, maar een combinatie van een scenario en een variant. Deze pagina beschrijft die structuur. Welke scenario's en varianten er zijn, hoort bij de toepassing en niet bij het model; zie Deel III voor de toepassingen en hun namen.
+De RuimteScanner rekent nooit een enkele toekomst door, maar een combinatie van een scenario en een variant. Deze pagina beschrijft die structuur. Welke scenario's en varianten er zijn, hoort bij de toepassing en niet bij het model; zie Deel III voor de toepassingen en hun namen.
 
 ## Scenario, variant en casus
 

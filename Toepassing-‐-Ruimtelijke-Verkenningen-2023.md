@@ -63,7 +63,7 @@ De vervolgvraag is welke beschikbare plekken het meest geschikt worden vooronder
 
 _Figuur 4 Empirisch bepaalde geschiktheid voor de ontwikkeloptie meergezinswoning (stedelijk, vrije sector, linksboven), voor verblijfsrecreatie (rechtsboven) en voor de subsector zakelijke dienstverlening (linksonder). De kaarten geven alleen de geschiktheid binnen de beschikbare locaties weer voor het Mondiaal Ondernemend scenario._
 
-Zoals aangegeven in Hoofdstuk 2 is de ontwerpcomponent in principe leidend bij de definitie van de geschiktheid van locaties voor de sectoren, en wordt deze in RuimteScanner 2.0 geoperationaliseerd volgens het ‘ladder’ concept, met treden die van onder naar boven geredeneerd een aflopende geschiktheid toegewezen krijgen. Tabel 5 en de kaarten in Figuur 5 laten de opbouw van de ladder zien voor de sector wonen. 
+Zoals aangegeven in Hoofdstuk 2 is de ontwerpcomponent in principe leidend bij de definitie van de geschiktheid van locaties voor de sectoren, en wordt deze in de RuimteScanner geoperationaliseerd volgens het ‘ladder’ concept, met treden die van onder naar boven geredeneerd een aflopende geschiktheid toegewezen krijgen. Tabel 5 en de kaarten in Figuur 5 laten de opbouw van de ladder zien voor de sector wonen. 
 
 ![image](https://github.com/user-attachments/assets/535ddb4a-ed29-4a49-8efe-285538e6e464)
 
@@ -90,7 +90,7 @@ De dichtheden van zonnevelden en windmolenparken worden gebaseerd op kentallen t
 
 ## Resultaten
 
-Met RuimteScanner 2.0 wordt een zeer uitgebreide set aan resultaten gegenereerd. In deze paragraaf gaan we nader in op enkele beleidsthema’s waarvoor relevante uitkomsten van de verschillende scenario’s vergeleken worden. De allocatieresultaten (zoals Figuur 6) zijn weergegeven als nieuwe ontwikkeling van een subsector per gridcel. Als een cel ‘Wonen Eengezins Vrije Sector’ is, betekent dit dat hier alleen nog eensgezins vrijesectorwoningen staan. Nieuwe ontwikkeling betekent dat de cel nu homogeen is, en dus alle eventueel voorgaande gebruiken gesloopt zijn. De dichtheid hiervan kan regionaal verschillen binnen één subsector. 
+Met de RuimteScanner wordt een zeer uitgebreide set aan resultaten gegenereerd. In deze paragraaf gaan we nader in op enkele beleidsthema’s waarvoor relevante uitkomsten van de verschillende scenario’s vergeleken worden. De allocatieresultaten (zoals Figuur 6) zijn weergegeven als nieuwe ontwikkeling van een subsector per gridcel. Als een cel ‘Wonen Eengezins Vrije Sector’ is, betekent dit dat hier alleen nog eensgezins vrijesectorwoningen staan. Nieuwe ontwikkeling betekent dat de cel nu homogeen is, en dus alle eventueel voorgaande gebruiken gesloopt zijn. De dichtheid hiervan kan regionaal verschillen binnen één subsector. 
 
 ### Verstedelijkingspatronen
 

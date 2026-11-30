@@ -18,7 +18,7 @@ Elke OD-matrix is een platte lijst van herkomst-bestemmingsparen tussen buurten 
 
 ### Herkomst van de reistijden
 
-De reistijdmatrices zijn niet in RSopen zelf gemaakt, maar afkomstig uit het project NetworkModel_PBL (door Object Vision voor het PBL). Dat model simuleert verplaatsingen per openbaar vervoer, auto, fiets en te voet, en levert zowel reistijd-/OD-matrices als bereikbaarheidsindicatoren. Zie de [NetworkModel_PBL wiki](https://github.com/ObjectVision/NetworkModel_PBL/wiki).
+De reistijdmatrices zijn niet in de RuimteScanner zelf gemaakt, maar afkomstig uit het project NetworkModel_PBL (door Object Vision voor het PBL). Dat model simuleert verplaatsingen per openbaar vervoer, auto, fiets en te voet, en levert zowel reistijd-/OD-matrices als bereikbaarheidsindicatoren. Zie de [NetworkModel_PBL wiki](https://github.com/ObjectVision/NetworkModel_PBL/wiki).
 
 De OV-matrix (2021) komt uit de methode die de snelste OV-route bepaalt met Dijkstra over een volledig routeerbaar OV-netwerk, inclusief wachten thuis, overstappen en wachten bij haltes, met voor- en natransport (lopen of fietsen van en naar de halte). De reiskosten worden tijdens het routeren niet geminimaliseerd, omdat de tariefcomponenten in het Nederlandse OV niet lineair zijn; zij zijn alleen achteraf af te leiden. NetworkModel_PBL kent ook een methode die de reiskosten wel meeminimaliseert, maar de matrix die de indicator leest is daar niet mee gemaakt.
 

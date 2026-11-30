@@ -19,7 +19,7 @@ De banenstand wordt afgeleid uit het Landelijk Informatiesysteem Arbeidsplaatsen
 
 Het model onderscheidt zes werksubsectoren (Jobs6): nijverheid, logistiek, detailhandel, overige consumentendiensten, zakelijke dienstverlening, en overheid/kwartaire diensten. Per subsector worden zowel het aantal banen als de pandvoetafdruk (m² per subsector) vastgelegd.
 
-De LISA-dataset is niet publiek beschikbaar. Voor de open source versie (RSopen) is daarom een alternatief beschikbaar (`Use_AltLISA`) waarbij gemeentelijke banenstatistieken worden gedesaggregeerd naar gridcellen op basis van het vbo-oppervlak per subsector uit de BAG.
+De LISA-dataset is niet publiek beschikbaar. Voor wie het model zonder LISA draait, is daarom een alternatief beschikbaar (`Use_AltLISA`) waarbij gemeentelijke banenstatistieken worden gedesaggregeerd naar gridcellen op basis van het vbo-oppervlak per subsector uit de BAG.
 
 `Model_StartYear` en `LISA_StartYear` moeten gelijk zijn wanneer werken wordt meegealloceerd; een IntegrityCheck dwingt dat af. Zie [Tijdsdynamiek](Tijdsdynamiek) voor de achtergrond. Hoe de banenstand en de pandvoetafdruk daarna in de allocatie worden gebruikt, en waarom een pand over meerdere subsectoren wordt verdeeld, staat op [[Uitwerking werken|Uitwerking-werken]].
 

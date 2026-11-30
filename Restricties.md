@@ -1,4 +1,4 @@
-De restrictie- en stimulikaarten van RSopen worden niet in het model gemaakt maar in een apart GeoDMS-project, [pbl-nl/model-RS-RuimtelijkeRestricties](https://github.com/pbl-nl/model-RS-RuimtelijkeRestricties). Dat project vertaalt ruimtelijk beleid van de EU, het Rijk en de provincies naar booleaanse kaarten op het raster van 25 meter: per sector en per klasse of een cel restrictief is (ontwikkeling niet of beperkt toegestaan) of stimulerend (ontwikkeling gewenst). RSopen leest die kaarten als invoer. Deze pagina beschrijft hoe de kaarten worden opgebouwd, wat erin zit en wat RSopen ermee doet.
+De restrictie- en stimulikaarten van de RuimteScanner worden niet in het model gemaakt maar in een apart GeoDMS-project, [pbl-nl/model-RS-RuimtelijkeRestricties](https://github.com/pbl-nl/model-RS-RuimtelijkeRestricties). Dat project vertaalt ruimtelijk beleid van de EU, het Rijk en de provincies naar booleaanse kaarten op het raster van 25 meter: per sector en per klasse of een cel restrictief is (ontwikkeling niet of beperkt toegestaan) of stimulerend (ontwikkeling gewenst). De RuimteScanner leest die kaarten als invoer. Deze pagina beschrijft hoe de kaarten worden opgebouwd, wat erin zit en wat de RuimteScanner ermee doet.
 
 De pagina volgt de configuratie van de tak `5-herziening-restricties` van die repo, de stand van pull request pbl-nl/model-RS-RuimtelijkeRestricties#8.
 
@@ -8,7 +8,7 @@ Elke beleidslaag is een regel in een van twee tabellen, een voor de rijkslagen e
 
 ## Sectoren en klassen
 
-De configuratie maakt kaarten voor vijf sectoren: Wonen, Werken (bedrijventerreinen), Verblijfsrecreatie, Wind en Zon. Welke worden weggeschreven staat in de kolom `Exporteren` van `Classifications/Actoren/Sector`. Voor waterberging schrijft de levering lege kaarten weg, omdat RSopen voor elke gealloceerde sector behalve landbouw een kaart per klasse verwacht.
+De configuratie maakt kaarten voor vijf sectoren: Wonen, Werken (bedrijventerreinen), Verblijfsrecreatie, Wind en Zon. Welke worden weggeschreven staat in de kolom `Exporteren` van `Classifications/Actoren/Sector`. Voor waterberging schrijft de levering lege kaarten weg, omdat de RuimteScanner voor elke gealloceerde sector behalve landbouw een kaart per klasse verwacht.
 
 Een restrictie heeft een van vier klassen. De klasse volgt wat de regeltekst zegt:
 
@@ -21,7 +21,7 @@ Een restrictie heeft een van vier klassen. De klasse volgt wat de regeltekst zeg
 
 Daaroverheen geldt een houdbaarheidsregel: provinciaal beleid is hooguit Middel, voor alle sectoren. Dat gaat over weidevogel- en akkervogelgebieden, landschap, cultuurhistorie en groen erfgoed, aardkundige waarden, grondwaterbescherming buiten de waterwingebieden, groene buffers tussen steden, sectorbeleid voor glastuinbouw, boom-, sier- en bollenteelt en bedrijvengebied, en reserveringen voor waterberging. Zulk beleid verschuift over de looptijd van het model; de regel rust op een meting van wat er sinds 2012 is gebouwd binnen de provinciale lagen van 2010 tot 2016 (pbl-nl/model-RS-RuimtelijkeRestricties#7). Bij werelderfgoed volgen wonen, wind en zon de regeltekst en zijn werken en recreatie hooguit Middel.
 
-Verstedelijkingsbeleid, zoals bundeling, programmering en de ladder duurzame verstedelijking, staat niet in de tabellen: dat simuleert RSopen zelf. Hoe RSopen een klasse gebruikt speelt bij de indeling geen rol. De klasse zegt wat de regel zegt; welke klassen een cel uitsluiten is een keuze per variant in RSopen.
+Verstedelijkingsbeleid, zoals bundeling, programmering en de ladder duurzame verstedelijking, staat niet in de tabellen: dat simuleert de RuimteScanner zelf. Hoe het model een klasse gebruikt speelt bij de indeling geen rol. De klasse zegt wat de regel zegt; welke klassen een cel uitsluiten is een keuze per variant in de RuimteScanner.
 
 Een stimulus heeft een van drie klassen: Hard, Middel of Zacht. Stimuli werken omgekeerd: ze markeren waar de regel de functie juist wil, zoals aangewezen windgebieden, gebieden voor zonneparken, bedrijventerreinen en locaties voor verblijfsrecreatie.
 
@@ -52,7 +52,7 @@ Beide tabellen worden bij het lezen getoetst: een onbekende soort, een klasse di
 Restricties_Wonen_ZeerHard = Rijk/ZeerHard OF Groningen/ZeerHard OF Fryslân/ZeerHard OF ... OF Limburg/ZeerHard
 ```
 
-De klassen sluiten elkaar niet uit: een cel kan in ZeerHard en in Zacht liggen, als twee lagen haar verschillend indelen. Welke klassen samen gelden, beslist RSopen per variant.
+De klassen sluiten elkaar niet uit: een cel kan in ZeerHard en in Zacht liggen, als twee lagen haar verschillend indelen. Welke klassen samen gelden, beslist de RuimteScanner per variant.
 
 Dertien provinciale regels gelden voor wind of zon alleen buiten de stimuli van dezelfde provincie voor die sector (`ModelParameters/Categorisering/Behalve_stimuli`). Zo laat Groningen grote windturbines alleen toe in de aangewezen windgebieden: het ambtsgebied is voor wind een restrictie op Zacht, behalve in die windgebieden, die als stimulus in de tabel staan. Bij zon gaat het om het ambtsgebied, de landbouwgrond, het landelijk gebied of de grond buiten bestaand stedelijk gebied waar de verordening zonneparken alleen op aangewezen plekken toelaat. Staat een regel uit deze lijst niet in de tabel, dan stopt de run, zodat een hernoemde sleutel zijn uitzondering niet stil verliest.
 
@@ -62,7 +62,7 @@ Elke laag wordt met `poly2grid` naar het raster van 25 meter gebracht: een cel t
 
 Bij de primaire waterkeringen is de kering zelf de kruinlijn met 50 meter aan weerszijden (`ModelParameters/Waterkeringen/Kruinbuffer_m`), plus de kernzone uit de legger van het waterschap binnen 150 meter van de kruinlijn (`Zoekafstand_m`). De buffer vangt de waterschappen op die hun legger nog niet aan PDOK leveren, de zoekafstand houdt de zones van regionale keringen erbuiten. Keringen in beheer van het Rijk komen uit de Omgevingsregeling.
 
-Waar de regel alleen buiten stedelijk gebied geldt, zoals bij het kustfundament, staat de begrenzing bebouwd gebied van 2022 in de expressie van de laag; dat is dezelfde afleiding die RSopen als bestaand bebouwd gebied gebruikt.
+Waar de regel alleen buiten stedelijk gebied geldt, zoals bij het kustfundament, staat de begrenzing bebouwd gebied van 2022 in de expressie van de laag; dat is dezelfde afleiding die de RuimteScanner als bestaand bebouwd gebied gebruikt.
 
 ### Controles
 
@@ -87,7 +87,7 @@ De configuratie haalt haar bronnen zelf op met `SourceData/Ophalen/Alles`. Een d
 | Omgevingsverordening Zeeland | geodienst van de provincie | de Zeeuwse lagen die het DSO alleen als afbeelding heeft |
 | Provinciegrenzen | Kadaster, Bestuurlijke gebieden, via PDOK | het ambtsgebied van een verordening |
 | Landbouwgrond | Basisregistratie Gewaspercelen, definitieve versie, via PDOK; bouwland, grasland en braakland | zon op landbouwgrond |
-| Begrenzing bebouwd gebied | eigen afleiding, dezelfde als in RSopen | lagen die alleen buiten stedelijk gebied gelden |
+| Begrenzing bebouwd gebied | eigen afleiding, dezelfde als in de RuimteScanner | lagen die alleen buiten stedelijk gebied gelden |
 | NOVEX-woningbouwlocaties | BZK via het Nationaal Georegister, uit de brondata van de plancapaciteit | stimulus voor wonen |
 
 `ModelParameters/DSO/PRV_bron` kiest waar de provinciale lagen vandaan komen: `dso`, de verordeningen hierboven, of `export`, de handmatige exports uit het Omgevingsloket van 2025. Bij `dso` komt een regel zonder sleutel uit het bronbestand; dat zijn alleen de Zeeuwse regels uit de geodienst. De schakelaar blijft voor de meting van het verschil tussen de twee bronnen (pbl-nl/model-RSopen#13).
@@ -104,7 +104,7 @@ De tabellen hieronder zijn uit `ModelParameters/Categorisering/Rijk` gehaald, zo
 | Plaatsgebonden risico 10⁻⁶ | ZeerHard | Middel | ZeerHard |  |  | Bkl 5.7, 5.10, 5.11 |
 | Brand- en explosieaandachtsgebieden Basisnet | Zacht | Zacht | Zacht |  |  | Bkl 5.14, 5.15 |
 
-De laag plaatsgebonden risico is de unie van de risicocontouren langs de routes van het Basisnet, rond inrichtingen en rond buisleidingen. De contouren van windturbines blijven erbuiten, omdat RSopen de afstanden rond windturbines zelf rekent (pbl-nl/model-RS-RuimtelijkeRestricties#1).
+De laag plaatsgebonden risico is de unie van de risicocontouren langs de routes van het Basisnet, rond inrichtingen en rond buisleidingen. De contouren van windturbines blijven erbuiten, omdat de RuimteScanner de afstanden rond windturbines zelf rekent (pbl-nl/model-RS-RuimtelijkeRestricties#1).
 
 ### Besluit kwaliteit leefomgeving, Besluit activiteiten leefomgeving en Omgevingsbesluit
 
@@ -261,18 +261,18 @@ Leveringsrapport_Lagen.csv
 
 Elke kaart is een booleaans raster op 25 meter in RD, met een tfw en een xml. Een cel met de waarde `true` ligt in minstens een laag die voor die sector die klasse heeft. De xml noemt de GeoDMS-versie, het tijdstip van de run en de peildatums en geldigheidsdatums van de bronnen.
 
-Het leveringsrapport bestaat uit drie tabellen. `Leveringsrapport_Restricties.csv` en `Leveringsrapport_Stimuli.csv` geven per sector en klasse het areaal, het deel daarvan binnen bestaand bebouwd gebied, het areaal in een eerdere levering (`ModelParameters/VorigeLevering_Restricties` en `VorigeLevering_Stimuli`, uit de brondata van RSopen) en wat erbij komt en wegvalt, in hectare. `Leveringsrapport_Lagen.csv` zet per vergridde laag het oppervlak van de vlakken naast dat van de cellen; het verschil is wat de vergridding kwijtraakt.
+Het leveringsrapport bestaat uit drie tabellen. `Leveringsrapport_Restricties.csv` en `Leveringsrapport_Stimuli.csv` geven per sector en klasse het areaal, het deel daarvan binnen bestaand bebouwd gebied, het areaal in een eerdere levering (`ModelParameters/VorigeLevering_Restricties` en `VorigeLevering_Stimuli`, uit de brondata van de RuimteScanner) en wat erbij komt en wegvalt, in hectare. `Leveringsrapport_Lagen.csv` zet per vergridde laag het oppervlak van de vlakken naast dat van de cellen; het verschil is wat de vergridding kwijtraakt.
 
 ## Een levering maken
 
 1. Kopieer `cfg/main/ConfigSettings.dms.example` naar `cfg/main/ConfigSettings.dms` en zet de paden: `RestrictiesDataDir` voor de bronnen, `PlanCapaciteit_DataDir` voor de NOVEX-locaties en `RSo_DataDir` voor de eerdere levering waarmee het rapport vergelijkt.
 2. Voor een nieuwe stand van de bronnen: zet `ModelParameters/DSO/Verordeningen_GeldigOp` op de datum waarop de verordeningen moeten gelden en vraag `/SourceData/Ophalen/Alles`. De verordeningen vragen een sleutel van de Landelijke Voorziening in `%LocalDataProjDir%/dso_lv_apikey.txt`, buiten git; het script leest hem pas bij het draaien, zodat hij niet in een log komt. Kopieer daarna de nieuwe bestanden en mappen (bij de verordeningen alleen de zips) naar `RestrictiesDataDir` en zet `ModelParameters/Bronnen/Peildatum`, `ModelParameters/ExterneVeiligheid/REV_Peildatum` en `ModelParameters/DSO/Omgevingsregeling_GeldigOp` op de datum van de download.
 3. Vraag `/Output/Levering/Alles` met GeoDMS 20.23.1 en zoek in het log naar `[E]`.
-4. Loop het leveringsrapport na en kopieer de restrictiekaarten naar `Beleid/Restricties/<mapnaam>` en de stimulikaarten naar `Beleid/Stimuli/<mapnaam>` in de brondata van RSopen.
+4. Loop het leveringsrapport na en kopieer de restrictiekaarten naar `Beleid/Restricties/<mapnaam>` en de stimulikaarten naar `Beleid/Stimuli/<mapnaam>` in de brondata van de RuimteScanner.
 
-## Hoe RSopen de kaarten gebruikt
+## Hoe de RuimteScanner de kaarten gebruikt
 
-RSopen leest een levering in `SourceData/Restricties` en `SourceData/Stimuli`: per sector uit de sectorlijst behalve landbouw en per klasse een tif uit `Beleid/Restricties/<levering>/` en `Beleid/Stimuli/<levering>/` in de datamap. Welke levering staat in `ModelParameters/Restricties_filedate` en `Stimuli_filedate`. De kaarten van wind worden alleen gelezen als wind wordt gealloceerd; de afstanden tot gebouwen, infrastructuur en bestaande turbines rekent RSopen zelf, de beleidsgebieden komen via deze kaarten binnen.
+De RuimteScanner leest een levering in `SourceData/Restricties` en `SourceData/Stimuli`: per sector uit de sectorlijst behalve landbouw en per klasse een tif uit `Beleid/Restricties/<levering>/` en `Beleid/Stimuli/<levering>/` in de datamap. Welke levering staat in `ModelParameters/Restricties_filedate` en `Stimuli_filedate`. De kaarten van wind worden alleen gelezen als wind wordt gealloceerd; de afstanden tot gebouwen, infrastructuur en bestaande turbines rekent de RuimteScanner zelf, de beleidsgebieden komen via deze kaarten binnen.
 
 Per variant voegt `Templates/VariantData/MaakRestrictieCombinaties_T` de klassen die `VariantK/RestrictiesVariant_<sector>` noemt samen tot een kaart per sector, bijvoorbeeld `ZeerHardHardMiddel`. De zeef sluit daarmee cellen uit, zie [[Beschikbaarheid]]; daar staat ook hoe `ZeerHardOokGeldigBinnenHardePlancapaciteit` de klasse ZeerHard ook binnen harde plannen laat gelden. De stimuli gaan niet in de zeef maar in de tredes van de geschiktheid, met `VariantK/StimuliVariant_<sector>` als keuze welke klassen meedoen, zie [[Tredes]].
 
@@ -288,7 +288,7 @@ De paden staan in pbl-nl/model-RS-RuimtelijkeRestricties, tenzij anders vermeld.
 | Een uitzondering binnen de stimuli | Een regel in `ModelParameters/Categorisering/Behalve_stimuli` |
 | Nieuwere verordeningen of bronnen | Stap 2 van Een levering maken |
 | Een sector wel of niet exporteren | De kolom `Exporteren` van `Classifications/Actoren/Sector` |
-| Een nieuwe levering in RSopen gebruiken | De map naar `Beleid/Restricties/` en `Beleid/Stimuli/` in de brondata van RSopen, en in RSopen `ModelParameters/Restricties_filedate` en `Stimuli_filedate` op de mapnaam |
+| Een nieuwe levering in de RuimteScanner gebruiken | De map naar `Beleid/Restricties/` en `Beleid/Stimuli/` in de brondata van de RuimteScanner, en in de configuratie `ModelParameters/Restricties_filedate` en `Stimuli_filedate` op de mapnaam |
 
 ## Beperkingen
 

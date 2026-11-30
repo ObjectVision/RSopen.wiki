@@ -1,4 +1,4 @@
-Overzicht van de effectmodules en indicatoren in RSopen, gegroepeerd per thema.
+Overzicht van de effectmodules en indicatoren in de RuimteScanner, gegroepeerd per thema.
 
 De indicatoren worden per casus en per zichtjaar uitgerekend en staan onder `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/`, plus een basisjaarversie onder `/Indicatoren/<casus>/Basisjaar/`. Een casus is een scenario plus een variant, bijvoorbeeld `WLO_hoog_NbSGenuanceerd`. Welke varianten er zijn, hoort bij de toepassing en niet bij het model: [[Toepassing NL2120|Toepassing-NL2120]] rekent met BAU, BAU2, NbSGenuanceerder en NbSGenuanceerd, de Ruimtelijke Verkenningen 2023 en de proeftoepassing Friesland met andere. Variantnamen op deze pagina's zijn dus voorbeelden; zie Deel III voor de toepassingen.
 

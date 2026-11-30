@@ -2,7 +2,7 @@ Terug naar [[Effectmodules en indicatoren]]
 
 ------
 
-Deze pagina legt uit wat in RSopen onder vruchtbare landbouwgrond wordt verstaan, en hoe de indicator `VerdwenenVruchtbareLandbouw` is opgebouwd (te vinden onder `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/Grondgebruik/Verandering/VerdwenenVruchtbareLandbouw`).
+Deze pagina legt uit wat in de RuimteScanner onder vruchtbare landbouwgrond wordt verstaan, en hoe de indicator `VerdwenenVruchtbareLandbouw` is opgebouwd (te vinden onder `/Indicatoren/<casus>/Zichtjaren/<zichtjaar>/Grondgebruik/Verandering/VerdwenenVruchtbareLandbouw`).
 
 ## De ABCD-kaart
 
@@ -33,7 +33,7 @@ De acht thematische lagen en de twee overlays zijn aangeleverd als ASCII-grids w
 
 ## Wat is vruchtbare landbouwgrond in het model
 
-In RSopen wordt vruchtbare landbouwgrond gelijkgesteld aan ABCD-klasse A. Dat is dus de hoogst gewaardeerde landbouwgrond uit de WUR-kaart, niet de optelsom van alle landbouw.
+In de RuimteScanner wordt vruchtbare landbouwgrond gelijkgesteld aan ABCD-klasse A. Dat is dus de hoogst gewaardeerde landbouwgrond uit de WUR-kaart, niet de optelsom van alle landbouw.
 
 ## De indicator VerdwenenVruchtbareLandbouw
 

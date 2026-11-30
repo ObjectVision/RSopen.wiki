@@ -43,7 +43,7 @@ Beide kaarten zijn aan twee kanten afgekapt; de getallen hieronder gelden voor d
 
 ### Is de opgave een gelijktijdig volume
 
-Niet per cel, en dat is een eigenschap van de bronkaart en niet van RSopen. Een optelling van celmaxima is geen volume dat ergens tegelijk op straat staat.
+Niet per cel, en dat is een eigenschap van de bronkaart en niet van de RuimteScanner. Een optelling van celmaxima is geen volume dat ergens tegelijk op straat staat.
 
 Er is wel een plafond om het totaal aan af te meten. De maaiveldberging van een gebied piekt aan het einde van de bui: daarna is er geen bron meer en zijn er twee putten, riool en bodem. Het grootste gelijktijdige volume is dus de neerslag min wat riool en bodem in die twee uur hebben weggenomen, ongeacht waar het water staat.
 

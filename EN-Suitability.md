@@ -82,7 +82,7 @@ The full description of each item, with the sources, the coefficients, the layer
 
 ## Employment suitability: multinomial logit model
 
-The suitability for employment comes from a multinomial logit model that estimates the probability of construction for each of the six employment subsectors (Jobs6), with no construction as the reference category. It is estimated on 100 m cells and applied to the cells of the allocation (`AdminDomain`). What those six subsectors are and how the sector is further worked out is described on [[Employment elaboration|Uitwerking-werken]] (in Dutch). The model is estimated within RSopen itself, in `BaseData/Suitabilities/Werken/Herschatting` with the estimator `Templates/Statistiek/Mlogit_T`, on the construction of employment buildings between 2017 and 2022 (#708). The coefficients are read from a dated CSV (`logitcoeff_mlogit_devType_<datum>.csv` in the folder Vastgoed of `%RSo_DataDir%`, with the date from `Werken_coeff_date`).
+The suitability for employment comes from a multinomial logit model that estimates the probability of construction for each of the six employment subsectors (Jobs6), with no construction as the reference category. It is estimated on 100 m cells and applied to the cells of the allocation (`AdminDomain`). What those six subsectors are and how the sector is further worked out is described on [[Employment elaboration|Uitwerking-werken]] (in Dutch). The model is estimated within the RuimteScanner itself, in `BaseData/Suitabilities/Werken/Herschatting` with the estimator `Templates/Statistiek/Mlogit_T`, on the construction of employment buildings between 2017 and 2022 (#708). The coefficients are read from a dated CSV (`logitcoeff_mlogit_devType_<datum>.csv` in the folder Vastgoed of `%RSo_DataDir%`, with the date from `Werken_coeff_date`).
 
 ### What counts as construction
 
@@ -111,7 +111,7 @@ P(sector_j) = exp(V_j) / (1 + sum(exp(V_k)))
 
 ### What is not in the estimation
 
-The estimation has no provincial constants, because they would produce hard border effects between provinces (#599). The constant is therefore the national level. Policy dummies are not included either: RSopen imposes spatial restrictions through [[Availability|EN-Availability]] (sieve and restriction maps), and the policy from the estimation period is not future policy. Grid congestion and current policy maps are too recent to explain the construction in the estimation period; they belong in the application as a separate topic (#647).
+The estimation has no provincial constants, because they would produce hard border effects between provinces (#599). The constant is therefore the national level. Policy dummies are not included either: the RuimteScanner imposes spatial restrictions through [[Availability|EN-Availability]] (sieve and restriction maps), and the policy from the estimation period is not future policy. Grid congestion and current policy maps are too recent to explain the construction in the estimation period; they belong in the application as a separate topic (#647).
 
 ### Vintage of the input data
 
@@ -146,7 +146,7 @@ The suitability for holiday accommodation follows an approach similar to employm
 - Landscape quality (perception map)
 - Land-use shares in the surroundings (1000m radius): agriculture, infrastructure, forest, other nature, housing, water, diversity
 
-The coefficients are estimated in the model itself, on exactly the terms that the formula applies: the dependent variable is the transition to holiday accommodation between BBG 1996 and BBG 2015, the covariates are the same maps and transformations as in the formula, and the estimation runs with the logit template `Templates/Statistiek/Logit_T`. The re-estimated set is stored as a decoupled file with a fingerprint; the original csv (chosen via `Verblijfsrec_coeff_date`) carries the same term names and remains as a reference. The re-estimation is needed because the formula uses only part of the terms from that original estimation: the policy dummies and the EHS distance are left out, because in RSopen restrictions run through the sieve and not through the suitability, and the constant of the full model does not fit a formula with fewer terms. Cells with missing data get probability 0, the same nodata handling as for employment (#599).
+The coefficients are estimated in the model itself, on exactly the terms that the formula applies: the dependent variable is the transition to holiday accommodation between BBG 1996 and BBG 2015, the covariates are the same maps and transformations as in the formula, and the estimation runs with the logit template `Templates/Statistiek/Logit_T`. The re-estimated set is stored as a decoupled file with a fingerprint; the original csv (chosen via `Verblijfsrec_coeff_date`) carries the same term names and remains as a reference. The re-estimation is needed because the formula uses only part of the terms from that original estimation: the policy dummies and the EHS distance are left out, because in the RuimteScanner restrictions run through the sieve and not through the suitability, and the constant of the full model does not fit a formula with fewer terms. Cells with missing data get probability 0, the same nodata handling as for employment (#599).
 
 ## Solar and wind suitability
 

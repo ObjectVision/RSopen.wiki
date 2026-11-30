@@ -1,16 +1,16 @@
-De volledige BAG (in de configuratie de container `VolledigeBAG`) is de BAG-dataset waar het model mee rekent: per objecttype alle voorkomens van alle objecten, dus inclusief alle historische statussen en geldigheidsperioden. Hij komt als compacte stores uit Xml2MMD van de [BAG-Tools](https://github.com/ObjectVision/BAG-Tools). Deze pagina beschrijft wat RSopen uit die stores leest en hoe het ze inleest. Voor de plek van deze stap in de totale keten, zie [BAG verwerking](BAG-verwerking).
+De volledige BAG (in de configuratie de container `VolledigeBAG`) is de BAG-dataset waar het model mee rekent: per objecttype alle voorkomens van alle objecten, dus inclusief alle historische statussen en geldigheidsperioden. Hij komt als compacte stores uit Xml2MMD van de [BAG-Tools](https://github.com/ObjectVision/BAG-Tools). Deze pagina beschrijft wat de RuimteScanner uit die stores leest en hoe het ze inleest. Voor de plek van deze stap in de totale keten, zie [BAG verwerking](BAG-verwerking).
 
 ## De stores
 
-De stores staan in `%RSo_DataDir%/Vastgoed/BAG_<BAG_file_date>_History/`, een MMD-store per objecttype. Ze worden buiten RSopen gemaakt, eenmaal per levering, en zijn compact genoeg om bij elke run rechtstreeks te lezen: identificaties als `uint64`, statussen als code met de labeltabel in de store, registratiedatums als `yyyymmdd`-getal en coördinaten in millimeters. RSopen leest er drie:
+De stores staan in `%RSo_DataDir%/Vastgoed/BAG_<BAG_file_date>_History/`, een MMD-store per objecttype. Ze worden buiten de RuimteScanner gemaakt, eenmaal per levering, en zijn compact genoeg om bij elke run rechtstreeks te lezen: identificaties als `uint64`, statussen als code met de labeltabel in de store, registratiedatums als `yyyymmdd`-getal en coördinaten in millimeters. Het model leest er drie:
 
-| Objecttype | Store | Wat RSopen eruit gebruikt |
+| Objecttype | Store | Wat het model eruit gebruikt |
 |---|---|---|
 | `pand` | `pand.mmd` | Het pandvlak (in millimeters, door BAG-Tools vereenvoudigd met een tolerantie van 0,1 meter), het oorspronkelijke bouwjaar, status, geldigheid en registratiedatums |
 | `vbo` | `vbo.mmd` | Het punt (bij een vbo met een vlak een punt binnen dat vlak), de gebruiksdoelen, de oppervlakte, status en geldigheid, de nummeraanduiding, en de relaties met panden (`gerelateerdPand`), per relatie met het voorkomen van het vbo waar zij bij hoort |
 | `nummeraanduiding` | `nummeraanduiding.mmd` | De postcode, voor de PC6-centroïden van de vbo's |
 
-Xml2MMD maakt ook stores voor ligplaats, standplaats, openbare ruimte en woonplaats; die leest RSopen niet.
+Xml2MMD maakt ook stores voor ligplaats, standplaats, openbare ruimte en woonplaats; die leest het model niet.
 
 Elk record is een voorkomen. Een object dat bijvoorbeeld de statussen Bouwvergunning verleend, Bouw gestart en Pand in gebruik heeft doorlopen, staat drie keer in de tabel, elk met de eigen geldigheidsperiode. Hierop berust het maken van snapshots per peildatum.
 

@@ -1,4 +1,4 @@
-Deze pagina beschrijft de werking van de landbouwmodule in RSopen. De landbouw wijkt op drie punten af van de allocatie van de andere sectoren. Zij gebruikt discrete allocatie in plaats van stapsgewijze allocatie, zij heeft een eigen economisch model waarin de geschiktheid van een cel de gekapitaliseerde waarde van een saldo per hectare is, en zij kent een omschakeldrempel in de vorm van transitiekosten.
+Deze pagina beschrijft de werking van de landbouwmodule in de RuimteScanner. De landbouw wijkt op drie punten af van de allocatie van de andere sectoren. Zij gebruikt discrete allocatie in plaats van stapsgewijze allocatie, zij heeft een eigen economisch model waarin de geschiktheid van een cel de gekapitaliseerde waarde van een saldo per hectare is, en zij kent een omschakeldrempel in de vorm van transitiekosten.
 
 De economische kentallen komen uit KWIN Veehouderij 2025-2026, KWIN-AGV 2026 en het GLB zoals het per zichtjaar wordt verondersteld. Waar deze pagina een bedrag noemt staat erbij welke status dat bedrag heeft: onderbouwd, afgeleid, keuze of aanname. Die status staat ook in de `Descr` van elke parameter in de configuratie, en dat is de plek die bij een verschil leidend is.
 
@@ -244,7 +244,7 @@ De bedragen komen uit KWIN-AGV 2026 en KWIN Veehouderij 2025-2026, op prijspeil 
 
 Als ijking van het niveau: de optelling komt uit op 10.650 euro per hectare om een bouwlandhectare in te richten en 15.816 om een melkveehectare in te richten.
 
-Wat er niet in zit is grondaankoop. De oorspronkelijke bron rekende die er wel bij, als proxy voor het feit dat een ander landgebruik een andere boer betekent. RSopen heeft die post niet, want de allocatie verplaatst grondgebruik en geen bedrijven. Verder ontbreken vergunningen, advies- en overdrachtskosten, en het inkomensgat tijdens de omschakeljaren.
+Wat er niet in zit is grondaankoop. De oorspronkelijke bron rekende die er wel bij, als proxy voor het feit dat een ander landgebruik een andere boer betekent. De RuimteScanner heeft die post niet, want de allocatie verplaatst grondgebruik en geen bedrijven. Verder ontbreken vergunningen, advies- en overdrachtskosten, en het inkomensgat tijdens de omschakeljaren.
 
 #### Vanaf welke klasse wordt gerekend
 

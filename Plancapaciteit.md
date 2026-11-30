@@ -1,10 +1,10 @@
-De plancapaciteit geeft de voorgenomen ruimtelijke ontwikkelingen van gemeenten, provincies en het Rijk weer: waar plannen liggen voor woningen en werklocaties, en hoe hard die plannen zijn. RSopen maakt de plancapaciteit niet zelf. Ze komt uit een apart GeoDMS-project, [pbl-nl/model-RS-PlanCapaciteit](https://github.com/pbl-nl/model-RS-PlanCapaciteit), dat de plannen uit verschillende bronnen leest en per sector, hardheid en periode op het raster van 25 meter zet. Deze pagina beschrijft wat een levering bevat, hoe ze wordt gemaakt en wat RSopen ermee doet.
+De plancapaciteit geeft de voorgenomen ruimtelijke ontwikkelingen van gemeenten, provincies en het Rijk weer: waar plannen liggen voor woningen en werklocaties, en hoe hard die plannen zijn. De RuimteScanner maakt de plancapaciteit niet zelf. Ze komt uit een apart GeoDMS-project, [pbl-nl/model-RS-PlanCapaciteit](https://github.com/pbl-nl/model-RS-PlanCapaciteit), dat de plannen uit verschillende bronnen leest en per sector, hardheid en periode op het raster van 25 meter zet. Deze pagina beschrijft wat een levering bevat, hoe ze wordt gemaakt en wat de RuimteScanner ermee doet.
 
 De pagina volgt de configuratie van de tak `rsopen-45-woningaantallen` van die repo, de stand van pull request pbl-nl/model-RS-PlanCapaciteit#1. De werkwijze voor wie een levering maakt, met de opdrachten en de checklist, staat in `docs/Levering_woningaantallen.md` in die repo; de achtergrond en de besluiten in pbl-nl/model-RSopen#45.
 
 ## In het kort
 
-Een levering bevat twee soorten kaarten. De booleans zeggen per cel of er een hard of een zacht plan ligt, voor wonen en voor drie soorten werklocaties; die gebruikt RSopen in de zeef en in de tredes. De woningaantallen zeggen per cel hoeveel woningen de harde plannen per periode bouwen en slopen, per woonklasse; die kan RSopen opleggen. Elke celwaarde is via een plannummer en een plannenrapport tot een plan terug te leiden. Daarnaast schrijft de levering een bijgewerkte IBIS, de inventarisatie van bedrijventerreinen, die RSopen als jaargang van IBIS leest.
+Een levering bevat twee soorten kaarten. De booleans zeggen per cel of er een hard of een zacht plan ligt, voor wonen en voor drie soorten werklocaties; die gebruikt de RuimteScanner in de zeef en in de tredes. De woningaantallen zeggen per cel hoeveel woningen de harde plannen per periode bouwen en slopen, per woonklasse; die kan de RuimteScanner opleggen. Elke celwaarde is via een plannummer en een plannenrapport tot een plan terug te leiden. Daarnaast schrijft de levering een bijgewerkte IBIS, de inventarisatie van bedrijventerreinen, die de RuimteScanner als jaargang van IBIS leest.
 
 ## Wat een levering bevat
 
@@ -22,7 +22,7 @@ Een run schrijft alles in een map `%LocalDataProjDir%/Output/<datum>_<tijd>/`:
 | `Leveringsrapport_kengetallen.txt` | De kengetallen van de levering, voor de checklist. |
 | `IBIS_NL_<jaargang>_<datum>.gpkg` | De bijgewerkte IBIS. |
 
-De perioden heten naar de woningbouwkaart: `2026_t_m_2030`, `2031_t_m_2035`, `2036_t_m_2040` en `2041_t_m_2045`. De woonklassen zijn die van RSopen: `eengezins_VrijeSector`, `eengezins_SocialeHuur`, `meergezins_VrijeSector` en `meergezins_SocialeHuur`. Elke kaart staat op het raster van 25 meter in RD, met een tfw en een xml. Een levering uit de vertrouwelijke planlijst draagt in elke bestandsnaam het voorvoegsel `Priv`, behalve de bijgewerkte IBIS, die openbaar is.
+De perioden heten naar de woningbouwkaart: `2026_t_m_2030`, `2031_t_m_2035`, `2036_t_m_2040` en `2041_t_m_2045`. De woonklassen zijn die van de RuimteScanner: `eengezins_VrijeSector`, `eengezins_SocialeHuur`, `meergezins_VrijeSector` en `meergezins_SocialeHuur`. Elke kaart staat op het raster van 25 meter in RD, met een tfw en een xml. Een levering uit de vertrouwelijke planlijst draagt in elke bestandsnaam het voorvoegsel `Priv`, behalve de bijgewerkte IBIS, die openbaar is.
 
 ## Wonen
 
@@ -35,7 +35,7 @@ De perioden heten naar de woningbouwkaart: `2026_t_m_2030`, `2031_t_m_2035`, `20
 | Verleende omgevingsvergunningen | Projecten waarbij woningen bijkomen, uit een pijplijn op de kennisgevingen van officielebekendmakingen.nl; alleen bij `ModelParameters/MetVergunningen`. | Altijd hard, in de periode 2026 tot en met 2030. |
 | Bestemmingsplannen | Alleen contouren voor de booleans, uit de export van Ruimtelijke plannen van PDOK. | Hard waar het geldende plan wonen of woongebied geeft op grond die in 2022 akker, grasland of bouwterrein was; zacht waar een nieuwer plan in procedure dat doet en het geldende plan niet. |
 
-Welke bronnen meedoen staat in `ModelParameters/Bronnenlijst_Wonen`, met per bron of ze woningaantallen levert (`MetAantallen`). De gemeentetabel van de woningbouwkaart komt uit dezelfde download die RSopen voor de woonclaim gebruikt, zodat oplegging en claim op dezelfde stand staan (`ModelParameters/Woningbouwkaart_filedate`).
+Welke bronnen meedoen staat in `ModelParameters/Bronnenlijst_Wonen`, met per bron of ze woningaantallen levert (`MetAantallen`). De gemeentetabel van de woningbouwkaart komt uit dezelfde download die de RuimteScanner voor de woonclaim gebruikt, zodat oplegging en claim op dezelfde stand staan (`ModelParameters/Woningbouwkaart_filedate`).
 
 ### De booleans
 
@@ -43,7 +43,7 @@ Een cel krijgt de boolean Hard of Zacht als de meerderheid van haar cellen van 5
 
 ### De woningaantallen
 
-In de woningaantallen komen alleen de harde plannen met een echte contour en een capaciteit. De woningen van zachte plannen en symbolen vallen in RSopen onder de restclaim die het model zelf plaatst.
+In de woningaantallen komen alleen de harde plannen met een echte contour en een capaciteit. De woningen van zachte plannen en symbolen vallen in de RuimteScanner onder de restclaim die het model zelf plaatst.
 
 - Per plan zijn er drie aantallen: de bouw, de sloop (sloop en onttrekkingen) en het netto, bouw min sloop. De sloop krijgt dezelfde fasering als de bouw, want de woningbouwkaart faseert de sloop niet. De vertrouwelijke planlijst en de vergunningen geven geen sloop; daar is bouw gelijk aan netto.
 - Een plan zonder opleverjaar voor een deel van zijn woningen verdeelt dat deel met het faseringsprofiel van de harde plannen van zijn gemeente, met het landelijke profiel als terugval.
@@ -88,11 +88,11 @@ De booleans van werken zijn er per werkhoofdklasse. Het werklocatietype van IBIS
 
 Een type dat niet herkend wordt, telt als algemene bedrijfslocatie. Waar wonen en werken dezelfde plek claimen, gaat wonen voor: werken krijgt geen plancapaciteit op cellen van 5 meter in een woningbouwplan of in een cel met opgelegde woningen, want de woningbouwkaart is nieuwer dan de werkenbronnen.
 
-In RSopen telt per werksubsector alleen de plancapaciteit van de werkhoofdklassen waar die subsector kan landen. Dat staat als drie KanOp-vlaggen per Jobs6-subsector in `Classifications/Actor.dms` (`KanOpIndustrieterrein`, `KanOpAlgemeneBedrijfslocatie`, `KanOpKantoor`): op een industrieterrein alleen nijverheid en logistiek, op een algemene bedrijfslocatie alles behalve nijverheid, op een kantoorlocatie de vier dienstensubsectoren. De indeling volgt de mengbaarheid met andere functies en de toegestane milieucategorie.
+In de RuimteScanner telt per werksubsector alleen de plancapaciteit van de werkhoofdklassen waar die subsector kan landen. Dat staat als drie KanOp-vlaggen per Jobs6-subsector in `Classifications/Actor.dms` (`KanOpIndustrieterrein`, `KanOpAlgemeneBedrijfslocatie`, `KanOpKantoor`): op een industrieterrein alleen nijverheid en logistiek, op een algemene bedrijfslocatie alles behalve nijverheid, op een kantoorlocatie de vier dienstensubsectoren. De indeling volgt de mengbaarheid met andere functies en de toegestane milieucategorie.
 
 ### De bijgewerkte IBIS
 
-RSopen leest IBIS niet alleen voor de plancapaciteit, maar ook voor het terreintype (zeehavens), de milieucategorie (de buffer waarin wonen niet mag) en de vol-status van bestaande terreinen. De landelijke IBIS staat op 2024; Noord-Holland, Zuid-Holland, Overijssel en Limburg publiceren hun eigen inventarisatie nieuwer. `SourceData/Plancapaciteit/IBIS/Bijgewerkt` voegt die samen tot een bestand in de velden van IBIS: per RIN-nummer maakt een terrein van IBIS 2024 plaats voor dat van de provincie, een terrein vervalt als de provincie het heeft afgevoerd of samengevoegd, en terreinen die alleen de provincie kent komen erbij. `GetResults/IBIS_Bijgewerkt` schrijft het als `IBIS_NL_<jaargang>_<datum>.gpkg`, met per terrein de bronlaag en de peildatum.
+De RuimteScanner leest IBIS niet alleen voor de plancapaciteit, maar ook voor het terreintype (zeehavens), de milieucategorie (de buffer waarin wonen niet mag) en de vol-status van bestaande terreinen. De landelijke IBIS staat op 2024; Noord-Holland, Zuid-Holland, Overijssel en Limburg publiceren hun eigen inventarisatie nieuwer. `SourceData/Plancapaciteit/IBIS/Bijgewerkt` voegt die samen tot een bestand in de velden van IBIS: per RIN-nummer maakt een terrein van IBIS 2024 plaats voor dat van de provincie, een terrein vervalt als de provincie het heeft afgevoerd of samengevoegd, en terreinen die alleen de provincie kent komen erbij. `GetResults/IBIS_Bijgewerkt` schrijft het als `IBIS_NL_<jaargang>_<datum>.gpkg`, met per terrein de bronlaag en de peildatum.
 
 ## Opbouw van de configuratie
 
@@ -108,15 +108,15 @@ RSopen leest IBIS niet alleen voor de plancapaciteit, maar ook voor het terreint
 
 Kopieer `cfg/main/ConfigSettings.dms.example` naar `cfg/main/ConfigSettings.dms` en zet de paden. Zet in `ModelParameters` de keuzes en de stand van de bronnen, en vraag `/GetResults/Generate_All`. Zoek daarna in het log naar `[E]` en loop de checklist in `docs/Levering_woningaantallen.md` na.
 
-De levering leest twee stores die vooraf worden gemaakt en op de brondata staan: `PlanCapaciteit/Vergunningen_<datum>.gpkg`, de vergunningen uit de pijplijn, en de kaarten in `PlanCapaciteit/Bestemmingsplannen/Bestemmingsplannen_<datum>`. De vergunningenstore vraagt de uitvoer van de pijplijn, de BRK Kadastrale Kaart (als `perceel_<datum>.mmd` en `pand_<datum>.mmd` naast de download) en de volledige BAG van RSopen. Met `MetVergunningen` op `FALSE` is die store niet nodig en komen de woningaantallen alleen uit de woningbouwkaart. De store stopt de run als de database van de pijplijn een publicatie na `Vergunningen_filedate` bevat, zodat een store nooit stil een latere oogst bevat.
+De levering leest twee stores die vooraf worden gemaakt en op de brondata staan: `PlanCapaciteit/Vergunningen_<datum>.gpkg`, de vergunningen uit de pijplijn, en de kaarten in `PlanCapaciteit/Bestemmingsplannen/Bestemmingsplannen_<datum>`. De vergunningenstore vraagt de uitvoer van de pijplijn, de BRK Kadastrale Kaart (als `perceel_<datum>.mmd` en `pand_<datum>.mmd` naast de download) en de volledige BAG van de RuimteScanner. Met `MetVergunningen` op `FALSE` is die store niet nodig en komen de woningaantallen alleen uit de woningbouwkaart. De store stopt de run als de database van de pijplijn een publicatie na `Vergunningen_filedate` bevat, zodat een store nooit stil een latere oogst bevat.
 
-Een levering kopieer je naar `Beleid/Plancapaciteit/<mapnaam>/` in de brondata van RSopen, een vertrouwelijke naar `%PrivDataDir%/PlanCapaciteit/<mapnaam>/`; de bijgewerkte IBIS naar `Grondgebruik/IBIS/`.
+Een levering kopieer je naar `Beleid/Plancapaciteit/<mapnaam>/` in de brondata van de RuimteScanner, een vertrouwelijke naar `%PrivDataDir%/PlanCapaciteit/<mapnaam>/`; de bijgewerkte IBIS naar `Grondgebruik/IBIS/`.
 
-## Hoe RSopen de levering leest
+## Hoe de RuimteScanner de levering leest
 
-RSopen leest de booleans in `SourceData/Plancapaciteit`: per sector en hardheid `Plannen_<sector>_<Hard of Zacht>_rdc_25m.tif` uit `Beleid/Plancapaciteit/<levering>/`, of bij `ModelParameters/UsePrivPlanCapaciteit` de bestanden met het voorvoegsel `Priv` uit `%PrivDataDir%/PlanCapaciteit/<levering>/`. Welke levering staat in `ModelParameters/PlanCapaciteit_filedate`; wonen en werken komen uit dezelfde levering. De booleans van werken worden per Jobs6-subsector met de KanOp-vlaggen samengevoegd. Voor de andere sectoren zijn er geen plannen en staan de booleans op `FALSE`.
+De RuimteScanner leest de booleans in `SourceData/Plancapaciteit`: per sector en hardheid `Plannen_<sector>_<Hard of Zacht>_rdc_25m.tif` uit `Beleid/Plancapaciteit/<levering>/`, of bij `ModelParameters/UsePrivPlanCapaciteit` de bestanden met het voorvoegsel `Priv` uit `%PrivDataDir%/PlanCapaciteit/<levering>/`. Welke levering staat in `ModelParameters/PlanCapaciteit_filedate`; wonen en werken komen uit dezelfde levering. De booleans van werken worden per Jobs6-subsector met de KanOp-vlaggen samengevoegd. Voor de andere sectoren zijn er geen plannen en staan de booleans op `FALSE`.
 
-De bijgewerkte IBIS is in RSopen een jaargang van IBIS, gekozen met `ModelParameters/IBIS_Year`. De woningaantallen legt de tak RuimteVoorWoningbouw van pbl-nl/model-RSopen op: per zichtjaar de periode die erop eindigt, met de bouw- en de sloopkaart. De hoofdlijn van RSopen leest alleen de booleans.
+De bijgewerkte IBIS is in de RuimteScanner een jaargang van IBIS, gekozen met `ModelParameters/IBIS_Year`. De woningaantallen legt de tak RuimteVoorWoningbouw van pbl-nl/model-RSopen op: per zichtjaar de periode die erop eindigt, met de bouw- en de sloopkaart. De hoofdlijn van de RuimteScanner leest alleen de booleans.
 
 `Preflight.dms` toetst per projectlijn of de levering in `PlanCapaciteit_filedate` de verwachte is. Zet die verwachting mee bij een nieuwe levering.
 

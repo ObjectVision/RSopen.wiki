@@ -1,4 +1,4 @@
-RSopen is gebouwd in [GeoDMS](https://github.com/ObjectVision/GeoDMS/wiki), een open-source platform voor grote ruimtelijke rekenmodellen. Die keuze is niet toevallig. De eisen die aan de RuimteScanner worden gesteld (landsdekkend rekenen op fijne resolutie, meerdere scenario's en varianten doorrekenen, en volledige controleerbaarheid van beleidsrelevante uitkomsten) zijn precies de punten waarop GeoDMS zich onderscheidt van modelbouw in een algemene scripttaal. Deze pagina zet op een rij wat het platform het model oplevert.
+De RuimteScanner is gebouwd in [GeoDMS](https://github.com/ObjectVision/GeoDMS/wiki), een open-source platform voor grote ruimtelijke rekenmodellen. Die keuze is niet toevallig. De eisen die aan de RuimteScanner worden gesteld (landsdekkend rekenen op fijne resolutie, meerdere scenario's en varianten doorrekenen, en volledige controleerbaarheid van beleidsrelevante uitkomsten) zijn precies de punten waarop GeoDMS zich onderscheidt van modelbouw in een algemene scripttaal. Deze pagina zet op een rij wat het platform het model oplevert.
 
 ## Landsdekkend en fijnmazig
 
@@ -28,5 +28,5 @@ GeoDMS en Python sluiten elkaar niet uit, maar de rolverdeling is bewust: de ker
 
 - [Why GeoDMS](https://github.com/ObjectVision/GeoDMS/wiki/Why-GeoDMS) op de GeoDMS wiki, met het volledige betoog
 - [GeoDMS Academy](https://github.com/ObjectVision/GeoDMS_Academy/wiki) voor hands-on tutorials
-- [[Programmatuur en dataelementen van het model]] over de opbouw van RSopen in GeoDMS
+- [[Programmatuur en dataelementen van het model]] over de opbouw van het model in GeoDMS
 - [[Installatie tutorial]] om zelf met het model aan de slag te gaan

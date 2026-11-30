@@ -1,6 +1,6 @@
 # RuimteScanner (RSopen)
 
-Deze wiki is het technische naslagwerk van RSopen, de open-sourceversie van het RuimteScanner-model. Het beschrijft de methoden, procedures, aannames en ontwerpkeuzen van het model. De tekst in Deel I is op hoofdlijnen gebaseerd op de systeembeschrijving [Koomen, Rijken en Claassens (2024)](https://research.vu.nl/en/publications/ruimtescanner-20-systeembeschrijving-van-een-exploratief-ruimteli). Het model is actief in ontwikkeling, en deze pagina's worden daardoor constant geupdatet met de nieuwste modelcode en inzichten.
+Deze wiki is het technische naslagwerk van de RuimteScanner. De code van het model is open source en staat op GitHub in de repository [RSopen](https://github.com/ObjectVision/RSopen). De wiki beschrijft de methoden, procedures, aannames en ontwerpkeuzen van het model. De tekst in Deel I is op hoofdlijnen gebaseerd op de systeembeschrijving [Koomen, Rijken en Claassens (2024)](https://research.vu.nl/en/publications/ruimtescanner-20-systeembeschrijving-van-een-exploratief-ruimteli). Het model is actief in ontwikkeling, en deze pagina's worden daardoor constant geupdatet met de nieuwste modelcode en inzichten.
 
 Een deel van de pagina's staat ook in het Engels; begin daarvoor op [[English home page|EN-Home]].
 
@@ -8,7 +8,7 @@ Een deel van de pagina's staat ook in het Engels; begin daarvoor op [[English ho
 
 ## Deel I — Wat is het model?
 
-- [[Introductie]] — Geschiedenis, doel en positionering van RuimteScanner
+- [[Introductie]] — Geschiedenis, doel en positionering van de RuimteScanner
 - [[Modelstructuur op hoofdlijnen]] — Het drielagenmodel, hybride allocatie, synthese
 - [[Toepassinggebied]] — Wat kun je wel en niet met het model?
 - [[Waarom GeoDMS]] — Wat het GeoDMS-platform het model oplevert
@@ -46,6 +46,7 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
   - [[Uitwerking overige sectoren]] — Zon, wind en verblijfsrecreatie
   - [[Uitwerking waterberging|Uitwerking-waterberging]] — De sector die gebieden aanwijst om water vast te houden
   - [[Uitwerking natuur|Uitwerking-natuur]] — Nieuwe natuur uit kaarten die per variant worden opgelegd
+  - [[Uitwerking stedelijk groen|Uitwerking-stedelijk-groen]] — Nieuwe parken waar woningen te weinig groen in de buurt hebben, op de tak dgwb-stad
   - [[Uitwerking landbouw|Landbouw methode]]
     - [[Droogteschade en natschade|Droogteschade-en-natschade]]
     - [[Verzilting en zoutschade|Verzilting-en-zoutschade]]
@@ -77,4 +78,4 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 
 ---
 
-*RSopen is ontwikkeld door Object Vision B.V. in opdracht van PBL Planbureau voor de Leefomgeving, i.s.m. Deltares en de Vrije Universiteit Amsterdam. Deze documentatie wordt gedeeltelijk geautomatiseerd geupdatet door Claude. Het kan fouten bevatten.*
+*De RuimteScanner wordt ontwikkeld door Object Vision B.V. in opdracht van PBL Planbureau voor de Leefomgeving, i.s.m. Deltares en de Vrije Universiteit Amsterdam. Deze documentatie wordt gedeeltelijk geautomatiseerd geupdatet door Claude. Het kan fouten bevatten.*

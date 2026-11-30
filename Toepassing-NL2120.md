@@ -2,7 +2,7 @@ Terug naar [[Home]]
 
 ------
 
-NL2120 is de toepassing waarvoor RSopen in 2025 en 2026 is doorontwikkeld, in samenwerking tussen PBL, Deltares en Object Vision. De vraag is hoe Nederland er in 2120 uit kan zien wanneer water en bodem sturend zijn, en wat dat betekent voor wonen, werken, landbouw, natuur en waterberging. Deze pagina beschrijft de toepassing: welk scenario, welke varianten, welke invoer en welke uitkomsten. De algemene beschrijving van het model staat in Deel I en II; hier staat alleen wat specifiek voor deze toepassing is ingesteld.
+NL2120 is de toepassing waarvoor de RuimteScanner in 2025 en 2026 is doorontwikkeld, in samenwerking tussen PBL, Deltares en Object Vision. De vraag is hoe Nederland er in 2120 uit kan zien wanneer water en bodem sturend zijn, en wat dat betekent voor wonen, werken, landbouw, natuur en waterberging. Deze pagina beschrijft de toepassing: welk scenario, welke varianten, welke invoer en welke uitkomsten. De algemene beschrijving van het model staat in Deel I en II; hier staat alleen wat specifiek voor deze toepassing is ingesteld.
 
 Instellingen, bronnen en getallen op deze pagina zijn die van de laatste oplevering: de productierun van 10 en 11 september 2026, gerekend op commit 8d1574e8, met het resultatenrapport voor het kernteam van 14 september 2026 (tag `oplevering_NL2120_20260914`). De methodepagina's volgen de huidige code en kunnen daardoor op punten verder zijn dan deze oplevering.
 

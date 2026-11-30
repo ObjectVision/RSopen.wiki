@@ -62,7 +62,7 @@ Twee alternatieven zijn verkend en zijn niet toepasbaar. Voor Maas-Hoffman-relat
 
 ## Aanbevelingen voor doorontwikkeling
 
-Er loopt veel onderzoek naar verzilting en zoutschade. Het verdient aanbeveling om nieuwe kennis actief te volgen en waar mogelijk op te nemen in toekomstige versies van de Ruimtescanner. Belangrijke verbeterpunten zijn:
+Er loopt veel onderzoek naar verzilting en zoutschade. Het verdient aanbeveling om nieuwe kennis actief te volgen en waar mogelijk op te nemen in toekomstige versies van de RuimteScanner. Belangrijke verbeterpunten zijn:
 
 - meenemen van zoute kwel als aanvullende verziltingsroute;
 - onderscheid maken tussen groeistadia van gewassen;

@@ -2,7 +2,7 @@ Terug naar [[Home]]
 
 ------
 
-Een deel van de berekeningen in RSopen wordt niet elke run opnieuw gedaan, maar eenmalig weggeschreven naar een bestand dat een volgende run terugleest. Dat heet in dit model een ontkoppeld bestand. Deze pagina beschrijft wanneer dat gebeurt, hoe het model bepaalt of zo'n bestand nog bruikbaar is, en wat je moet doen als je iets verandert dat de inhoud ervan bepaalt.
+Een deel van de berekeningen in de RuimteScanner wordt niet elke run opnieuw gedaan, maar eenmalig weggeschreven naar een bestand dat een volgende run terugleest. Dat heet in dit model een ontkoppeld bestand. Deze pagina beschrijft wanneer dat gebeurt, hoe het model bepaalt of zo'n bestand nog bruikbaar is, en wat je moet doen als je iets verandert dat de inhoud ervan bepaalt.
 
 ## Waarom ontkoppelen
 
@@ -145,7 +145,7 @@ De standbestanden per zichtjaar hebben bewust geen fingerprint en dus ook geen h
 
 Het pad van een standbestand draagt de casus, het zichtjaar, het studiegebied en het aantal subsectoren (`SS-<n>`). Een andere variant schrijft dus in een eigen map, maar een nieuwe run van dezelfde casus in dezelfde LocalData overschrijft de vorige. Wie een stand wil bewaren, zet hem opzij of draait in een kopie met een eigen mapnaam boven `cfg`, en dus een eigen LocalData.
 
-Op de tak dgwb-stad alloceert het model ook nieuw stedelijk groen (#480), als het productieprofiel de sector StedelijkGroen heeft. Elk zichtjaar schrijft dan twee kaarten naast zijn stand: `Allocatie/<casus>/Stand<zichtjaar>/StedelijkGroen/ParkMogelijk_<studyarea>_SS-<n>.tif` en `KernVoorClaim` met hetzelfde patroon. ParkMogelijk heeft een 1 op de cellen waar na de allocatie nog een park kan komen. KernVoorClaim heeft een 1 in de kernen waarvan de claim voor nieuw stedelijk groen het groentekort telt. Ze krijgen hun naam net als de stand van `ModelParameters/Advanced/AllocatieFileName`, zonder fingerprint en zonder hash, maar ze zijn zelf geen stand: het volgende zichtjaar leest ze niet. Staat `StandAllocatieOntkoppeld` aan, dan leest de indicator van de bereikbaarheid van groen ze terug. Zo telt hij het tekort in dezelfde kernen als de claim, en bepaalt hij met dezelfde regels als de allocatie welk deel van het tekort niet op te lossen is.
+Op de tak dgwb-stad alloceert het model ook [[nieuw stedelijk groen|Uitwerking-stedelijk-groen]] (#480), als het productieprofiel de sector StedelijkGroen heeft. Elk zichtjaar schrijft dan drie kaarten naast zijn stand: `Allocatie/<casus>/Stand<zichtjaar>/StedelijkGroen/ParkMogelijk_<studyarea>_SS-<n>.tif`, en `KernVoorClaim` en `Prijs` met hetzelfde patroon. ParkMogelijk heeft een 1 op de cellen waar na de allocatie nog een park kan komen. KernVoorClaim heeft een 1 in de kernen waarvan de claim voor nieuw stedelijk groen het groentekort telt. Prijs heeft de drempelprijs per m2 opgelost tekort van elke cel die dat zichtjaar park werd. Ze krijgen hun naam net als de stand van `ModelParameters/Advanced/AllocatieFileName`, zonder fingerprint en zonder hash, maar ze zijn zelf geen stand: het volgende zichtjaar leest ze niet. Staat `StandAllocatieOntkoppeld` aan, dan leest de indicator van de bereikbaarheid van groen de eerste twee terug. Zo telt hij het tekort in dezelfde kernen als de claim, en bepaalt hij met dezelfde regels als de allocatie welk deel van het tekort niet op te lossen is.
 
 ## Wat te doen bij een wijziging
 

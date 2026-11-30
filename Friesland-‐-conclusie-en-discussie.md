@@ -1,4 +1,4 @@
-In deze proeftoepassing werd het RSOpen model doorontwikkeld en gebruikt om kansrijke agrarische landgebruikstarnsities in Friesland in kaart te brengen. Dit in het licht van de mogelijke toekomstige peilopzet en, dus, vernatting van veenweidegebieden in zogenaamde WBS (Water en Bodem Sturend) scenario's. 
+In deze proeftoepassing werd de RuimteScanner doorontwikkeld en gebruikt om kansrijke agrarische landgebruikstarnsities in Friesland in kaart te brengen. Dit in het licht van de mogelijke toekomstige peilopzet en, dus, vernatting van veenweidegebieden in zogenaamde WBS (Water en Bodem Sturend) scenario's. 
 
 De belangrijkste modelontwikkeling bestond uit:
 1. de toevoeging van een aantal agrarische klassen als landgebruiksopties in de ruimtelijke allocatiemodule, zowel traditioneel (bijvoorbeeld gras en aardappelen) als nieuw/exotisch (bijvoorbeeld rijst of yukon);
@@ -11,7 +11,7 @@ De belangrijkste modelontwikkeling bestond uit:
 
 De resultaten zijn hierboven beschreven en gepresenteerd aan de provincie Friesland. Dit in het kader van het zogenaamde Laag Nederland 2050 project. De focus van de presentatie was op de kaarten van kansrijk toekomstig ruimtegebruik (en dus niet op bijbehorende CO2 emissies en agrarische opbrengsten). Dit enerzijds gezien de politieke gevoeligheid van deze thema's in o.a. deze provincie. Een andere reden is het feit dat het hier gaat om een _proef_ toepassing. De modelontwikkeling is namelijk nog niet afgerond en dus nog niet gevalideerd.
 
-De belangrijkste punten voor doorontwikkeling en verdere (proef)toepassingen van RSOpen zijn als volgt.
+De belangrijkste punten voor doorontwikkeling en verdere (proef)toepassingen van de RuimteScanner zijn als volgt.
 
 Empirie:
 * Update kentallen t.a.v. agrarische kosten en opbrengsten, incl plausibele transitiekosten, subsidies, recente prijzen etc. (met WUR)

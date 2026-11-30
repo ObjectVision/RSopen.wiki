@@ -1,8 +1,8 @@
 This is an English translation of the Dutch page [[Home]], which is leading. Translated on 8 November 2026 from wiki commit 428045e.
 
-# RSopen (RuimteScanner 2.0)
+# RuimteScanner (RSopen)
 
-This wiki is the technical reference of RSopen, the open-source version of the RuimteScanner 2.0 model. It describes the methods, procedures, assumptions and design choices of the model. The text in Part I is broadly based on the system description [Koomen, Rijken and Claassens (2024)](https://research.vu.nl/en/publications/ruimtescanner-20-systeembeschrijving-van-een-exploratief-ruimteli). The model is under active development, and these pages are therefore updated continuously with the latest model code and insights.
+This wiki is the technical reference of the RuimteScanner. The code of the model is open source and is on GitHub in the repository [RSopen](https://github.com/ObjectVision/RSopen). The wiki describes the methods, procedures, assumptions and design choices of the model. The text in Part I is broadly based on the system description [Koomen, Rijken and Claassens (2024)](https://research.vu.nl/en/publications/ruimtescanner-20-systeembeschrijving-van-een-exploratief-ruimteli). The model is under active development, and these pages are therefore updated continuously with the latest model code and insights.
 
 Ten pages have an English translation. The other pages are in Dutch; links to them carry "(in Dutch)". The Dutch pages are leading. The glossary at the bottom of this page gives the English terms used for the Dutch model concepts.
 
