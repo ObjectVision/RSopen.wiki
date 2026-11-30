@@ -68,15 +68,15 @@ Een reproduceerbare, publieke RS-run heeft daarmee genoeg aan: de openbare buurt
 
 ## Twee scenario's: herstellen of laten
 
-Per variant bepaalt `VariantParameters/VariantK/FunderingschadeWordtHersteld` welke kostenpost optreedt. Beide worden via de netto contante waarde teruggerekend naar het basisjaar, met het jaar waarin de schade zichtbaar wordt (`VariantParameters/VariantK/JaarWaarinFunderingschadeZichtbaar`) als horizon:
+Per variant bepaalt `VariantParameters/VariantK/FunderingsschadeWordtHersteld` welke kostenpost optreedt. Beide worden via de netto contante waarde teruggerekend naar het basisjaar, met het jaar waarin de schade zichtbaar wordt (`VariantParameters/VariantK/FunderingsschadeZichtbaarVanaf`) als horizon:
 
-| Scenario (`FunderingschadeWordtHersteld`) | Herstelkosten | Waardevermindering |
+| Scenario (`FunderingsschadeWordtHersteld`) | Herstelkosten | Waardevermindering |
 |---|---|---|
 | Ja, herstellen | `NCW(Src)`, de schade wordt hersteld en de kosten worden geïncasseerd, ongeacht eventuele sloop in een zichtjaar | 0 |
 | Nee, laten | 0 | `NCW(min(Src, verwervingswaarde))`, de waarde daalt, maar nooit meer dan de verwervingswaarde van de woningen in de cel |
 
 ```
-NCW(x) = x * Verdiscontering_Horizon_T(JaarWaarinFunderingschadeZichtbaar − Model_StartYear)/Factor
+NCW(x) = x * Verdiscontering_Horizon_T(FunderingsschadeZichtbaarVanaf − Model_StartYear)/Factor
 ```
 
 De schade valt niet in het zichtjaar maar in het jaar waarin zij zichtbaar wordt; daarom heeft deze post een eigen horizon en niet de contantewaardefactor van het zichtjaar. De factor komt uit hetzelfde sjabloon als de rest van het model, met dezelfde voeten en dezelfde termijnstructuur; zie [[Verdiscontering en netto contante waarde|Verdiscontering]]. Indicator en geschiktheid rekenen met dezelfde horizon. Zolang het zichtbaarheidsjaar gelijk is aan het basisjaar is de horizon nul en de factor 1, en vindt er feitelijk geen contantmaking plaats. Let op dat de schakelaar `ModelParameters/Advanced/VerdisconteerIndicatoren` via deze factor ook in de geschiktheid zit: wijkt het zichtbaarheidsjaar in een variant af van het basisjaar, dan verzet die rapportageknop ook de allocatie.
@@ -99,7 +99,7 @@ Het funderingsrisico wordt dus niet in de hedonische woningprijs zelf gestopt; h
 
 ## Indicator-output
 
-De indicator rekent per cel (AdminDomain) waardevermindering en herstelkosten apart uit, met dezelfde formules als de geschiktheid maar met een andere bovengrens: de hedonische waarde van de woningen in de cel zelf (`BaseData/Suitabilities/Wonen/Verwervingskosten/Woningen/Totaal`). Die draagt geen beschikbaarheidsmasker, zodat het totaal niet afhangt van de beschikbaarheid van een willekeurig gekozen ontwikkelpakket, en ook niet de opslagen en de verdeling over het perceel, die alleen in de geschiktheid zitten. Waar de bovengrens bindt, wijkt de waardevermindering in de indicator daardoor af van wat de geschiktheid aftrekt. Elke post is opgesplitst naar waar in dat zichtjaar (her)ontwikkeling heeft plaatsgevonden:
+De indicator rekent per cel (AdminDomain) waardevermindering en herstelkosten apart uit, met dezelfde formules als de geschiktheid maar met een andere bovengrens: de hedonische waarde van de woningen in de cel zelf (`BaseData/Suitabilities/Wonen/Verwervingskosten/Woningen/Totaal`). Die draagt geen beschikbaarheidsmasker, zodat het totaal niet afhangt van de beschikbaarheid van een willekeurig gekozen ontwikkelpakket, en ook niet de korting voor corporatiebezit, de vervangingsfactor en de verdeling over het perceel, die alleen in de geschiktheid zitten. Waar de bovengrens bindt, wijkt de waardevermindering in de indicator daardoor af van wat de geschiktheid aftrekt. Elke post is opgesplitst naar waar in dat zichtjaar (her)ontwikkeling heeft plaatsgevonden:
 
 | Output | Betekenis |
 |---|---|
@@ -129,4 +129,4 @@ Elke post heeft `WaarAllocatieHeeftPlaatsgevonden` (cellen waar dit zichtjaar is
 - Schade in de suitability: `cfg/main/Templates/Suitabilities/Suitability_Wonen_perOP_T.dms` (container `Funderingsschade`).
 - Bronkaart, kentallen en toerekening: `cfg/main/SourceData/Vastgoed.dms` (container `Funderingsschade`, met `per_Buurt`, `per_Object`, `per_Pand`, `Write_Kentallen`/`Kentallen`, `Validatie` en `Fit`).
 - Verdiscontering: `cfg/main/Templates/Verdiscontering_T.dms` (`Verdiscontering_Horizon_T`).
-- Parameters: `ModelParameters/Advanced/{Discontovoet_TotHorizonGrens, Discontovoet_NaHorizonGrens, DiscontoHorizonGrens, VerdisconteerIndicatoren}`, `VariantParameters/VariantK/{FunderingschadeWordtHersteld, JaarWaarinFunderingschadeZichtbaar}`; de cap volgt uit het kental `Kentallen/P99_perWoning`.
+- Parameters: `ModelParameters/Advanced/{Discontovoet_TotHorizonGrens, Discontovoet_NaHorizonGrens, DiscontoHorizonGrens, VerdisconteerIndicatoren}`, `VariantParameters/VariantK/{FunderingsschadeWordtHersteld, FunderingsschadeZichtbaarVanaf}`; de cap volgt uit het kental `Kentallen/P99_perWoning`.

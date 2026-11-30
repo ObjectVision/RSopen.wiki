@@ -10,16 +10,16 @@ Twee gevallen, afhankelijk van of de woningen via een ontwikkelpakket (OP) door 
 
 - Gealloceerde nieuwbouw (OP bekend): verharding = gebouwvoetafdruk + verhard buitenterrein van het ontwikkelpakket:
   ```
-  Verhard_NB = OP_Buurt/Terreinoppervlakte/Totaal/GebouwVoetafdrukPlusVerhard[OP_rel] · NrHaPerCell
+  Verhard_NB = NettoBuurt/PerVariant/<variant>/Buurt/Terreinoppervlakte/Totaal/GebouwVoetafdrukPlusVerhard[OP_rel] · NrHaPerCell
   ```
-- BAG-nieuwbouw (geen inrichting door het model): verharding op basis van de werkelijke pandfootprint plus een default-verhardingsfractie van de rest van de cel:
+- BAG-nieuwbouw (geen inrichting door het model): verharding op basis van de werkelijke pandfootprint plus een default-verhardingsfractie van de rest van de cel, begrensd op het celoppervlak:
   ```
   Verhard = pandfootprint + (celoppervlak − pandfootprint) · FractieVerhard
   ```
 
-De default-verhardingsfractie is `min(ModelParameters/Wonen/DefaultVerharding · VariantParameters/VariantK/VerhardingTovDefault, 1)`.
+De default-verhardingsfractie is `min(ModelParameters/Wonen/DefaultVerharding · VariantParameters/VariantK/Verhardingsfactor, 1)`. Standaard staat `DefaultVerharding` op 0,10 en `Verhardingsfactor` op 1.
 
-Het onderscheid tussen beide gevallen loopt via de vlag `IsBAGnieuwbouwWonen` en niet via `OP_rel`: BAG-nieuwbouwcellen dragen een gematchte `OP_rel` maar zijn niet door het model ingericht, en houden daarom de verharding op hun werkelijke footprint. Zie [[BAG nieuwbouw in details]]. De bestaande voorraad die het model niet aanraakt draagt geen sector in de stand en houdt langs de landgebruiksroute hieronder haar waargenomen basisjaarverharding.
+Het onderscheid tussen beide gevallen loopt via `IsBAGnieuwbouwWonen` en niet alleen via `OP_rel`: BAG-nieuwbouwcellen dragen een gematchte `OP_rel` maar zijn niet door het model ingericht, en houden daarom de verharding op hun werkelijke footprint. Een woncel zonder `OP_rel` volgt dezelfde tak. Zie [[BAG nieuwbouw in details]]. De bestaande voorraad die het model niet aanraakt draagt geen sector in de stand en houdt langs de landgebruiksroute hieronder haar waargenomen basisjaarverharding.
 
 ### Werken en verblijfsrecreatie
 
@@ -29,7 +29,7 @@ Voor deze sectoren wordt de pandfootprint aangevuld met een sectorspecifieke ver
 Verhard = pandfootprint_sector + (celoppervlak − pandfootprint_sector) · FractieVerhard_sector
 ```
 
-begrensd op het celoppervlak. De fracties komen uit `VariantParameters/FractiesGroenIn{Werken,Verblijfsrecreatie}`. Naast de per-cel verharding worden een landelijk gemiddelde en gemiddelden per regio berekend. Op welke indeling die regionale gemiddelden optellen is een instelling die voor alle indicatoren tegelijk geldt, `ModelParameters/Advanced/IndicatorRegio_ref`, met als keuzen heel Nederland, provincie, COROP, gemeente, NVM-regio en de vier landschapsgebieden.
+begrensd op het celoppervlak. De fracties komen uit `VariantParameters/FractiesGroenIn{Werken,Verblijfsrecreatie}`. Verblijfsrecreatie telt alleen mee als de sector in `ModelParameters/SectorAllocRegioTabel` staat; in de standaardconfiguratie staat hij er niet in. Naast de per-cel verharding worden een landelijk gemiddelde en gemiddelden per regio berekend. Op welke indeling die regionale gemiddelden optellen is een instelling die voor alle indicatoren tegelijk geldt, `ModelParameters/Advanced/IndicatorRegio_ref`, met als keuzen heel Nederland, provincie, COROP, gemeente, NVM-regio en de vier landschapsgebieden.
 
 ### Niet-(her)ontwikkelde cellen
 
@@ -38,14 +38,14 @@ Waar in het zichtjaar geen wonen, werken of verblijfsrecreatie is gealloceerd, v
 Er zijn drie gevallen, en de richting van het effect volgt in alle drie het mechanisme.
 
 - De bebouwing wijkt, dus de cel ligt in een van de sloopmaskers. De uitkomst is het minimum van de basisjaarverharding en het gemiddelde van de klasse die de cel in dit zichtjaar heeft. Uitkoop en sloop nemen verharding weg en leggen er niets voor terug, dus langs deze tak kan de waarde alleen omlaag. Of de landgebruiksklasse meeverandert doet niet ter zake.
-- De bebouwing blijft staan en de cel wisselt van klasse. De uitkomst is het maximum van de basisjaarverharding en de waarde die de nieuwe klasse toestaat. Alleen klassen met de vlag `IsVerhard` mogen langs deze weg een verhardingsgraad krijgen; voor de overige klassen is de toegestane waarde nul, zodat de cel haar eigen waarde houdt. Verstedelijking legt verharding aan, dus langs deze tak kan de waarde alleen omhoog.
+- De bebouwing blijft staan en de cel wisselt van klasse. De uitkomst is het maximum van de basisjaarverharding en de waarde die de nieuwe klasse toestaat. Alleen klassen met `IsVerhard` mogen langs deze weg een verhardingsgraad krijgen; voor de overige klassen is de toegestane waarde nul, zodat de cel haar eigen waarde houdt. Verstedelijking legt verharding aan, dus langs deze tak kan de waarde alleen omhoog.
 - De bebouwing blijft staan en de klasse ook. De cel houdt haar eigen waargenomen basisjaarverharding.
 
-Of de bebouwing wijkt komt uit dezelfde drie sloopmaskers waarmee de uitkoop- en sloopkosten worden geteld: opgelegde nieuwe natuur, de sloopkaarten van de landschapsleveringen, en gealloceerde waterberging in het veen. Zie [[uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
+Of de bebouwing wijkt komt uit dezelfde drie sloopmaskers waarmee de uitkoop- en sloopkosten worden geteld: het sloopgebied van een landschapslevering waar nieuwe natuur of water landt, hetzelfde sloopgebied waar niets wordt opgelegd, en gealloceerde waterberging in het veen. Zonder landschapslevering en zonder de sector waterberging, zoals in de standaardconfiguratie, zijn alle drie leeg en volgt de verharding alleen de klassewisseling. Zie [[uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
 
 Het gemiddelde van de klasse is in de eerste tak een plafond en geen vervanging. De tak raakt vooral open land dat natuur wordt, en het gemiddelde van de bestaande natuur, met haar paden en parkeerplaatsen, ligt hoger dan dat van een kale akker of een veenweide; als vervanging zou de oplegging van natuur de landelijke verharding dus juist verhogen, en des te meer naarmate er meer natuur wordt opgelegd. Nieuwe natuur op een akker krijgt niet vanzelf de parkeerplaatsen en bezoekerscentra van de bestaande natuurgebieden.
 
-De sloop gaat voor op de klassewisseling. Daarmee komen ook twee soorten cellen op het minimum uit die geen nieuwe klasse krijgen: het bouwregime van een landschapstype dat sloopt zonder dat er iets voor in de plaats komt, en een oplegging die uitkomt op de klasse die er al lag, bijvoorbeeld nieuwe natuur binnen een bestaand natuurgebied. Deltares heeft bevestigd dat ook sloop zonder oplegging verharding hoort weg te nemen (#697).
+De sloop gaat voor op de klassewisseling. Daarmee komen ook twee soorten cellen op het minimum uit die geen nieuwe klasse krijgen: het sloopgebied van rivieren, waar de levering sloopt zonder dat er iets voor in de plaats hoeft te komen (`ModelParameters/Natuur/SloopVereistNieuwLandgebruik`), en een oplegging die uitkomt op de klasse die er al lag, bijvoorbeeld nieuwe natuur binnen een bestaand natuurgebied. Deltares heeft bevestigd dat ook sloop zonder oplegging verharding hoort weg te nemen (#697).
 
 ## Samenstelling van het eindresultaat
 
@@ -65,7 +65,7 @@ De uitkomst is een fractie (0-1) per cel en wordt als tif weggeschreven (`Verhar
 ## Aannames en beperkingen
 
 - Default- vs OP-verharding: gealloceerde nieuwbouw gebruikt de stedenbouwkundige verharding van het ontwikkelpakket; BAG-nieuwbouw gebruikt de werkelijke pandfootprint plus een grove default-fractie; de bestaande voorraad houdt haar waargenomen verharding.
-- Variant-afhankelijk: de default-verhardingsfractie schaalt met `VerhardingTovDefault` per variant (bv. klimaatadaptieve varianten met minder verharding).
+- Variant-afhankelijk: `VariantK/Verhardingsfactor` schaalt per variant zowel de default-fractie van BAG-nieuwbouw als het verharde buitenterrein van de ontwikkelpakketten (`VariantParameters/Ontwikkelpakketten/NettoBuurt`). Een klimaatadaptieve variant kan hem onder 1 zetten voor minder verharding.
 - Halfverharding/wadi's (blauwe/groene maatregelen) zitten niet in deze fractie zelf; die worden in de [[indicator piekbuiberging in bebouwd gebied|Piekbuiberging]] verrekend.
 - Langs de landgebruiksroute kan de verharding alleen omlaag waar een sloopmasker zegt dat de bebouwing wijkt. Een klassewisseling zonder sloop laat de waargenomen basisjaarverharding staan, ook als de nieuwe klasse onverhard is; verharding die zo'n cel in werkelijkheid zou verliezen blijft in de indicator staan.
 - Landgebruiksgemiddelden voor onbebouwde en onveranderde cellen zijn basisjaargemiddelden per NVM-regio per landgebruiksklasse. De regionale gemiddelden die de indicator daarnaast levert horen bij werken en verblijfsrecreatie, volgen de instelling `IndicatorRegio_ref` en spelen in deze route geen rol. De NVM-indeling van de landgebruiksgemiddelden staat daar los van en verandert niet mee.
@@ -75,6 +75,6 @@ De uitkomst is een fractie (0-1) per cel en wordt als tif weggeschreven (`Verhar
 ## Configuratie
 
 - Indicator: `/Indicatoren/<casus>/Zichtjaren/<jaar>/Verharding` (`cfg/main/Templates/Indicatoren/Verharding.dms`).
-- Parameters: `ModelParameters/Wonen/DefaultVerharding`, `VariantParameters/VariantK/VerhardingTovDefault`, `VariantParameters/FractiesGroenIn{Werken,Verblijfsrecreatie}`.
-- Klassenindeling van de landgebruiksroute: `cfg/main/Classifications/Grondgebruik/LU_NL2120.dms` (`LU_Hoofdklasse_ZonderVerharding`, met de vlag `IsVerhard`).
+- Parameters: `ModelParameters/Wonen/DefaultVerharding`, `VariantParameters/VariantK/Verhardingsfactor`, `VariantParameters/FractiesGroenIn{Werken,Verblijfsrecreatie}`.
+- Klassenindeling van de landgebruiksroute: `cfg/main/Classifications/Grondgebruik/LU_NL2120.dms` (`LU_Hoofdklasse_ZonderVerharding`, met het kenmerk `IsVerhard`).
 - Export-tif: `Verharding_<jaar>_fractie_<studyarea>.tif`.

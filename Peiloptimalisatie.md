@@ -1,6 +1,6 @@
 De peiloptimalisatie is een post-allocatie analyse die per peilgebied bepaalt welke variant maatschappelijk optimaal is wanneer zowel de opbrengsten van het grondgebruik als de kosten van CO2-emissie uit veenoxidatie worden meegerekend.
 
-> Status: de analyse ligt stil. Zij staat in `cfg/main/PostAllocAnalyses/PeilOptimalisatie.dms` en rekent over de variantenlijst van dat moment, maar wordt in de NL2120-runs niet gedraaid. De leespaden zijn in 2026 uitgelijnd op de paden die de indicatoren daadwerkelijk schrijven; zie de notitie bovenin dat bestand voor wat er bij het oppakken nog moet gebeuren. De variantnamen WBS en Transformeren hieronder horen bij de Ruimtelijke Verkenningen 2023. De varianten van de huidige toepassing, en hoe die in peilbeheer verschillen, staan op [[Toepassing NL2120|Toepassing-NL2120]].
+De analyse staat in `cfg/main/PostAllocAnalyses/PeilOptimalisatie.dms` en rekent over de variantenlijst van `VariantK`. Geen batchscript vraagt haar op, dus zij draait alleen op aanvraag. Zij leest de kaarten die de indicatoren per casus wegschrijven; wat er nog openstaat, staat in de opmerkingen bovenin het bestand en onderaan deze pagina. De variantnamen WBS en Transformeren hieronder komen uit de Ruimtelijke Verkenningen 2023. De varianten van de huidige toepassing, en hoe die in peilbeheer verschillen, staan op [[Toepassing NL2120|Toepassing-NL2120]].
 
 ### Achtergrond
 
@@ -12,9 +12,9 @@ Het peilbeheer heeft twee tegenstrijdige effecten: een lager peil leidt tot hoge
 
 De analyse verloopt in vier stappen.
 
-In stap 1 worden per variant, per boervariant en per zichtjaar de landgebruikskaarten en de bijbehorende NPV-kaarten ingelezen. Deze zijn eerder berekend door het reguliere allocatiemodel. Per cel is dus bekend welk landgebruik er is gealloceerd en wat de NPV van dat grondgebruik is.
+In stap 1 worden per variant, per boervariant en per zichtjaar de landgebruikskaarten en de bijbehorende NPV-kaarten ingelezen, zoals het gewone allocatiemodel ze per casus wegschrijft. Per cel is dus bekend welk landgebruik er is gealloceerd en wat de NPV van dat grondgebruik is. De boervariant staat niet in de bestandsnamen aan de schrijfkant, dus alle boervarianten lezen hetzelfde bestand.
 
-In stap 2 wordt per variant en per zichtjaar de NPV van de CO2-emissie berekend. De CO2-emissie wordt bepaald op basis van SOMERS (een extern emissiemodel voor laagveen) en uitgedrukt in ton CO2 per cel. Deze emissie wordt vervolgens beprijsd. Omdat er onzekerheid bestaat over zowel de emissieniveaus als de CO2-prijs, worden zes combinaties doorgerekend: drie emissieniveaus (Minimum, Mediaan, Maximum) maal twee prijsniveaus (Minimum, Maximum). De CO2-prijzen zijn instelbaar in `ModelParameters/Landbouw` (standaard: 30 en 80 EUR/ton).
+In stap 2 wordt per variant en per zichtjaar de NPV van de CO2-emissie berekend. De CO2-emissie wordt bepaald op basis van SOMERS (een extern emissiemodel voor laagveen) en uitgedrukt in ton CO2 per cel. Deze emissie wordt vervolgens beprijsd. Omdat er onzekerheid bestaat over zowel de emissieniveaus als de CO2-prijs, worden twaalf combinaties doorgerekend: drie emissieniveaus (Minimum, Mediaan, Maximum) maal de vier prijsreeksen van WLO 2025 (LaagSnel, LaagVertraagd, HoogSnel, HoogVertraagd). De prijzen staan per reeks op vier ankerjaren in `ModelParameters/Landbouw/CO2_Prijs` en worden per jaar lineair geïnterpoleerd. De kostenkaarten komen uit de indicator `SOMERS_CO2_laagveen` (`Templates/Indicatoren/SOMERS_CO2_T.dms`).
 
 In stap 3 wordt per cel het NPVTotaal berekend als:
 
@@ -38,14 +38,14 @@ De analyse wordt herhaald over alle combinaties van de volgende onzekerheden:
 
 | Dimensie | Waarden |
 | --- | --- |
-| Scenario | De actieve scenario's (bijv. STOOM) |
+| Scenario | De scenario's uit `ScenarioK`, standaard alleen WLO_hoog |
 | Boervariant | RationeleBoer, IntermediateBoer, ConservatieveBoer |
 | Variant | De variantenlijst uit `VariantK` |
-| Zichtjaar | 2030, 2050, etc. |
+| Zichtjaar | De zichtjaren van het model |
 | CO2-emissieniveau | Minimum, Mediaan, Maximum |
-| CO2-prijs | Minimum (30 EUR/ton), Maximum (80 EUR/ton) |
+| CO2-prijs | LaagSnel, LaagVertraagd, HoogSnel, HoogVertraagd (WLO 2025) |
 
-De combinatie van deze dimensies wordt vastgelegd in vijf "context-units":
+De combinatie van deze dimensies wordt vastgelegd in vier "context-units":
 
 - GrondgebruikContext: Scenario x BoerVariant x Variant x Zichtjaar
 - CO2KostenContext: Scenario x Variant x Zichtjaar x EmissieK x PrijsK
@@ -76,14 +76,15 @@ Openstaande technische punten (uit de TODO-lijst in de code):
 - Controleren waarom de NPV van landbouw in WBS hoger uitvalt dan in BAU
 - Resultaten aggregeren naar tabel voor presentatie
 - Afkappen op agrarisch grondgebruik in het zichtjaar, om interferentie met stedelijke allocatie te voorkomen
+- Of de boervariant in de bestandsnaam aan de schrijfkant hoort, of uit de context van de analyse moet
 
 ### Bronbestanden
 
 | Bestand | Locatie | Beschrijving |
 | --- | --- | --- |
-| PeilOptimalisatie.dms | cfg/ | Hoofdscript met alle context-definities en berekeningen |
+| PeilOptimalisatie.dms | cfg/main/PostAllocAnalyses/ | Hoofdscript met alle context-definities en berekeningen |
 | SOMERS CO2-emissiekaarten | SourceData/ | Extern gegenereerde emissieniveaus per variant |
-| CO2-prijs parameters | ModelParameters/Landbouw | CO2_prijs_minimum (30 EUR/ton), CO2_prijs_maximum (80 EUR/ton) |
+| CO2-prijzen | ModelParameters/Landbouw/CO2_Prijs | vier WLO-reeksen op vier ankerjaren, in euro per ton CO2 |
 | Peilgebieden | SourceData/Landbouw/Peilgebieden | Gebiedsindeling waarop de optimalisatie plaatsvindt |
 
 ### Literatuur

@@ -2,9 +2,9 @@ Terug naar [[Effectmodules en indicatoren]]
 
 ------
 
-Deze indicator zet de bergingsopgave bij hevige neerslag in bestaand bebouwd gebied af tegen de blauw-groene bergingscapaciteit die in het zichtjaar beschikbaar komt. Hij wordt per casus en per zichtjaar berekend, gerapporteerd op een grid van blokken (de blokmaat is een parameter, in de NL2120-toepassing 500 meter) en geaggregeerd naar de indicatorregio en voor heel Nederland.
+Deze indicator zet de bergingsopgave bij hevige neerslag in bestaand bebouwd gebied af tegen de blauw-groene bergingscapaciteit die in het zichtjaar beschikbaar komt. Hij wordt per casus en per zichtjaar berekend, gerapporteerd op een grid van blokken (de blokmaat is een parameter, standaard 500 meter) en geaggregeerd naar de indicatorregio en voor heel Nederland.
 
-> Let op: dit is de indicator die de stedelijke bergingsopgave en de gerealiseerde retentie boekhoudt. Niet te verwarren met de sector waterberging, de landgebruiksklasse die per waterbergingsregio wordt gealloceerd om het veen nat te houden. Die staat beschreven in [[Uitwerking waterberging]].
+Dit is de indicator die de stedelijke bergingsopgave en de gerealiseerde retentie boekhoudt. Niet te verwarren met de sector waterberging, de landgebruiksklasse die per waterbergingsregio wordt gealloceerd om het veen nat te houden. Die staat beschreven in [[Uitwerking waterberging]].
 
 ---
 
@@ -26,7 +26,9 @@ De opgave is de bergingsopgave bij een hevige neerslaggebeurtenis. Hij wordt een
 Opgave = WaterdiepteBijHevigeNeerslag x NrMeter2PerCell x BestaandBebouwdGebied
 ```
 
-De waterdieptekaart komt van Deltares en staat in `SourceData/Water`. Welke kaart de opgave levert bepaalt `Kans_ref` in `ModelParameters/Piekbuiberging`: op 1000 rekent de indicator met `WaterdiepteBijHevigeNeerslag_T1000`, op 100 met de T100-kaart. Beide zijn rasters van 25 meter, de T100-kaart uit de levering van december 2025 en de T1000-kaart uit die van januari 2026. Bij een zwaardere bui staat er meer water, dus de keuze verzet de opgave: over bebouwd gebied geeft de T100-kaart 347,3 mln m3 en de T1000-kaart 497,0, en de ingevulde fractie is bij de zwaardere bui navenant kleiner. In de NL2120-toepassing staat `Kans_ref` op 1000.
+De waterdieptekaart komt van Deltares en staat in `SourceData/Water`. Welke kaart de opgave levert bepaalt `Kans_ref` in `ModelParameters/Piekbuiberging`: op 1000 rekent de indicator met `WaterdiepteBijHevigeNeerslag_T1000`, op 100 met de T100-kaart. Beide zijn rasters van 25 meter, de T100-kaart uit de levering van december 2025 en de T1000-kaart uit die van januari 2026. Bij een zwaardere bui staat er meer water, dus de keuze verzet de opgave: over bebouwd gebied geeft de T100-kaart 347,3 mln m3 en de T1000-kaart 497,0, en de ingevulde fractie is bij de zwaardere bui navenant kleiner. Standaard staat `Kans_ref` op 1000.
+
+Naast de opgave van `Kans_ref` rekent de indicator altijd de balans bij de bui van eens per 100 jaar (`Opgave_T100` in het basisjaar en de container `TweedeBui`), zodat de tabellen beide buien tonen. Het aanbod hangt niet van de bui af, dus die balans streept dezelfde capaciteit per blok weg tegen de kleinere opgave. Staat `Kans_ref` op 100, dan zijn de twee balansen gelijk.
 
 ### Wat de bronkaart voorstelt
 
@@ -51,7 +53,7 @@ De 497,0 mln m3 komt over de 460.880 ha bebouwd gebied neer op een gebiedsgemidd
 
 Lokaal is het effect groter. Over de 125 blokken van 2 km die voor minstens 95 procent uit bebouwd gebied bestaan is het gemiddelde 113,9 mm, de mediaan 113,8 en het maximum 161,9 mm. Dat maximum ligt boven de bruto neerslag, en zo'n blok is voor een bui van twee uur bijna gesloten, dus instroom van buiten kan de verklaring niet zijn. De niet-gelijktijdigheid is dus reëel en zit vooral in de ruimtelijke verdeling. Zie [[Aanbod boven de blokopgave|Piekbuiberging#aanbod-boven-de-blokopgave]].
 
-Het masker `BestaandBebouwdGebied` is de eigen begrenzing bebouwd gebied (`BaseData/Omgeving/UrbanContour`), met het peiljaar uit `ModelParameters/BegrenzingBebouwdGebied_jaar`. Dat zijn vlakken op volle resolutie, dus dorpen en dorpsranden vallen erbinnen en verspreide bebouwing erbuiten. Buiten die begrenzing is de opgave nul. Datzelfde masker geldt ook voor het aanbod, zodat opgave en aanbod op hetzelfde gebied slaan; zie De maskering van het aanbod.
+Het masker `BestaandBebouwdGebied` is de eigen begrenzing bebouwd gebied (`BaseData/Omgeving/BebouwdGebied/UrbanContour`), met het peiljaar uit `ModelParameters/BegrenzingBebouwdGebied_jaar`. Dat zijn vlakken op volle resolutie, dus dorpen en dorpsranden vallen erbinnen en verspreide bebouwing erbuiten. Buiten die begrenzing is de opgave nul. Datzelfde masker geldt ook voor het aanbod, zodat opgave en aanbod op hetzelfde gebied slaan; zie De maskering van het aanbod.
 
 In het basisjaar geldt `Restopgave = Opgave`. Dat is een bewuste aanname: eventueel al aanwezige bergingscapaciteit telt als verbruikt, en alles wat de indicator in een zichtjaar aan aanbod optelt komt daar bovenop.
 
@@ -130,7 +132,7 @@ De zeven maatregelen worden elk met `MakeDefined` opgeteld en niet als kale som.
 
 Twee begrenzingen zitten in de wonen-tak zelf. Doorlatend groen telt alleen op de hoge gronden (`BaseData/Omgeving/HogeGronden`, de pleistocene helft van de Basiskaart Natuurlijk Systeem Nederland, zie [[Beschikbaarheid]] onder Hoge en lage gronden), want infiltreren in de laaggelegen delen levert geen berging op. En de fractie doorlatend groen wordt begrensd op wat er na de wadi-fractie overblijft, zodat hetzelfde gras niet twee keer wordt ingezet.
 
-Werken en verblijfsrecreatie lopen via een gedeeld sjabloon (`WerkenEnVerblijfsrecreatie`) en kennen vijf containers: groene en blauwe daken, halfverharding op uitgeefbaar verhard terrein, halfverharding en de holle weg op openbaar verhard terrein (de holle weg op het wijkwegdeel ervan), en wadi's op uitgeefbaar en op openbaar gras. Geen doorlatend groen en geen berging op water. Ook hier ligt het blauwe dak alleen op het platte deel, en dat is bij een werkpand onder de dakvormproxy het hele dak; een verblijfsrecreatiepand geldt als schuin. Zij hebben geen ontwikkelpakketten, dus de terreinaandelen komen uit `VariantParameters/FractiesGroenInWerken` en `FractiesGroenInVerblijfsrecreatie`. Verblijfsrecreatie telt alleen mee wanneer die sector in `ModelParameters/SectorAllocRegio` actief is; staat hij uit, dan valt de term uit de som.
+Werken en verblijfsrecreatie lopen via een gedeeld sjabloon (`WerkenEnVerblijfsrecreatie`) en kennen vijf containers: groene en blauwe daken, halfverharding op uitgeefbaar verhard terrein, halfverharding en de holle weg op openbaar verhard terrein (de holle weg op het wijkwegdeel ervan), en wadi's op uitgeefbaar en op openbaar gras. Geen doorlatend groen en geen berging op water. Ook hier ligt het blauwe dak alleen op het platte deel, en dat is bij een werkpand onder de dakvormproxy het hele dak; een verblijfsrecreatiepand geldt als schuin. Zij hebben geen ontwikkelpakketten, dus de terreinaandelen komen uit `VariantParameters/FractiesGroenInWerken` en `FractiesGroenInVerblijfsrecreatie`. Verblijfsrecreatie telt alleen mee wanneer die sector in `ModelParameters/SectorAllocRegioTabel` staat; staat hij er niet in, zoals in de standaardconfiguratie, dan valt de term uit de som.
 
 ### Waar geen (her)ontwikkeling heeft plaatsgevonden
 
@@ -186,7 +188,7 @@ Op het grid van de blokmaat worden opgave en aanbod tegen elkaar weggestreept.
 | `AanbodZonderOpgave` | max(Aanbod min Opgave, 0) | aanbod dat in zijn blok geen opgave tegenkomt en dus uit de dekkingsgraad valt |
 | `Gedekt` | Opgave min Ongedekt | deel van de opgave dat is ingevuld, begrensd op de opgave |
 | `Dekkingsgraad` | Gedekt gedeeld door Opgave | fractie van de opgave die is ingevuld, 0 tot 1 |
-| `Dekkingsgraad_Ongeklemd` | min(Aanbod, Opgave) gedeeld door Opgave | dezelfde fractie zonder de klemming per blok, alleen op regio- en NL-niveau |
+| `Dekkingsgraad_Onbegrensd` | min(Aanbod, Opgave) gedeeld door Opgave | dezelfde fractie zonder de begrenzing per blok, alleen op regio- en NL-niveau |
 
 ### De maskering van het aanbod
 
@@ -207,7 +209,7 @@ En de post die eruit valt is niet nul waard. Bebouwd gebied is geen gesloten sys
 
 ### Aanbod boven de blokopgave
 
-Aanbod boven de opgave in hetzelfde blok vervalt. Het kan niet naar een naburig blok stromen, want er zit geen afstroming in het model. Met het aanbod op hetzelfde masker als de opgave is deze post klein: in het voorbeeld bij de blokmaat hieronder 0,777 mln m3, 0,5 procent van het aanbod. Zonder die maskering zou het bijna de helft van het aanbod zijn, en dat overschot bestaat dan vrijwel geheel uit aanbod buiten bebouwd gebied dat in een randblok tegen een kleine opgave aanloopt, en niet uit een echte overmaat aan berging op de plek van de opgave. Met de maskering ligt het aanbod vrijwel overal ruim onder de blokopgave. De post staat als `AanbodZonderOpgave` in de uitdraai, met de ongeklemde dekkingsgraad ernaast, zodat per run te zien is of dat zo blijft.
+Aanbod boven de opgave in hetzelfde blok vervalt. Het kan niet naar een naburig blok stromen, want er zit geen afstroming in het model. Met het aanbod op hetzelfde masker als de opgave is deze post klein: in het voorbeeld bij de blokmaat hieronder 0,777 mln m3, 0,5 procent van het aanbod. Zonder die maskering zou het bijna de helft van het aanbod zijn, en dat overschot bestaat dan vrijwel geheel uit aanbod buiten bebouwd gebied dat in een randblok tegen een kleine opgave aanloopt, en niet uit een echte overmaat aan berging op de plek van de opgave. Met de maskering ligt het aanbod vrijwel overal ruim onder de blokopgave. De post staat als `AanbodZonderOpgave` in de uitdraai, met de onbegrensde dekkingsgraad ernaast, zodat per run te zien is of dat zo blijft.
 
 ## Wat de blokmaat doet met de uitkomst
 
@@ -217,31 +219,31 @@ Aanbod boven de opgave in hetzelfde blok vervalt. Het kan niet naar een naburig 
 | --- | --- | --- | --- |
 | 100 meter | 137,3 | 8,196 | 27,6 procent |
 | 500 meter | 144,7 | 0,777 | 29,1 procent |
-| geen klemming, heel Nederland | 145,5 | 0,0 | 29,3 procent |
+| geen begrenzing per blok, heel Nederland | 145,5 | 0,0 | 29,3 procent |
 
 De opgave (497,0 mln m3) en het aanbod (145,5 mln m3) zijn in alle drie de regels dezelfde getallen; alleen de afstand waarover ze elkaar mogen vinden verschilt. De hele spreiding is 1,7 procentpunt.
 
-Zonder de maskering van het aanbod zou de blokmaat een veel grotere knop lijken, maar wat de blokmaat dan wegstreept is vooral aanbod buiten bebouwd gebied dat in een randblok tegen een kleine opgave aanloopt. Zodra opgave en aanbod op hetzelfde gebied slaan houdt de klemming nauwelijks nog iets tegen. De twee knoppen hangen ook meetbaar samen: in de blokken met opgave ligt op 500 meter 500.851 ha buiten de begrenzing en op 100 meter 89.742 ha.
+Zonder de maskering van het aanbod zou de blokmaat een veel grotere knop lijken, maar wat de blokmaat dan wegstreept is vooral aanbod buiten bebouwd gebied dat in een randblok tegen een kleine opgave aanloopt. Zodra opgave en aanbod op hetzelfde gebied slaan houdt de begrenzing per blok nauwelijks nog iets tegen. De twee knoppen hangen ook meetbaar samen: in de blokken met opgave ligt op 500 meter 500.851 ha buiten de begrenzing en op 100 meter 89.742 ha.
 
 Lees de dekkingsgraad als een uitkomst met een marge en niet als een puntgetal, en vergelijk varianten onderling in plaats van het niveau te citeren. De grootste marge zit niet in de blokmaat maar in de bronkaart, zie hierboven.
 
-De hydrologische argumenten wijzen overigens naar 100 meter als werkmaat. Alle maatregelen die het model gebruikt werken aan de bron: op het dak, op het eigen terrein of in de eigen straat, met koppelafstanden van tientallen meters. De drie maatregelen met een wijkbereik, waterplein, infiltratieveld met opslag en infiltratiekratten, hebben `HeeftBenodigdeVelddata` op false en worden nergens toegepast. Daar komt bij dat het riool met 20 mm per uur al in de opgavekaart zit, dus transport over afstand is aan die kant al verrekend en een koppelafstand van 500 meter telt dat een tweede keer. Tegenover die argumenten staat de positionele onzekerheid van AHN2, en die raakt orde tien procent van de opgave. Omdat de keuze in het voorbeeld hierboven maar 1,7 procentpunt waard is, staat `Grid_ref` in de NL2120-toepassing op 500m.
+De hydrologische argumenten wijzen overigens naar 100 meter als werkmaat. Alle maatregelen die het model gebruikt werken aan de bron: op het dak, op het eigen terrein of in de eigen straat, met koppelafstanden van tientallen meters. De drie maatregelen met een wijkbereik, waterplein, infiltratieveld met opslag en infiltratiekratten, hebben `HeeftBenodigdeVelddata` op false en worden nergens toegepast. Daar komt bij dat het riool met 20 mm per uur al in de opgavekaart zit, dus transport over afstand is aan die kant al verrekend en een koppelafstand van 500 meter telt dat een tweede keer. Tegenover die argumenten staat de positionele onzekerheid van AHN2, en die raakt orde tien procent van de opgave. Omdat de keuze in het voorbeeld hierboven maar 1,7 procentpunt waard is, staat `Grid_ref` standaard op 500m.
 
 ## Kaarten
 
 Drie rasters gaan mee in de oplevering, alle op de blokmaat en niet op het AdminDomain van 25 meter:
 
-- `Piekbuiberging_Ongedekt_m3_per500m`, het deel van de opgave dat niet wordt gedekt.
-- `Piekbuiberging_Gedekt_m3_per500m`, de keerzijde daarvan.
-- `Piekbuiberging_Dekkingsgraad_per500m`, gedekt gedeeld door de opgave per blok; de ondergrens van de bandbreedte, want berging bedient hier alleen zijn eigen blok.
+- `Piekbuiberging_Ongedekt`, het deel van de opgave dat niet wordt gedekt, als bestand `Piekbuiberging_Ongedekt_m3_per500m` bij de standaardblokmaat.
+- `Piekbuiberging_Gedekt`, de keerzijde daarvan, als `Piekbuiberging_Gedekt_m3_per500m`.
+- `Piekbuiberging_Dekkingsgraad`, gedekt gedeeld door de opgave per blok, als `Piekbuiberging_Dekkingsgraad_per500m`; de ondergrens van de bandbreedte, want berging bedient hier alleen zijn eigen blok.
 
-De blokmaat staat in de bestandsnaam, en dat is geen cosmetiek: vierhonderd cellen van de andere kaarten passen in een cel van deze drie, dus wie ze cel voor cel met de 25-meterkaarten combineert krijgt onzin.
+De blokmaat uit `Grid_ref` staat in de bestandsnaam, en dat is geen cosmetiek: vierhonderd cellen van de andere kaarten passen in een cel van deze drie, dus wie ze cel voor cel met de 25-meterkaarten combineert krijgt onzin.
 
 Lees een blok niet als een uitspraak over een wijk. Een blok op nul betekent niet dat het daar droog blijft, maar dat er in dat blok ergens meer capaciteit dan opgave is geteld.
 
 ## Per provincie en voor heel Nederland
 
-`PerRegio` aggregeert het blokgrid naar de regio-indeling die `ModelParameters/Advanced/IndicatorRegio_ref` aanwijst, en `PerNL` telt het hele land op. Elk blok krijgt de meest voorkomende regio van de onderliggende cellen (`modus`) en geen eigen `poly2grid` op de regiogeometrie, zodat het blok dezelfde kaart volgt als de celaggregaties en ook een indeling zonder geometrie mee kan doen. Beide geven `Opgave`, `Aanbod`, `AanbodBuitenUrbanContour`, `Restopgave`, `Ongedekt`, `AanbodZonderOpgave`, `Gedekt`, `Dekkingsgraad` en `Dekkingsgraad_Ongeklemd`, en daarnaast de drie kostenposten `Aanlegkosten`, `OnderhoudskostenPerJaar` en `Onderhoudskosten_NCW`. Let op dat `Dekkingsgraad` per regio uit de opgetelde opgave en dekking wordt berekend en dus niet het gemiddelde is van de gridwaarden.
+`PerRegio` aggregeert het blokgrid naar de regio-indeling die `ModelParameters/Advanced/IndicatorRegio_ref` aanwijst, en `PerNL` telt het hele land op. Elk blok krijgt de meest voorkomende regio van de onderliggende cellen (`modus`) en geen eigen `poly2grid` op de regiogeometrie, zodat het blok dezelfde kaart volgt als de celaggregaties en ook een indeling zonder geometrie mee kan doen. Beide geven `Opgave`, `Aanbod`, `AanbodBuitenUrbanContour`, `Restopgave`, `Ongedekt`, `AanbodZonderOpgave`, `Gedekt`, `Dekkingsgraad` en `Dekkingsgraad_Onbegrensd`, dezelfde balans bij de tweede bui (`Opgave_T100`, `Ongedekt_T100`, `Gedekt_T100`, `Dekkingsgraad_T100` en `Dekkingsgraad_Onbegrensd_T100`), en daarnaast de drie kostenposten `Aanlegkosten`, `OnderhoudskostenPerJaar` en `Onderhoudskosten_NCW`. Let op dat `Dekkingsgraad` per regio uit de opgetelde opgave en dekking wordt berekend en dus niet het gemiddelde is van de gridwaarden.
 
 ## Aannames en beperkingen
 
@@ -261,7 +263,7 @@ Lees een blok niet als een uitspraak over een wijk. Een blok op nul betekent nie
 - Maatregelen, bergingscapaciteit en kosten per m2: `ModelParameters/Piekbuiberging/WaterretentieK` (`cfg/main/ModelParameters/Piekbuiberging.dms`).
 - Capaciteitskaarten bestaand gebied: `BaseData/Grondgebruik/BGT` (`cfg/main/BaseData/Grondgebruik/BGT.dms`), weggeschreven door `WriteBaseData/Impl/WaterbergingCapaciteit`.
 - Fracties per variant: `VariantParameters/VariantK` (`cfg/main/VariantParameters/VariantK.dms`).
-- Export: `Piekbuiberging_Gedekt_m3_per500m`, `Piekbuiberging_Ongedekt_m3_per500m` en `Piekbuiberging_Dekkingsgraad_per500m` als raster, plus de kolommen `Piekbuiberging_*` in de indicatorentabellen `Indicatoren_<indeling>.csv` en `NationaleIndicatoren.csv` (`Templates/Indicatoren_T/Export.dms`).
+- Export: `Piekbuiberging_Gedekt`, `Piekbuiberging_Ongedekt` en `Piekbuiberging_Dekkingsgraad` als raster op de blokmaat, plus de kolommen `Piekbuiberging_*` in de indicatorentabellen `Indicatoren_<indeling>.csv` en `NationaleIndicatoren.csv` (`Templates/Indicatoren_T/Export.dms`).
 - Uitdraai voor de toets: `/Diagnose/Piekbuiberging/Dekking` schrijft `piekbuiberging_<casus>_<jaar>.txt`, waaruit `batch/ToetsOplevering.ps1` de dekkingsgraad leest. De opgave, het aanbod op bergingscellen en de sluiting van het aanbod zijn rijen `piekbui_*` in de controletabel `Checks` van `cfg/main/Diagnose.dms`, met hun norm.
 
 Zie ook [[Uitwerking waterberging]] voor de sector waterberging, [[Regenwaterhergebruik]] voor de indicator die hetzelfde dak met dezelfde dakvorm en groendakfracties leest, [[Verharding]] voor de verhardingsgraad die mede bepaalt hoeveel hemelwater niet kan infiltreren, en [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] voor de BGT-capaciteitskaarten die als tif worden weggeschreven en teruggelezen.

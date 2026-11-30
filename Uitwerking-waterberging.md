@@ -1,16 +1,16 @@
 Waterberging is een gealloceerde sector in de RuimteScanner. De sector wijst gebieden aan die ingezet kunnen worden voor het vasthouden van water, met als achterliggend doel het natter houden van veengebieden en het bufferen van water in het regionale watersysteem. Deze pagina beschrijft de opzet: de sectordefinitie, de geschiktheid, de opgave, de allocatie, de doorwerking in de landgebruikskaart en de indicatoren, en de open punten. Enkele keuzes, zoals de kwel-wegzijgingskaart, de opgave voorbij 2100 en de maximale gebiedsomvang, zijn voorlopig; zie [Status en open punten](#status-en-open-punten).
 
-> Let op: dit is de sector waterberging, een landgebruiksklasse die het model per waterbergingsregio alloceert. Niet te verwarren met de indicator [[Piekbuiberging in bebouwd gebied|Piekbuiberging]], die de bergingsopgave bij hevige neerslag in de stad afzet tegen wat groene en blauwe daken, halfverharding, wadi's en holle wegen opleveren. Twee verschillende vragen, twee verschillende rekenwijzen; de indicator draagt daarom een eigen naam.
+Dit is de sector waterberging, een landgebruiksklasse die het model per waterbergingsregio alloceert. Niet te verwarren met de indicator [[Piekbuiberging in bebouwd gebied|Piekbuiberging]], die de bergingsopgave bij hevige neerslag in de stad afzet tegen wat groene en blauwe daken, halfverharding, wadi's en holle wegen opleveren. Twee verschillende vragen, twee verschillende rekenwijzen; de indicator draagt daarom een eigen naam.
 
 ---
 
 ## Sectordefinitie
 
-Waterberging is een eigen sector (`Classifications/Actor/Sector/V/Waterberging`) met een subsector (`WaterbergingK`). De eenheid is volume: een gealloceerde cel levert bergingscapaciteit in m3, bijgehouden in de standvariabele `meter3_Waterberging`. De restrictiekaarten van de sector komen, net als bij wonen en werken, per hardheidscategorie uit `SourceData/Restricties/Waterberging`; welke hardheden gelden bepaalt `VariantK/RestrictiesVariant_WaterBerging`.
+Waterberging is een eigen sector met een subsector (`Classifications/Actor/WaterbergingK`). De eenheid is volume: een gealloceerde cel levert bergingscapaciteit in m3, bijgehouden in de standvariabele `meter3_Waterberging`. De restrictiekaarten van de sector komen, net als bij wonen en werken, per hardheidscategorie uit `SourceData/Restricties/Waterberging`; welke hardheden gelden bepaalt `VariantK/Restricties_Waterberging`.
 
 De klasse telt in de CBS-aggregatie als water en draagt LGN-code 41 (overige moerasvegetatie) als LGN-tegenhanger, waarop de NDVI-indicator leest. In de hedonische groenwaardering is de sector de uitzondering die als water telt en niet als natuur: een bergingsgebied is voor de woningmarkt open water. Zie [[Woningwaarde agv groenveranderingen|Woningwaarde-agv-groenveranderingen]].
 
-In de volgorde van sectoren in `ModelParameters/SectorAllocRegio`, de tabel waarin een toepassing haar sectoren aan- en uitzet en hun volgorde bepaalt, komt waterberging na wonen en werken. Een cel die aan waterberging is toegewezen ligt vast (`LegtCelVast`): de sectoren die daarna aan bod komen kunnen haar niet meer innemen, ook niet in latere zichtjaren. Waterberging hoeft daarom niet in een vervolgsequentie opnieuw te draaien (`UseInLaterSequences`): de sector kan door de sectoren die erna komen niet verdrongen worden.
+Een toepassing zet waterberging aan met een regel in `ModelParameters/SectorAllocRegioTabel`, de tabel waarin zij haar sectoren aan- en uitzet en hun volgorde bepaalt, met de waterbergingsregio als allocatieregio en na wonen en werken. In de standaardconfiguratie staat de sector daar niet in en alloceert het model geen waterberging. Een cel die aan waterberging is toegewezen ligt vast (`LegtCelVast`): de sectoren die daarna aan bod komen kunnen haar niet meer innemen, ook niet in latere zichtjaren. Waterberging hoeft daarom niet in een vervolgsequentie opnieuw te draaien (de kolom `UseInLaterSeq` van de tabel): de sector kan door de sectoren die erna komen niet verdrongen worden.
 
 De allocatieregio is de waterbergingsregio (`SourceData/RegioIndelingen/Waterbergingsregio`), niet het waterschap. Dat is een `union_unit` van de acht veen-deelgebieden waarvoor Deltares een opgave levert, plus een restregio "0. Rest van Nederland" die de rest van het land dekt en claim 0 krijgt. Die restregio maakt de indeling landsdekkend; zonder zou een cel buiten het veen geen allocatieregio hebben. De koppeling tussen de opgave en de indeling gaat op naam en niet op rijnummer, want de rijvolgorde in de aangeleverde shapefile wijkt af van die in de aanlevering.
 
@@ -27,7 +27,7 @@ De geschiktheid voor waterberging wordt opgebouwd uit een aantal variant-onafhan
 | Kwel | kwel-wegzijgingskaart (positieve waarden) | meer kwel is geschikter | 0,20 |
 | Wegzijging | kwel-wegzijgingskaart (negatieve waarden) | sterkere wegzijging is ongeschikter (negatieve term) | 0,20 |
 
-De positieve gewichten tellen bij voorkeur op tot 1,0; wegzijging wordt als negatieve term afgetrokken. De gewichten staan per variant in `VariantParameters/VariantK` als `Weight_*_Waterberging`. De gewichten in de tabel zijn die van de NL2120-toepassing, waar ze in alle varianten gelijk zijn; die waarden horen bij het project en niet bij de sector. Het variantverschil zit daar in een zevende term, de voorkeurslocatie hieronder.
+De positieve gewichten tellen bij voorkeur op tot 1,0; wegzijging wordt als negatieve term afgetrokken. De gewichten staan per variant in `VariantParameters/VariantK` als `Gewicht_*_Waterberging`. De gewichten in de tabel zijn die van BAU in de standaardconfiguratie; de toepassing NL2120 gebruikt ze in al haar varianten, en het variantverschil zit daar in een zevende term, de voorkeurslocatie hieronder.
 
 Een paar keuzes zitten in de criteria zelf:
 
@@ -42,15 +42,15 @@ Waterberging is geen milieugevoelige functie en is daarom vrijgesteld van de buf
 
 ### Voorkeurslocatie: het open water van de veenbouwstenen
 
-De veenlevering bevat in bouwsteen 9a nieuw open water voor waterbuffering en in 9b bestaand open water met extra buffercapaciteit. Dat water draagt bij aan dezelfde opgave als deze sector, dus zonder koppeling zou het model de berging dubbel tellen. De koppeling: de veenallocatie bepaalt waar dat water komt (zie [[Uitwerking natuur|Uitwerking-natuur]]), en de geschiktheid van deze sector krijgt op die cellen een voorkeursterm (`VariantK/Weight_VeenWater_Waterberging`, #664). Omdat de zes basistermen samen hoogstens tot 1 optellen is een gewicht van 1,0 een vrijwel strikte rangorde: de bergingsopgave landt eerst op de voorkeurscellen en raakt daar verzadigd. De som wordt teruggeschaald met 1 plus het gewicht, zodat de rangorde binnen en buiten de voorkeursgebieden intact blijft en er bij gewicht 0 letterlijk niets verandert. Alleen een variant met een veenlevering mag hier een gewicht hebben, anders verwijst de geschiktheid naar een levering die niet bestaat. In de NL2120-toepassing staat het gewicht op 1,0 in de twee NbS-varianten en op 0 in BAU en BAU2; die waarde hoort bij het project en niet bij de sector.
+De veenlevering bevat in bouwsteen 9a nieuw open water voor waterbuffering en in 9b bestaand open water met extra buffercapaciteit. Dat water draagt bij aan dezelfde opgave als deze sector, dus zonder koppeling zou het model de berging dubbel tellen. De koppeling: de veenallocatie bepaalt waar dat water komt (zie [[Uitwerking natuur|Uitwerking-natuur]]), en de geschiktheid van deze sector krijgt op die cellen een voorkeursterm (`VariantK/Gewicht_VeenWater_Waterberging`, #664). Omdat de zes basistermen samen hoogstens tot 1 optellen is een gewicht van 1,0 een vrijwel strikte rangorde: de bergingsopgave landt eerst op de voorkeurscellen en raakt daar verzadigd. De som wordt teruggeschaald met 1 plus het gewicht, zodat de rangorde binnen en buiten de voorkeursgebieden intact blijft en er bij gewicht 0 letterlijk niets verandert. Alleen een variant met een veenlevering mag hier een gewicht hebben, anders verwijst de geschiktheid naar een levering die niet bestaat. In de standaardconfiguratie staat het gewicht op 0. In de NL2120-toepassing staat het op 1,0 in de twee NbS-varianten en op 0 in BAU en BAU2; die waarde hoort bij het project en niet bij de sector.
 
 Bestaand open water valt buiten de term: bouwsteen 9b ligt op bestaande plassen en boezems en verandert het ruimtebeslag niet. Twee kanttekeningen. Het water van 9a en 9b gaat niet de exogene oplegging in: de veenlevering splitst het af (`Veen_Water_Sector`) en laat het aan deze sector, want opgelegd water zet de cellen voor de allocatie op slot en brengt de dubbeltelling terug. En de voorkeursterm garandeert niet dat de berging daar ook landt: de cellen moeten door de zeef komen, vooral de minimale waterschijf van een meter hierboven.
 
 ## De opgave
 
-De opgave komt van Deltares en staat in `ModelParameters/Waterberging/Claims`: benodigde berging in m3 per maand, berekend voor de maand juli, per veen-deelgebied. De tabel bevat alle aangeleverde kolommen, namelijk twee scenario's (BAU en BAU2) maal twee jaren (2050 en 2100) maal wel of geen peilopzet van 15 cm op bestaand oppervlaktewater. Welke kolom een variant gebruikt bepalen `VariantK/WaterbergingClaimBron` en `VariantK/WaterbergingOpBestaandWater`.
+De opgave komt van Deltares en staat in `ModelParameters/Waterberging/Claims`: benodigde berging in m3 per maand, berekend voor de maand juli, per veen-deelgebied. De tabel bevat alle aangeleverde kolommen, namelijk twee scenario's (BAU en BAU2) maal twee jaren (2050 en 2100) maal wel of geen peilopzet van 15 cm op bestaand oppervlaktewater. Welke kolom een variant gebruikt bepalen `VariantK/Claimset_Waterberging` en `VariantK/WaterbergingOpBestaandWater`.
 
-Of een variant uberhaupt waterberging alloceert bepaalt `VariantK/WaterbergingClaimActief`. Staat die uit, dan is de opgave 0 voor alle regio's en zichtjaren en slaat de allocatie de sector over; de aangeleverde reeksen blijven wel in de tabel staan. Welke varianten van een toepassing de sector aanzetten en welke reeks zij lezen staat op de toepassingspagina, zoals [[Toepassing NL2120|Toepassing-NL2120]].
+Of een variant uberhaupt waterberging alloceert bepaalt `VariantK/WaterbergingClaimActief`. Staat die uit, dan is de opgave 0 voor alle regio's en zichtjaren en slaat de allocatie de sector over; de aangeleverde reeksen blijven wel in de tabel staan. In de standaardconfiguratie staat hij in BAU uit. Welke varianten van een toepassing de sector aanzetten en welke reeks zij lezen staat op de toepassingspagina, zoals [[Toepassing NL2120|Toepassing-NL2120]].
 
 De zichtjaren tussen de aangeleverde jaren worden geinterpoleerd: lineair opgebouwd vanaf nul in het basisjaar naar de waarde van 2050, en daarna lineair door naar die van 2100. Voorbij 2100 trekt het model diezelfde helling door: 2120 krijgt de 2050-waarde plus 1,4 maal het verschil tussen 2100 en 2050. Dat is extrapolatie en geen aanlevering. Kiest een variant de kolom met peilopzet, dan is de resterende opgave voor nieuwe berging kleiner; in de aangeleverde reeksen staan dan drie van de acht deelgebieden op nul.
 
@@ -90,11 +90,11 @@ Of de opgave gehaald wordt is te volgen via de claimrealisatie per waterbergings
 
 Of onder- en overrealisatie van de opgave uit een run te lezen zijn, de vraag van #761, wordt op twee plekken beantwoord.
 
-Wat er automatisch uit een run komt is `claimreal_Waterberging`. Dat is een rij in de tabel `Checks`, dus elke productierun schrijft hem per zichtjaar. Het getal is de stand gedeeld door de claim per regio, dus onder de een is onderrealisatie en boven de een overrealisatie; beide zijn eruit te lezen, ze worden alleen niet als zodanig benoemd.
+Wat er automatisch uit een run komt is `claimreal_Waterberging`. Dat is een rij in de tabel `Checks`, dus elke productierun met waterberging schrijft hem per zichtjaar. Het getal is de stand gedeeld door de claim per regio, dus onder de een is onderrealisatie en boven de een overrealisatie; beide zijn eruit te lezen, ze worden alleen niet als zodanig benoemd.
 
 Die uitdraai is wel slecht leesbaar. Hij gebruikt `AsList`, en dat slaat null-waarden over, dus een regio zonder opgave verschijnt er niet in en alle posities schuiven op. Daarom staat er een aparte uitdraai `waterbergingsregio_namen` naast, die de regio's in de volgorde van de unit noemt met de vlag welke de restregio is. En er staat alleen een verhouding in, geen kubieke meters, dus je ziet niet of een tekort van een procent over tienduizenden of over tientallen miljoenen m3 gaat.
 
-De uitdraai die dat wel geeft is `waterberging_perregio` (`Diagnose/Waterberging/PerRegio`), en die draait mee in `GenerateAll`, dus elke productierun schrijft hem. Hij noemt per waterbergingsregio de naam en vijf getallen:
+De uitdraai die dat wel geeft is `waterberging_perregio` (`Diagnose/Waterberging/PerRegio`), en die draait mee in `GenerateAll`, dus elke productierun met waterberging schrijft hem. Hij noemt per waterbergingsregio de naam en vijf getallen:
 
 | kolom | wat er staat |
 |---|---|
@@ -112,7 +112,7 @@ Hoe groot die verlaging is, is uit de claimtabel zelf af te lezen. Ter illustrat
 
 Het bergingspotentieel van 9a is een potentieel en geen geleverde berging: het is de bergbare waterschijf maal het celoppervlak op de cellen waar 9a is gealloceerd, gesommeerd over het hele voetspoor van die bouwsteen. Volgens de brontabel wordt 93 procent van dat voetspoor water, dus het getal ligt ruwweg zeven procent te hoog.
 
-Van een restclaim die blijft liggen houdt het model geen aparte administratie bij, en dat hoeft ook niet: de opgave is cumulatief per zichtjaar en de stand loopt mee, dus wat een regio in het ene zichtjaar niet haalt kan in het volgende alsnog gevuld worden. Het allocatiedoel per iteratie is de claim min de stand, geklemd op nul, precies zoals bij de andere sectoren. Een regio die boven haar opgave uitkomt wordt dus niet teruggebracht en het overschot wordt nergens gecompenseerd.
+Van een restclaim die blijft liggen houdt het model geen aparte administratie bij, en dat hoeft ook niet: de opgave is cumulatief per zichtjaar en de stand loopt mee, dus wat een regio in het ene zichtjaar niet haalt kan in het volgende alsnog gevuld worden. Het allocatiedoel per iteratie is de claim min de stand, begrensd op nul, precies zoals bij de andere sectoren. Een regio die boven haar opgave uitkomt wordt dus niet teruggebracht en het overschot wordt nergens gecompenseerd.
 
 ## Doorwerking
 
@@ -122,7 +122,7 @@ Dat waterberging gealloceerd wordt en niet opgelegd, bepaalt ook hoe de indicato
 
 - Uitkoop- en sloopkosten. Woningen en banen die voor waterberging in het veen moeten wijken worden geteld in `SloopAlsGevolgVanWaterbergingVeen`. Het masker is de allocatie zelf (`Stand/Sector_rel`) en niet de oplegging, begrensd tot de acht veen-deelgebieden, en met aftrek van de cellen die de oplegging al had geleegd. Zie [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]].
 - Grondgebruiksverandering. `WaterbergingVeen` is een van de drie bestemmingsindicatoren en leest de stand en niet de kaart; `WaterbergingVeenOpVruchtbareLandbouwgronden` legt hem naast de ABCD-kaart. Zie [[Grondgebruiksverandering]] en [[Vruchtbare landbouwgrond|Vruchtbare-landbouwgrond]].
-- De klasse wordt opgezocht op naam en niet rechtstreeks aangeroepen. Staat waterberging uit in `ModelParameters/SectorAllocRegio`, dan bestaat de klasse niet en zou een rechtstreekse verwijzing een parsefout geven; opgezocht is de uitkomst dan null en zijn die indicatoren overal onwaar.
+- De klasse wordt opgezocht op naam en niet rechtstreeks aangeroepen. Staat waterberging niet in `ModelParameters/SectorAllocRegioTabel`, dan bestaat de klasse niet en zou een rechtstreekse verwijzing een parsefout geven; opgezocht is de uitkomst dan null en zijn die indicatoren overal onwaar.
 
 ## Status en open punten
 

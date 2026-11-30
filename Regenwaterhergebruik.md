@@ -50,7 +50,7 @@ Een cel doet mee als ze woningen, een woondak en een curve heeft (`DoetMee`). Wo
 
 ## Uitvoer
 
-Vijf kaarten per zichtjaar, als GeoTIFF in `%LocalDataProjDir%/Indicatoren/<casus>/` met het zichtjaar en het studiegebied in de bestandsnaam (container `Schrijf`):
+Vijf kaarten per zichtjaar, als GeoTIFF in `%LocalDataProjDir%/Indicatoren/<casus>/` met het zichtjaar en het studiegebied in de bestandsnaam (container `Write`):
 
 | Kaart | Eenheid | Betekenis |
 | --- | --- | --- |
