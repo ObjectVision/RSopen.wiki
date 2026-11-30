@@ -77,4 +77,4 @@ Dit deel beschrijft de werking van het model in detail: van de opbouw van de sta
 
 ---
 
-*RSopen is ontwikkeld door Object Vision B.V. in opdracht van PBL Planbureau voor de Leefomgeving, i.s.m. Deltares en de Vrije Universiteit Amsterdam.*
+*RSopen is ontwikkeld door Object Vision B.V. in opdracht van PBL Planbureau voor de Leefomgeving, i.s.m. Deltares en de Vrije Universiteit Amsterdam. Deze documentatie wordt gedeeltelijk geautomatiseerd geupdatet door Claude. Het kan fouten bevatten.*
