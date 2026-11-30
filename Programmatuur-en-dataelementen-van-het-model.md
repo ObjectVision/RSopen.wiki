@@ -34,12 +34,12 @@ Het allocatieproces wordt op meerdere momenten gestart (per zichtjaar, per seque
 
 - Zichtjaren – per zichtjaar wordt het model opnieuw uitgevoerd.
 - Sequenties – binnen een zichtjaar vinden meerdere sequenties plaats.
-- Sector-alloc-regio’s – binnen elke sequentie wordt per sector-alloc-regio gealloceerd (bijvoorbeeld Wonen – NVM).
+- Sector-alloc-regio’s – binnen elke sequentie wordt per sector-alloc-regio gealloceerd (bijvoorbeeld wonen per stadregio).
 - Iteraties – binnen een sector-alloc-regio wordt het allocatiemodel iteratief toegepast totdat claims zijn verwerkt.
 
 Deze structuur komt één-op-één terug in de modelhiërarchie:
 
-`/Allocatie/Zichtjaren/Y2050/Sequences/Seq_0/SectorAllocRegios/Wonen_NVM/Iters_Normaal/Iter_0/Subsectoren/eengezins_VrijeSector`
+`/Allocatie/WLO_hoog_BAU/Zichtjaren/Y2050/Sequences/Seq_0/SectorAllocRegios/Stadregio_Wonen/Iters_Normaal/Iter_0/Subsectoren/eengezins_VrijeSector`
 
 ## CompactedDomain
 De RuimteScanner maakt gebruik van het concept `CompactedDomain` om rekenprestaties (geheugengebruik en rekentijd) te verbeteren.  

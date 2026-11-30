@@ -64,14 +64,12 @@ Het minimale aantal sequences is 2 (`Default_NrOfSequences`, afgedwongen via Int
 
 ### Sectorvolgorde
 
-De volgorde waarin sectoren worden gealloceerd is vastgelegd in de tabel `SectorAllocRegio` in `ModelParameters.dms`, niet bij de variantparameters. Elke regel noemt een sector, het regionale schaalniveau, of de sector in latere sequences opnieuw wordt doorlopen, en het aantal iteraties in de eerste en in de latere sequences. Sectoren die niet meedraaien staan als uitgecommentarieerde regel in dezelfde tabel, zodat aanzetten een kwestie is van de regel terugzetten en het rijtotaal ophogen. In de toepassing NL2120 zijn acht regels actief:
+De volgorde waarin sectoren worden gealloceerd is vastgelegd in de tabel `SectorAllocRegioTabel` in `ModelParameters.dms`, niet bij de variantparameters. Elke regel noemt een sector, de regio-indeling waarop de claims worden verdeeld, of de regel in latere sequences opnieuw wordt doorlopen, het aantal iteraties in de eerste en in de latere sequences, en wat de regel in de late zichtjaren doet. In de tabel zoals hij in de repository staat, zijn zes regels actief:
 
-1. Wonen op NVM-niveau, daarna COROP, daarna Provincie
-2. Werken op NVM-niveau, daarna COROP, daarna Provincie
-3. Waterberging op het niveau van de waterbergingsregio
-4. Landbouw op provincieniveau
+1. Wonen per stadregio, daarna per pendelregio, daarna per provincie
+2. Werken per stadregio, daarna per pendelregio, daarna per provincie
 
-Verblijfsrecreatie, zon en wind staan daar uitgecommentarieerd. Dat is een keuze van die toepassing en geen eigenschap van het model.
+Verblijfsrecreatie, zon en wind staan als uitgecommentarieerde regel in dezelfde tabel, zodat aanzetten een kwestie is van de regel terugzetten en het rijtotaal ophogen. Landbouw en waterberging alloceren alleen in een toepassing die hun regel toevoegt, voor waterberging samen met `VariantK/WaterbergingClaimActief`. Welke regels een toepassing gebruikt, is een keuze van die toepassing en geen eigenschap van het model; zie bijvoorbeeld [[Toepassing NL2120|Toepassing-NL2120]].
 
 Per sector wordt de allocatie op meerdere regionale schaalniveaus uitgevoerd, van fijn naar grof. Elk grover niveau zet de claim van zijn eigen regio opnieuw tegen de stand, zodat een tekort in een fijne regio op het grovere niveau ruimte vindt zolang de grotere regio als geheel nog een restclaim heeft; zie [[Overflow]]. De parameter `UseInLaterSequences` bepaalt per sector-regiocombinatie of de sector in latere sequences opnieuw wordt doorlopen bij verdringing.
 

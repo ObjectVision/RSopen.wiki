@@ -66,14 +66,12 @@ The minimum number of sequences is 2 (`Default_NrOfSequences`, enforced through 
 
 ### Order of the sectors
 
-The order in which sectors are allocated is set in the table `SectorAllocRegio` in `ModelParameters.dms`, not with the variant parameters. Each row names a sector, the regional level, whether the sector is run again in later sequences, and the number of iterations in the first and in the later sequences. Sectors that do not take part are commented-out rows in the same table, so switching one on is a matter of restoring the row and raising the row count. In the NL2120 application eight rows are active:
+The order in which sectors are allocated is set in the table `SectorAllocRegioTabel` in `ModelParameters.dms`, not with the variant parameters. Each row names a sector, the regional division on which the claims are distributed, whether the row is run again in later sequences, the number of iterations in the first and in the later sequences, and what the row does in the late projection years. In the table as it stands in the repository, six rows are active:
 
-1. Housing at NVM level, then COROP, then province
-2. Employment at NVM level, then COROP, then province
-3. Water storage at the level of the water storage region
-4. Agriculture at province level
+1. Housing per city region (stadregio), then per commuting region (pendelregio), then per province
+2. Employment per city region, then per commuting region, then per province
 
-Holiday accommodation, solar and wind are commented out there. That is a choice of that application and not a property of the model.
+Holiday accommodation, solar and wind are commented-out rows in the same table, so switching one on is a matter of restoring the row and raising the row count. Agriculture and water storage are only allocated in an application that adds their row, for water storage together with `VariantK/WaterbergingClaimActief`. Which rows an application uses is a choice of that application and not a property of the model; see for example [[Toepassing NL2120|Toepassing-NL2120]] (in Dutch).
 
 Per sector the allocation is carried out at several regional levels, from fine to coarse. Each coarser level sets the claim of its own region against the state again, so that a shortage in a fine region finds room at the coarser level as long as the larger region as a whole still has a residual claim; see [[Overflow]] (in Dutch). The parameter `UseInLaterSequences` determines per combination of sector and region whether the sector is run again in later sequences when displacement occurs.
 
