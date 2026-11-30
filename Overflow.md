@@ -75,7 +75,7 @@ Bij wonen gaat het overschot van een regio nergens van af. Wel telt binnen de re
 RestClaim = Claim_in_regio - Stand_voor_ronde - Meegeteld
 ```
 
-Het gevolg is asymmetrisch. Een tekort komt terug in de volgende ronde en kan daar alsnog worden ingevuld; een overschot blijft staan waar het staat, en bij werken dekt het hooguit de restclaim van de andere regio's in dezelfde grotere regio. De landelijke stand is daarmee de som van de claims plus de overschotten die blijven staan, min wat ook in de ronde per provincie niet is ingevuld:
+Het gevolg is asymmetrisch. Een tekort komt terug in de volgende ronde en kan daar alsnog worden ingevuld; een overschot blijft staan waar het staat, en bij werken dekt het hooguit de restclaim van de andere regio's in dezelfde grotere regio. Alleen waar de claim van werken in een regio daalt, vertrekken er banen voordat werken alloceert, en dan niet meer dan de daling (zie [[Uitwerking werken|Uitwerking-werken]]). De landelijke stand is daarmee de som van de claims plus de overschotten die blijven staan, min wat ook in de ronde per provincie niet is ingevuld:
 
 ```
 stand_NL = som(claims) + som(overschotten die blijven staan) - onvervulde claims
@@ -87,7 +87,7 @@ Een landelijke realisatiegraad boven 1 hoeft dus niet te betekenen dat het model
 
 Een regio kan om verschillende redenen al boven zijn claim liggen voordat de ronde begint.
 
-De eerste is de vintage van de claims. De TIGRIS-claims voor wonen en werken zijn opgesteld op een peildatum die achterloopt op de BAG en op LISA. De waargenomen voorraad en de pijplijn hebben de regionale verdeling van die claims in een deel van de regio's ingehaald. Zie [[Claimrealisatie]] voor de cijfers per subsector en voor de toets die deze regio's apart zet.
+De eerste is de vintage van de claims. De TIGRIS-claims voor wonen en werken zijn opgesteld op een peildatum die achterloopt op de BAG en op LISA. De waargenomen voorraad en de pijplijn hebben de regionale verdeling van die claims in een deel van de regio's ingehaald. Zie [[Claimrealisatie]] voor de toets die deze regio's apart zet.
 
 De tweede is dat de stand aan het begin van het eerste zichtjaar meer bevat dan het basisjaar: de exogeen opgelegde BAG-nieuwbouw uit `StartState_metBAGnieuwbouw` (gerealiseerd tot de BAG-datum plus vergund en in aanbouw) zit er al in. In het eerste zichtjaar is dat het grootste deel van wat er tussen basisjaar en zichtjaar bijkomt.
 

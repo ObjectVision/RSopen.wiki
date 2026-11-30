@@ -6,7 +6,7 @@ Density determines how many actors or objects per unit of area are assigned to a
 
 Density is used in phase 4 of the pre-allocation steps (see [Model structure overview](EN-Model-structure-overview)). As soon as the allocation assigns a location to a subsector, the density determines how many dwellings, jobs or megawatts are realised at that location. The density thereby also indirectly determines how many locations are needed to meet a regional claim: with a higher density, fewer locations are needed.
 
-Densities are variant-specific and are set through `VariantK.dms` and the development packages. They also change over time: growth factors are applied in each projection year.
+Densities are variant-specific and are set through `VariantK.dms` and the development packages. For employment, the number of jobs in the existing employment cells also changes in each projection year; see Jobs in existing employment cells below.
 
 ## Housing density
 
@@ -65,7 +65,7 @@ The employment density is expressed in m² of building footprint per hectare and
 
 ### Building footprint per job
 
-The core calculation is the building footprint per job (`PandFootprint_baan.dms`). Per Jobs6 subsector (industry, logistics, retail, other consumer services, business services, government/quaternary services), the ratio m² building footprint / number of jobs is calculated. This can be done in two ways:
+The core calculation is the building footprint per job (`PandFootprint_baan.dms`). Per Jobs6 subsector (industry, the construction sector, logistics, retail and consumer services, business services, government and quaternary services), the ratio m² building footprint / number of jobs is calculated. The denominator only counts the jobs in 25-metre cells with an employment footprint (`IsWerkcel`): jobs at home are in a dwelling without an employment footprint and would make new employment cells too dense. This can be done in two ways:
 
 - Smoothed (default): numerator and denominator are spread per cell with a potential function with distance decay over 5000 m, so that transitions between regions are gradual. Both are given a lower bound (`PandFootprint_Ondergrens`, `Job_Ondergrens`) to keep outliers out of the division.
 - PerRegio: the ratio is calculated at NVM region level and projected back to grid cells. This gives sharp transitions at the region borders.
@@ -76,25 +76,25 @@ The calculation year for the building-footprint-per-job ratio is explicitly link
 
 ### Maximum employment density
 
-As for housing, the maximum employment density is derived from observed densities in the base year, multiplied by a density factor: the building footprint per hectare per subsector at the same spatial scales as for housing, the maximum of these times the factor, spread over 2000 metres. For employment there is no package density that stays below it: that building footprint per hectare times the jobs per m² of building footprint is the density with which the allocation fills a cell. Which density factor applies depends on the land use class of the subsector. For manufacturing, logistics and business services, which belong to business parks, a fixed factor applies (`ModelParameters/Werken/DichtheidFactor_Bedrijfsterreinen`) instead of the generic factor and the mark-ups for public transport, water and population centre size; it is calibrated on the built footprint per hectare on new business parks. For retail, other consumer services and government and quaternary services, the factors (`DichtheidFactorOV_NietWonen`, `DichtheidFactorWater_NietWonen`, etc.) follow the same structure as for housing; of the three population-centre factors, the highest counts for employment.
+As for housing, the maximum employment density is derived from observed densities in the base year, multiplied by a density factor: the building footprint per hectare per subsector at the same spatial scales as for housing, the maximum of these times the factor, spread over 2000 metres. For employment there is no package density that stays below it: that building footprint per hectare times the jobs per m² of building footprint is the density with which the allocation fills a cell. Which density factor applies depends on the land use class of the subsector. For industry, the construction sector, logistics and business services, which belong to business parks, a fixed factor applies (`ModelParameters/Werken/DichtheidFactor_Bedrijfsterreinen`) instead of the generic factor and the mark-ups for public transport, water and population centre size; it is calibrated on the built footprint per hectare on new business parks. For retail and consumer services and for government and quaternary services, the factors (`DichtheidFactorOV_NietWonen`, `DichtheidFactorWater_NietWonen`, etc.) follow the same structure as for housing; of the three population-centre factors, the highest counts for employment.
 
 The parameter `MinimumDichtheidToename_Werken` works in the same way, and here too the reference point is the base-year state and not the state at the start of the projection year. There is one difference with housing: for employment, the denominator is all employment in the cell that lies within reach of the subsector, and not that of the subsector itself. That is deliberate, because the subsector that wins a cell demolishes all others that are there; the test thus works as a balance test that prevents loss. Here too: if there is nothing there, the test does not apply. The threshold is 0.10 in BAU and, for example, in the NL2120 application.
 
-### Growth factors
+### Jobs in existing employment cells
 
-In each projection year, the building-footprint-per-job ratios are adjusted through annual growth factors. The rates are set per Jobs6 subsector in `ModelParameters/Werken/Groeifactor`; `VariantK.dms` takes them over per variant (`GroeiFootprintPerBaan_Nijverheid` and so on), so that an application can let them differ per variant. The growth factor is applied over the period between the previous projection year and the current one:
+The building footprint per job of a new employment cell stays at the base-year value in every projection year; `Templates/Densities/DichtheidZichtjaar_T` passes it on from one projection year to the next. What changes over time is the number of jobs in the existing employment cells. Before employment is allocated in a projection year, the jobs of a subsector in a cell with an employment footprint are multiplied by
 
 ```
-PandFootprint_perJob_zichtjaar = PandFootprint_perJob_vorig × (1 + growth_factor × number_of_years)
+Factor = (1 - Verlies + Opvang × Groei) ^ years
 ```
 
-The number of years in that formula is not the full period between two projection years but an adjustable part of it (`Groeifactor_WanneerToepassen`; at 0.5 the dilution takes effect halfway through the interval). With this damper, the effective dilution is half the set rate: with the default values of 1 per cent per year for industry and 0.5 for logistics, that is 0.5 and 0.25 per cent per calendar year. Both are deliberately below the trend from the report Ruimte voor werken, which gives 2 and 1 per cent; that trend flattens after 2012. Retail is set to zero, in line with the report. With the switch `DienstverleningVolgtRapporttrend`, the three service subsectors follow the declining trend in space use per job from the same report and therefore densify; it is a switch because the values come from the observation period up to 2019 and the report itself warns that further intensification of public sites may not be realistic. For projection years after `JaarVanafWaarGeenWerkdichtheidMeerAangepastWordt` no dilution is applied, because a linear extrapolation beyond the observation period is not substantiated.
+where `Groei` is the annual growth of the claim of the subsector in the employment region, excluding jobs at home, and `years` is the number of years since the previous projection year, in the first projection year since the base year (`Templates/Allocatie/Zichtjaar_T`, `StateVoorAllocatie/Werkdichtheid`). With zero growth, existing employment cells lose the share `Verlies` per year to new or renewed buildings; of the growth they absorb the share `Opvang`, and the rest goes to new employment cells. Both are set in `ModelParameters/Werken/Groeifactor` and are the same for all six subsectors: `Verlies` at 0.0040 per year and `Opvang` at 0.68. `VariantK.dms` takes them over per variant (`VerliesWerkdichtheid_<subsector>` and `OpvangWerkdichtheid`). With these values an existing employment cell stays the same when the claim grows by 0.59 per cent per year.
 
-This mechanism models the trend that industrial and logistics functions take up more space per job over time. For offices, a separate mechanism applies through the office coefficient (`Kantoorcoefficient_Groeifactor`), which accounts for the effects of working from home on the m² per job.
+What the rule adds is bounded per employment region by the shortfall just before the adjustment, so that the state does not exceed the claim; what it removes stays unbounded and returns to the allocation through the residual claim. A cell without an employment footprint, such as a dwelling with jobs at home, stays the same. The estimation of both values, the jobs at home and the departure of jobs when the claim falls are described on [[Uitwerking werken|Uitwerking-werken]] (in Dutch).
 
 ### Working-from-home intensification for offices
 
-For business services, the office coefficient works differently from the trend-based growth factors above. The intensification factor follows from the ratio between the target (`VariantK/Kantoorcoefficient`, in m² gross floor area per job) and the coefficient in the base year (`ModelParameters/Werken/m2BVO_job_Kantoor_Basisjaar`). The denominator is the base-year value and not an older value from before desk sharing, because the building footprint per job on which the factor acts comes from the observation year: the desk sharing from before the base year is already included in it and would otherwise be counted twice. The factor is a level shift that is placed on the base-year observation again in each projection year and therefore does not compound; the projection-year chain runs through `Subsectoren0`, without the override.
+For business services, the density of new cells also shifts with the office coefficient. The intensification factor follows from the ratio between the target (`VariantK/Kantoorcoefficient`, in m² gross floor area per job) and the coefficient in the base year (`ModelParameters/Werken/m2BVO_job_Kantoor_Basisjaar`, 18.0 m² per job: the pre-corona value of 20 times 0.90, the ratio between the usable floor area per job in office buildings in 2023 and in 2019). The denominator is the base-year value and not an older value from before desk sharing, because the building footprint per job on which the factor acts comes from the observation year: the desk sharing from before the base year is already included in it and would otherwise be counted twice. The factor is a level shift that is placed on the base-year observation again in each projection year and therefore does not compound; the projection-year chain runs through `Subsectoren0`, without the override.
 
 Jobs are exogenous and form the claim. An increase in the number of office jobs in the existing cells would therefore come straight off the residual claim and bring the office allocation to a halt. Instead, desk sharing lands as capacity in the existing stock, on the cells where offices dominate the employment state in the base year (`BaseData/StartState/KantoorDominantie`: an office share of at least `KantoorDominantieDrempel` and an employment state of at least `VerdikkingsMinimumStand_Kantoor`, so that a one-person business at home does not produce a dominant cell). The regular potential is an average over the surroundings (the maximum over the cell itself and the regional averages, spread over 2000 m) and not a building capacity; a dense office cell therefore has a potential below its own state and could never densify. Four interventions on the dominant cells:
 
@@ -135,7 +135,7 @@ The density for holiday accommodation (holiday homes per hectare) is, per region
 
 ## Parameter overview
 
-The column Default shows the values in the NL2120 application as an example; they belong to the project and not to the method.
+The column Default shows the values in the NL2120 application as an example; they belong to the project and not to the method. Only the two values for the jobs in existing employment cells come from `ModelParameters/Werken/Groeifactor` on main.
 
 | Parameter | Sector | Unit | Default | Effect |
 |-----------|--------|---------|-----------|--------|
@@ -148,7 +148,8 @@ The column Default shows the values in the NL2120 application as an example; the
 | MinimumDichtheidToename_Wonen | Housing | fraction | 0.10 | Min. relative densification, per 25-metre cell |
 | MinimumDichtheidToename_Werken | Employment | fraction | 0.10 | Min. relative densification, per 25-metre cell |
 | MinimaalBeschikbaarLand_Landbouw | Agriculture | ha | 0.60 | Min. available share of a disc of 50 metres around the cell |
-| GroeiFootprintPerBaan (per subsector) | Employment | per year | -0.011 to 0.010 | Annual change in m²/job |
+| VerliesWerkdichtheid_* (per subsector) | Employment | per year | 0.0040 | Loss of jobs in existing employment cells at zero growth of the claim |
+| OpvangWerkdichtheid | Employment | fraction | 0.68 | Share of the growth of the claim that existing employment cells absorb |
 | Vermogen_ha | Solar | MW/ha | adjustable | Capacity per hectare of solar |
 
 

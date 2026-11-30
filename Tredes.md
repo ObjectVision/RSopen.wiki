@@ -16,7 +16,7 @@ Geschiktheid_totaal = Trede_offset x bereik + rangnummer(Empirische_geschiktheid
 
 De offset is zo gekozen dat hij het rangnummer altijd overstemt. De ordening is daarmee strikt lexicografisch: een cel in een hogere trede gaat altijd voor op elke cel in een lagere trede, hoe hoog de empirische score daar ook is. Pas binnen een trede geeft de empirie de doorslag, en dan alleen als rangorde en niet als hoogte.
 
-Dat maakt de ladder het zwaarste sturingsmiddel in het model. In de BAU-ladder van wonen gaat alleen een vrijgekomen perceel voor op een hard plan: de ladder heeft 216 treden in twee helften van 108, eerst de vrijgekomen percelen en dan de rest, en binnen elke helft bezetten de harde plannen de bovenste 18 treden. Bij nijverheid en logistiek bestaat de ladder van twaalf treden uit niet meer dan plancapaciteit met stimuli en bouwterrein.
+Dat maakt de ladder het zwaarste sturingsmiddel in het model. In de BAU-ladder van wonen gaat alleen een vrijgekomen perceel voor op een hard plan: de ladder heeft 216 treden in twee helften van 108, eerst de vrijgekomen percelen en dan de rest, en binnen elke helft bezetten de harde plannen de bovenste 18 treden. Bij industrie, bouw en logistiek bestaat de ladder van twaalf treden uit niet meer dan plancapaciteit met stimuli en bouwterrein.
 
 Twee dingen doet de ladder niet. Hij weegt niet: er is geen gewicht waarmee een hoge empirische score een trede kan compenseren. En hij is niet vergelijkbaar tussen subsectoren: het aantal treden verschilt per subsector, dus een tredescore van de ene subsector zegt niets over die van de andere. Waar subsectoren om dezelfde cel strijden wordt daarom op iets anders beslist, bij wonen op de hoogte van het exploitatiesaldo en bij werken op een uniforme prioriteit van bestaande dominante cel, plancapaciteit en stimuli die aan de kans voorafgaat. Zie [[Geschiktheid]].
 
@@ -75,9 +75,9 @@ Per sector en subsector staat er een unit per trede-variant. Welke een toepassin
 | Sector en subsector | Beschikbare trede-varianten | Klassen in de BAU-ladder |
 |---|---|---|
 | wonen, vier subsectoren | BAU, Intensiveren, Transformeren, NbSGenuanceerd, plus twee andere | 216, ook in NbSGenuanceerd |
-| werken, nijverheid en logistiek | BAU, Intensiveren, Transformeren, NbSGenuanceerd, plus drie andere | 12 |
+| werken, industrie, bouw en logistiek (een gedeelde ladder) | BAU, Intensiveren, Transformeren, NbSGenuanceerd, plus drie andere | 12 |
 | werken, zakelijke dienstverlening | BAU, NbSGenuanceerd | 144 |
-| werken, detailhandel en overige consumentendiensten | BAU, NbSGenuanceerd | 144, en 216 in NbSGenuanceerd |
+| werken, detailhandel en consumentendiensten | BAU, NbSGenuanceerd | 144, en 216 in NbSGenuanceerd |
 | werken, overheid en kwartaire diensten | BAU, NbSGenuanceerd | 216, en 324 in NbSGenuanceerd |
 | verblijfsrecreatie | BAU, Intensiveren, Transformeren, en twee andere | 6 |
 | zon | BAU en vier aliassen daarvan onder andere namen | 60 |

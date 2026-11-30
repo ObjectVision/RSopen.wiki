@@ -4,7 +4,7 @@ Dichtheid bepaalt hoeveel actoren of objecten per eenheid oppervlak aan een loca
 
 Dichtheid wordt gebruikt in fase 4 van de pre-allocatiestappen (zie [Modelstructuur op hoofdlijnen](Modelstructuur-op-hoofdlijnen)). Zodra de allocatie een locatie toewijst aan een subsector, bepaalt de dichtheid hoeveel woningen, banen of megawatt op die locatie worden gerealiseerd. De dichtheid bepaalt daarmee indirect ook hoeveel locaties nodig zijn om een regionale claim te vervullen: bij hogere dichtheid zijn minder locaties nodig.
 
-Dichtheden zijn variant-specifiek en worden ingesteld via `VariantK.dms` en de ontwikkelpakketten. Ze veranderen ook in de tijd: per zichtjaar worden groeifactoren toegepast.
+Dichtheden zijn variant-specifiek en worden ingesteld via `VariantK.dms` en de ontwikkelpakketten. Bij werken verandert daarnaast per zichtjaar het aantal banen in de bestaande werkcellen; zie Banen in bestaande werkcellen hieronder.
 
 ## Woningdichtheid
 
@@ -63,7 +63,7 @@ De werkdichtheid wordt uitgedrukt in m² pandfootprint per hectare en is concept
 
 ### Pandfootprint per baan
 
-De kernberekening is de pandfootprint per baan (`PandFootprint_baan.dms`). Per Jobs6-subsector (nijverheid, logistiek, detailhandel, overige consumentendiensten, zakelijke dienstverlening, overheid/kwartaire diensten) wordt de verhouding m² pandfootprint / aantal banen berekend. Dit kan op twee manieren:
+De kernberekening is de pandfootprint per baan (`PandFootprint_baan.dms`). Per Jobs6-subsector (industrie, bouw, logistiek, detailhandel en consumentendiensten, zakelijke dienstverlening, overheid en kwartaire diensten) wordt de verhouding m² pandfootprint / aantal banen berekend. In de noemer tellen alleen de banen in cellen van 25 meter met een werkvoetafdruk (`IsWerkcel`): banen aan huis zitten in een woning zonder werkvoetafdruk en zouden nieuwe werkcellen te dicht maken. Dit kan op twee manieren:
 
 - Smoothed (standaard): teller en noemer worden per cel uitgesmeerd met een potentiaalfunctie met afstandsverval over 5000 m, waardoor overgangen tussen regio's geleidelijk verlopen. Beide krijgen daarbij een ondergrens (`PandFootprint_Ondergrens`, `Job_Ondergrens`) om uitschieters uit de deling te houden.
 - PerRegio: de verhouding wordt op NVM-regioniveau berekend en teruggeprojecteerd naar gridcellen. Dit geeft scherpe overgangen op de regiogrenzen.
@@ -74,25 +74,25 @@ Het berekeningsjaar voor de pandfootprint-per-baan ratio is expliciet gekoppeld 
 
 ### Maximale werkdichtheid
 
-Analoog aan wonen wordt de maximale werkdichtheid afgeleid uit waargenomen dichtheden in het basisjaar, vermenigvuldigd met een dichtheidsfactor: de pandfootprint per hectare per subsector op dezelfde schaalniveaus als bij wonen, het maximum daarvan maal de factor, uitgesmeerd over 2000 meter. Bij werken is er geen pakketdichtheid die daaronder blijft: die pandfootprint per hectare maal de banen per m² pandfootprint is de dichtheid waarmee de allocatie een cel vult. Welke dichtheidsfactor geldt, hangt af van de grondgebruiksklasse van de subsector. Voor nijverheid, logistiek en zakelijke dienstverlening, die tot de bedrijfsterreinen horen, geldt een vaste factor (`ModelParameters/Werken/DichtheidFactor_Bedrijfsterreinen`) in plaats van de generieke factor en de opslagen voor OV, water en kerngrootte; hij is geijkt op de gebouwde voetafdruk per hectare op nieuwe bedrijfsterreinen. Voor detailhandel, overige consumentendiensten en overheid en kwartaire diensten volgen de factoren (`DichtheidFactorOV_NietWonen`, `DichtheidFactorWater_NietWonen`, etc.) dezelfde structuur als bij wonen; van de drie kernfactoren telt bij werken de hoogste.
+Analoog aan wonen wordt de maximale werkdichtheid afgeleid uit waargenomen dichtheden in het basisjaar, vermenigvuldigd met een dichtheidsfactor: de pandfootprint per hectare per subsector op dezelfde schaalniveaus als bij wonen, het maximum daarvan maal de factor, uitgesmeerd over 2000 meter. Bij werken is er geen pakketdichtheid die daaronder blijft: die pandfootprint per hectare maal de banen per m² pandfootprint is de dichtheid waarmee de allocatie een cel vult. Welke dichtheidsfactor geldt, hangt af van de grondgebruiksklasse van de subsector. Voor industrie, bouw, logistiek en zakelijke dienstverlening, die tot de bedrijfsterreinen horen, geldt een vaste factor (`ModelParameters/Werken/DichtheidFactor_Bedrijfsterreinen`) in plaats van de generieke factor en de opslagen voor OV, water en kerngrootte; hij is geijkt op de gebouwde voetafdruk per hectare op nieuwe bedrijfsterreinen. Voor detailhandel en consumentendiensten en voor overheid en kwartaire diensten volgen de factoren (`DichtheidFactorOV_NietWonen`, `DichtheidFactorWater_NietWonen`, etc.) dezelfde structuur als bij wonen; van de drie kernfactoren telt bij werken de hoogste.
 
 De parameter `MinimumDichtheidToename_Werken` werkt op dezelfde manier, en ook hier is het referentiepunt de basisjaarstand en niet de stand aan het begin van het zichtjaar. Er is wel een verschil met wonen: bij werken is de noemer de hele werkgelegenheid in de cel die binnen bereik van de subsector ligt, en niet die van de subsector zelf. Dat is bewust, want de subsector die een cel wint sloopt alle andere die er staan; de toets werkt daarmee als een saldotoets die verlies voorkomt. Ook hier geldt: staat er niets, dan geldt de toets niet. De drempel staat in BAU en bijvoorbeeld in de toepassing NL2120 op 0,10.
 
-### Groeifactoren
+### Banen in bestaande werkcellen
 
-Per zichtjaar worden de pandfootprint-per-baan verhoudingen aangepast via jaarlijkse groeifactoren. De voeten staan per Jobs6-subsector in `ModelParameters/Werken/Groeifactor`; `VariantK.dms` neemt ze per variant over (`GroeiFootprintPerBaan_Nijverheid` en zo verder), zodat een toepassing ze per variant kan laten verschillen. De groeifactor wordt toegepast over de periode tussen het voorgaande zichtjaar en het huidige:
+De pandfootprint per baan van een nieuwe werkcel blijft in elk zichtjaar die van het basisjaar; `Templates/Densities/DichtheidZichtjaar_T` geeft hem door van zichtjaar naar zichtjaar. Wat in de tijd verandert, is het aantal banen in de bestaande werkcellen. Voordat werken in een zichtjaar alloceert, gaan de banen van een subsector in een cel met een werkvoetafdruk maal
 
 ```
-PandFootprint_perJob_zichtjaar = PandFootprint_perJob_vorig × (1 + groeifactor × aantal_jaren)
+Factor = (1 - Verlies + Opvang × Groei) ^ jaren
 ```
 
-Het aantal jaren in die formule is niet de volle periode tussen twee zichtjaren maar een instelbaar deel ervan (`Groeifactor_WanneerToepassen`; op 0,5 grijpt de verdunning halverwege het interval aan). Met die demper is de effectieve verdunning de helft van de ingestelde voet: bij de standaardwaarden van 1 procent per jaar voor nijverheid en 0,5 voor logistiek dus 0,5 en 0,25 procent per kalenderjaar. Beide liggen bewust onder de trend uit het rapport Ruimte voor werken, dat 2 en 1 procent geeft; die trend vlakt na 2012 af. Detailhandel staat op nul, conform het rapport. De drie dienstverlenende subsectoren volgen met de schakelaar `DienstverleningVolgtRapporttrend` de dalende trend in ruimtebeslag per baan uit hetzelfde rapport en verdichten dus; het is een schakelaar omdat de waarden uit de waarnemingsperiode tot 2019 komen en het rapport zelf waarschuwt dat verdere intensivering van publieke terreinen misschien niet reëel is. Voor zichtjaren na `JaarVanafWaarGeenWerkdichtheidMeerAangepastWordt` wordt geen verdunning toegepast, omdat een lineaire doortrekking voorbij de waarnemingsperiode niet onderbouwd is.
+met `Groei` de groei per jaar van de claim van de subsector in de regio van werken, zonder de banen aan huis, en `jaren` de jaren sinds het vorige zichtjaar, in het eerste zichtjaar sinds het basisjaar (`Templates/Allocatie/Zichtjaar_T`, `StateVoorAllocatie/Werkdichtheid`). Bij nul groei verliezen bestaande werkcellen het deel `Verlies` per jaar aan nieuwe of vernieuwde panden; van de groei vangen ze het deel `Opvang` op, en de rest gaat naar nieuwe werkcellen. Beide staan in `ModelParameters/Werken/Groeifactor` en zijn voor de zes subsectoren gelijk: `Verlies` op 0,0040 per jaar en `Opvang` op 0,68. `VariantK.dms` neemt ze per variant over (`VerliesWerkdichtheid_<subsector>` en `OpvangWerkdichtheid`). Bij deze waarden blijft een bestaande werkcel gelijk als de claim met 0,59 procent per jaar groeit.
 
-Dit mechanisme modelleert de trend dat industriële en logistieke functies in de loop der tijd meer ruimte per baan innemen. Voor kantoren geldt een apart mechanisme via de kantoorcoefficient (`Kantoorcoefficient_Groeifactor`), die de thuiswerkeffecten op de m² per baan verdisconteert.
+Wat de regel toevoegt, wordt per regio van werken begrensd op het tekort vlak voor de aanpassing, zodat de stand niet boven de claim komt; wat hij weghaalt, blijft onbegrensd en komt via de restclaim terug in de allocatie. Een cel zonder werkvoetafdruk, zoals een woning met banen aan huis, blijft gelijk. De schatting van beide waarden, de banen aan huis en het vertrek van banen bij een dalende claim staan op [[Uitwerking werken|Uitwerking-werken]].
 
 ### Thuiswerkverdikking bij kantoren
 
-Voor zakelijke dienstverlening werkt de kantoorcoefficient anders dan de trendmatige groeifactoren hierboven. De verdikkingsfactor volgt uit de verhouding tussen het doel (`VariantK/Kantoorcoefficient`, in m² BVO per baan) en de coefficient in het basisjaar (`ModelParameters/Werken/m2BVO_job_Kantoor_Basisjaar`). De noemer is de basisjaarwaarde en niet een oudere waarde van voor de bureaudeling, omdat de pandvoetafdruk per baan waarop de factor aangrijpt uit het waarnemingsjaar komt: de bureaudeling van voor het basisjaar zit daar al in en zou anders dubbel tellen. De factor is een niveauverschuiving die elk zichtjaar opnieuw op de basisjaarwaarneming wordt gelegd en dus niet compoundt; de zichtjaarketen loopt via `Subsectoren0`, zonder de override.
+Voor zakelijke dienstverlening verschuift daarnaast de dichtheid van nieuwe cellen met de kantoorcoefficient. De verdikkingsfactor volgt uit de verhouding tussen het doel (`VariantK/Kantoorcoefficient`, in m² BVO per baan) en de coefficient in het basisjaar (`ModelParameters/Werken/m2BVO_job_Kantoor_Basisjaar`, 18,0 m² per baan: de waarde van 20 van voor corona maal 0,90, de verhouding tussen het gebruiksoppervlak per baan in kantoorpanden in 2023 en in 2019). De noemer is de basisjaarwaarde en niet een oudere waarde van voor de bureaudeling, omdat de pandvoetafdruk per baan waarop de factor aangrijpt uit het waarnemingsjaar komt: de bureaudeling van voor het basisjaar zit daar al in en zou anders dubbel tellen. De factor is een niveauverschuiving die elk zichtjaar opnieuw op de basisjaarwaarneming wordt gelegd en dus niet compoundt; de zichtjaarketen loopt via `Subsectoren0`, zonder de override.
 
 Banen zijn exogeen en vormen de claim. Een ophoging van het aantal kantoorbanen in de bestaande cellen zou daarom rechtstreeks van de restclaim afgaan en de kantoorallocatie stilzetten. De bureaudeling landt in plaats daarvan als capaciteit in de bestaande voorraad, op de cellen waar kantoor in het basisjaar de werkstand domineert (`BaseData/StartState/KantoorDominantie`: een kantooraandeel van minstens `KantoorDominantieDrempel` en een werkstand van minstens `VerdikkingsMinimumStand_Kantoor`, zodat een eenmanszaak aan huis geen dominante cel oplevert). Het reguliere potentieel is een omgevingsgemiddelde (het maximum over de eigen cel en de regiogemiddelden, over 2000 m uitgesmeerd) en geen pandcapaciteit; een dichte kantoorcel heeft daardoor een potentieel onder haar eigen stand en zou nooit kunnen verdichten. Vier ingrepen op de dominante cellen:
 
@@ -133,7 +133,7 @@ De dichtheid voor verblijfsrecreatie (recreatiewoningen per hectare) is per regi
 
 ## Overzicht parameters
 
-De kolom Standaard toont de waarden in de NL2120-toepassing als voorbeeld; ze horen bij het project en niet bij de methode.
+De kolom Standaard toont de waarden in de NL2120-toepassing als voorbeeld; ze horen bij het project en niet bij de methode. Alleen de twee waarden voor de banen in bestaande werkcellen komen uit `ModelParameters/Werken/Groeifactor` op main.
 
 | Parameter | Sector | Eenheid | Standaard | Effect |
 |-----------|--------|---------|-----------|--------|
@@ -146,7 +146,8 @@ De kolom Standaard toont de waarden in de NL2120-toepassing als voorbeeld; ze ho
 | MinimumDichtheidToename_Wonen | Wonen | fractie | 0.10 | Min. relatieve verdichting, per cel van 25 meter |
 | MinimumDichtheidToename_Werken | Werken | fractie | 0.10 | Min. relatieve verdichting, per cel van 25 meter |
 | MinimaalBeschikbaarLand_Landbouw | Landbouw | ha | 0.60 | Min. beschikbaar aandeel van een schijf van 50 meter rond de cel |
-| GroeiFootprintPerBaan (per subsector) | Werken | per jaar | -0.011 tot 0.010 | Jaarlijkse verandering m²/baan |
+| VerliesWerkdichtheid_* (per subsector) | Werken | per jaar | 0.0040 | Verlies aan banen in bestaande werkcellen bij nul groei van de claim |
+| OpvangWerkdichtheid | Werken | fractie | 0.68 | Deel van de groei van de claim dat bestaande werkcellen opvangen |
 | Vermogen_ha | Zon | MW/ha | instelbaar | Vermogen per hectare zon |
 
 

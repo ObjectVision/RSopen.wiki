@@ -17,7 +17,7 @@ De BAG wordt niet als losse jaarleveringen ingelezen, maar als één volledige t
 
 De banenstand wordt afgeleid uit het Landelijk Informatiesysteem Arbeidsplaatsen (LISA) voor het peiljaar `LISA_StartYear`. LISA bevat punten (vestigingen) met bijbehorende aantallen banen per sector. Deze worden via een ruimtelijke koppeling (point-in-polygon) aan de BAG-panden van datzelfde jaar gekoppeld en vervolgens geaggregeerd naar cellen.
 
-Het model onderscheidt zes werksubsectoren (Jobs6): nijverheid, logistiek, detailhandel, overige consumentendiensten, zakelijke dienstverlening, en overheid/kwartaire diensten. Per subsector worden zowel het aantal banen als de pandvoetafdruk (m² per subsector) vastgelegd.
+Het model onderscheidt zes werksubsectoren (Jobs6): industrie, bouw, logistiek, detailhandel en consumentendiensten, zakelijke dienstverlening, en overheid en kwartaire diensten. Per subsector worden zowel het aantal banen als de pandvoetafdruk (m² per subsector) vastgelegd. De BAG kent geen gebruiksdoel voor de bouw, dus de voetafdruk van industrie en utiliteit-combi wordt over industrie en bouw verdeeld naar hun banen in LISA; zie [[Uitwerking werken|Uitwerking-werken]].
 
 De LISA-dataset is niet publiek beschikbaar. Voor wie het model zonder LISA draait, is daarom een alternatief beschikbaar (`Use_AltLISA`) waarbij gemeentelijke banenstatistieken worden gedesaggregeerd naar gridcellen op basis van het vbo-oppervlak per subsector uit de BAG.
 

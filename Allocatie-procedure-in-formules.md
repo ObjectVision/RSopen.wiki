@@ -88,7 +88,7 @@ Wanneer in een eerdere sequentie objecten worden verdrongen, levert dit restclai
 
 ### Verzorgend werken blijft bij wonen
 
-Op die verdringingsregel geldt een uitzondering voor de verzorgende werksubsectoren: detailhandel, overige consumentendiensten en overheid en kwartaire diensten. Zonder uitzondering zet de verdringing alle werkgelegenheid in een cel op nul zodra wonen die cel wint, zodat elke woningbouwlocatie de buurtvoorzieningen sloopt die er staan. Die banen komen als restclaim terug en moeten elders landen, en omdat binnen bestaand gebied nauwelijks iets beschikbaar is, landen ze op kaal buitengebied. Dat is een artefact van de celexclusieve allocatie en geen modelkeuze: de basisjaarstand zit vol cellen met woningen en banen tegelijk, dus de menging is prima representeerbaar; alleen het moment van herallocatie zou haar vernietigen.
+Op die verdringingsregel geldt een uitzondering voor de twee verzorgende werksubsectoren: detailhandel en consumentendiensten, en overheid en kwartaire diensten. Zonder uitzondering zet de verdringing alle werkgelegenheid in een cel op nul zodra wonen die cel wint, zodat elke woningbouwlocatie de buurtvoorzieningen sloopt die er staan. Die banen komen als restclaim terug en moeten elders landen, en omdat binnen bestaand gebied nauwelijks iets beschikbaar is, landen ze op kaal buitengebied. Dat is een artefact van de celexclusieve allocatie en geen modelkeuze: de basisjaarstand zit vol cellen met woningen en banen tegelijk, dus de menging is prima representeerbaar; alleen het moment van herallocatie zou haar vernietigen.
 
 Er zijn twee regels:
 

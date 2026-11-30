@@ -44,7 +44,7 @@ De stand wordt bepaald uit het aantal BAG-objecten met een logiesgebruiksdoel pe
 
 Die stand telt alleen de logiesobjecten binnen de verblijfsrecreatiegebieden van het CBS. Dat is nodig omdat de claim uit een trendanalyse komt die alleen naar diezelfde gebieden kijkt. Telt de stand daarentegen alle logies mee, dus ook hotels midden in de stad, dan staat de stand structureel boven de claim voordat er iets is gealloceerd en meldt de claimrealisatie overrealisatie.
 
-Let op dat dezelfde logiesobjecten ook meetellen in de pandvoetafdruk van de werksubsector overige consumentendiensten. Elke indicator die beide optelt, telt verblijfsrecreatie dan twee keer; zie [[Uitwerking werken|Uitwerking-werken]].
+Let op dat dezelfde logiesobjecten ook meetellen in de pandvoetafdruk van de werksubsector detailhandel en consumentendiensten. Elke indicator die beide optelt, telt verblijfsrecreatie dan twee keer; zie [[Uitwerking werken|Uitwerking-werken]].
 
 ### Geschiktheid
 
