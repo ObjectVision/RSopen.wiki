@@ -1,6 +1,6 @@
 Overflow is de manier waarop de RuimteScanner omgaat met een claim die niet past in de regio waarvoor hij geldt. De allocatie van een sector loopt in rondes over steeds grotere regio's. Wat een regio in zijn eigen ronde niet kwijt kan, blijft restclaim, en de volgende ronde zet de claim van de grotere regio opnieuw tegen de stand.
 
-![Wat er per regio met de restclaim gebeurt en wat dat landelijk betekent](overflow-restclaim.png)
+<img src="overflow-restclaim.png" width="480" alt="Wat er per regio met de restclaim gebeurt en wat dat landelijk betekent">
 
 De figuur vat de drie gevallen samen die hieronder worden uitgewerkt. Een regio met genoeg ruimte vult zijn restclaim; een regio met te weinig ruimte laat de rest over aan de volgende ronde; een regio die zijn claim al gehaald had, krijgt een negatieve restclaim die op nul wordt begrensd. Omdat het tekort doorschuift en het overschot blijft staan, kan de landelijke stand boven de som van de claims uitkomen.
 
@@ -27,7 +27,7 @@ Elke ronde rekent zelfstandig. De ronde per pendelregio neemt de claim van de pe
 
 Dat bepaalt wat een regio met een tekort kan verwachten. Een stadregio die zijn claim niet haalt, krijgt in de ronde per pendelregio alleen iets terug als die pendelregio als geheel nog een restclaim heeft. Zit een andere stadregio in dezelfde pendelregio boven zijn claim, dan streept dat overschot het tekort weg voordat de ronde begint. Wat een hogere ronde neerzet, landt op de geschiktste vrije cellen van de hele grotere regio, en dat hoeven niet de cellen van de stadregio met het tekort te zijn. Het model houdt daarbij de sectorvolgorde in stand: het gaat niet terug naar een sector die al gealloceerd is.
 
-![Overflow op de kaart: wat niet past, gaat een ronde hoger](overflow-rondes.png)
+<img src="overflow-rondes.png" width="480" alt="Overflow op de kaart: wat niet past, gaat een ronde hoger">
 
 Een voorbeeld uit een landelijke run met BAU en WLO hoog laat zien hoe ver dat kan gaan. Het ommeland van Rotterdam groeit van 2023 tot 2050 met 97.384 woningen, en het grootste deel daarvan komt uit de hogere rondes:
 
