@@ -55,9 +55,9 @@ In Claassens en Koomen (2017) lag de nadruk op het verklaren van waargenomen pri
 
 De locatievariabelen zijn gekozen omdat ze prijsvariatie op verschillende schaalniveaus verklaren: de UAI op zeer lokaal niveau (voorzieningen in de directe omgeving), de reistijd tot een OV-knooppunt op regionaal niveau, en de reistijd tot 500.000 inwoners op landsdeelniveau (Randstad versus de rest van Nederland). De natuur- en waterfracties (#566, spec `rs_groen`) waarderen de groenblauwe omgeving: natuur op wandel- en fietsafstand (schijf 0 tot 2,5 km, naar Daams et al. 2016) en water in de directe omgeving (0 tot 500 m).
 
-Fracties van stadsgroen, landbouw en bermgroen binnen 500 m zijn getest maar bewust weggelaten: hun coëfficiënten bleken buurtopbouw te meten in plaats van groenwaardering (negatieve tekens bij stedelijke woningtypen). De geteste varianten blijven als sensitiviteit beschikbaar; zie [R-pipeline](https://github.com/jipclaassens/PriceIndices/wiki/R-pipeline).
+Fracties van stadsgroen, landbouw en bermgroen binnen 500 m zijn getest maar bewust weggelaten: hun coëfficiënten meten buurtopbouw in plaats van groenwaardering (negatieve tekens bij stedelijke woningtypen). De geteste varianten blijven als sensitiviteit beschikbaar; zie [R-pipeline](https://github.com/jipclaassens/PriceIndices/wiki/R-pipeline).
 
-De drie bereikbaarheids- en voorzieningenvariabelen corresponderen een op een met wegingsfactoren in de ontwikkelpakketten (Tabel 7 in [[Uitwerking wonen]]); de natuur- en waterterm hebben geen ontwikkelpakket-weging.
+De drie bereikbaarheids- en voorzieningenvariabelen corresponderen een op een met wegingsfactoren in de ontwikkelpakketten (de pakkettabel op [[Uitwerking wonen]]); de natuur- en waterterm hebben geen ontwikkelpakket-weging.
 
 ### Waarom geen fixed effects
 
@@ -65,7 +65,7 @@ In hedonische analyses worden vaak gebiedsgebonden fixed effects (gemeente, wijk
 
 1. Het doel is prijzen voorspellen op plekken waar nu geen of andere woningen staan. Voor onbebouwde locaties bestaat geen geschatte fixed effect, en het overnemen van het effect van een omliggend gebied zou een precisie suggereren die er niet is.
 2. Gebiedsgebonden fixed effects zouden een groot deel van de ruimtelijke prijsvariatie absorberen die het model juist nodig heeft om te sturen. De geschiktheid moet verschillen tussen locaties herleiden tot interpreteerbare, in het model bekende factoren (bereikbaarheid, voorzieningen, groen); met fixed effects zou dat ruimtelijke patroon in niet-interpreteerbare constanten per gebied zitten.
-3. Sommige locatiekenmerken veranderen tijdens de simulatie, zoals het voorzieningenniveau (UAI) en groen nabij. Hun prijseffect moet expliciet geschat zijn om scenario-effecten te kunnen doorrekenen, bijvoorbeeld de waardering van nieuw groen in de indicator [[Woningwaarde agv groenveranderingen]].
+3. Sommige locatiekenmerken veranderen tijdens de simulatie, zoals natuur en water nabij. Hun prijseffect moet expliciet geschat zijn om scenario-effecten te kunnen doorrekenen, bijvoorbeeld de waardering van nieuw groen in de indicator [[Woningwaarde agv groenveranderingen]].
 
 Fixed effects voor de tijd zitten wel in het model: de transactiejaar-dummy's vangen de landelijke prijsontwikkeling af en vormen per woningtype de prijsindex. De overige coëfficiënten zijn daardoor geschoond voor het prijspeil van het transactiejaar. De keerzijde van het weglaten van gebiedsgebonden fixed effects is dat de locatiecoëfficiënten mede niet-waargenomen omgevingskwaliteit kunnen oppikken die met de opgenomen variabelen samenhangt; de coëfficiënten zijn dus associaties en geen causale effecten.
 
@@ -73,9 +73,9 @@ Fixed effects voor de tijd zitten wel in het model: de transactiejaar-dummy's va
 
 De schattingsuitvoer wordt per woningtype als csv-bestand aangeleverd (`Estimates_<datum>_<spec>_<type>.csv`, met per variabele de coëfficiënt, standaardfout, t- en p-waarde en het 95%-betrouwbaarheidsinterval). Het inlezen gebeurt in `BaseData/Suitabilities/Wonen/PrijsIndex` (`cfg/main/BaseData/Suitabilities/PrijsIndex.dms`):
 
-- `ModelParameters/NVM_filedate` (de set `20260711` is de `rs_groen`-set met natuur- en waterfracties) bepaalt welke bestandsdatum van de coëfficiënten wordt gebruikt.
+- `ModelParameters/NVM_filedate` bepaalt welke bestandsdatum van de coëfficiënten wordt gebruikt, en daarmee ook de map van de regionale en landelijke kenmerken. Het model leest de set `20261014`, de `rs_groen`-specificatie met natuur- en waterfracties.
 - De R-pipeline levert schone termnamen; alleen de bouwperiode- en transactiejaar-dummies worden hernoemd naar modelnamen (`bouwperiode_va2002` wordt `d_constrgt2001`, `trans_year_2023` wordt `Y2023`). Overige termen matchen een op een met de whitelist `Classifications/Vastgoed/HouseCharacteristics_src`.
-- `ModelParameters/NVM_coeff_Year` (momenteel `2023`) bepaalt welke jaardummy als prijspeil wordt gehanteerd.
+- `ModelParameters/NVM_coeff_Year` (`2023`) bepaalt welke jaardummy als prijspeil wordt gehanteerd.
 
 Naast de coëfficiënten leest het model uit dezelfde NVM-data afgeleide gemiddelde woningkenmerken per woningtype in (`RegionalAvgCharacteristics`): gemiddeld perceeloppervlak, aantal kamers, aandeel goed onderhouden en aandeel hoogbouw, landelijk en regionaal. Deze gemiddelden worden gebruikt waar kenmerken van individuele woningen niet bekend zijn (zie de verwervingskosten hieronder).
 
@@ -83,16 +83,18 @@ Het volledige stappenplan bij een nieuwe schattingsronde staat in [Koppeling met
 
 ### Geschatte natuur- en watercoëfficiënten
 
-Ter illustratie de twee groenblauwtermen uit run `Estimates_20260711` (spec `rs_groen`):
+De twee groenblauwtermen uit de set die het model leest, `NVM_filedate` 20261014 met de specificatie `rs_groen`:
 
 | WP4 | natuur (0 tot 2500 m) | water (0 tot 500 m) |
 |---|---|---|
-| appartement | +0,44 | +0,63 |
-| rijtjeswoning | +0,43 | +0,33 |
-| twee-onder-een-kap | +0,63 | +0,42 |
-| vrijstaand | +0,47 | +0,54 |
+| appartement | +0,44*** | +0,63*** |
+| rijtjeswoning | +0,38*** | +0,38*** |
+| twee-onder-een-kap | +0,57*** | +0,45*** |
+| vrijstaand | +0,41*** | +0,55*** |
 
-Interpretatie: 10 procentpunt meer natuur binnen 2,5 km komt overeen met circa 4,4 tot 6,5 procent hogere woningprijs; 10 procentpunt meer water binnen 500 m met circa 3,3 tot 6,5 procent. Alle vier de coëfficiënten zijn sterk significant.
+Significantie: `***` op 99 procent, `**` op 95 procent, `*` op 90 procent.
+
+Interpretatie: 10 procentpunt meer natuur binnen 2,5 km komt overeen met 3,9 tot 5,8 procent hogere woningprijs; 10 procentpunt meer water binnen 500 m met 3,9 tot 6,5 procent.
 
 ## Toepassing 1: potentiële opbrengsten van nieuwbouw
 
@@ -117,12 +119,12 @@ prijs per woning = exp( constante
 
 De invulling en aannames:
 
-- Het woningtype (WP4) is een ingesteld kenmerk van het ontwikkelpakket (Woonpand type in Tabel 7) en bepaalt welke coëfficiëntenset wordt gebruikt.
+- Het woningtype (WP4) is een ingesteld kenmerk van het ontwikkelpakket (`WP4_name` in de pakkettabel) en bepaalt welke coëfficiëntenset wordt gebruikt.
 - De woningkenmerken komen uit het ontwikkelpakket: woonoppervlak, aantal kamers en de hoogbouw-indicator. De lotsize-term krijgt het perceel per woning, dus het uitgeefbare oppervlak inclusief de voetafdruk van het gebouw, en niet de tuin. De coefficient is op perceel geschat (#628). Een guard is niet nodig omdat het perceel minstens de voetafdruk is: in de pakkettabel wordt afgedwongen dat de uitgeefbare fractie niet kleiner is dan de bebouwingsgraad (#618).
 - Voor nieuwbouw wordt aangenomen dat de onderhoudsstaat goed is en de bouwperiode na 2001 valt (beide dummy's op 1). Het prijspeil is het jaar `NVM_coeff_Year` via de bijbehorende jaardummy.
-- De wegingsfactoren uit het ontwikkelpakket (Tabel 7) schalen de bijdrage van de drie bereikbaarheids- en voorzieningenvariabelen: een weging groter dan 1 laat een pakket sterker reageren op die factor, zodat bijvoorbeeld zeer stedelijke pakketten vooral op locaties met veel voorzieningen renderen. Om te voorkomen dat een weging ongelijk aan 1 ook het nationale prijsniveau van het pakket opdrijft, wordt per gewogen term het gemiddelde extra effect over de beschikbare cellen weer afgetrokken (de correctieterm in de formule). De weging verschuift zo alleen de relatieve aantrekkelijkheid tussen locaties.
+- De wegingsfactoren uit het ontwikkelpakket schalen de bijdrage van de drie bereikbaarheids- en voorzieningenvariabelen: een weging groter dan 1 laat een pakket sterker reageren op die factor, zodat bijvoorbeeld zeer stedelijke pakketten vooral op locaties met veel voorzieningen renderen. Om te voorkomen dat een weging ongelijk aan 1 ook het nationale prijsniveau van het pakket opdrijft, wordt per gewogen term het gemiddelde extra effect over de cellen die in het basisjaar voor de subsector beschikbaar zijn weer afgetrokken (de correctieterm in de formule). De weging verschuift zo alleen de relatieve aantrekkelijkheid tussen locaties.
 - De natuur- en waterfracties hebben geen ontwikkelpakket-weging en worden met de fracties van het basisjaar ingevuld: locaties bij bestaande natuur of bestaand water krijgen een reeel hogere verwachte opbrengst. De allocatie corrigeert die opbrengsten per zichtjaar voor de natuur en het water die er aan het begin van dat zichtjaar liggen, met een vertraging van een zichtjaar om endogeniteit te vermijden; zie [[Geschiktheid]]. De waardering van de verandering zelf gebeurt in [[Woningwaarde agv groenveranderingen]].
-- De UAI-coëfficiënt is geschat op het UAI-raster van 2012 (netwerkgebaseerd); in het model wordt een op de BAG gebaseerde, zelf berekende UAI ingevuld (potentiaal van winkels, bijeenkomst- en logiesfuncties en monumentale panden binnen 5 km), zodat dezelfde maat binnen het model beschikbaar is.
+- De UAI-coëfficiënt is geschat op het UAI-raster van 2012 (netwerkgebaseerd), en het model vult hetzelfde raster in, op een schaal van 0 tot 100 (`SourceData/Diversen/PerDomainT/UAI_2012_network`). De UAI verandert daardoor niet tijdens de simulatie.
 - Cellen zonder locatiegegevens krijgen de gemiddelde prijs per woning van dat pakket over Nederland (#595).
 - De uitkomst staat op het prijspeil van `NVM_coeff_Year` en wordt met een landelijke factor (`WoningPrijsVerandering_...`, op basis van de gemiddelde verkoopprijs van bestaande koopwoningen, CBS) geschaald naar het startjaar van het model.
 
@@ -136,10 +138,10 @@ Voor de verwervingskosten wordt dezelfde prijsfunctie toegepast op de bestaande 
 - Voor kenmerken die niet in de BAG staan (perceeloppervlak, aantal kamers, onderhoudsstaat, hoogbouw) worden de regionale gemiddelden per woningtype uit de NVM-data ingevuld. De onderhoudsstaat is dus het regionale aandeel goed onderhouden woningen, niet een aanname van 100 procent zoals bij nieuwbouw.
 - De bouwperiode komt uit de BAG: per woningtype en per cel gaat het naar aantal woningen gewogen gemiddelde van de bouwperiodecoëfficiënten de exponent in, net als de andere gemiddelde kenmerken. Zonder die term zou de hele voorraad tegen de referentieklasse, bouwjaar vanaf 2002, worden gewaardeerd, en dat is de duurste klasse (#675).
 - Elk woon-verblijfsobject krijgt de prijs van zijn woningtype in de cel van zijn adrespunt. De waarden van de verblijfsobjecten van een pand worden opgeteld en over de cellen van het pand verdeeld in dezelfde verhouding als zijn woningen en zijn voetafdruk; een verblijfsobject zonder pand telt op de cel van zijn punt. Zo staan de woningwaarde en de woningen van de stand op dezelfde cellen, ook waar het adrespunt van een pand in een buurcel ligt (#869). Deze post is gelijk voor alle ontwikkelpakketten.
-- De prijsfunctie kent geen energielabel. Het waardeverschil naar label komt in de geschiktheid als aparte opslag op de verwervingskosten, met coëfficiënten uit de literatuur; zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
+- De prijsfunctie kent geen energielabel, en de verwervingskosten evenmin: het label werkt alleen in de [[Herontwikkelingskans]], als factor op de jaarlijkse kans dat een perceel aan de beurt is.
 - Voor niet-woningen is een hedonische schatting niet goed mogelijk vanwege de heterogeniteit van commercieel vastgoed. Hun verwervingsprijs komt uit de WOZ-brondata van het CBS, als verhouding op de woningprijs ter plaatse, gewogen naar het aandeel hallen in het vloeroppervlak; zie [[Exploitatiesaldo wonen|Exploitatiesaldo-wonen]].
 
-In het exploitatiesaldo komen daar per zichtjaar een factor voor de vervangingsstroom, een opslag naar het energielabel en een opslag naar het aandeel koopwoningen bij, en worden de kosten over het kadastrale perceel verdeeld; ook wordt eventueel een waardevermindering door [[funderingsschade|Funderingsschade]] in mindering gebracht, afhankelijk van de variantinstellingen. Die bewerkingen horen bij de geschiktheid. De indicator [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]] gebruikt de verwervingskostenkaart zelf, per cel.
+In het exploitatiesaldo gaat daar de korting voor corporatiebezit af en komt per zichtjaar een factor voor de vervangingsstroom bij, en worden de kosten over het kadastrale perceel verdeeld; ook wordt eventueel een waardevermindering door [[funderingsschade|Funderingsschade]] in mindering gebracht, afhankelijk van de variantinstellingen. Die bewerkingen horen bij de geschiktheid. De indicator [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]] gebruikt de verwervingskostenkaart zelf, per cel.
 
 ## Toepassing 3: waardering van veranderingen
 
@@ -169,7 +171,7 @@ Doordat dezelfde `P_rest` voor beide jaren wordt gebruikt, valt alle prijsvariat
 | Onderdeel | Locatie |
 |---|---|
 | Inlezen coëfficiënten | `cfg/main/BaseData/Suitabilities/PrijsIndex.dms` (`BaseData/Suitabilities/Wonen/PrijsIndex`) |
-| Toegestane termnamen | `cfg/main/Classifications/Vastgoed.dms` (`HouseCharacteristics_src`) |
+| Toegestane termnamen | `cfg/main/Classifications/Vastgoed/NVM.dms` (`HouseCharacteristics_src`) |
 | Nieuwbouwprijs per OP | `cfg/main/Templates/Suitabilities/Woningwaarde.dms` (`Woningwaarde_OP_T`) |
 | Prijs zonder natuur en water | `cfg/main/Templates/Suitabilities/Woningwaarde_perWoningType_zonderGroen.dms` |
 | Verwervingskosten | `BaseData/Suitabilities/Wonen/Verwervingskosten` |

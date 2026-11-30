@@ -1,6 +1,6 @@
 Deze indicator geeft de marktwaarde van de in het model gebouwde nieuwbouwwoningen per cel (AdminDomain), in euro's. De waarde komt rechtstreeks uit de woningwaarde in de wonen-suitability: bij de allocatie bepaalt het model per ontwikkelpakket (OP) een hedonische nieuwbouwprijs, en die prijs wordt hier per cel zichtbaar gemaakt als een aparte uitkomst (#482).
 
-> Niet te verwarren met [[Woningwaarde agv groenveranderingen]]: díe indicator geeft de *verandering* in waarde door veranderend groen (een Δ). Deze indicator geeft het *waardeniveau* van de gerealiseerde nieuwbouw.
+De indicator [[Woningwaarde agv groenveranderingen]] is een andere: die geeft de verandering in waarde door veranderend groen. Deze indicator geeft het waardeniveau van de gerealiseerde nieuwbouw.
 
 ## Rekenwijze
 
@@ -19,11 +19,11 @@ Beide termen worden hergebruikt uit de container `WaardeNabijheidGroen/Nieuwbouw
 
 ### Hedonische prijs
 
-De nieuwbouwprijs per woning is het semi-logaritmische hedonische model uit de woningprijsmodule (NVM-transactiedata, rs_groen-set), toegepast op de kenmerken van het gealloceerde ontwikkelpakket (woningtype WP4, grootte, dichtheid, locatiewegingen voor centraliteit/OV/voorzieningen). De prijs bevat ook de natuur- en waterfracties (`fr_natuur_tot2500m`, `fr_water_500m`; zie [[Woningwaarde agv groenveranderingen]]), ingevuld met de fracties van het basisjaar. Deze indicator gebruikt die prijs ongewijzigd, dus het gerapporteerde waardeniveau hoort bij de natuur- en waternabijheid van het basisjaar. Wat de groenverandering daar bovenop doet staat apart in `WaardeVeranderingDoorGroenVerandering_NieuwbouwWoningen`. Die twee overlappen niet: bij elkaar opgeteld geven ze precies de marktwaarde van dezelfde nieuwbouw bij de fracties van het zichtjaar, dus ze mogen naast elkaar in een batenoverzicht. De correctie voor de groennabijheid aan het begin van een zichtjaar (#637) werkt alleen in de allocatie door, niet in het hier gerapporteerde waardeniveau. Zie [[Hedonisch woningprijsmodel]] en `Templates/Suitabilities/Woningwaarde_OP_T`.
+De nieuwbouwprijs per woning is het semi-logaritmische hedonische model uit de woningprijsmodule (NVM-transactiedata, rs_groen-set), toegepast op de kenmerken van het gealloceerde ontwikkelpakket (woningtype WP4, woonoppervlak, perceel per woning en kamers) en van de locatie (voorzieningen, reistijd naar 500.000 inwoners en naar een OV-knooppunt). De indicator neemt de prijs zonder de wegingsfactoren van het pakket (`Prijs_perWoning_zWeging`); de gewogen prijs stuurt alleen de allocatie. De prijs bevat ook de natuur- en waterfracties (`fr_natuur_tot2500m`, `fr_water_500m`; zie [[Woningwaarde agv groenveranderingen]]), ingevuld met de fracties van het basisjaar. Deze indicator gebruikt die prijs ongewijzigd, dus het gerapporteerde waardeniveau hoort bij de natuur- en waternabijheid van het basisjaar. Wat de groenverandering daar bovenop doet staat apart in `WaardeVeranderingDoorGroenVerandering_NieuwbouwWoningen`. Die twee overlappen niet: bij elkaar opgeteld geven ze precies de marktwaarde van dezelfde nieuwbouw bij de fracties van het zichtjaar, dus ze mogen naast elkaar in een batenoverzicht. De correctie voor de groennabijheid aan het begin van een zichtjaar (#637) werkt alleen in de allocatie door, niet in het hier gerapporteerde waardeniveau. Zie [[Hedonisch woningprijsmodel]] en `Woningwaarde_OP_T`.
 
 ### Cumulatieve nieuwbouw
 
-Het aantal nieuwbouwwoningen is het netto voorraadverschil zichtjaar − basisjaar (≥ 0), net als bij de groenwaardering. Het telt álle nieuwbouw sinds het basisjaar die in het zichtjaar nog staat, inclusief de waargenomen BAG-nieuwbouw van het eerste decennium (#550). Voor die BAG-cellen levert de OP-match (`StartState_metBAGnieuwbouw/OPMatch_BAGnieuwbouw`, zie [[BAG nieuwbouw in details]]) de `OP_rel` en daarmee de prijs.
+Het aantal nieuwbouwwoningen is het netto voorraadverschil zichtjaar − basisjaar (≥ 0), net als bij de groenwaardering. Het telt álle nieuwbouw sinds het basisjaar die in het zichtjaar nog staat, inclusief de nieuwbouw uit de BAG na het basisjaar, die in de stand van elk zichtjaar zit en niet in die van het basisjaar (#550). Voor die BAG-cellen levert de OP-match (`StartState_metBAGnieuwbouw/OPMatch_BAGnieuwbouw`, zie [[BAG nieuwbouw in details]]) de `OP_rel` en daarmee de prijs.
 
 ## Netto contante waarde
 
@@ -33,7 +33,7 @@ Naast het nominale bedrag staat de netto contante waarde in het basisjaar (`Nieu
 
 - Per gealloceerd OP: de prijs hangt af van het ontwikkelpakket dat in de cel is gealloceerd; de waarde van de bestaande voorraad valt buiten deze indicator (die zit in de verwervingskosten / [[Woningwaarde agv groenveranderingen]]).
 - Prijsniveau-afhankelijk: als semi-logaritmisch hedonisch model schaalt de euro-waarde mee met de volledige woningprijs; fouten in het prijsniveau (bv. door VBO-oppervlakten) werken evenredig door.
-- Cumulatief: het waardeniveau betreft de volledige nieuwbouw sinds het basisjaar, niet enkel het laatste decennium.
+- Cumulatief: het waardeniveau betreft de volledige nieuwbouw sinds het basisjaar, niet alleen die van de laatste periode.
 
 ## Configuratie
 

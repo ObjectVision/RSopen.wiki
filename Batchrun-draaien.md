@@ -13,11 +13,17 @@ In `batch/` staan meerdere scripts. Ze zijn niet gelijkwaardig.
 | Script | Waarvoor |
 |---|---|
 | `Preflight.py` | toetst vooraf of een productierun mag beginnen: de sleutelparameters tegen het profiel van de projectlijn en de invoer die pas laat in de run wordt gelezen |
-| `Run2120.ps1` | de reeks zelf: basisdata, variantdata en de allocatie per zichtjaar, met het diagnoseharnas achter de gekozen zichtjaren |
+| `RunAllocatie.ps1` | de reeks zelf: basisdata, variantdata en de allocatie per zichtjaar, met het diagnoseharnas achter de gekozen zichtjaren |
 | `RunIndicatoren.ps1` | de indicatorenexport, leest de stand uit de tifs en hoeft dus niet te alloceren |
 | `ToetsOplevering.ps1` | beoordeelt na afloop of de uitkomst opleverbaar is, zonder opnieuw te rekenen |
 | `MaakOplevering.ps1` | stelt uit de ruwe uitvoer een opleveringsmap samen |
+| `Waakhond.ps1` | geen eigen script maar de functie waarmee de drie PowerShell-scripts hierboven GeoDmsRun starten: met een plek in de gedeelde rij van zware runs, een waakhond op voortgang en een geheugenrem |
 | `VergelijkUitvoer.py` | legt twee uitvoermappen naast elkaar en zegt per tif of hij gelijk is, en zo niet hoeveel het scheelt |
+| `RodeItems.py` | zoekt in de hele boom de items buiten de templates waarvan de metainfo faalt |
+| `OntkoppeldNaarHash.py` | hernoemt de ontkoppelde bestanden van een LocalData eenmalig naar hun naam met de hash van de fingerprint, zodat een bestaande LocalData bruikbaar blijft |
+| `OntkoppeldOpruimen.py` | toont per ontkoppeld bestand de oudere standen met hun omvang en verwijdert ze pas na akkoord |
+| `IjkDichtheidsrem.py` en `IjkDichtheidWerken.py` | leggen de dichtheidsrem van wonen en de dichtheid van werken naast de nieuwbouw in de BAG; ijking, geen onderdeel van een run |
+| `VariantK_AlleenBAU.py` en `VariantK_hernoemen.py` | onderhoud van `VariantK.dms` bij een merge tussen `main` en een projecttak |
 | `csv_naar_parquet.py` | zet een grote brontabel, zoals de LISA-punten, eenmalig om van csv naar parquet en toetst of de inhoud gelijk bleef |
 | `RunAll.cmd` en de andere `.cmd`-scripts | een run van basisdata tot indicatoren met het scenario en de varianten vast in de scripts; niet geschikt voor een reeks |
 
@@ -26,9 +32,6 @@ niet het staplog, en ze plakken de staplogs achter elkaar in een gedeeld logbest
 `LocalDataProjDir` op een vast pad, wat leest alsof het de uitvoer stuurt terwijl die variabele wordt
 genegeerd: de werkelijke uitvoermap volgt uit de mapnaam boven `cfg`. Gebruik ze niet voor een
 productiereeks.
-
-De naam `Run2120` komt uit de NL2120-toepassing, maar het script is daar alleen in zijn
-standaardwaarden aan gebonden. Scenario, varianten, zichtjaren en paden zijn allemaal parameters.
 
 ## Wat er op de machine moet staan
 
@@ -40,11 +43,9 @@ zonder dat de configuratie verandert, dus een run kan halverwege van engine wiss
 verschil in uitkomst niet meer toe te wijzen.
 
 De configuratie bewaakt zelf een ondergrens. In `cfg/main.dms` staat een IntegrityCheck die
-`GeoDMSVersion() >= 17.0904` eist, dus alles onder 17.9.4 valt meteen om met een melding die zegt dat
-je een nieuwere versie nodig hebt. Dat is de ondergrens van de configuratie; de BAG-stores van de
-BAG-Tools lezen pas vanaf GeoDMS 20.23 (zie [BAG verwerking](BAG-verwerking)). Geen van beide is
-het advies: neem de build die als standaardwaarde van `-Exe` in de scripts staat, want daarop draaien
-de productieruns.
+`GeoDMSVersion() >= 20.24` eist, dus alles onder 20.24 valt meteen om met een melding die zegt dat
+je een nieuwere versie nodig hebt. Dat is de ondergrens en niet het advies: neem de build die als
+standaardwaarde van `-Exe` in de scripts staat, want daarop draaien de productieruns.
 
 Draai je een reeks op twee machines tegelijk, controleer dan dat beide op dezelfde build staan. Dat
 is de eerste vraag die je achteraf niet meer kunt beantwoorden.
@@ -80,7 +81,7 @@ NL2120-productieruns draaien heeft er 128.
 
 ### PowerShell 7 en Python
 
-Zie de valkuil verderop. Kort: `Run2120.ps1` draait wel onder Windows PowerShell 5.1, maar handelt
+Zie de valkuil verderop. `RunAllocatie.ps1` draait wel onder Windows PowerShell 5.1, maar handelt
 daar een gefaalde stap verkeerd af.
 
 `Preflight.py` en `VergelijkUitvoer.py` vragen Python 3, `csv_naar_parquet.py` daarnaast het pakket
@@ -89,31 +90,32 @@ draait vanuit een eigen `PrivDataDir`, maakt die parquet daar eerst met `csv_naa
 
 ## De reeks starten
 
-Alle padparameters hebben een standaardwaarde die naar de productiemachine wijst. Op een andere
-machine kloppen die niet, dus geef ze expliciet mee:
+De padparameters volgen standaard uit de werkkopie waarin het script staat: `-Cfg` is `cfg\main.dms`
+ernaast, `-LocalData` de map die GeoDMS voor die werkkopie afleidt en `-LogDir` de map
+`batch\log\runallocatie`. Alleen `-Exe` wijst naar een vaste build onder `C:\Program Files\ObjectVision`;
+staat die build niet op de machine, geef dan het pad naar de eigen `GeoDmsRun.exe` mee. Een voorbeeld
+uit de NL2120-toepassing:
 
 ```powershell
-pwsh -NoProfile -File C:\ProjDir\RSopen_NL2120_productie\batch\Run2120.ps1 `
-  -Exe       'C:\Program Files\ObjectVision\GeoDms20.23.1.m\GeoDmsRun.exe' `
-  -Cfg       'C:\ProjDir\RSopen_NL2120_productie\cfg\main.dms' `
-  -LocalData 'C:\LocalData\RSopen_NL2120_productie' `
-  -LogDir    'C:\ProjDir\RSopen_NL2120_productie\batch\log\run2120' `
+pwsh -NoProfile -File C:\ProjDir\RSopen_NL2120_productie\batch\RunAllocatie.ps1 `
   -Scenario  'WLO_hoog' `
   -Varianten BAU,BAU2,NbSGenuanceerd `
   -DiagnoseNaZichtjaar Y2040,Y2120
 ```
 
-Scenario en varianten in dit voorbeeld horen bij de NL2120-toepassing; zie
-[[Toepassing: NL2120|Toepassing-NL2120]] voor wat die namen betekenen.
+Scenario, varianten en zichtjaren in dit voorbeeld horen bij die toepassing; zie
+[[Toepassing: NL2120|Toepassing-NL2120]] voor wat die namen betekenen. Zonder `-Varianten` rekent het
+script BAU en BAU2.
 
 Twee parameters verdienen toelichting.
 
-`-LocalData` stuurt niet waar GeoDMS schrijft. Dat volgt uit de mapnaam hierboven en is niet met een
-omgevingsvariabele te verleggen: `LocalDataProjDir` als omgevingsvariabele wordt genegeerd, en het
-script wist die variabele dan ook bij de start. Het script gebruikt `-LocalData` alleen om te kijken
-of de ontkoppelde invoer er staat, of er al standen van deze reeks staan, en voor de
-dictionary-controle. Geef je er een andere map aan dan waar GeoDMS werkelijk schrijft, dan kijken
-die controles naar de verkeerde plek en melden ze niets.
+`-LocalData` verlegt niet waar GeoDMS schrijft. Dat volgt uit `LocalDataDir` in het register plus de
+mapnaam boven `cfg`, en is niet met een omgevingsvariabele te verleggen: `LocalDataProjDir` als
+omgevingsvariabele wordt genegeerd, en het script wist die variabele dan ook bij de start. Het script
+gebruikt `-LocalData` om te kijken of de ontkoppelde invoer er staat, of er al standen van deze reeks
+staan, en voor de dictionary-controle. Laat je hem leeg, dan neemt het de map die GeoDMS afleidt.
+Geef je een andere map, dan stopt het script voordat het rekent, want dan zouden de controles naar de
+verkeerde plek kijken terwijl GeoDMS in zijn eigen map een andere reeks kan overschrijven.
 
 `-DiagnoseNaZichtjaar` laat het diagnoseharnas meedraaien na de genoemde zichtjaren, en daarnaast
 een keer per variant de basisjaarcontroles. Dat kost ongeveer acht minuten per zichtjaar per variant
@@ -129,14 +131,19 @@ niet uit de pas kan lopen met `Model_FirstZichtjaar`, `Model_ZichtjaarInterval` 
 De basisdata gaat in vier stappen, elk in een eigen proces: Run1 met de pandtypering, Run2 en Run3
 met de rest van wat de allocatie leest, en Run4 met de basisdata voor de indicatoren. Een eigen
 proces per stap is nodig omdat GeoDMS een te lezen bestand bindt wanneer het de configuratie laadt:
-wat Run1 schrijft, is in hetzelfde proces voor Run2 niet te lezen. Run4 kost ruim een uur en heeft
-geen fingerprint; staan die bestanden er al, sla de stap dan over met `-ZonderIndicatorBasedata`.
-`RunIndicatoren.ps1` toetst later of ze er zijn.
+wat Run1 schrijft, is in hetzelfde proces voor Run2 niet te lezen. Run4 kost ruim een uur en
+schrijft alleen iets in een projectlijn waarvan de indicatoren de landgebruikskaart of het domein
+Water vragen (`ModelParameters/Indicatoren/Domein`); in het profiel Standaard is hij leeg. Staan die
+bestanden er al, sla de stap dan over met `-ZonderIndicatorBasedata`. `RunIndicatoren.ps1` toetst
+later of ze er zijn.
 
 ## Wat het script controleert voordat het rekent
 
-Vier toetsen, allemaal bedoeld om een reeks van uren niet op een verkeerde aanname te laten
+Vijf toetsen, allemaal bedoeld om een reeks van uren niet op een verkeerde aanname te laten
 beginnen.
+
+De eerste is de toets op `-LocalData` hierboven: wijkt die af van de map waarin GeoDMS deze
+configuratie leest en schrijft, dan stopt het script.
 
 De schakelaar `ModelParameters/OntkoppelStedelijkeKlasses` wordt naast de bedoeling van de aanroeper
 gelegd. Staat die op TRUE, dan alloceert alleen de landbouw en nemen de stedelijke sectoren hun
@@ -158,12 +165,13 @@ Na de basisdata worden de dictionarybestanden gecontroleerd op relatieve paden. 
 `0Dictionary.dms` kan een relatief pad krijgen en is dan bij het teruglezen onvindbaar.
 
 Bij de start toont het script daarnaast de schakelaars uit de configuratie waar de run van afhangt
-zonder ze zelf te zetten, zoals `AlleenEindjaar`, `Model_FirstZichtjaar` en `Model_FinalYear`, zodat
-in het schermlog staat waarmee is gerekend.
+zonder ze zelf te zetten, namelijk `Model_FirstZichtjaar`, `Model_FinalYear` en `ExotenActief`, met
+de build, de configuratie, de LocalData, de varianten en de stand van de gedeelde rij, zodat in het
+schermlog staat waarmee is gerekend.
 
 ## De preflight
 
-`Run2120.ps1` toetst wat het zelf nodig heeft. Een bredere controle is `Preflight.py` (#833), die je
+`RunAllocatie.ps1` toetst wat het zelf nodig heeft. Een bredere controle is `Preflight.py`, die je
 draait voordat je een productiereeks start:
 
 ```powershell
@@ -175,7 +183,9 @@ is. De eerste laag legt de sleutelparameters naast het profiel van de projectlij
 `Preflight/Profiel/Regel` in `cfg/main/Preflight.dms` heeft per projectlijn een kolom met de stand die
 bij een productierun hoort, en `ModelParameters/Productieprofiel` zegt welke kolom geldt (zie
 [[Productieprofielen]]). Zo begint
-een reeks niet op een vergeten testinstelling. De tweede laag kijkt of de invoer er staat die pas laat
+een reeks niet op een vergeten testinstelling. In dezelfde laag toetst het script of elke regio van
+een allocatie-indeling die in gebruik is helemaal binnen of helemaal buiten het studiegebied ligt, en
+toont het de regio's die over de grens lopen. De tweede laag kijkt of de invoer er staat die pas laat
 in de run wordt gelezen: de ontkoppelde basisdata, de claims van het eerste zichtjaar en, in een
 projectlijn met een plancapaciteitsoplegging, de planwoningen.
 
@@ -192,13 +202,31 @@ Elke stap krijgt een eigen logbestand met tijdstempel in de logmap, plus een reg
 met tijd, stapnaam, itempad, exitcode en het aantal seconden.
 
 ```powershell
-Get-Content C:\ProjDir\RSopen_NL2120_productie\batch\log\run2120\status.tsv -Tail 10 -Wait
+Get-Content C:\ProjDir\RSopen_NL2120_productie\batch\log\runallocatie\status.tsv -Tail 10 -Wait
 ```
 
 De exitcode alleen is geen bewijs. Een ontbrekend bronbestand komt als GDAL-fout in het log terwijl
 de exitcode 0 blijft, en de gevraagde waarde komt dan leeg terug. Het script toetst daarom ook op
 regels met `[E]` in het staplog, en meldt een stap als mislukt zodra een van beide iets zegt. Draai
 je een stap met de hand, doe dat dan ook.
+
+Elke GeoDmsRun loopt via `Waakhond.ps1`, en dat doen `RunIndicatoren.ps1` en de rekenende trap van
+`ToetsOplevering.ps1` ook. Eerst vraagt de stap een plek in een gedeelde rij van zware runs op de
+machine: een map met een claim per lopende run, met de soort (`-RijSoort`, landelijk of regionaal) en
+de verwachte piek van het eigen geheugen (`-RijPiekGB`, in `RunAllocatie.ps1` standaard 350 GB voor
+een landelijke en 50 GB voor een regionale run). Een landelijke run start niet naast een andere
+landelijke, en de claims samen blijven onder het budget dat in `Waakhond.ps1` staat. Past een stap
+niet, dan staat hij op wacht en zegt de regel wie er voor gaan; de wachttijd telt niet mee in de
+seconden van `status.tsv`.
+
+Tijdens de stap kijkt een waakhond elke minuut of het proces nog leeft: groeit het log, leest of
+schrijft het proces bytes, of maakt het een paginafout. Blijft dat `-WaakhondMinuten` lang uit
+(standaard 15, 0 zet hem uit), dan stopt het script het proces op zijn PID, zet het een `[E]`-regel
+met de reden onder het staplog en start het de stap opnieuw, `-HerhalingenNaVastlopen` keer
+(standaard een keer). Een geheugenrem stopt een stap die meer dan 25 procent boven `-RijPiekGB` komt,
+of die van de runs in de rij het verst boven zijn claim zit wanneer de machine boven de commitgrens in
+`Waakhond.ps1` komt. Zo'n stap start het script niet opnieuw: de reeks stopt, behalve na een meting.
+Geef de stap dan een hogere `-RijPiekGB` en hervat met `-StartBij`.
 
 Het decimaalteken in `status.tsv` volgt de landinstelling van de shell die de reeks startte. In een
 bestand dat over meerdere runs is volgeschreven kunnen dus komma's en punten door elkaar staan. Lees
@@ -235,7 +263,7 @@ bij de scripts.
 | indicatorenexport ontkoppeld: het exportzichtjaar zelf, per variant en per herhaling | 18 minuten |
 
 De late zichtjaren zijn sneller doordat ze met een verkorte allocatieopzet rekenen; die staat in
-`ModelParameters/Skeleton` en geldt vanaf het zichtjaar dat daar is ingesteld, in deze reeks 2070. De
+`ModelParameters/Advanced/Skeleton` en geldt vanaf het zichtjaar dat daar is ingesteld, in deze reeks 2070. De
 spreiding komt verder vooral van wat er nog meer op de machine draait en niet van de vordering van
 de reeks: op een drukke avond loopt een zichtjaar op tot het dubbele van wat het op een lege machine
 kost.
@@ -259,9 +287,10 @@ landelijke tabel en de claimrealisatie hangen niet van de indeling af. De andere
 `Landschap_<naam>` los.
 
 Welke bestanden de export schrijft, hangt af van `ModelParameters/Productieprofiel`: de
-indicatordomeinen die het profiel levert (zie [[Productieprofielen]]), en in RuimteVoorWoningbouw de
-woningbouwset. Voor de woningbouwset staan de twee schakelaars hieronder standaard uit, want de
-woningbouwtabel leest kolommen waarvan de kaart niet in de set zit.
+indicatordomeinen die het profiel levert (zie [[Productieprofielen]]). De projectlijn
+RuimteVoorWoningbouw, die op een eigen tak in pbl-nl/model-RSopen staat, schrijft in plaats daarvan de
+woningbouwset; daar staan de twee schakelaars hieronder standaard uit, want de woningbouwtabel leest
+kolommen waarvan de kaart niet in de set zit.
 
 De ketens tussen de zichtjaren lopen standaard ontkoppeld (#824). De cumulatieve indicatoren
 (contante waarden per periode, koolstof, methaan, sterfte, SOMERS) lezen het vorige zichtjaar; in
@@ -351,7 +380,7 @@ run niet stilletjes anders instelt.
 
 ### De brondata staat op een andere plek dan op de buurmachine
 
-In `cfg/main/ConfigSettings.dms` staan twee paden dubbel, met een machinenaam als commentaar erachter
+In `cfg/main/ConfigSettings.dms`, een kopie van `ConfigSettings.dms.example`, staan twee paden dubbel, met een machinenaam als commentaar erachter
 en telkens een van de twee uitgeschakeld. De reden is dat de bronmap op de ene machine een niveau
 dieper hangt dan op de andere. Voor je begint controleer je dus of de actieve regel op jouw machine
 naar een bestaande map wijst.

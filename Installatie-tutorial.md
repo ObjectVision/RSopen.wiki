@@ -10,10 +10,10 @@ Voor een reeks zichtjaren over meerdere varianten, die uren duurt, zie [[Batchru
 
 Installeer een recente release van [GeoDMS](https://github.com/ObjectVision/GeoDMS/releases). Welke
 versie je minstens nodig hebt bepaalt de configuratie zelf: `cfg/main.dms` draagt een IntegrityCheck
-die versie 17.9.4 of hoger eist en anders meteen afbreekt met de melding dat je een nieuwere versie
+die versie 20.24 of hoger eist en anders meteen afbreekt met de melding dat je een nieuwere versie
 moet gebruiken. Dat is de ondergrens en niet het advies. De configuratie loopt mee met de
-ontwikkeling van de engine, dus draai bij voorkeur dezelfde versie als de rest van het project; voor
-de NL2120-toepassing is dat `GeoDms20.17.0.m`.
+ontwikkeling van de engine, dus draai bij voorkeur dezelfde versie als de rest van het project: de
+build die als standaardwaarde van `-Exe` in de scripts in `batch/` staat.
 
 De installatie zet elke versie in een eigen map onder `C:\Program Files\ObjectVision`, dus meerdere
 versies naast elkaar bijten elkaar niet, en een batchrun kiest er een via het volledige pad naar
@@ -47,8 +47,9 @@ De geografische brondata wordt niet met de repo meegeleverd en is omvangrijk. Ee
 bovendien niet openbaar: plancapaciteiten en enkele andere bestanden staan apart onder `PrivDataDir`.
 Neem voor toegang contact op met de ontwikkelaars van het model bij Object Vision en PBL.
 
-De paden naar de brondata staan in `cfg/main/ConfigSettings.dms`, in de container `Overridable`. Ze
-zijn allemaal opgebouwd uit `%sourceDataDir%`, dus in de regel hoef je alleen die ene instelling goed
+De paden naar de brondata staan in `cfg/main/ConfigSettings.dms`, in de container `Overridable`. Dat
+bestand staat niet in de repo, want de paden verschillen per machine: maak het als kopie van
+`cfg/main/ConfigSettings.dms.example` en pas de paden aan. Ze zijn allemaal opgebouwd uit `%sourceDataDir%`, dus in de regel hoef je alleen die ene instelling goed
 te zetten. Twee paden staan er dubbel in, met een machinenaam als commentaar erachter: op de ene
 machine hangt de bronmap een niveau dieper dan op de andere. Controleer welke van de twee bij jouw
 installatie hoort.
@@ -97,10 +98,13 @@ maar vraagt per zichtjaar een eigen aanroep. Zie [[Batchrun draaien|Batchrun-dra
    configuratie herladen met alt + r.
 
 2. Maak de voorbewerkte gegevens in twee lagen. Eerst de generieke, met
-   `/WriteBaseData/Generate_Run1` en daarna `/WriteBaseData/Generate_Run2`. Herlaad, en maak dan de
-   variantspecifieke gegevens met `/WriteVariantData/per_Variant/<variant>/Generate_Run1` en daarna
-   `/Generate_Run2`. De tweede ronde bestaat omdat een deel van de afleidingen de uitkomst van de
-   eerste ronde als invoer terugleest.
+   `/WriteBaseData/Generate_Run1`, `/WriteBaseData/Generate_Run2` en `/WriteBaseData/Generate_Run3`,
+   met een herlaadbeurt tussen elke twee. Herlaad, en maak dan de variantspecifieke gegevens met
+   `/WriteVariantData/per_Variant/<variant>/Generate_Run1` en daarna `/Generate_Run2`. De rondes
+   bestaan omdat een deel van de afleidingen de uitkomst van een eerdere ronde als invoer terugleest,
+   en GeoDMS een te lezen bestand bindt wanneer het de configuratie laadt. Vragen de indicatoren de
+   landgebruikskaart of het domein Water, dan komt daar `/WriteBaseData/Generate_Run4_IndicatorenData`
+   bij.
 
 ![image](https://github.com/user-attachments/assets/ecb6b22b-2ec5-4a56-85c4-330863cf2eaa)
 
