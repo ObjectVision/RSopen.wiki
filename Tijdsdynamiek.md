@@ -2,11 +2,11 @@ De RuimteScanner werkt niet met een enkele tijdstap, maar simuleert ruimtelijke 
 
 ## Basisjaar en eindjaar
 
-Het model kent drie ankerjaren, met tussen haakjes de waarde in de NL2120-toepassing:
+Het model kent drie ankerjaren in `ModelParameters.dms`, met tussen haakjes de standaardwaarde:
 
 - `Model_StartYear` (2023): het basisjaar van waaruit de simulatie start. De stand in dit jaar (woningen, banen, pandfootprints, landgebruik) vormt de uitgangssituatie.
 - `Model_FirstZichtjaar` (2040): het eerste zichtjaar, en daarmee het tweede modeljaar na het basisjaar.
-- `Model_FinalYear` (2120): het laatste jaar waarvoor de allocatie wordt doorgerekend.
+- `Model_FinalYear` (2060): het laatste jaar waarvoor de allocatie wordt doorgerekend. Een toepassing kan verder rekenen; NL2120 bijvoorbeeld loopt tot 2120.
 
 Het basisjaar heeft een dubbele functie. Het is zowel het startpunt van de allocatie als het ijkjaar voor dichtheden: de verhouding woningen per hectare en banen per m² pandfootprint in dit jaar vormt de referentie voor alle dichtheidsberekeningen in latere zichtjaren.
 
@@ -28,21 +28,15 @@ Tussen het basisjaar en het eindjaar liggen de zichtjaren: de tijdstippen waarvo
 2. Het eerste zichtjaar (`Model_FirstZichtjaar`).
 3. Vanaf daar een zichtjaar per `Model_ZichtjaarInterval` jaar, tot en met het eindjaar (`Model_FinalYear`). Een IntegrityCheck eist dat het eindjaar precies op dat raster valt, anders zou het wegvallen.
 
-In de NL2120-toepassing, met een interval van tien jaar, zijn dat negen zichtjaren, Y2040 tot en met Y2120. Elk zichtjaar kent een voorganger (`PrevYear`); voor het eerste is dat het basisjaar. De allocatie voor een zichtjaar bouwt voort op de resultaten van zijn voorganger.
+Met de standaardwaarden en een interval van tien jaar zijn dat drie zichtjaren, Y2040, Y2050 en Y2060; in de toepassing NL2120 zijn het er negen, tot en met Y2120. Elk zichtjaar kent een voorganger (`PrevYear`); voor het eerste is dat het basisjaar. De allocatie voor een zichtjaar bouwt voort op de resultaten van zijn voorganger.
 
-Het eerste zichtjaar is instelbaar; in de NL2120-toepassing staat het op 2040 (#658). De TIGRIS-claim voor 2030 ligt in veel regio's onder de stand van het basisjaar, bij de banen zelfs in vrijwel alle regio's. Het model kan geen woningen of banen slopen om een claim te halen, dus daar kon alleen overrealisatie uitkomen; zie [[Claimrealisatie]]. Met 2040 als eerste zichtjaar vervalt die klem voor het merendeel van de regio's. De eerste allocatiestap beslaat dan zeventien jaar in plaats van zeven. De groeifactoren rekenen met de werkelijke periodelengte uit `Zichtjaar/PrevYearRange_rel`, dus dat gaat vanzelf goed, maar het tussenstation 2030 ontbreekt wel in de padafhankelijkheid.
+Het eerste zichtjaar is instelbaar en staat op 2040 (#658). De TIGRIS-claim voor 2030 ligt in veel regio's onder de stand van het basisjaar, bij de banen zelfs in vrijwel alle regio's. Het model kan geen woningen of banen slopen om een claim te halen, dus daar kan alleen overrealisatie uitkomen; zie [[Claimrealisatie]]. Met 2040 als eerste zichtjaar speelt dat voor het merendeel van de regio's niet. De eerste allocatiestap beslaat dan zeventien jaar in plaats van zeven. De groeifactoren rekenen met de werkelijke periodelengte uit `Zichtjaar/PrevYearRange_rel`, dus dat gaat vanzelf goed, maar het tussenstation 2030 ontbreekt wel in de padafhankelijkheid.
 
-De claims lopen niet zo ver door als de zichtjaren. TIGRIS levert tot en met 2060, en `ModelParameters/Advanced/FromWhichDoWeKeepTIGRISconstant` (2060) zorgt ervoor dat elk zichtjaar daarna de claimmap van 2060 leest. Vanaf 2070 groeit de opgave voor wonen en werken dus niet meer, en verschillen tussen varianten in die jaren komen uit de ruimtelijke sturing en niet uit extra vraag.
+De claims lopen niet altijd zo ver door als de zichtjaren. TIGRIS levert tot en met 2060, en `ModelParameters/Advanced/FromWhichDoWeKeepTIGRISconstant` (2060) zorgt ervoor dat elk zichtjaar daarna de claimmap van 2060 leest. In een reeks die verder loopt, zoals die van NL2120, groeit de opgave voor wonen en werken vanaf 2070 dus niet meer, en verschillen tussen varianten in die jaren komen uit de ruimtelijke sturing en niet uit extra vraag. Daarom draait de allocatie vanaf `ModelParameters/Advanced/Skeleton/VanafZichtjaar` (2070) verkort: de kolom `RolNaXZichtjaar` van de allocatietabel zegt per regel of hij dan volledig, met minder iteraties of niet meer meedoet.
 
-### AlleenEindjaar
+### Padafhankelijkheid
 
-De parameter `AlleenEindjaar` (standaard: FALSE) bepaalt of alle zichtjaren worden doorlopen of alleen het eindjaar.
-
-Bij TRUE springt het model direct van het basisjaar naar het eindjaar. De tussenliggende zichtjaren worden niet berekend en verschijnen niet in de GeoDMS-boom. Dit bespaart rekentijd, maar de padafhankelijkheid vervalt: verdichtings- en verdringingsmechanismen die normaal doorheen decennia doorwerken worden overgeslagen.
-
-Bij FALSE worden alle zichtjaren sequentieel doorlopen. De resultaten van elk zichtjaar (de stand na allocatie) vormen de input voor het volgende. Dit is de volledig padafhankelijke modus.
-
-De keuze heeft effect op de modelresultaten. Bij `AlleenEindjaar=TRUE` worden alle claims voor de gehele periode in een keer gealloceerd, waardoor het model meer ruimte in een keer opvult zonder tussentijdse terugkoppeling. In batchmodus wordt deze parameter aangestuurd via de omgevingsvariabele `AlleenEindjaar`; `RunAll.cmd` zet hem standaard op FALSE en vraagt of je toch alleen het eindjaar wilt, `Run2120.ps1` zet hem niet en toont bij de start de stand uit de configuratie.
+De allocatie rekent altijd alle zichtjaren achter elkaar. De stand na de allocatie van een zichtjaar is de invoer van het volgende, zodat verdichting, verdringing en de aangroei van het bebouwd gebied over de decennia doorwerken.
 
 Sequentieel doorrekenen is niet alleen een kwestie van nauwkeurigheid (#637). De geschiktheid voor wonen weegt de natuur en het water mee die aan het begin van een zichtjaar liggen, en dat mechanisme doet niets wanneer er maar een zichtjaar is. Zie [[Geschiktheid]].
 
@@ -54,13 +48,13 @@ Binnen elk zichtjaar doorloopt het model twee geneste lussen: sequences (buitens
 
 Iteraties zijn nodig om concurrentie tussen subsectoren te simuleren. In elke iteratie wordt een deel van de regionale claim voor elke subsector toegewezen aan de meest geschikte beschikbare locaties. Na elke iteratie blijven er restlocaties (waar nog niet is gealloceerd) en restclaims (regionale vraag die nog niet is vervuld) over. In de volgende iteratie worden de restclaims toegewezen aan de restlocaties.
 
-Het aantal iteraties wordt ingesteld via `Default_NrOfIters` in `ModelParameters.dms`, en dat staat op 15. Een hoger aantal iteraties leidt tot een fijnmaziger verdeling maar een langere rekentijd. De allocatietabel kan er per regel van afwijken: wonen en werken op NVM-niveau draaien in latere sequences op 5 iteraties in plaats van op de default.
+Het aantal iteraties wordt ingesteld via `Default_NrOfIters` in `ModelParameters/Advanced`, en dat staat op 15. Een hoger aantal iteraties leidt tot een fijnmaziger verdeling maar een langere rekentijd. De allocatietabel kan er per regel van afwijken: wonen en werken per stadregio draaien in latere sequences op 5 iteraties in plaats van op de default.
 
 ### Sequences
 
 Sequences zijn nodig om verdringing tussen sectoren op te vangen. Wanneer een sector locaties claimt waar al actoren of objecten uit een eerdere sector aanwezig waren, worden die bestaande actoren/objecten verdrongen. De verdrongen eenheden genereren restclaims die in een volgende sequence opnieuw worden gealloceerd.
 
-Het minimale aantal sequences is 2 (`Default_NrOfSequences`, afgedwongen via IntegrityCheck). In de eerste sequence worden alle sectoren in volgorde gealloceerd. In de tweede sequence worden alleen de sectoren opnieuw doorlopen die in de eerste sequence verdringing hebben ondervonden (aangestuurd via `UseInLaterSequences` per sector-allocatieregio-combinatie).
+Het minimale aantal sequences is 2 (`Default_NrOfSequences`, afgedwongen via IntegrityCheck). In de eerste sequence worden alle regels van de allocatietabel in volgorde doorlopen. In de tweede sequence alleen de regels die daarvoor zijn aangemerkt (`UseInLaterSequences` per sector-allocatieregio-combinatie), in de standaardtabel de fijnste regio per sector; die heralloceren wat in de eerste sequence is verdrongen.
 
 ### Sectorvolgorde
 

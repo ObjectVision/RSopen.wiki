@@ -80,7 +80,7 @@ Het allocatieproces wordt op meerdere niveaus herhaald. De hiërarchie is als vo
 3. Sector-alloc-regio’s: binnen elke sequentie wordt per sector-alloc-regio gealloceerd (bijvoorbeeld wonen per stadregio).  
 4. Iteraties: binnen een sector-alloc-regio wordt het allocatiemodel iteratief toegepast totdat claims zijn verwerkt.
 
-De volgorde van de sector-alloc-regio’s staat in de tabel `ModelParameters/SectorAllocRegioTabel`: per regel een sector, het regionale schaalniveau waarop de claims worden verdeeld (zoals stadregio, pendelregio of provincie), of de regel in vervolgsequenties meedoet en het aantal iteraties. Regels van dezelfde sector staan direct na elkaar, van de fijnste naar de grovere regio, zodat restclaims zo lokaal mogelijk worden opgevangen; in die tabel zet een toepassing ook haar sectoren aan en uit. Uiteindelijk wordt dus hetzelfde model meerdere keren uitgevoerd, afhankelijk van zichtjaar, sequentie, regio en iteratie.
+De volgorde van de sector-alloc-regio’s staat in de tabel `ModelParameters/SectorAllocRegioTabel`: per regel een sector, het regionale schaalniveau waarop de claims worden verdeeld (zoals stadregio, pendelregio of provincie), of de regel in vervolgsequenties meedoet en het aantal iteraties in de eerste en in de vervolgsequenties. Standaard alloceren wonen en werken elk per stadregio, dan per pendelregio en dan per provincie. Regels van dezelfde sector staan direct na elkaar, van de fijnste naar de grovere regio, zodat restclaims zo lokaal mogelijk worden opgevangen; in die tabel zet een toepassing ook haar sectoren aan en uit. Uiteindelijk wordt dus hetzelfde model meerdere keren uitgevoerd, afhankelijk van zichtjaar, sequentie, regio en iteratie.
 
 ## Sequenties en verdringing
 Sequenties zijn nodig om verdrongen objecten (zoals woningen of banen) opnieuw te kunnen alloceren.  
@@ -92,7 +92,7 @@ Op die verdringingsregel geldt een uitzondering voor de verzorgende werksubsecto
 
 Er zijn twee regels:
 
-1. Verzorgend werken blijft staan waar wonen de cel wint, inclusief de pandvoetafdruk. De hoofdfunctie van de cel wordt wonen, de voorzieningen blijven eronder staan; in de configuratie kiest `StatePrep_T/VerdringingsTak` voor deze subsectoren de behoudtak (`Allocatie_T/Impl/Behoud_Expr`) in plaats van de verdringing. Niet-verzorgend werken wordt wel gesloopt, want een fabriek verdwijnt wel als er een wijk komt, en andere sectoren die de cel overnemen, zoals waterberging of natuur, slopen ook door.
+1. Verzorgend werken blijft staan waar wonen de cel wint, inclusief de pandvoetafdruk. De hoofdfunctie van de cel wordt wonen, de voorzieningen blijven eronder staan; in de configuratie kiest `StatePrep_T/VerdringingsTak` voor deze subsectoren de behoudtak (`Allocatie_T/Impl/BehoudPlusOP_Expr`, die de bestaande stand via `Behoud_Expr` doorgeeft) in plaats van de verdringing. Niet-verzorgend werken wordt wel gesloopt, want een fabriek verdwijnt wel als er een wijk komt, en andere sectoren die de cel overnemen, zoals waterberging, slopen ook door. Alleen landbouw laat alles staan, want een gewas verdringt geen woningen of banen.
 2. Een woonontwikkelpakket brengt zelf verzorgende werkgelegenheid mee, ter hoogte van de woningdichtheid van het pakket maal de waargenomen verhouding banen per woning. Die verhouding is gemeten op de basisjaarstand in `BaseData/StartState/VerzorgendBijWonen` (de banen van de subsector op woongebiedcellen gedeeld door de woningen op diezelfde cellen) en niet als expertgetal ingevoerd, zodat zij consistent is met de basisjaarstand die de allocatie als vertrekpunt neemt; `ModelParameters/Werken/VerzorgendInWoonOP_Factor` is de bijstelfactor erop, en op 1 volgt het model de waarneming. Werkgelegenheid op bedrijventerreinen en in centrumgebieden telt in de teller niet mee, dus de verhouding is een ondergrens. De bezetting staat als ondergrens naast wat er al stond (`BehoudPlusOP_Expr`), en deze banen krijgen geen eigen pandvoetafdruk omdat zij in de plint van het pakket zitten en dus al in de gebouwvoetafdruk die het pakket oplegt.
 
 Welke subsectoren verzorgend zijn staat als data in `Classifications/Actor/Jobs6/IsVerzorgend`, met een IntegrityCheck die de vlag aan de subsectornamen bindt.
@@ -118,7 +118,7 @@ Bij allocatie is niet alleen de keuze welke subsector in welke land unit wordt o
 
 ## Iteraties
 Binnen elke sector-alloc-regio loopt het allocatieproces iteratief.  
-Elke iteratie bepaalt per subsector en regio de restclaim, de claim minus de stand van dat moment, en selecteert daarvoor de opties met de hoogste ontwikkelwinst ($S_{ij}$) tot aan de afkapgrens. Het aantal iteraties per sector-alloc-regio ligt vast in `ModelParameters/SectorAllocRegio`; zodra de regionale claims ($C_{jr}$) zijn ingevuld of er geen beschikbare cellen meer zijn, alloceert een iteratie niets meer.
+Elke iteratie bepaalt per subsector en regio de restclaim, de claim minus de stand van dat moment, en selecteert daarvoor de opties met de hoogste ontwikkelwinst ($S_{ij}$) tot aan de afkapgrens. Het aantal iteraties per sector-alloc-regio ligt vast in `ModelParameters/SectorAllocRegioTabel`; zodra de regionale claims ($C_{jr}$) zijn ingevuld of er geen beschikbare cellen meer zijn, alloceert een iteratie niets meer.
 
 ---
 
@@ -128,7 +128,7 @@ Het model kent twee grids, instelbaar via `ModelParameters/Advanced/AdminDomain_
 
 Doordat de keuze op de cel van 25 meter valt, is er geen beschikbaarheidsdrempel per AllocDomain-cel die versnippering (losse cellen, smalle linten) tegenhoudt. Die rol vervult het geclusterd alloceren hieronder.
 
-Landbouw loopt via de discrete allocatie op een ander spoor en kent wel een minimale-beschikbaarheidsdrempel: `MinimalLandAvailability_Landbouw` in `VariantParameters/VariantK`, gedefinieerd als hectare per cel van 100 meter, dus als aandeel, en toegepast als aandeel beschikbare cellen in een schijf van 50 meter rond de cel van 25 meter.
+Landbouw loopt via de discrete allocatie op een ander spoor en kent wel een minimale-beschikbaarheidsdrempel: `MinimaalBeschikbaarLand_Landbouw` in `VariantParameters/VariantK`, gedefinieerd als hectare per cel van 100 meter, dus als aandeel, en toegepast als aandeel beschikbare cellen in een schijf van 50 meter rond de cel van 25 meter.
 
 # Geclusterd alloceren
 
@@ -141,7 +141,7 @@ De stappen binnen één iteratie (zie `Templates/Allocatie/Iter_T/Iter_Allocatie
 1. Afkapgrens en arg_max (zie hierboven). Per subsector wordt met de [weighted nth element](https://github.com/ObjectVision/GeoDMS/wiki/Nth_element_weighted) de afkapgrens bepaald en met [arg_max](https://github.com/ObjectVision/GeoDMS/wiki/Argmax) per cel de winnende subsector gekozen. Dit levert een ruw allocatieresultaat op 25 m op. Voor werken is deze onderlinge keuze lexicografisch: eerst wint de subsector met de hoogste plancapaciteit- of stimuliprioriteit op die cel (een bestaande dominante kantoor- of voorzieningencel van de eigen subsector boven hard boven zacht boven stimuli, KanOp-gefilterd), pas daarbinnen de hoogste MNL-kans (`IterSubsector_T/SubsectorKeuzePrioriteit`). De tredescores zelf zijn hiervoor onbruikbaar, omdat het aantal treden per subsector verschilt. Binnen een subsector rangschikt werken bovendien op het raw-nut in plaats van de kans, omdat de MNL-noemer per cel verschilt en de rangorde verstoort; zie [[Geschiktheid]]. Bij wonen wint tussen de subsectoren het hoogste saldo, en kent de rangorde binnen een subsector twee aanvullingen: binnen eengezins heeft elke woningtypegroep een eigen zaaglijn naar het gebouwde aandeel van dat type, en de sociale huur krijgt binnen een trede een bonus op de rang naar de vrije-sectornieuwbouw van het zichtjaar in de buurt; zie [[Uitwerking wonen|Uitwerking-wonen]].
 
 2. Morfologische opschoning (lintfilter). Smalle linten, bijvoorbeeld het volbouwen van een weg dwars door de stad, worden eruit gefilterd via een erosie-dilatie (opening):
-   - Erosie: een cel overleeft alleen als minimaal een instelbaar aantal van zijn acht buren ook is gealloceerd (`ModelParameters/Advanced/MorfologischeCleaning_BuurCellen_<sector>`, per sector instelbaar omdat een bedrijventerrein van 50 meter breed vreemd is en een woonstraat van 50 meter niet; standaard 6 voor alle sectoren). Dat is de minimale beukmaat: 6 buren komt neer op 75 meter, 5 op 50 meter.
+   - Erosie: een cel overleeft alleen als minimaal een instelbaar aantal van zijn acht buren ook is gealloceerd (`ModelParameters/Advanced/MorfologischeCleaning_BuurCellen_<sector>`, per sector instelbaar omdat een bedrijventerrein van 50 meter breed vreemd is en een woonstraat van 50 meter niet; standaard 6, behalve bij wind, waar 0 de erosie uitzet omdat een turbine op een losse cel staat). Dat is de minimale beukmaat: 6 buren komt neer op 75 meter, 5 op 50 meter.
    - Dilatie: een cel hoort weer bij het resultaat als minstens één buurcel de erosie overleefde.
    - Het opgeschoonde resultaat is de oorspronkelijke allocatie binnen het gedilateerde gebied. Cellen die hierdoor afvallen krijgen `IsAfgewezen_dmv_Morfologie`.
 
@@ -160,9 +160,11 @@ Van boven naar beneden. De ruwe allocatie bevat een compact blok van 8 bij 8, ee
    | Wonen | 0,4 ha | 2 ha |
    | Werken | 0,4 ha | 2 ha |
    | Verblijfsrecreatie | 0,4 ha | 2 ha |
+   | Zon | 0,4 ha | 1 ha |
+   | Wind | geen toets | geen toets |
    | Waterberging | 2 ha (uniform) | 2 ha (uniform) |
 
-   De drempels staan in `ModelParameters/Advanced` als `Minimum_alloc_group_size_Binnenstedelijk_<sector>` en `Minimum_alloc_group_size_Buitenstedelijk_<sector>`. Waterberging valt daarbuiten: die heeft een enkele drempel `Minimum_alloc_group_size_Waterberging`, zonder het binnen- versus buitenstedelijke onderscheid. `district_8` deelt ook de niet-gealloceerde cellen in districten in; het grootste district, de niet-gealloceerde achtergrond, is als `IsNonGroup` gemarkeerd (het moet daarvoor minstens de helft van het studiegebied beslaan) en telt niet als cluster.
+   De drempels staan in `ModelParameters/Advanced` als `Minimum_alloc_group_size_Binnenstedelijk_<sector>` en `Minimum_alloc_group_size_Buitenstedelijk_<sector>`. Waterberging valt daarbuiten: die heeft een enkele drempel `Minimum_alloc_group_size_Waterberging`, zonder het binnen- versus buitenstedelijke onderscheid. Bij wind staan de drempels bewust leeg, want wind alloceert losse cellen. Ook op een perceel dat de [[Herontwikkelingskans]] voor wonen heeft vrijgelaten gelden de erosie en de minimale clusteromvang niet: zo'n perceel is zelf de ontwikkeleenheid en meestal een of enkele losse cellen. `district_8` deelt ook de niet-gealloceerde cellen in districten in; het grootste district, de niet-gealloceerde achtergrond, is als `IsNonGroup` gemarkeerd (het moet daarvoor minstens de helft van het studiegebied beslaan) en telt niet als cluster.
 
 5. Afgewezen cellen vallen terug in de volgende iteratie. Cellen in te kleine clusters (of weggefilterd door de morfologie) worden `IsAfgewezen`. Deze afwijzing wordt cumulatief over iteraties bijgehouden (`IsAfgewezen_Cumulatief`). Vanaf een instelbare iteratie (`ModelParameters/Advanced/IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc`, standaard 1) worden afgewezen cellen uit de beschikbaarheid gehaald, zodat de weighted nth element in een volgende iteratie elders zoekt.
 
@@ -184,10 +186,12 @@ Wat niet meetelt: wat er in eerdere zichtjaren is gealloceerd. Zonder die grens 
 
 Wat ook niet meetelt: de bestaande bebouwing uit het basisjaar. Dat is de eigenschap die versnippering tegenhoudt. Zou een cel naast een bestaand dorp de toets al halen omdat dat dorp er staat, dan is de minimale clusteromvang betekenisloos en krijg je precies de losse spikkels die het mechanisme moet voorkomen. Daarom geldt: het eerste cluster van een zichtjaar moet op eigen kracht aan de drempel voldoen, en pas daarna mag eraan gegroeid worden.
 
+De uitzondering is de BAG-nieuwbouw uit de startstand: die telt in elk zichtjaar mee, behalve voor waterberging, zodat een open cel in een wijk van de laatste jaren als inbreiding gebouwd kan worden.
+
 De aangroei geldt voor alle sectoren, dus ook wonen, werken en verblijfsrecreatie krijgen er clusters mee die over iteraties heen kunnen aangroeien.
 
 Let daarbij op de rol van `IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc`. Dat mechanisme lijkt een rem maar is een motor. Cellen die losliggend boven de zaaglijn uitkomen hebben geen gealloceerde buren en halen de erosie-eis nooit, ook niet met de cumulatieve toets. Zolang ze beschikbaar blijven kiest de allocatie ze elke iteratie opnieuw en wijst ze elke iteratie opnieuw af, zonder dat er iets gealloceerd wordt. Pas na blijvende uitsluiting komt de allocatie verder. De parameter staat daarom standaard op 1: een afgewezen cel blijft meteen uitgesloten voor de rest van deze sector en allocregio; een later beginpunt kost alleen lege iteraties met dezelfde eindstand. Mildere varianten, waarin een afgewezen cel terugkomt zodra zij een gealloceerde buur heeft of de erosiedrempel zou halen, laten de allocatie vastlopen of leveren per saldo niets op (#643).
 
-Een minimale beukmaat (minimale breedte van een cluster) staat als de erosie-eis per sector in de morfologische opening; een aparte breedtetoets is er niet. Samenhang wordt verder via de minimale clusteromvang afgedwongen.
+Een minimale beukmaat (minimale breedte van een cluster) staat als de erosie-eis per sector in de morfologische opening. Voor werken buiten de woonkern kan daarnaast een schijf worden geëist die helemaal gevuld is (`ModelParameters/Advanced/MorfologischeCleaning_Straal_Buitenstedelijk_Werken`); op 0 meter, de standaardwaarde, staat die toets uit. Samenhang wordt verder via de minimale clusteromvang afgedwongen.
 
-Geclusterd alloceren is generiek over de sectoren wonen, werken, verblijfsrecreatie en waterberging; die laatste heeft een eigen, uniforme drempel.
+Geclusterd alloceren is generiek over de sectoren wonen, werken, verblijfsrecreatie, zon en waterberging; waterberging heeft een eigen, uniforme drempel, en wind slaat de erosie en de toets op clustergrootte over.

@@ -1,14 +1,14 @@
-This is an English translation of the Dutch page [[Tijdsdynamiek]], which is leading. Translated on 8 November 2026 from wiki commit 428045e.
+This is an English translation of the Dutch page [[Tijdsdynamiek]], which is leading. Translated on 8 November 2026 from wiki commit 428045e. The passages on the mechanisms were brought in line with the Dutch page on 30 November 2026.
 
 The RuimteScanner does not work with a single time step, but simulates spatial developments over a series of projection years. This page describes how the temporal structure is built, which choices were made in it and which dependencies exist between parameters.
 
 ## Base year and final year
 
-The model has three anchor years, with the value in the NL2120 application in brackets:
+The model has three anchor years in `ModelParameters.dms`, with the default value in brackets:
 
 - `Model_StartYear` (2023): the base year from which the simulation starts. The state in this year (dwellings, jobs, building footprints, land use) forms the starting situation.
 - `Model_FirstZichtjaar` (2040): the first projection year, and therefore the second model year after the base year.
-- `Model_FinalYear` (2120): the last year for which the allocation is computed.
+- `Model_FinalYear` (2060): the last year for which the allocation is computed. An application can run further; NL2120, for example, runs to 2120.
 
 The base year has a double function. It is both the starting point of the allocation and the calibration year for densities: the ratio of dwellings per hectare and of jobs per m² of building footprint in this year is the reference for all density calculations in later projection years.
 
@@ -30,21 +30,15 @@ Between the base year and the final year lie the projection years: the points in
 2. The first projection year (`Model_FirstZichtjaar`).
 3. From there, a projection year every `Model_ZichtjaarInterval` years, up to and including the final year (`Model_FinalYear`). An IntegrityCheck requires the final year to fall exactly on that grid; otherwise it would drop out.
 
-In the NL2120 application, with an interval of ten years, these are nine projection years, Y2040 up to and including Y2120. Each projection year has a predecessor (`PrevYear`); for the first one this is the base year. The allocation for a projection year builds on the results of its predecessor.
+With the default values and an interval of ten years these are three projection years, Y2040, Y2050 and Y2060; in the NL2120 application there are nine, up to and including Y2120. Each projection year has a predecessor (`PrevYear`); for the first one this is the base year. The allocation for a projection year builds on the results of its predecessor.
 
-The first projection year can be set; in the NL2120 application it is 2040 (#658). The TIGRIS claim for 2030 lies below the base-year state in many regions, and for jobs in almost all regions. The model cannot demolish dwellings or jobs to meet a claim, so only overrealisation could result there; see [[Claim realisation|Claimrealisatie]] (in Dutch). With 2040 as the first projection year that constraint disappears for most regions. The first allocation step then covers seventeen years instead of seven. The growth factors use the actual length of the period from `Zichtjaar/PrevYearRange_rel`, so that works out by itself, but the intermediate step 2030 is missing from the path dependence.
+The first projection year can be set and is 2040 (#658). The TIGRIS claim for 2030 lies below the base-year state in many regions, and for jobs in almost all regions. The model cannot demolish dwellings or jobs to meet a claim, so only overrealisation can result there; see [[Claim realisation|Claimrealisatie]] (in Dutch). With 2040 as the first projection year this does not arise in most regions. The first allocation step then covers seventeen years instead of seven. The growth factors use the actual length of the period from `Zichtjaar/PrevYearRange_rel`, so that works out by itself, but the intermediate step 2030 is missing from the path dependence.
 
-The claims do not run as far as the projection years. TIGRIS delivers up to and including 2060, and `ModelParameters/Advanced/FromWhichDoWeKeepTIGRISconstant` (2060) makes every later projection year read the claim map of 2060. From 2070 onwards the requirement for housing and employment therefore no longer grows, and differences between variants in those years come from the spatial steering and not from extra demand.
+The claims do not always run as far as the projection years. TIGRIS delivers up to and including 2060, and `ModelParameters/Advanced/FromWhichDoWeKeepTIGRISconstant` (2060) makes every later projection year read the claim map of 2060. In a series that runs further, such as that of NL2120, the requirement for housing and employment therefore no longer grows from 2070 onwards, and differences between variants in those years come from the spatial steering and not from extra demand. For that reason the allocation runs in shortened form from `ModelParameters/Advanced/Skeleton/VanafZichtjaar` (2070): the column `RolNaXZichtjaar` of the allocation table states per row whether it then takes part fully, with fewer iterations or not at all.
 
-### AlleenEindjaar
+### Path dependence
 
-The parameter `AlleenEindjaar` (default: FALSE) determines whether all projection years are run or only the final year.
-
-With TRUE the model jumps directly from the base year to the final year. The intermediate projection years are not computed and do not appear in the GeoDMS tree. This saves computing time, but the path dependence is lost: densification and displacement mechanisms that normally work through over decades are skipped.
-
-With FALSE all projection years are run in sequence. The results of each projection year (the state after allocation) are the input for the next. This is the fully path-dependent mode.
-
-The choice affects the model results. With `AlleenEindjaar=TRUE` all claims for the whole period are allocated at once, so the model fills more space in one go without intermediate feedback. In batch mode this parameter is controlled through the environment variable `AlleenEindjaar`; `RunAll.cmd` sets it to FALSE by default and asks whether you want only the final year after all, `Run2120.ps1` does not set it and shows the setting from the configuration at the start.
+The allocation always computes all projection years in sequence. The state after the allocation of a projection year is the input for the next, so that densification, displacement and the growth of the built-up area work through over the decades.
 
 Running the projection years in sequence is not only a matter of accuracy (#637). The suitability for housing takes into account the nature and the water present at the start of a projection year, and that mechanism does nothing when there is only one projection year. See [[Suitability|EN-Suitability]].
 
@@ -56,13 +50,13 @@ Within each projection year the model runs two nested loops: sequences (outer lo
 
 Iterations are needed to simulate competition between subsectors. In each iteration part of the regional claim of each subsector is assigned to the most suitable available locations. After each iteration residual locations (where nothing has been allocated yet) and residual claims (regional demand not yet met) remain. In the next iteration the residual claims are assigned to the residual locations.
 
-The number of iterations is set through `Default_NrOfIters` in `ModelParameters.dms`, and it is 15. A higher number of iterations leads to a finer distribution but a longer computing time. The allocation table can deviate from it per row: housing and employment at NVM level run 5 iterations in later sequences instead of the default.
+The number of iterations is set through `Default_NrOfIters` in `ModelParameters/Advanced`, and it is 15. A higher number of iterations leads to a finer distribution but a longer computing time. The allocation table can deviate from it per row: housing and employment per city region run 5 iterations in later sequences instead of the default.
 
 ### Sequences
 
 Sequences are needed to deal with displacement between sectors. When a sector claims locations where actors or objects of an earlier sector were already present, those existing actors and objects are displaced. The displaced units generate residual claims that are allocated again in a next sequence.
 
-The minimum number of sequences is 2 (`Default_NrOfSequences`, enforced through an IntegrityCheck). In the first sequence all sectors are allocated in order. In the second sequence only the sectors that suffered displacement in the first sequence are run again (controlled through `UseInLaterSequences` per combination of sector and allocation region).
+The minimum number of sequences is 2 (`Default_NrOfSequences`, enforced through an IntegrityCheck). In the first sequence all rows of the allocation table are run in order. In the second sequence only the rows marked for it (`UseInLaterSequences` per combination of sector and allocation region), in the default table the finest region per sector; they reallocate what was displaced in the first sequence.
 
 ### Order of the sectors
 
