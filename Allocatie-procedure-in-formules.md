@@ -5,7 +5,7 @@ Het model van landallocatie en -ontwikkeling schematiseert hoe eigenaren van lan
 
 * $I$: set van land units (e.g. rastercellen), index $i$.
 * $J$: set van subsectoren (e.g. eengezins vrije sector woningen), index $j$.
-* $R$: set van regio’s (e.g. NVM, COROP, Provincie), index $r$.
+* $R$: set van regio’s (zoals stadregio, pendelregio en provincie), index $r$.
 
 ## Parameters
 - $p_{ij}$: potentiele verkoopprijs van een woonobject op land unit $i$ in subsector $j$ (met kenmerken van het onderliggende ontwikkelpakket)  
@@ -77,10 +77,10 @@ Het allocatieproces wordt op meerdere niveaus herhaald. De hiërarchie is als vo
 
 1. Zichtjaren: per zichtjaar wordt het model opnieuw uitgevoerd.  
 2. Sequenties: binnen een zichtjaar vinden meerdere sequenties plaats.  
-3. Sector-alloc-regio’s: binnen elke sequentie wordt per sector-alloc-regio gealloceerd (bijvoorbeeld wonen op NVM).  
+3. Sector-alloc-regio’s: binnen elke sequentie wordt per sector-alloc-regio gealloceerd (bijvoorbeeld wonen per stadregio).  
 4. Iteraties: binnen een sector-alloc-regio wordt het allocatiemodel iteratief toegepast totdat claims zijn verwerkt.
 
-De volgorde van de sector-alloc-regio’s staat in de tabel `ModelParameters/SectorAllocRegio`: per regel een sector, het regionale schaalniveau waarop de claims worden verdeeld (zoals NVM, COROP of Provincie), of de regel in vervolgsequenties meedoet en het aantal iteraties. Regels van dezelfde sector staan direct na elkaar, van de fijnste naar de grovere regio, zodat restclaims zo lokaal mogelijk worden opgevangen; in die tabel zet een toepassing ook haar sectoren aan en uit. Uiteindelijk wordt dus hetzelfde model meerdere keren uitgevoerd, afhankelijk van zichtjaar, sequentie, regio en iteratie.
+De volgorde van de sector-alloc-regio’s staat in de tabel `ModelParameters/SectorAllocRegioTabel`: per regel een sector, het regionale schaalniveau waarop de claims worden verdeeld (zoals stadregio, pendelregio of provincie), of de regel in vervolgsequenties meedoet en het aantal iteraties. Regels van dezelfde sector staan direct na elkaar, van de fijnste naar de grovere regio, zodat restclaims zo lokaal mogelijk worden opgevangen; in die tabel zet een toepassing ook haar sectoren aan en uit. Uiteindelijk wordt dus hetzelfde model meerdere keren uitgevoerd, afhankelijk van zichtjaar, sequentie, regio en iteratie.
 
 ## Sequenties en verdringing
 Sequenties zijn nodig om verdrongen objecten (zoals woningen of banen) opnieuw te kunnen alloceren.  
@@ -176,7 +176,7 @@ De toets is cumulatief omdat een vormtoets die alleen naar de lopende iteratie k
 
 Waar de aangroei begint en ophoudt is een bewuste afbakening, want de lopende stand `SubSector_rel` stapelt van nature veel breder op dan bedoeld.
 
-Wat wel meetelt: alle iteraties, sector-allocregios en sequenties binnen hetzelfde zichtjaar. Wonen op COROP bouwt dus voort op wat wonen op NVM heeft neergezet.
+Wat wel meetelt: alle iteraties, sector-allocregios en sequenties binnen hetzelfde zichtjaar. Wonen per pendelregio bouwt dus voort op wat wonen per stadregio heeft neergezet.
 
 Wat ook meetelt, behalve voor waterberging: cellen van andere sectoren. Een woning die tegen een nieuw bedrijventerrein aan ligt is geen versnipperde ontwikkeling, dus die mag aanhechten. Bij waterberging is de minimale clusteromvang een functionele eis, want een bergingsgebied moet zelf groot genoeg zijn om water vast te houden, en dat wordt niet anders van woningen ernaast. Daar tellen alleen eigen cellen. Een landbouwlabel telt voor geen enkele sector mee, want landbouw legt de cel niet vast en wordt elk zichtjaar opnieuw gealloceerd; anders was elke landbouwcel voor de vormtoetsen een gealloceerde cel en kon een cluster overal aanhechten.
 
