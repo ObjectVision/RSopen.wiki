@@ -92,7 +92,7 @@ De steekproef bestaat uit alle cellen met bouw en een trekking van 10 procent ui
 
 - Afstand tot een vrachtluchthaven, een op- en afrit (2018), een zeehaven (2019) en de stedelijke contour, log-getransformeerd en begrensd op minimaal 1 km; de schatting meet de contour van 2000, de toepassing de begrenzing bebouwd gebied van `BegrenzingBebouwdGebied_jaar`
 - Reistijd naar het dichtstbijzijnde OV-knooppunt (kaart van 2026) en naar 500.000 inwoners (kaart van 2024), log-getransformeerd en begrensd op 1 tot 120 minuten
-- Hedonische grondprijs 2007 (log-getransformeerd, plus 1 euro per m2)
+- Hedonische grondprijs per m2 perceel, als logaritme
 - Urban Attractivity Index (UAI) als logaritme, na optelling van 0,000001 (`ModelParameters/Werken/UAIVerschuiving`), zodat een cel zonder voorzieningen in de omgeving een eindige waarde krijgt
 - Landgebruiksaandelen in de cel (niet-beschikbaar, bouwterrein, natuur, wonen) en het aandeel overig bebouwd in een straal van 1000 m
 - Ligging in het zeehavengebied, dat vastligt (zie Vintage van de invoerdata), en ligging op een andere IBIS-werklocatie
@@ -113,7 +113,7 @@ De schatting heeft geen provinciale constanten, omdat die harde grenseffecten tu
 
 ### Vintage van de invoerdata
 
-In de schatting beschrijft elke variabele de stand aan het begin van de periode: de UAI uit de BAG van 2017, met dezelfde berekening als in de toepassing (`CalculateUAI` krijgt het BAG-jaar mee), de landgebruiksaandelen uit de BBG van 2017 en de werklocaties uit IBIS 2017. Waar geen oudere stand met dezelfde methode bestaat, gebruikt de schatting de kaart die de toepassing ook leest: de afstanden tot luchthaven, op- en afrit en zeehaven en de grondprijs van 2007. Alleen voor de stedelijke contour heeft de schatting een eigen, oudere kaart. Ook de reistijdkaarten zijn die van de toepassing, van 2024 en 2026; een oudere reistijdkaart verandert de voorspelling nauwelijks. Het zeehavengebied ligt vast (`SourceData/Grondgebruik/IBIS/Y2022/Zeehavens`): de terreinen die IBIS 2022 als zeehaventerrein typeert in veertien kernen met een zeehaven, plus de kadegebonden en niet kadegebonden terreinen in Amsterdam, Zaanstad, Velsen en Beverwijk. Schatting en toepassing lezen zo hetzelfde gebied, welke jaargang `IBIS_Year` ook aanwijst, zodat een andere typering in een nieuwere IBIS de term niet verschuift.
+In de schatting beschrijft elke variabele de stand aan het begin van de periode: de UAI uit de BAG van 2017, met dezelfde berekening als in de toepassing (`CalculateUAI` krijgt het BAG-jaar mee), de landgebruiksaandelen uit de BBG van 2017 en de werklocaties uit IBIS 2017. De grondprijs komt uit de kaart van 2017, die de NVM-verkopen van 2008 tot en met 2017 samenvat; de toepassing leest die van 2023, uit de verkopen van 2014 tot en met 2023. Beide zijn geschat met de methode van Stad en Land: per provincie, met de grondprijs van een PC4 als de som van de grondwaarden gedeeld door de som van de percelen. Een cel in een PC4 zonder verkopen krijgt de prijs van de dichtstbijzijnde cel met een eigen PC4-prijs. Waar geen oudere stand met dezelfde methode bestaat, gebruikt de schatting de kaart die de toepassing ook leest: de afstanden tot luchthaven, op- en afrit en zeehaven. Alleen voor de stedelijke contour heeft de schatting een eigen, oudere kaart. Ook de reistijdkaarten zijn die van de toepassing, van 2024 en 2026; een oudere reistijdkaart verandert de voorspelling nauwelijks. Het zeehavengebied ligt vast (`SourceData/Grondgebruik/IBIS/Y2022/Zeehavens`): de terreinen die IBIS 2022 als zeehaventerrein typeert in veertien kernen met een zeehaven, plus de kadegebonden en niet kadegebonden terreinen in Amsterdam, Zaanstad, Velsen en Beverwijk. Schatting en toepassing lezen zo hetzelfde gebied, welke jaargang `IBIS_Year` ook aanwijst, zodat een andere typering in een nieuwere IBIS de term niet verschuift.
 
 De toepassing voedt de coefficienten met de actuele stand, in de logica dat de actuele stand de groei daarna voorspelt. De landgebruiksaandelen komen uit het BBG-jaar `BBG_Year` (in de klassenindeling van de nieuwere BBG-jaargangen telt de klasse zonnepark als overig bebouwd), de andere werklocaties uit `IBIS_Year`, en de UAI wordt dynamisch berekend uit de BAG van `BAG_RecentYear` met hernormalisatie op het actuele maximum. De BBG van 2017 en de nieuwere jaargangen volgen een andere indeling van het CBS, dus schatting en toepassing gebruiken voor de landgebruiksaandelen niet precies dezelfde klassen. Cellen met ontbrekende data krijgen een nut van -1e9 en daarmee kans 0, en een `IntegrityCheck` bewaakt dat de grondprijskaart gebiedsdekkend gevuld blijft.
 
@@ -140,7 +140,7 @@ De geschiktheid voor verblijfsrecreatie volgt een vergelijkbare benadering als w
 
 - Afstand tot luchthaven, snelwegoprit, treinstation, stedelijke contour, Natura 2000
 - Reistijd naar 100.000 inwoners (log-getransformeerd)
-- Hedonische grondprijs
+- Hedonische grondprijs per m2 perceel, als logaritme
 - Landschapskwaliteit (belevingskaart)
 - Landgebruiksaandelen in de omgeving (1000m radius): landbouw, infrastructuur, bos, overige natuur, wonen, water, diversiteit
 - Bestaande verblijfsrecreatie: de voetafdruk van logies in de cel en in het venster van de cel en de acht cellen eromheen, als logaritme, zodat een nieuw park naast een bestaand park geschikt is
