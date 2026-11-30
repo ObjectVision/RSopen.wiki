@@ -18,7 +18,7 @@ Bron: RIVM, *Onderzoek naar mogelijkheden om de gezondheidsvoordelen van groen t
 
 ## Rekenwijze
 
-Per cel van 25 meter wordt eerst de groenindex in de omgeving bepaald: het gewogen gemiddelde van de NDVI binnen een straal van 500 meter (focal mean). Uitgesloten cellen (water, duinen, kwelders) tellen niet mee, niet in de teller en niet in de noemer:
+Per cel van 25 meter wordt eerst de groenindex in de omgeving bepaald: het gemiddelde van de NDVI over de cellen binnen een straal van 500 meter (focal mean), waarin elke cel even zwaar telt. Uitgesloten cellen (water, duinen, kwelders) tellen niet mee, niet in de teller en niet in de noemer:
 
 ```
 NDVI_500m(cel) = potential(NDVI, straal_500m) / potential(IsDefined(NDVI), straal_500m)
@@ -34,30 +34,17 @@ De referentiesterfte is een kans per jaar, dus de eerste vier termen samen geven
 
 De indicator levert per cel twee uitkomsten naast elkaar: `AfnamePerPeriode` voor de periode zelf, en `AfnameCumulatief` voor alles vanaf het basisjaar tot en met dit zichtjaar. De cumulatieve reeks telt de perioden tot hier op en kijkt dus niet vooruit naar zichtjaren die nog moeten komen. Naast beide kaarten staan de landelijke totalen `AfnamePerPeriode_Totaal` en `AfnameCumulatief_Totaal`.
 
-De NDVI-onzekerheid wordt expliciet meegenomen via een min-, mid- en max-variant: de onder- en bovengrens van het NDVI-bereik per landgebruiksklasse. Welke rand wordt gebruikt staat in `ModelParameters/Wonen/NDVI_basisjaar_ref` voor het basisjaar en in de variantparameter `NDVI_variant_ref` voor de zichtjaren.
+De NDVI-onzekerheid wordt expliciet meegenomen via een min-, mid- en max-variant: de onder- en bovengrens van het NDVI-bereik per landgebruiksklasse. Welke rand wordt gebruikt staat in `ModelParameters/Wonen/NDVI_basisjaar_ref` voor het basisjaar en in de kolom `NDVI_Bandbreedte` van `VariantParameters/VariantK` voor de zichtjaren.
 
 ### De bandkeuze verschilt per variant, en dat kan het teken omkeren
 
-`NDVI_variant_ref` staat per variant, niet per project. Twee varianten van dezelfde toepassing kunnen
-dus op een andere rand van hetzelfde bereik rekenen, en dan is een verschil tussen die twee deels een
-bandeffect en niet alleen een gevolg van ander landgebruik.
+`NDVI_Bandbreedte` staat per variant, niet per project. Twee varianten van dezelfde toepassing kunnen dus op een andere rand van hetzelfde bereik rekenen, en dan is een verschil tussen die twee deels een bandeffect en niet alleen een gevolg van ander landgebruik.
 
-Waarom dat het teken kan omkeren: de indicator rekent met het verschil in NDVI ten opzichte van het
-basisjaar, en het basisjaar staat op zijn eigen instelling `NDVI_basisjaar_ref`. Staat een variant op
-een andere rand dan het basisjaar, dan krijgt elke veranderde cel een sprong die niet uit het
-landgebruik komt. Bij een omzetting binnen dezelfde orde van groenheid, bijvoorbeeld agrarisch gras
-(bereik 0,30 tot 0,55, midden 0,425) naar een grasachtige natuurklasse waarvan het bereik dat midden
-omsluit, bepaalt de bandkeuze dan of het verschil positief of negatief uitvalt bij precies hetzelfde
-fysieke landgebruik.
+Waarom dat het teken kan omkeren: de indicator rekent met het verschil in NDVI ten opzichte van het basisjaar, en het basisjaar staat op zijn eigen instelling `NDVI_basisjaar_ref`. Staat een variant op een andere rand dan het basisjaar, dan krijgt elke veranderde cel een sprong die niet uit het landgebruik komt. Bij een omzetting binnen dezelfde orde van groenheid, bijvoorbeeld agrarisch gras (bereik 0,30 tot 0,55, midden 0,425) naar een grasachtige natuurklasse waarvan het bereik dat midden omsluit, bepaalt de bandkeuze dan of het verschil positief of negatief uitvalt bij precies hetzelfde fysieke landgebruik.
 
-Ter illustratie, en die waarden horen bij het project en niet bij de indicator: in de toepassing
-NL2120 staat `NDVI_variant_ref` op mid voor BAU en BAU2 en op max voor de twee NbS-varianten, terwijl
-`NDVI_basisjaar_ref` voor alle vier op mid staat. Een vergelijking tussen een BAU-kolom en een
-kolom van een NbS-variant mengt daar dus twee dingen.
+Ter illustratie, en die waarden horen bij het project en niet bij de indicator: in de toepassing NL2120 staat `NDVI_Bandbreedte` op mid voor BAU en BAU2 en op max voor de twee NbS-varianten, terwijl `NDVI_basisjaar_ref` voor alle vier op mid staat. Een vergelijking tussen een BAU-kolom en een kolom van een NbS-variant mengt daar dus twee dingen.
 
-Vermeld bij een uitkomst van deze indicator daarom altijd welke band elke variant draagt. Dat staat
-niet in het metadatablok dat bij een aanlevering wordt weggeschreven, dus de ontvanger kan het niet
-zelf zien.
+Vermeld bij een uitkomst van deze indicator daarom altijd welke band elke variant draagt. Het metadatablok dat bij een aanlevering wordt weggeschreven noemt wel de band van het basisjaar, maar niet die van de varianten, dus de ontvanger kan het niet zelf zien.
 
 ### Twee groepen bewoners
 
@@ -72,9 +59,9 @@ Wie er in het basisjaar al woonde verhuist niet, dus voor die groep telt wat er 
 
 Zonder die splitsing zou de hele bestaande voorraad elk zichtjaar een effect krijgen, ook waar er in de omgeving niets verandert.
 
-### Referentiesterfte en huishoudensgrootte per buurt
+### Referentiesterfte per buurt en bewoners per cel
 
-De referentiesterfte en de huishoudensgrootte zijn geen landelijke constanten maar komen per buurt uit de CBS Kerncijfers wijken en buurten (`SourceData/Bevolking`, jaar instelbaar met `ModelParameters/Wonen/KWB_Jaar`). Ze worden eenmaal per casus bepaald in `Basisjaar/Mortaliteit/Demografie`; de zichtjaren verwijzen daarnaar, zodat alleen de woningvoorraad en de groenindex in de tijd lopen en de sterftekans per buurt niet.
+De referentiesterfte is geen landelijke constante maar komt per buurt uit de CBS Kerncijfers wijken en buurten (`SourceData/Bevolking`, jaar instelbaar met `ModelParameters/Wonen/KWB_Jaar`). Hij wordt eenmaal per casus bepaald in `Basisjaar/Mortaliteit/Demografie`; de zichtjaren verwijzen daarnaar, zodat de sterftekans per buurt niet in de tijd loopt. De bewoners en de groenindex lopen wel mee.
 
 De sterftekans van een buurt is het waargenomen aantal sterfgevallen gedeeld door het aantal inwoners, gekrompen naar het cijfer van het bovenliggende schaalniveau:
 
@@ -84,9 +71,11 @@ sterftekans = (sterfgevallen + krimpgewicht * sterftekans_bovenliggend) / (inwon
 
 De keten loopt van buurt naar wijk naar gemeente naar landelijk. Het krimpgewicht (`Sterfte_KrimpGewicht`, standaard 500 inwoners) is de omvang waarbij een buurt voor de helft met zijn eigen waarneming meetelt en voor de helft met die van de wijk. Zonder die krimp levert een buurt van 70 inwoners met een verzorgingshuis een sterftekans van 40% per jaar op. Op nul gezet krijgt elke buurt zijn eigen ongecorrigeerde cijfer, heel hoog gezet krijgt elke buurt het landelijke cijfer.
 
-De huishoudensgrootte volgt uit het CBS-inwonertal van de buurt gedeeld door de woningvoorraad die het model in diezelfde buurt kent, begrensd tussen `PersonenPerWoning_Ondergrens` en `PersonenPerWoning_Bovengrens` (standaard 1,0 en 4,0). Die begrenzing is nodig in buurten waar het model weinig woningen kent en het CBS veel inwoners telt. Buurten zonder woningen of zonder inwoners, en cellen die aan de rand van de op 100 meter gerasterde buurtindeling buiten elke buurt vallen, krijgen het landelijke cijfer.
+De bewoners komen uit de bevolkingslaag, die inwoners en huishoudens per cel geeft. In het basisjaar zijn de inwoners de woningen van de basisjaarstand maal de personen per woning van hun buurt. Dat getal is het CBS-inwonertal van de buurt gedeeld door de woningvoorraad die het model in diezelfde buurt kent, begrensd tussen `PersonenPerWoning_Ondergrens` en `PersonenPerWoning_Bovengrens` (standaard 1,0 en 4,0). Die begrenzing is nodig in buurten waar het model weinig woningen kent en het CBS veel inwoners telt. Buurten zonder woningen of zonder inwoners, en cellen die aan de rand van de op 100 meter gerasterde buurtindeling buiten elke buurt vallen, krijgen het landelijke cijfer.
 
-Twee integriteitscontroles bewaken de koppeling: de bewoners van het model moeten optellen tot ongeveer de landelijke bevolking, en de gemodelleerde sterfte in het basisjaar tot ongeveer het landelijke sterftecijfer, beide met een marge van 5%. Naast de indicator wordt de waargenomen sterfte zelf als kaart weggeschreven (`SterfgevallenPerJaar_waargenomen`); dat is geen modeluitkomst maar de CBS-sterfte uitgesmeerd over de woningen in de buurt, waar de indicator de verandering door groen bovenop rekent.
+In een zichtjaar volgt het inwonertal het scenario. De inwoners van TIGRIS, het bevolkingsmodel achter de woningclaims, worden opgeteld per regio van de grofste indeling waarop wonen alloceert, die van de laatste woonregel in `ModelParameters/SectorAllocRegio`, de provincie. Binnen die regio gaan ze over de cellen naar de woningen van het zichtjaar maal de personen per woning van het basisjaar. Niet fijner, omdat de allocatie wat binnen een stadregio niet past laat overlopen naar de pendelregio en de provincie; pas op de provincie sluit de claim. De huishoudens gaan op dezelfde manier, met het aantal huishoudens per inwoner van de buurt uit de CBS-vierkantstatistiek.
+
+Drie integriteitscontroles bewaken de koppeling: de bewoners van het basisjaar moeten optellen tot ongeveer de landelijke bevolking volgens het CBS en de gemodelleerde sterfte in het basisjaar tot ongeveer het landelijke sterftecijfer, beide met een marge van 5%, en de bewoners van een zichtjaar tot de inwoners van TIGRIS in het studiegebied, met een marge van 1%. Naast de indicator wordt de waargenomen sterfte zelf als kaart weggeschreven (`SterfgevallenPerJaar_waargenomen`); dat is geen modeluitkomst maar de CBS-sterfte uitgesmeerd over de woningen in de buurt, waar de indicator de verandering door groen bovenop rekent.
 
 ### Parameters
 
@@ -94,11 +83,11 @@ Twee integriteitscontroles bewaken de koppeling: de bewoners van het model moete
 |---|---|---|
 | `EffectPerNDVI` | 0,04 / 0,1 | 4% lagere overlijdenskans per 0,1 NDVI-toename binnen 500 m (RIVM) |
 | `ReferentieSterfte` | per buurt, CBS KWB | Aandeel van de bewoners dat per jaar overlijdt, gekrompen naar wijk, gemeente en land |
-| `PersonenPerWoning` | per buurt, CBS KWB | Huishoudensgrootte om woningen naar bewoners te vertalen, begrensd op 1,0 tot 4,0 |
+| `PersonenPerWoning` | per buurt, CBS KWB | Personen per woning in het basisjaar, om woningen naar bewoners te vertalen, begrensd op 1,0 tot 4,0 |
 | `Sterfte_KrimpGewicht` | 500 inwoners | Gewicht van de bovenliggende regio in de sterftekans van een buurt |
 | `KWB_Jaar` | 2024 | Welk jaar van de Kerncijfers wijken en buurten wordt ingelezen |
 | `NDVI_basisjaar_ref` | mid | Welke rand van de NDVI-bandbreedte het basisjaar gebruikt |
-| `NDVI_variant_ref` | per variant | Idem voor de zichtjaren, ingesteld per variant |
+| `NDVI_Bandbreedte` | per variant | Idem voor de zichtjaren, een kolom van `VariantK` |
 
 ### Rekenvoorbeeld
 
@@ -129,16 +118,19 @@ Voor nieuwbouw geldt hetzelfde argument een schaalniveau lager. Een woonwijk is 
 
 ![Vermeden sterfgevallen door meer groen](mortaliteit-kaart.png)
 
-Per casus en zichtjaar worden vier kaarten weggeschreven als GeoTIFF, in `%LocalDataProjDir%/Indicatoren/<casus>/`:
+Per casus en zichtjaar worden zes kaarten weggeschreven als GeoTIFF, in `%LocalDataProjDir%/Indicatoren/<casus>/`:
 
 | Bestand | Inhoud |
 |---|---|
 | `Mortaliteit_NDVI_500m_<jaar>_<studiegebied>.tif` | De groenindex per cel, gemiddeld over een straal van 500 meter |
 | `Mortaliteit_NDVI_VeranderingOpLocatie_<jaar>_<studiegebied>.tif` | Verandering van die groenindex sinds het basisjaar |
 | `Mortaliteit_SterfteAfname_PerPeriode_<jaar>_<studiegebied>.tif` | Vermeden sterfgevallen in de periode tussen het vorige en dit zichtjaar |
+| `Mortaliteit_SterfteAfname_PerPeriode_ZittendeBewoners_<jaar>_<studiegebied>.tif` | Het deel daarvan bij de zittende bewoners |
+| `Mortaliteit_SterfteAfname_PerPeriode_NieuweBewoners_<jaar>_<studiegebied>.tif` | Het deel daarvan bij de nieuwe bewoners |
 | `Mortaliteit_SterfteAfname_Cumulatief_<jaar>_<studiegebied>.tif` | Vermeden sterfgevallen vanaf het basisjaar tot en met dit zichtjaar |
 
 In het basisjaar zelf schrijft `Basisjaar/Mortaliteit` daarnaast de waargenomen sterfte en de basisjaar-NDVI weg, naar de basisjaarmap in plaats van de casusmap.
+
 ## Vertaaltabellen
 
 ### 1. NDVI-bereik per LGN-klasse
@@ -152,6 +144,7 @@ De NDVI-bereiken zijn afgeleid uit het RIVM-rapport en de LGN-classificatie. Dit
 | 3 | aardappelen | 0,40 | 0,65 | |
 | 4 | bieten | 0,45 | 0,75 | |
 | 5 | granen | 0,40 | 0,75 | |
+| 6 | overige landbouwgewassen | 0,25 | 0,60 | |
 | 9 | boomgaarden | 0,30 | 0,60 | |
 | 11 | loofbos | 0,60 | 0,85 | |
 | 12 | naaldbos | 0,50 | 0,75 | |
@@ -161,6 +154,7 @@ De NDVI-bereiken zijn afgeleid uit het RIVM-rapport en de LGN-classificatie. Dit
 | 19 | bebouwing secundair bebouwd gebied | 0,05 | 0,20 | |
 | 26 | bebouwing in buitengebied | 0,05 | 0,25 | |
 | 27 | overig grondgebruik in buitengebied | 0,00 | 0,20 | |
+| 29 | zonneparken | 0,08 | 0,30 | |
 | 30 | kwelders | 0,10 | 0,35 | ✓ |
 | 31 | open zand in kustgebied | 0,00 | 0,20 | |
 | 32 | duinen met lage vegetatie | 0,10 | 0,30 | ✓ |
@@ -178,7 +172,7 @@ De NDVI-bereiken zijn afgeleid uit het RIVM-rapport en de LGN-classificatie. Dit
 | 252 | halfverharde wegen e.a. | 0,00 | 0,10 | |
 | 322 | struikvegetatie in moerasgebied | 0,25 | 0,50 | |
 
-> Volledige LGN-tabel: zie `Classifications/Grondgebruik/LGNKlasse`.
+De tabel toont een selectie, met de klassen waar de tabellen 2 en 3 naar verwijzen; de volledige LGN-tabel staat in `Classifications/Grondgebruik/LGNKlasse`.
 
 ### 2. Sector naar LGN-klasse (veranderde cellen met een gealloceerde sector)
 
@@ -190,6 +184,9 @@ Een veranderde cel die een gealloceerde sector draagt, krijgt de NDVI van de LGN
 | Werken | 19 | 0,05 | 0,20 | bebouwing in secundair bebouwd gebied, de bedrijfsklasse van LGN |
 | Waterberging | 41 | 0,05 | 0,30 | overige moerasvegetatie |
 | Landbouw | 1 | 0,30 | 0,55 | agrarisch gras, de grootste landbouwklasse, voor alle gewassen |
+| Verblijfsrecreatie | 26 | 0,05 | 0,25 | bebouwing in buitengebied |
+| Wind | 26 | 0,05 | 0,25 | bebouwing in buitengebied: LGN kent geen windturbineklasse |
+| Zon | 29 | 0,08 | 0,30 | zonneparken |
 
 ### 3. Beheertype naar LGN-klasse (nieuw opgelegde natuur)
 
@@ -296,7 +293,7 @@ Een cel met een gealloceerd ontwikkelpakket krijgt geen enkele landgebruiksklass
 | Boom | 0,45 | 0,45 | 0,75 | 0,45 | 0,45 | 0,75 |
 | Struik | 0,25 | 0,25 | 0,25 | 0,50 | 0,50 | 0,50 |
 
-> De waarden staan in `Classifications/Grondgebruik/OPSubklasseK`, naast de carbonklassen die dezelfde subklassen gebruiken voor de koolstofindicator.
+De waarden staan in `Classifications/Grondgebruik/OPSubklasseK`, met een kolom per rand en per inrichtingstype (`Stedelijk` en `Natuurinclusief`), naast de koolstofkentallen die dezelfde subklassen gebruiken voor de koolstofindicator.
 
 BAG-nieuwbouwcellen dragen ook een gematcht ontwikkelpakket (#550), maar het model heeft ze niet ingericht en de waarneming van het basisjaar ziet ze al; ze houden daarom de NDVI van het basisjaar, net als bij [[Verharding]] en de groenfracties van [[Woningwaarde agv groenveranderingen]].
 
@@ -308,7 +305,8 @@ BAG-nieuwbouwcellen dragen ook een gematcht ontwikkelpakket (#550), maar het mod
 - De koppeling van sectoren, beheertypen en landbouwtypen aan een LGN-klasse betreft een best passende toekenning; deze is per regel verfijnbaar.
 - Een veranderde cel die een gealloceerde sector draagt krijgt de NDVI van die sector, ook als haar type in dezelfde periode is veranderd. Voor landbouw is dat agrarisch gras, voor elk gewas.
 - BAG-nieuwbouwcellen houden de NDVI van het basisjaar; woningen die na de LGN-jaargang van het basisjaar zijn gebouwd zitten dan nog niet in de index.
-- De sterftekans per buurt is die van het waarnemingsjaar en loopt niet mee in de tijd: vergrijzing, verandering van de bevolkingssamenstelling en medische vooruitgang zitten er niet in. Alleen de woningvoorraad en de groenindex veranderen per zichtjaar.
-- De huishoudensgrootte is de verhouding tussen het CBS-inwonertal en de modelwoningvoorraad van de buurt. Waar het model de voorraad anders telt dan het CBS, zit dat verschil in de huishoudensgrootte; de begrenzing op 1,0 tot 4,0 vangt de uitschieters af.
+- De sterftekans per buurt is die van het waarnemingsjaar en loopt niet mee in de tijd: vergrijzing, verandering van de bevolkingssamenstelling en medische vooruitgang zitten er niet in. Alleen de bewoners en de groenindex veranderen per zichtjaar.
+- De personen per woning in het basisjaar zijn de verhouding tussen het CBS-inwonertal en de modelwoningvoorraad van de buurt. Waar het model de voorraad anders telt dan het CBS, zit dat verschil in die verhouding; de begrenzing op 1,0 tot 4,0 vangt de uitschieters af.
+- In een zichtjaar klopt het inwonertal per provincie met TIGRIS, maar binnen de provincie blijft de verhouding tussen buurten die van het basisjaar: een buurt die vergrijst of verjongt, houdt haar personen per woning ten opzichte van de rest van de provincie.
 - Nieuwe bewoners worden afgezet tegen het landelijke gemiddelde in het basisjaar (`Regio_ref` staat op NL). Een fijnere regio-indeling zou de veronderstelde herkomst van nieuwe bewoners realistischer maken; die keuze staat op één plek in de configuratie.
 - De cumulatieve reeks houdt de vermeden sterfgevallen per jaar constant binnen een periode, op het niveau aan het eind van die periode. Bij lange perioden overschat dat het effect van groen dat pas laat in de periode is aangelegd.

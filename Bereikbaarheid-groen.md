@@ -78,7 +78,7 @@ De BGT-vlakken worden vergrid naar 2,5 m, waar per cel het groenoppervlak `Fract
 In een zichtjaar verandert het groen mee met het gealloceerde landgebruik. De volgorde is dezelfde als die van `NatuurCel` in `Groenfracties_T`, zodat de twee kanten van het model niet uiteenlopen:
 
 - Wonen: het groenoppervlak komt uit het terreingebruik van het gealloceerde ontwikkelpakket (`OP_Buurt/Terreinoppervlakte/Totaal/Groen`), zodat verschillende woonmilieus hun eigen groenaandeel meebrengen. Die terreinoppervlakte is genormaliseerd op een vaste hectare en wordt daarom met `AdminDomain/NrHaPerCell` naar het celoppervlak geschaald. Dit geldt alleen waar het model het pakket ook fysiek heeft ingericht: een BAG-nieuwbouwcel draagt wel een gematcht pakket maar geen inrichting door het model, en houdt daarom het BGT-basisjaargroen, dezelfde toets als in [[Verharding]] en in de groenfracties van [[Woningwaarde agv groenveranderingen]].
-- Werken en verblijfsrecreatie: een groenfractie `1 - verharding`, waarbij de verharding variant-afhankelijk is (`FractieGroenWerken`, `FractieGroenVerblijfsrecreatie`, geschaald met `VerhardingTovDefault` per variant). De tak voor verblijfsrecreatie bestaat alleen als die sector in de toepassing aanstaat.
+- Werken en verblijfsrecreatie: een groenfractie `1 - verharding`, waarbij de verharding variant-afhankelijk is (`FractieGroenWerken`, `FractieGroenVerblijfsrecreatie`, geschaald met de kolom `Verhardingsfactor` van `VariantK`). De tak voor verblijfsrecreatie bestaat alleen als die sector in de toepassing aanstaat.
 - Landgebruiksmutatie: een cel waarvan het landgebruik sinds het basisjaar is veranderd krijgt de waarde die bij het nieuwe landgebruik hoort (`LU_Mutatie`, het verschil tussen de [[landgebruikskaart|Landgebruikskaart]] van het zichtjaar en die van het basisjaar, dus gealloceerde en exogeen opgelegde veranderingen allebei). Is dat hedonisch natuur, dan telt de hele cel als groen, want de BGT-groenfractietabel geeft bos, heide, struik en grasland een groenaandeel van 1,00. Elke andere mutatie zet het groen op nul, open water inbegrepen, want de waarneming uit het basisjaar beschrijft dan niet langer wat er ligt. Een gewaswissel binnen de landbouw kan de waarneming alleen verhogen en niet verlagen, want de landbouwallocatie wisselt elk zichtjaar gewassen over vrijwel het hele landelijk gebied en dat is geen verandering van de landsdekking; alleen de expliciet natte klassen, riet en moerasbomen, tellen als winst (#637).
 - Overige cellen behouden het BGT-basisjaargroen.
 
@@ -155,24 +155,25 @@ BGT (zonder groenklasse-niveau):
 
 ## Toetsing aan een referentie
 
-Naast de drie maten toetst de container `BereikbaarheidGroen/Normtoets` het groen aan twee referenties (#400). De waarden staan in `ModelParameters/Indicatoren/Groennorm`, met de herkomst van elke referentie in de property `Source`. Geen van de referenties is een wettelijke of landelijk vastgestelde norm.
+Naast de drie maten toetst de container `BereikbaarheidGroen/Normtoets` het groen aan drie referenties (#400). De waarden staan in `ModelParameters/Indicatoren/Groennorm`, met de herkomst van elke referentie in de property `Source`. Geen van de referenties is een wettelijke of landelijk vastgestelde norm.
 
 | Toets | Vraag | Referentie |
 |---|---|---|
 | Beschikbaarheid | hoeveel m2 groen heeft een woning binnen de straal, als ze dat groen deelt met alle woningen die het binnen dezelfde straal hebben? | 75 m2 per woning (`GroenPerWoning`), als gemiddelde over een gebied |
+| Beschikbaarheid per inwoner | dezelfde vraag per inwoner, met het groen gedeeld met alle inwoners binnen de straal | 50 m2 openbaar groen per inwoner (`GroenPerInwoner`), als gemiddelde over een gebied |
 | Bereikbaarheid | ligt er binnen de straal een groenplek van minstens `MinOppervlakteGroenplek`? | 3+30+300: een groenplek binnen 300 m van elke woning |
 
-De straal (`Straal`) geldt voor beide toetsen en is hemelsbreed. Hij kan 300, 500 of 1000 m zijn, omdat daarvoor afstandsmatrices bestaan.
+De straal (`Straal`) geldt voor alle drie de toetsen en is hemelsbreed. Hij kan 300, 500 of 1000 m zijn, omdat daarvoor afstandsmatrices bestaan.
 
 Het groen van een cel is de ruimste van twee bestaande maten. De eerste is de klassetak: de hele cel telt als groen als de landgebruikskaart er groen behalve overig agrarisch gebruik heeft, zodat parken, sportvelden en volkstuinen meetellen. De tweede is de natuurfractie van de fractietak, zonder water, zodat nieuwe natuur en het groen in een ontwikkelpakket meetellen en een meer of de zee niet. Elk van de twee mist afzonderlijk een kant: de klassetak ziet de nieuwe natuur van een zichtjaar niet en de natuurfractie ziet stadsparken niet.
 
-De beschikbaarheid verdeelt het groen van elke cel over alle woningen binnen de straal en telt per woning op wat zij zo binnen de straal krijgt. Over een regio gemiddeld, gewogen naar woningen, is dat het groen bij de woningen gedeeld door het aantal woningen, de gebiedsmaat van de referentie. Een groenplek is een aaneengesloten gebied (8-connectiviteit) van cellen die voor minstens de helft groen zijn en hooguit `MaxWoningenInGroen` woningen per ha hebben, dezelfde grens als in de klassetak.
+De beschikbaarheid verdeelt het groen van elke cel over alle woningen binnen de straal en telt per woning op wat zij zo binnen de straal krijgt. Over een regio gemiddeld, gewogen naar woningen, is dat het groen bij de woningen gedeeld door het aantal woningen, de gebiedsmaat van de referentie. De toets per inwoner doet hetzelfde met de inwoners per cel uit de bevolkingslaag, die op [[Mortaliteit agv groenveranderingen]] is beschreven. Een groenplek is een aaneengesloten gebied (8-connectiviteit) van cellen die voor minstens de helft groen zijn en hooguit `MaxWoningenInGroen` woningen per ha hebben, dezelfde grens als in de klassetak.
 
-Anders dan de drie maten tellen beide toetsen alle woningen van de cel (`Woningen0`), dus ook die op cellen die het model niet heeft gealloceerd. De toets gaat over de hele woningvoorraad.
+Anders dan de drie maten tellen de toetsen alle woningen en inwoners van de cel (`Woningen0`), dus ook die op cellen die het model niet heeft gealloceerd. De toets gaat over de hele woningvoorraad.
 
-De indicatorentabel telt de toetsen per regio op, landelijk en op de gekozen regio-indeling, in de kolommen `Groennorm_*`: het aantal woningen, het gemiddelde groen per woning, de referentie en de afwijking ervan, het aantal woningen onder de referentie, en het aantal en aandeel woningen met een groenplek binnen de straal. De kolommen zijn gevuld als het productieprofiel het domein natuur levert.
+De indicatorentabel telt de toetsen per regio op, landelijk en op de gekozen regio-indeling, in de kolommen `Groennorm_*`: het aantal woningen, het gemiddelde groen per woning, de referentie en de afwijking ervan, het aantal woningen onder de referentie, en het aantal en aandeel woningen met een groenplek binnen de straal; en daarnaast het aantal inwoners, het gemiddelde groen per inwoner, die referentie en de afwijking ervan, en het aantal inwoners onder de referentie. De kolommen zijn gevuld als het productieprofiel het domein natuur levert.
 
-Een referentie van 50 m2 openbaar groen per inwoner zit er niet in. Geen van de twee groenbronnen onderscheidt openbaar van privé groen.
+De referentie per inwoner gaat over openbaar groen, maar geen van de twee groenbronnen onderscheidt openbaar van privé groen. De toets per inwoner telt dus al het groen en valt gunstiger uit dan de referentie bedoelt.
 
 ## Wat de indicator niet ziet
 

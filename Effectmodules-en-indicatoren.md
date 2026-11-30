@@ -4,7 +4,7 @@ De indicatoren worden per casus en per zichtjaar uitgerekend en staan onder `/In
 
 ## Uitvoer en export
 
-Elke indicator schrijft zijn kaarten als GeoTIFF weg in `%LocalDataProjDir%/Indicatoren/<casus>/`, met het zichtjaar en het studiegebied in de bestandsnaam. Kaarten van het basisjaar gaan naar de basisjaarmap.
+De indicatoren schrijven hun kaarten als GeoTIFF weg in `%LocalDataProjDir%/Indicatoren/<casus>/`, met het zichtjaar en het studiegebied in de bestandsnaam. Kaarten van het basisjaar gaan naar de basisjaarmap. De bereikbaarheid van banen is een uitzondering: die rekent per buurt en staat in een GeoPackage. De tabellen en arealen hieronder zijn csv-bestanden.
 
 Daarnaast bundelt `Templates/Indicatoren_T/Export.dms` de indicatoren die voor een oplevering nodig zijn. Die bundel schrijft standaard het laatste zichtjaar weg; een eerder zichtjaar kies je met de omgevingsvariabele `ExportZichtjaar`, zonder configuratiewijziging. Het basisjaar is geen exportjaar: elk exportitem leest de zichtjaarcontainer, en het basisjaar is een eigen container met een deel van de indicatoren. Wat daar wel een betekenis heeft staat in een eigen basisjaartabel, zie hieronder.
 
@@ -12,13 +12,13 @@ Naast elke geëxporteerde kaart staat ook een tabelregel (#658). `Export/Tabelle
 
 Met `ModelParameters/TabellenUitExport` aan, een omgevingsvariabele net als `ExportZichtjaar`, lezen de regionale en landelijke aggregaties de per-celkaarten terug die de export van hetzelfde zichtjaar heeft geschreven, in plaats van ze opnieuw te berekenen. Dat verandert de manier van rekenen en niet de uitkomst; een tabel per indeling hoeft zo de zware ketens van het zichtjaar niet nog eens te rekenen (#824).
 
-Twee tabellen zetten het basisjaar ernaast. `Basisjaar_NationaleIndicatoren` en `Basisjaar_Indicatoren_<indeling>` dragen de kolommen die in het basisjaar een betekenis hebben, met dezelfde namen en rekenregels als de zichtjaartabel: de stand van woningen en banen, de dichtheden, de verharding, de piekbuiopgave, de bereikbaarheid van groen en van banen, en de overstromingsschade; niet wat een verandering, een cumulatief of een contante waarde sinds het basisjaar is. En `Claims_Reeks` geeft de ruimtevraag van het scenario als reeks: de stand van het basisjaar en daarna de claim per zichtjaar, landelijk, per woningsegment en voor banen.
+Twee tabellen zetten het basisjaar ernaast. `Basisjaar_NationaleIndicatoren` en `Basisjaar_Indicatoren_<indeling>` dragen de kolommen die in het basisjaar een betekenis hebben, met dezelfde namen en rekenregels als de zichtjaartabel: de stand van woningen, banen, inwoners en huishoudens, de woningvoorraad naar bouwjaar, de dichtheden, het gebruiksoppervlak en perceel per woning, de verharding, de piekbuiopgave, de bereikbaarheid van groen en van banen, en de overstromingsschade; niet wat een verandering, een cumulatief of een contante waarde sinds het basisjaar is. En `Claims_Reeks` geeft de ruimtevraag van het scenario als reeks: de stand van het basisjaar en daarna de claim per zichtjaar, landelijk, per woningsegment en voor banen.
 
 Twee dingen vallen buiten de indicatorentabel, en dat is met opzet. [[Claimrealisatie]] hoort per allocatieregio van de betreffende sector, want daar wordt de claim ook opgelegd; die tabellen dragen naast de stand en de claim van het zichtjaar ook de stand van het basisjaar. En een landgebruikskaart is een klasse per cel en aggregeert niet naar één getal per regio maar naar een areaal per klasse. Die arealen staan in `Export/Grondgebruik`: `Landgebruik_Areaal` (hoofdklassen, basisjaar en zichtjaar landelijk), `LandgebruikNL2120_Areaal` en `LandgebruikHoofdklasse_Areaal` (per klasse, landelijk en per landschapsgebied), `LandgebruikNatDroog_Areaal` (de natuur samengevat tot nat, droog en nog om te vormen, op de tweedeling die `LU_NL2120` per klasse draagt) en van de laatste drie een `_Basisjaar`-tegenhanger met dezelfde kolommen.
 
 ## Bedragen in de tijd
 
-Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger met de netto contante waarde in het basisjaar, herkenbaar aan het achtervoegsel `_NCW`. Hoe die factor per soort bedrag wordt bepaald, staat op [[Verdiscontering en netto contante waarde|Verdiscontering]].
+De meeste kosten- en waarde-indicatoren hebben naast het nominale bedrag een tegenhanger met de netto contante waarde in het basisjaar, herkenbaar aan het achtervoegsel `_NCW`. Welke dat zijn, en hoe de factor per soort bedrag wordt bepaald, staat op [[Verdiscontering en netto contante waarde|Verdiscontering]].
 
 ## Grondgebruik en landbouw
 - [[Landgebruikskaart]]
@@ -38,14 +38,16 @@ Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger
 - [[Woningwaarde agv groenveranderingen]]
 - [[Sloop en nieuwbouw van woningen|Sloop-en-nieuwbouw-van-woningen]]
 - [[Woningvoorraad naar bouwjaar|Woningvoorraad-naar-bouwjaar]]
+- Woondiensten: het gemiddelde gebruiksoppervlak en perceel per woning, per regio, uit de BAG en de BRK voor de bestaande voorraad en uit het ontwikkelpakket voor nieuwbouw
 - [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]]
 - [[Kosten woningbouw|Kosten-woningbouw]]
 - [[Grondexploitatie]]
-- Kosten werklocaties: de extra ophoging tegen het water op gealloceerde werklocaties, zie [[Overstromingsschade (mbv HIS-SSM)|Overstromingsschade]]
+- Kosten werklocaties: de extra ophoging tegen het water en tegen bodemdaling op gealloceerde werklocaties, zie [[Overstromingsschade (mbv HIS-SSM)|Overstromingsschade]]
 - [[Funderingsschade]]
 
 ## Klimaat, water en bodem
 - [[CO2 uitstoot veengebieden (mbv SOMERS)|CO2 uitstoot veengebieden]]
+- Methaan: de uitstoot uit natte veenbodems in ton CO2-equivalent, naast de twee CO2-indicatoren en zonder er iets aan te veranderen
 - [[Koolstofopslag en vastlegging|Carbon Storage and Sequestration]]
 - [[Overstromingsschade (mbv HIS-SSM)|Overstromingsschade]]
 - [[Piekbuiberging in bebouwd gebied|Piekbuiberging]]
@@ -56,3 +58,4 @@ Elke kosten- en waarde-indicator heeft naast het nominale bedrag een tegenhanger
 - [[Bereikbaarheid groen]]
 - [[Bereikbaarheid banen]]
 - [[Mortaliteit agv groenveranderingen]]
+- Bevolking: inwoners en huishoudens per cel, waar de mortaliteit en de groennormtoets uit lezen; de opbouw staat op [[Mortaliteit agv groenveranderingen]]

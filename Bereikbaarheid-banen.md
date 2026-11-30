@@ -2,7 +2,7 @@ Terug naar [[Effectmodules en indicatoren]]
 
 ------
 
-De indicator bereikbaarheid banen beschrijft hoeveel banen er vanuit een locatie bereikbaar zijn, gewogen naar de reistijd ernaartoe. Het is een zwaartekracht-achtige (gravity) maat: banen dichtbij tellen vol mee, banen verder weg steeds minder, via een afstandsvervalfunctie. De indicator wordt per casus en per zichtjaar berekend, onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/Bereikbaarheid_Banen`. De berekening staat in `Templates/Indicatoren/Bereikbaarheid.dms` (container `Bereikbaarheid_Banen`) met de hulpbestanden `ODs.dms`, `Read_Indicators.dms`, `MakeDecayT.dms` en `Impl.dms`.
+De indicator bereikbaarheid banen beschrijft hoeveel banen er vanuit een locatie bereikbaar zijn, gewogen naar de reistijd ernaartoe. Het is een zwaartekracht-achtige (gravity) maat: banen dichtbij tellen vol mee, banen verder weg steeds minder, via een afstandsvervalfunctie. De indicator wordt per casus en per zichtjaar berekend, onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/Bereikbaarheid_Banen`. De berekening staat in `Templates/Indicatoren/Bereikbaarheid.dms` (container `Bereikbaarheid_Banen`) met de hulpbestanden `ODs.dms`, `Read_Indicators.dms` en `MakeDecayT.dms` in de map `Templates/Indicatoren/Bereikbaarheid`.
 
 ## Ruimtelijke eenheid en reistijden
 
@@ -35,7 +35,7 @@ De reistijd wordt omgezet in een gewicht via een logistische afstandsvervalfunct
 verval(t) = t == 0 ? 1 : 1 / (1 + exp(a + b·ln(t) + c·t))
 ```
 
-met `t` de reistijd. De parameters `a`, `b`, `c` zijn afkomstig van het PBL (2020) en staan per vervoerswijze in `Bereikbaarheid_Banen/Parameters`:
+met `t` de reistijd. De parameters `a`, `b`, `c` heeft het PBL in 2020 aangeleverd; ze staan per vervoerswijze in `Bereikbaarheid_Banen/Parameters`:
 
 | Vervoerswijze | a | b | c |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Alle totaaluitkomsten bestaan in twee varianten: een basisjaar-variant (`StartYe
 
 ## Aggregatie en uitvoer
 
-Een bereikbaarheidsgetal is een gemiddelde per woning en niet op te tellen; de aggregaties zijn daarom gemiddelden. De buurtresultaten worden geaggregeerd naar provincie (ongewogen gemiddelde van de buurtwaarden) en naar heel Nederland (gemiddelde gewogen naar het aantal woningen per buurt). Het resultaat wordt per casus en zichtjaar weggeschreven als GeoPackage:
+Een bereikbaarheidsgetal is een gemiddelde per woning en niet op te tellen; de aggregaties zijn daarom gemiddelden. De buurtresultaten worden geaggregeerd naar provincie (ongewogen gemiddelde van de buurtwaarden) en naar heel Nederland (gemiddelde gewogen naar het aantal woningen per buurt, voor de basisjaarkant de woningen van het basisjaar). Het resultaat staat per casus en zichtjaar in een GeoPackage; de exportbundel schrijft dat van het exportzichtjaar weg:
 
 ```
 %LocalDataProjDir%/Indicatoren/<casus>/Bereikbaarheid_Banen_<zichtjaar>.gpkg

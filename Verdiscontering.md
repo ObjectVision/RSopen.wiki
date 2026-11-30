@@ -2,9 +2,9 @@ Terug naar [[Effectmodules en indicatoren]]
 
 ------
 
-Bedragen in het model staan in prijzen van het basisjaar maar vallen in de toekomst. Een uitkoopbedrag in 2040 en een schadepost in 2120 zijn zonder verdiscontering niet met elkaar en niet met het basisjaar te vergelijken. Daarom heeft elke kosten- en waarde-indicator naast het nominale bedrag een tegenhanger met de netto contante waarde in het basisjaar, herkenbaar aan het achtervoegsel `_NCW`.
+Bedragen in het model staan in prijzen van het basisjaar maar vallen in de toekomst. Een uitkoopbedrag in 2040 en een schadepost in 2120 zijn zonder verdiscontering niet met elkaar en niet met het basisjaar te vergelijken. Daarom hebben de meeste kosten- en waarde-indicatoren naast het nominale bedrag een tegenhanger met de netto contante waarde in het basisjaar, herkenbaar aan het achtervoegsel `_NCW`. Welke dat zijn, staat onderaan deze pagina.
 
-De berekening staat in `Templates/Verdiscontering_T.dms` en wordt per zichtjaar geinstantieerd als `/Indicatoren/<casus>/Zichtjaren/<jaar>/Verdiscontering`. Het sjabloon staat los in `Templates` en niet onder `Indicatoren`, omdat ook de geschiktheid het aanroept voor de funderingsschade.
+De berekening staat in `Templates/Verdiscontering_T.dms`, in drie sjablonen. `Verdiscontering_Horizon_T` geeft de factor voor een eenmalig bedrag dat een gegeven aantal jaren na het basisjaar valt, `Verdiscontering_Stroom_T` die voor een jaarlijkse stroom over een reeks jaren, en `Verdiscontering_T` bundelt beide per zichtjaar en wordt geinstantieerd als `/Indicatoren/<casus>/Zichtjaren/<jaar>/Verdiscontering`. De sjablonen staan los in `Templates` en niet onder `Indicatoren`, omdat ook de woongeschiktheid ze aanroept voor de funderingsschade en de landbouw voor de netto contante waarde van haar saldo.
 
 ## De termijnstructuur
 
@@ -15,7 +15,7 @@ De voeten volgen de landelijke MKBA-richtlijn (Rapport Werkgroep discontovoet 20
 | `Discontovoet_TotHorizonGrens` | 2,8 % | Reele voet voor kosten en baten tot en met de horizongrens |
 | `Discontovoet_NaHorizonGrens` | 1,8 % | Reele voet voor de jaren daarna |
 | `DiscontoHorizonGrens` | 35 jaar | Waar de richtlijn van de eerste naar de tweede voet overgaat, geteld vanaf het basisjaar |
-| `VerdisconteerIndicatoren` | TRUE | Staat de verdiscontering aan. Op FALSE is elke factor 1 en is elke NCW-indicator gelijk aan zijn nominale tegenhanger, zodat het effect zichtbaar te maken is zonder twee runs te vergelijken |
+| `VerdisconteerIndicatoren` | TRUE | Staat de verdiscontering aan. Op FALSE is elke factor 1 en is elke NCW-indicator gelijk aan zijn nominale tegenhanger, zodat het effect zichtbaar te maken is zonder twee runs te vergelijken. Via de funderingsschade werkt de schakelaar ook in de woongeschiktheid; de allocatie verandert er niet door zolang `FunderingsschadeZichtbaarVanaf` gelijk is aan het basisjaar, zoals in BAU |
 
 Beide voeten zijn reeel, dus bij constante prijzen. Dat sluit aan op het model: alle bedragen staan in prijzen van het basisjaar en er wordt geen inflatie en geen reele prijsstijging verondersteld. De peildatum van elke netto contante waarde is het basisjaar `Model_StartYear`, en het prijspeil is dat van datzelfde jaar.
 
@@ -50,15 +50,15 @@ De periodefactor is de som over de jaren sinds het vorige zichtjaar; voor 2040 t
 
 ## Drie soorten bedragen
 
-Een bedrag hoort de factor te krijgen van het jaar waarin het optreedt, en dat is niet voor elke indicator het zichtjaar zelf. Het sjabloon levert daarom twee factoren, en de indicatoren gebruiken ze op drie manieren (#651).
+Een bedrag hoort de factor te krijgen van het jaar waarin het optreedt, en dat is niet voor elke indicator het zichtjaar zelf. Het sjabloon levert daarom per zichtjaar drie factoren: `Factor` voor een eenmalig bedrag in dit zichtjaar, `FactorBeginPeriode` voor een eenmalig bedrag in het vorige zichtjaar, en `PeriodeFactor` voor een jaarlijkse stroom sinds het vorige zichtjaar. De indicatoren gebruiken ze op drie manieren (#651).
 
 Een waardering van een toestand op een moment krijgt `Verdiscontering/Factor`, de contantewaardefactor van dit zichtjaar, over het hele bedrag. Dat geldt voor de overstromingsschade bij een doorbraak in dit zichtjaar en voor de waardeverandering van de woningvoorraad door veranderd groen: de indicator zegt hoeveel de voorraad in dit zichtjaar meer waard is, en dat bedrag wordt als geheel naar het basisjaar gebracht. Er is geen opbouw per periode, dus ook het deel van de meerwaarde dat bij groen uit een eerder zichtjaar hoort krijgt de factor van het gerapporteerde zichtjaar.
 
-Een eenmalige uitgave of opbrengst bij een gebeurtenis krijgt de factor van het zichtjaar waarin die gebeurtenis viel. Uitkoop, sloop en de bouw van een woning zijn zulke posten, en ze zijn cumulatief sinds het basisjaar. De netto contante waarde wordt daarom per periode opgebouwd: alleen wat er in deze periode bijkwam krijgt de factor van dit zichtjaar, opgeteld bij de netto contante waarde van het vorige zichtjaar. Dat cohortmechanisme is het verschil met de nominale reeks, waar alles bij elkaar wordt opgeteld ongeacht wanneer het viel.
+Een eenmalige uitgave of opbrengst bij een gebeurtenis krijgt de factor van het zichtjaar waarin die gebeurtenis viel. Uitkoop, sloop, de bouwkosten en de opbrengst van een nieuwe woning en de extra ophoging van een werklocatie zijn zulke posten, en ze zijn cumulatief sinds het basisjaar. De netto contante waarde wordt daarom per periode opgebouwd: alleen wat er in deze periode bijkwam krijgt de factor van dit zichtjaar, opgeteld bij de netto contante waarde van het vorige zichtjaar. Dat cohortmechanisme is het verschil met de nominale reeks, waar alles bij elkaar wordt opgeteld ongeacht wanneer het viel.
 
-Een jaarlijkse stroom over een periode krijgt `Verdiscontering/PeriodeFactor`, de som van de contantewaardefactoren over de jaren van die periode. De emissiekosten in [[CO2 uitstoot veengebieden]] werken zo: een bedrag per jaar maal die factor is de contante waarde van de hele periode. Zonder verdiscontering is die factor gewoon het aantal jaren van de periode.
+Een jaarlijkse stroom over een periode krijgt `Verdiscontering/PeriodeFactor`, de som van de contantewaardefactoren over de jaren van die periode. De emissiekosten in [[CO2 uitstoot veengebieden]] en het onderhoud van de [[piekbuiberging|Piekbuiberging]] werken zo: een bedrag per jaar maal die factor is de contante waarde van de hele periode, en het onderhoud telt de perioden bij elkaar op. Zonder verdiscontering is die factor gewoon het aantal jaren van de periode. De netto contante waarde van het landbouwsaldo combineert twee factoren: de jaarlijkse opbrengst maal `PeriodeFactor`, min de omschakelkosten aan het begin van de periode maal `FactorBeginPeriode`.
 
-Let op de wisselwerking met de tijdstap. Met `AlleenEindjaar` op TRUE bestaat er maar een periode, en dan valt alles noodgedwongen op het eindjaar; het cohortmechanisme heeft dan geen cohorten meer om te onderscheiden. Zie [[Tijdsdynamiek]].
+Let op de wisselwerking met de tijdstap. Is `Model_FirstZichtjaar` gelijk aan `Model_FinalYear`, dan bestaat er maar een periode en valt alles noodgedwongen op het eindjaar; het cohortmechanisme heeft dan geen cohorten meer om te onderscheiden. Zie [[Tijdsdynamiek]].
 
 ## Waar het terugkomt
 
@@ -68,8 +68,14 @@ Let op de wisselwerking met de tijdstap. Met `AlleenEindjaar` op TRUE bestaat er
 | [[Woningwaarde nieuwbouw]] | Eenmalig bij oplevering, cumulatief per cohort |
 | [[Woningwaarde agv groenveranderingen]] | Toestand op een moment: hoeveel de voorraad in dit zichtjaar meer of minder waard is, drie NCW-kaarten |
 | [[Uitkoop en sloopkosten|Uitkoop-en-sloopkosten-nieuwe-natuur]] | Eenmalig bij uitkoop of sloop, cumulatief per cohort, voor alle drie de sloopoorzaken |
+| [[Kosten woningbouw|Kosten-woningbouw]] | Eenmalig bij de bouw, cumulatief per cohort: de reguliere kosten, de meerkosten bodemdaling, beheer en onderhoud en de bouwkosten. Beheer en onderhoud is per woning al een contante waarde over honderd jaar vanaf oplevering en wordt hier van het bouwjaar naar het basisjaar gebracht |
+| Kosten werklocaties | De extra ophoging tegen het water eenmalig bij de aanleg, cumulatief per cohort |
+| [[Piekbuiberging in bebouwd gebied|Piekbuiberging]] | Het onderhoud als jaarlijkse stroom over de periode, opgeteld over de perioden |
 | [[CO2 uitstoot veengebieden]] | Jaarlijkse stroom over de periode |
-| [[Funderingsschade]] | Eenmalig op het jaar waarin de schade zichtbaar wordt; deze post zit in de geschiktheid en niet in de indicatorenlijst |
+| [[Landbouw-methode]] | Netto contante waarde van het saldo: de jaarlijkse opbrengst als stroom over de periode, de omschakelkosten eenmalig aan het begin |
+| [[Funderingsschade]] | Eenmalig op het jaar `FunderingsschadeZichtbaarVanaf`; de post zit in de woongeschiktheid en in de verwerving van de [[Grondexploitatie]], niet als eigen kaart in de export |
+
+Zonder NCW-tegenhanger blijven het saldo van de grondexploitatie, de meerkosten bouwwijze en alternatief van de woningbouw, de meerkosten bodemdaling van werklocaties en de aanleg van de piekbuiberging.
 
 De NCW-kaarten staan naast de nominale in de exportbundel, met hun eigen bestandsnaam.
 
