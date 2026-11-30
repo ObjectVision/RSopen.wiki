@@ -1,4 +1,4 @@
-De enginetoets vergelijkt twee commits van dezelfde branch op hun uitkomst, onder dezelfde instellingen en dezelfde data, zodat elk verschil een verschil in de rekenwijze of de invoer is. Hij vervangt het lezen van de code als beoordeling van een wijziging: wie de code niet kan lezen, kan wel een instellingentabel, een lijst van commits en een gemeten verschil in modeltermen beoordelen (pbl-nl/model-RSopen#16).
+De enginetoets vergelijkt twee commits van dezelfde branch op hun uitkomst, onder dezelfde instellingen en dezelfde data, zodat elk verschil een verschil in de rekenwijze of de invoer is. Hij vervangt het lezen van de code als beoordeling van een wijziging: wie de code niet kan lezen, kan wel een instellingentabel, een lijst van commits en een gemeten verschil in modeltermen beoordelen.
 
 ## Drie klassen wijziging, drie soorten bewijs
 
@@ -20,11 +20,11 @@ Een project is een branch van de repo, en de toets vergelijkt alleen binnen die 
 
 De baseline van een branch is de commit van de laatste productierun. Hij bestaat uit een git-tag (`baseline/<datum>`), het profiel van die commit (de waarde van alle instellingen onder `ModelParameters` en `VariantParameters`, inclusief de leveringsdatums, zodat ook de data vastligt) en de bewaarde uitvoer van de toetsrun van die commit. Elke latere toets van de branch rekent onder het profiel van de baseline, dus met de instellingen van de productierun, ook als een latere commit een instelling heeft veranderd. Een instelling die een latere commit heeft weggehaald of verplaatst kent het profiel niet meer; het rapport meldt dat.
 
-De uitvoer die bewaard blijft is de standtifs per zichtjaar en per variant, de controlewaarden van het diagnoseharnas met hun normen (#833) en de basisjaarstand. De baseline staat buiten de repo, in een map per branch in de LocalData van de machine; de tag staat in git.
+De uitvoer die bewaard blijft is de standtifs per zichtjaar en per variant, de controlewaarden van het diagnoseharnas met hun normen en de basisjaarstand. De baseline staat buiten de repo, in een map per branch in de LocalData van de machine; de tag staat in git.
 
 ## Het testprofiel
 
-Een toetsrun is klein, zodat hij na elke groep commits kan draaien: een provincie als studiegebied (#562), een of twee zichtjaren, en de varianten en sectoren die de productierun ook draait. Het profiel ligt vast in een csv per branch (`enginetoets/profielen/<branch>.csv` in de repo RS-testomgeving) en wordt over het baselineprofiel heen gelegd. Onder een bevroren profiel is de allocatie deterministisch: twee runs van dezelfde commit geven byte-gelijke standtifs en gelijke controlewaarden, dus de bandbreedte van de toets is nul en elk gemeld verschil is rekenwijze of invoer.
+Een toetsrun is klein, zodat hij na elke groep commits kan draaien: een provincie als studiegebied, een of twee zichtjaren, en de varianten en sectoren die de productierun ook draait. Het profiel ligt vast in een csv per branch (`enginetoets/profielen/<branch>.csv` in de repo RS-testomgeving) en wordt over het baselineprofiel heen gelegd. Onder een bevroren profiel is de allocatie deterministisch: twee runs van dezelfde commit geven byte-gelijke standtifs en gelijke controlewaarden, dus de bandbreedte van de toets is nul en elk gemeld verschil is rekenwijze of invoer.
 
 Wat het testprofiel niet dekt, blijft tot de volle run onzichtbaar: een sector die uitstaat, een zichtjaar na het laatste, een variant die niet meedraait. Welke provincie, zichtjaren en varianten een toepassing in haar testprofiel zet, hoort bij die toepassing.
 

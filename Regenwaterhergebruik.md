@@ -42,7 +42,7 @@ De tweede vraag is welke tank per woning nodig is om het deel `Besparingsdoel` v
 x = (b · y / (a - y))^(1/n)
 ```
 
-Twee gevallen tellen als niet haalbaar. Ligt de vraag op of boven het plafond `a`, dan vangt het dak bij geen enkele tankgrootte genoeg regen. En vraagt hij een tank boven `MaximaleTank`, 500 mm of 0,5 m3 per m2 dak, dan valt hij buiten het bereik waarop de curve rust: de simulaties achter de geleverde curves lopen van 1 tot 500 mm (#507). Daarboven is de curve een extrapolatie, en bij een vraag vlak onder het plafond loopt de benodigde tank naar oneindig. De uitkomsten zijn het tankvolume en de tank per woning waar het doel haalbaar is, en het aantal woningen waarvoor dat geldt.
+Twee gevallen tellen als niet haalbaar. Ligt de vraag op of boven het plafond `a`, dan vangt het dak bij geen enkele tankgrootte genoeg regen. En vraagt hij een tank boven `MaximaleTank`, 500 mm of 0,5 m3 per m2 dak, dan valt hij buiten het bereik waarop de curve rust: de simulaties achter de geleverde curves lopen van 1 tot 500 mm. Daarboven is de curve een extrapolatie, en bij een vraag vlak onder het plafond loopt de benodigde tank naar oneindig. De uitkomsten zijn het tankvolume en de tank per woning waar het doel haalbaar is, en het aantal woningen waarvoor dat geldt.
 
 ## Welke cellen meedoen
 
@@ -81,6 +81,6 @@ Volumes en aantallen zijn sommen; de aandelen en de tank per woning worden uit d
 - Alleen woningen. Het dak en de vraag van werkpanden en verblijfsrecreatie doen niet mee.
 - De vraag per woning is een gemiddelde; huishoudgrootte en woningtype spelen geen rol.
 - De provincie is de klimaatzone, en per cel geldt een curve voor het hele dak, die van het dominante daktype.
-- De financiële haalbaarheid voor bewoner en drinkwaterbedrijf zit er niet in: geen kosten van de tank en geen leidingwaterprijs. Kentallen daarvoor staan in #507, maar de indicator rekent er niet mee.
+- De financiële haalbaarheid voor bewoner en drinkwaterbedrijf zit er niet in: geen kosten van de tank en geen leidingwaterprijs. Kentallen daarvoor zijn er wel, maar de indicator rekent er niet mee.
 - De effecten op het watersysteem zitten er niet in, en een regenwatertank telt niet als berging in de [[Piekbuiberging]].
 - De herhalingstijd en de grootste toegelaten tank zijn keuzes en geen kentallen, en ze bepalen mee hoeveel er bespaard wordt en waar het doel haalbaar is; zie hierboven.

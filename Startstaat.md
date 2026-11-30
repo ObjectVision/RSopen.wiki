@@ -33,7 +33,7 @@ De stand van windenergie wordt afgeleid uit een bestand met bestaande windturbin
 
 ### Verblijfsrecreatie
 
-De stand van verblijfsrecreatie wordt afgeleid uit de BAG voor het basisjaar, door verblijfsobjecten met het gebruiksdoel logies te selecteren, alleen binnen de verblijfsrecreatiegebieden van het CBS. Die begrenzing is nodig omdat de claim uit een trendanalyse op precies die selectie komt; zonder begrenzing zit ook het stadshotel in de stand en ligt die structureel boven de claim (#364). Per cel worden het aantal verblijfsobjecten en de pandvoetafdruk bepaald.
+De stand van verblijfsrecreatie wordt afgeleid uit de BAG voor het basisjaar, door verblijfsobjecten met het gebruiksdoel logies te selecteren, alleen binnen de verblijfsrecreatiegebieden van het CBS. Die begrenzing is nodig omdat de claim uit een trendanalyse op precies die selectie komt; zonder begrenzing zit ook het stadshotel in de stand en ligt die structureel boven de claim. Per cel worden het aantal verblijfsobjecten en de pandvoetafdruk bepaald.
 
 ### Landbouw
 

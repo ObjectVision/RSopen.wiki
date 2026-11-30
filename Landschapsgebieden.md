@@ -34,7 +34,7 @@ Elke run schrijft twee tabellen: `Indicatoren_<indeling>` voor het gekozen lands
 
 Kust is een begrenzing van het kustsysteem en niet van de kustzone op land: de helft ervan ligt op zee. De levering is 1.836.437 ha; het verschil met de 1.811.344 hierboven is de 25.094 ha die ten oosten van x 280.000 buiten het modelraster valt.
 
-Zand heeft geen eigen bestand: de levering van #760 is geometrisch identiek aan `Zand_Claimregios_20260708.shp`, dus de configuratie wijst daarnaar en houdt geen tweede kopie bij die uit elkaar kan gaan lopen.
+Zand heeft geen eigen bestand: de aangeleverde begrenzing is geometrisch identiek aan `Zand_Claimregios_20260708.shp`, dus de configuratie wijst daarnaar en houdt geen tweede kopie bij die uit elkaar kan gaan lopen.
 
 ## Veen: de peilvakken plus de gebieden zonder peilvak
 

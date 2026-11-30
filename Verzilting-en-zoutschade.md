@@ -4,7 +4,7 @@ Verzilting kan leiden tot opbrengstderving in de landbouw. Zout kan gewassen ber
 
 De RuimteScanner rekent geen zoutschade aan het gewas, en verzilting speelt in de opbrengstderving geen rol: welke cellen beregenen, volgt alleen uit het beregeningsscenario en de opgelegde vernatting (zie [[Opbrengstenderving]]). De kaarten van de kans op verzilting van de wortelzone of het oppervlaktewater uit het essay Op Waterbasis van Deltares (`SourceData/Water/TeZout`, huidig, 2050 en 2100) worden ingelezen, maar geen regel of indicator gebruikt ze.
 
-Een regel die de verzilting van het oppervlaktewater laat meetellen in de beregening staat in de code van de projecttak `dgwb-veenweide` (#616): een perceel dat uit oppervlaktewater beregent, beregent een gewas daar alleen zolang het water niet te zout is voor dat gewas, en anders rekent de opbrengstderving voor dat gewas op dat perceel zonder beregening. Deze pagina beschrijft die regel, de methoden voor zoutschade die onderzocht zijn en niet bruikbaar bleken, en de aanbevelingen voor vervolg.
+Een regel die de verzilting van het oppervlaktewater laat meetellen in de beregening staat in de code van de projecttak `dgwb-veenweide`: een perceel dat uit oppervlaktewater beregent, beregent een gewas daar alleen zolang het water niet te zout is voor dat gewas, en anders rekent de opbrengstderving voor dat gewas op dat perceel zonder beregening. Deze pagina beschrijft die regel, de methoden voor zoutschade die onderzocht zijn en niet bruikbaar bleken, en de aanbevelingen voor vervolg.
 
 ## Zout beregeningswater
 
@@ -22,7 +22,7 @@ De opbrengstderving bestaat voor de ankerjaren 2017, 2050 en 2085, en de zoutcon
 
 Het ankerjaar wordt aan een zeespiegelstijging gekoppeld met de tijdlijnen van Vos (2021): Laag, Gematigd, Extreem en Zeer extreem. Elke tijdlijn is een polynoom in het aantal jaren na 1995, voor Laag en Gematigd met een rechte lijn na 2150 (`ModelParameters/Landbouw/Verzilting/Zeespiegel`). `ZeespiegelScenario` kiest de tijdlijn. De standaardwaarde is Extreem (RCP8.5), omdat die past bij het klimaat Warm van de opbrengstderving; een toepassing die met een ander klimaat rekent, kiest een andere tijdlijn.
 
-De stijging telt vanaf `ZeespiegelStartjaar`, het jaar waarvoor de kolom `C_0m` geldt. Dat is 2000: een later jaar, zoals het basisjaar van het model, onderschat de stijging en daarmee de zoutconcentratie (#616). De stijging bij een ankerjaar is de waarde van de tijdlijn in dat jaar min die in het startjaar, en nul voor een ankerjaar van voor het startjaar. Met de standaardwaarden geeft dat:
+De stijging telt vanaf `ZeespiegelStartjaar`, het jaar waarvoor de kolom `C_0m` geldt. Dat is 2000: een later jaar, zoals het basisjaar van het model, onderschat de stijging en daarmee de zoutconcentratie. De stijging bij een ankerjaar is de waarde van de tijdlijn in dat jaar min die in het startjaar, en nul voor een ankerjaar van voor het startjaar. Met de standaardwaarden geeft dat:
 
 | Ankerjaar | Zeespiegelstijging sinds 2000, tijdlijn Extreem |
 | --- | --- |
@@ -54,13 +54,13 @@ In 6.047 van de 8.626 eenheden is het water bij 0,5 meter stijging minder zout d
 
 Beregenen is per ankerjaar een ja of nee: boven de grens valt de beregening het hele jaar weg, ook als het water een deel van het seizoen nog bruikbaar is.
 
-De concentratiekaart is een concept, en volgens de memo van Deltares kunnen de grenzen per gewasgroep nog worden aangescherpt na een vergelijking met de parameterisatie van Maas-Hoffman (#616). Enkele tientallen eenheden hebben een negatieve concentratie, bijna allemaal dicht bij nul, en Deltares vermoedt daar een modelartefact. Een handvol kleine eenheden, de meeste in Zeeland, springt tussen de kolommen van sterk negatief naar ver boven de concentratie van zeewater, en twee zeer kleine eenheden langs de kust of in de uiterwaarden komen bij 3 meter op 30 en 187 g/l; Deltares noemt die twee niet realistisch. Voor de beregening maakt dat weinig uit: een negatieve waarde telt als zoet, een zeer hoge waarde ligt boven elke grens, en het areaal is klein. Bij enkele losse eenheden in het binnenland met een hoge concentratie is volgens de memo nog niet vastgesteld of het om echte verzilting gaat of om een artefact.
+De concentratiekaart is een concept, en volgens de memo van Deltares kunnen de grenzen per gewasgroep nog worden aangescherpt na een vergelijking met de parameterisatie van Maas-Hoffman. Enkele tientallen eenheden hebben een negatieve concentratie, bijna allemaal dicht bij nul, en Deltares vermoedt daar een modelartefact. Een handvol kleine eenheden, de meeste in Zeeland, springt tussen de kolommen van sterk negatief naar ver boven de concentratie van zeewater, en twee zeer kleine eenheden langs de kust of in de uiterwaarden komen bij 3 meter op 30 en 187 g/l; Deltares noemt die twee niet realistisch. Voor de beregening maakt dat weinig uit: een negatieve waarde telt als zoet, een zeer hoge waarde ligt boven elke grens, en het areaal is klein. Bij enkele losse eenheden in het binnenland met een hoge concentratie is volgens de memo nog niet vastgesteld of het om echte verzilting gaat of om een artefact.
 
 ## Onderzochte methoden voor zoutschade
 
-O.a. WWL-tabel is onderzocht. Deze methode is niet bruikbaar, omdat zoutschade in de nieuwere versies van WWL-tabel ontbreekt. Zoutschade is wel meegenomen als component in WWL-tabel 1.0.0, alleen deze tabel is niet meer beschikbaar (#616).
+O.a. WWL-tabel is onderzocht. Deze methode is niet bruikbaar, omdat zoutschade in de nieuwere versies van WWL-tabel ontbreekt. Zoutschade is wel meegenomen als component in WWL-tabel 1.0.0, alleen deze tabel is niet meer beschikbaar.
 
-Een verziltingsindex op de risicokaarten van het Deltaprogramma Zoetwater is ook verkend en zit niet in het model. Die kaarten geven in vijf klassen de verandering van het verziltingsrisico tot 2050, maar zeggen niet welke klasse zoutschade oplevert, en welke cellen binnen een klasse aangetast zijn, zou geloot moeten worden (#793).
+Een verziltingsindex op de risicokaarten van het Deltaprogramma Zoetwater is ook verkend en zit niet in het model. Die kaarten geven in vijf klassen de verandering van het verziltingsrisico tot 2050, maar zeggen niet welke klasse zoutschade oplevert, en welke cellen binnen een klasse aangetast zijn, zou geloot moeten worden.
 
 Twee alternatieven zijn verkend en zijn niet toepasbaar. Voor Maas-Hoffman-relaties ontbreekt kennis over de omzetting van zoutconcentraties in beregeningswater naar zoutconcentraties in de wortelzone. De kaarten van de effectmodule verzilting zijn evenmin geschikt, omdat de onderliggende data (de Basisprognoses 2024) daarvoor niet betrouwbaar genoeg zijn.
 
@@ -74,6 +74,6 @@ Er loopt veel onderzoek naar verzilting en zoutschade. Het verdient aanbeveling 
 
 ## Bronnen
 
-- Deltares, zoutconcentratie van het oppervlaktewater per LSW bij 0; 0,5; 1 en 3 meter zeespiegelstijging (`lsw_concentrations_flushed.gpkg`), de grenzen per gewasgroep (`Max_concentratie_beregening.csv`) en de memo Verzilting oppervlaktewater bij zeespiegelstijging, levering van 11 november 2026 (#616).
+- Deltares, zoutconcentratie van het oppervlaktewater per LSW bij 0; 0,5; 1 en 3 meter zeespiegelstijging (`lsw_concentrations_flushed.gpkg`), de grenzen per gewasgroep (`Max_concentratie_beregening.csv`) en de memo Verzilting oppervlaktewater bij zeespiegelstijging, levering van 11 november 2026.
 - Delsman et al. (2022 en 2024), water- en zoutbalansen van het LHM uit het Kennisprogramma Zeespiegelstijging.
 - Vos (2021), Zeespiegelstijging na 2200 ten behoeve van zoetwaterbeheer en zandige kust; de polynomen uit `ZSScurve_vos.xlsx` van Deltares.

@@ -41,7 +41,7 @@ Per objecttype leest het model de store zoals hij is (`ImportRaw`), geeft enkele
 - `Footprint`: oppervlakte van het pandvlak in m², en een met 0,2 meter opgeblazen vlak voor de pandtypering;
 - `IsStudyArea`: ligt het object in het studiegebied? De stores kennen dat niet. Voor een provincie berekent het model het uit de ligging van het pandmidden of het vbo-punt ten opzichte van de provinciegrens; voor Nederland is het altijd waar en begrenst alleen de rechthoek hieronder de selectie;
 - `IsLogistiekFunctie` en `LigtInCBSVerblijfsrecreatie`, de vlaggen voor logistiek en verblijfsrecreatie (zie [BAG verwerking](BAG-verwerking));
-- de relaties tussen vbo en pand: `Import/gerelateerdPand` heeft per relatie het voorkomen van het vbo, en daarop kiezen de jaarsets hun relaties, zodat een vbo alleen hangt aan de panden van zijn voorkomen op de peildatum (#839). `src/gerelateerdPand` is dezelfde tabel teruggebracht tot unieke paren van vbo en pand; daarlangs krijgt een vbo de voetafdruk en de hoogte van zijn pand.
+- de relaties tussen vbo en pand: `Import/gerelateerdPand` heeft per relatie het voorkomen van het vbo, en daarop kiezen de jaarsets hun relaties, zodat een vbo alleen hangt aan de panden van zijn voorkomen op de peildatum. `src/gerelateerdPand` is dezelfde tabel teruggebracht tot unieke paren van vbo en pand; daarlangs krijgt een vbo de voetafdruk en de hoogte van zijn pand.
 
 ### Selectie van geldige records
 

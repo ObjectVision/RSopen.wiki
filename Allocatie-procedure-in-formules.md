@@ -97,7 +97,7 @@ Er zijn twee regels:
 
 Welke subsectoren verzorgend zijn staat als data in `Classifications/Actor/Jobs6/IsVerzorgend`, met een IntegrityCheck die de vlag aan de subsectornamen bindt.
 
-Banen zijn exogeen en vormen de claimvariabele. De pakketbezetting mag de stand daarom niet boven de claim uit tillen: een regel die de stand ophoogt voordat de allocatie begint kan overrealisatie geven, en dat is de toets bij elke wijziging van de verhouding of de bijstelfactor (#710).
+Banen zijn exogeen en vormen de claimvariabele. De pakketbezetting mag de stand daarom niet boven de claim uit tillen: een regel die de stand ophoogt voordat de allocatie begint kan overrealisatie geven, en dat is de toets bij elke wijziging van de verhouding of de bijstelfactor.
 
 ## Overflow-mechanisme
 Het alloceren start altijd op het laagste ruimtelijke niveau (bijvoorbeeld regio A).  
@@ -190,7 +190,7 @@ De uitzondering is de BAG-nieuwbouw uit de startstand: die telt in elk zichtjaar
 
 De aangroei geldt voor alle sectoren, dus ook wonen, werken en verblijfsrecreatie krijgen er clusters mee die over iteraties heen kunnen aangroeien.
 
-Let daarbij op de rol van `IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc`. Dat mechanisme lijkt een rem maar is een motor. Cellen die losliggend boven de zaaglijn uitkomen hebben geen gealloceerde buren en halen de erosie-eis nooit, ook niet met de cumulatieve toets. Zolang ze beschikbaar blijven kiest de allocatie ze elke iteratie opnieuw en wijst ze elke iteratie opnieuw af, zonder dat er iets gealloceerd wordt. Pas na blijvende uitsluiting komt de allocatie verder. De parameter staat daarom standaard op 1: een afgewezen cel blijft meteen uitgesloten voor de rest van deze sector en allocregio; een later beginpunt kost alleen lege iteraties met dezelfde eindstand. Mildere varianten, waarin een afgewezen cel terugkomt zodra zij een gealloceerde buur heeft of de erosiedrempel zou halen, laten de allocatie vastlopen of leveren per saldo niets op (#643).
+Let daarbij op de rol van `IterVanafWaarWeAfgewezenCellenUitsluitenInAlloc`. Dat mechanisme lijkt een rem maar is een motor. Cellen die losliggend boven de zaaglijn uitkomen hebben geen gealloceerde buren en halen de erosie-eis nooit, ook niet met de cumulatieve toets. Zolang ze beschikbaar blijven kiest de allocatie ze elke iteratie opnieuw en wijst ze elke iteratie opnieuw af, zonder dat er iets gealloceerd wordt. Pas na blijvende uitsluiting komt de allocatie verder. De parameter staat daarom standaard op 1: een afgewezen cel blijft meteen uitgesloten voor de rest van deze sector en allocregio; een later beginpunt kost alleen lege iteraties met dezelfde eindstand. Mildere varianten, waarin een afgewezen cel terugkomt zodra zij een gealloceerde buur heeft of de erosiedrempel zou halen, laten de allocatie vastlopen of leveren per saldo niets op.
 
 Een minimale beukmaat (minimale breedte van een cluster) staat als de erosie-eis per sector in de morfologische opening. Voor werken buiten de woonkern kan daarnaast een schijf worden geëist die helemaal gevuld is (`ModelParameters/Advanced/MorfologischeCleaning_Straal_Buitenstedelijk_Werken`); op 0 meter, de standaardwaarde, staat die toets uit. Samenhang wordt verder via de minimale clusteromvang afgedwongen.
 

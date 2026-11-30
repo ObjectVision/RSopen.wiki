@@ -1,6 +1,6 @@
 De restrictie- en stimulikaarten van de RuimteScanner worden niet in het model gemaakt maar in een apart GeoDMS-project, [pbl-nl/model-RS-RuimtelijkeRestricties](https://github.com/pbl-nl/model-RS-RuimtelijkeRestricties). Dat project vertaalt ruimtelijk beleid van de EU, het Rijk en de provincies naar booleaanse kaarten op het raster van 25 meter: per sector en per klasse of een cel restrictief is (ontwikkeling niet of beperkt toegestaan) of stimulerend (ontwikkeling gewenst). De RuimteScanner leest die kaarten als invoer. Deze pagina beschrijft hoe de kaarten worden opgebouwd, wat erin zit en wat de RuimteScanner ermee doet.
 
-De pagina volgt de configuratie van de tak `5-herziening-restricties` van die repo, de stand van pull request pbl-nl/model-RS-RuimtelijkeRestricties#8.
+De pagina volgt de configuratie van de tak `5-herziening-restricties` van die repo.
 
 ## In het kort
 
@@ -19,7 +19,7 @@ Een restrictie heeft een van vier klassen. De klasse volgt wat de regeltekst zeg
 | Middel | Een inhoudelijke toets die de ontwikkeling kan tegenhouden: geen afbreuk aan de waarden, een richtwaarde, alleen kleinschalig. | werelderfgoed, beschermde stads- en dorpsgezichten, beschermingszone B, de magneetveldzone voor wonen, weidevogelgebieden, beschermd landschap en nationale landschappen |
 | Zacht | Een regel die alleen rekening houden, motivering of inpassing vraagt, of een toets die een gewone ontwikkeling vrijwel altijd haalt. | aardkundige waarden, explosieaandachtsgebied C, het Waddengebied, de meeste stiltegebieden |
 
-Daaroverheen geldt een houdbaarheidsregel: provinciaal beleid is hooguit Middel, voor alle sectoren. Dat gaat over weidevogel- en akkervogelgebieden, landschap, cultuurhistorie en groen erfgoed, aardkundige waarden, grondwaterbescherming buiten de waterwingebieden, groene buffers tussen steden, sectorbeleid voor glastuinbouw, boom-, sier- en bollenteelt en bedrijvengebied, en reserveringen voor waterberging. Zulk beleid verschuift over de looptijd van het model; de regel rust op een meting van wat er sinds 2012 is gebouwd binnen de provinciale lagen van 2010 tot 2016 (pbl-nl/model-RS-RuimtelijkeRestricties#7). Bij werelderfgoed volgen wonen, wind en zon de regeltekst en zijn werken en recreatie hooguit Middel.
+Daaroverheen geldt een houdbaarheidsregel: provinciaal beleid is hooguit Middel, voor alle sectoren. Dat gaat over weidevogel- en akkervogelgebieden, landschap, cultuurhistorie en groen erfgoed, aardkundige waarden, grondwaterbescherming buiten de waterwingebieden, groene buffers tussen steden, sectorbeleid voor glastuinbouw, boom-, sier- en bollenteelt en bedrijvengebied, en reserveringen voor waterberging. Zulk beleid verschuift over de looptijd van het model; de regel rust op een meting van wat er sinds 2012 is gebouwd binnen de provinciale lagen van 2010 tot 2016. Bij werelderfgoed volgen wonen, wind en zon de regeltekst en zijn werken en recreatie hooguit Middel.
 
 Verstedelijkingsbeleid, zoals bundeling, programmering en de ladder duurzame verstedelijking, staat niet in de tabellen: dat simuleert de RuimteScanner zelf. Hoe het model een klasse gebruikt speelt bij de indeling geen rol. De klasse zegt wat de regel zegt; welke klassen een cel uitsluiten is een keuze per variant in de RuimteScanner.
 
@@ -90,11 +90,11 @@ De configuratie haalt haar bronnen zelf op met `SourceData/Ophalen/Alles`. Een d
 | Begrenzing bebouwd gebied | eigen afleiding, dezelfde als in de RuimteScanner | lagen die alleen buiten stedelijk gebied gelden |
 | NOVEX-woningbouwlocaties | BZK via het Nationaal Georegister, uit de brondata van de plancapaciteit | stimulus voor wonen |
 
-`ModelParameters/DSO/PRV_bron` kiest waar de provinciale lagen vandaan komen: `dso`, de verordeningen hierboven, of `export`, de handmatige exports uit het Omgevingsloket van 2025. Bij `dso` komt een regel zonder sleutel uit het bronbestand; dat zijn alleen de Zeeuwse regels uit de geodienst. De schakelaar blijft voor de meting van het verschil tussen de twee bronnen (pbl-nl/model-RSopen#13).
+`ModelParameters/DSO/PRV_bron` kiest waar de provinciale lagen vandaan komen: `dso`, de verordeningen hierboven, of `export`, de handmatige exports uit het Omgevingsloket van 2025. Bij `dso` komt een regel zonder sleutel uit het bronbestand; dat zijn alleen de Zeeuwse regels uit de geodienst. De schakelaar blijft voor de meting van het verschil tussen de twee bronnen.
 
 ## De rijkslagen
 
-De tabellen hieronder zijn uit `ModelParameters/Categorisering/Rijk` gehaald, zonder de toelichting; die staat per regel in de tabel zelf. Een lege cel betekent dat de laag voor die sector niet meetelt. De rijkslagen zijn rij voor rij getoetst tegen de geldende wettekst (pbl-nl/model-RS-RuimtelijkeRestricties#5).
+De tabellen hieronder zijn uit `ModelParameters/Categorisering/Rijk` gehaald, zonder de toelichting; die staat per regel in de tabel zelf. Een lege cel betekent dat de laag voor die sector niet meetelt. De rijkslagen zijn rij voor rij getoetst tegen de geldende wettekst.
 
 ### EU en externe veiligheid
 
@@ -104,7 +104,7 @@ De tabellen hieronder zijn uit `ModelParameters/Categorisering/Rijk` gehaald, zo
 | Plaatsgebonden risico 10⁻⁶ | ZeerHard | Middel | ZeerHard |  |  | Bkl 5.7, 5.10, 5.11 |
 | Brand- en explosieaandachtsgebieden Basisnet | Zacht | Zacht | Zacht |  |  | Bkl 5.14, 5.15 |
 
-De laag plaatsgebonden risico is de unie van de risicocontouren langs de routes van het Basisnet, rond inrichtingen en rond buisleidingen. De contouren van windturbines blijven erbuiten, omdat de RuimteScanner de afstanden rond windturbines zelf rekent (pbl-nl/model-RS-RuimtelijkeRestricties#1).
+De laag plaatsgebonden risico is de unie van de risicocontouren langs de routes van het Basisnet, rond inrichtingen en rond buisleidingen. De contouren van windturbines blijven erbuiten, omdat de RuimteScanner de afstanden rond windturbines zelf rekent.
 
 ### Besluit kwaliteit leefomgeving, Besluit activiteiten leefomgeving en Omgevingsbesluit
 
@@ -213,7 +213,7 @@ De provinciale lagen komen uit de omgevingsverordeningen in het DSO. Per verorde
 
 Elke combinatie van verordening, niveau en sleutel wordt een keer vergrid, ook als meer regels haar gebruiken.
 
-De indeling is gemaakt na een volledige lezing van alle regels per werkingsgebied in de twaalf verordeningen, en getoetst met een tweede lezing die de tabel niet kende; waar de twee verschilden, besliste een derde lezing op de regeltekst (pbl-nl/model-RS-RuimtelijkeRestricties#5).
+De indeling is gemaakt na een volledige lezing van alle regels per werkingsgebied in de twaalf verordeningen, en getoetst met een tweede lezing die de tabel niet kende; waar de twee verschilden, besliste een derde lezing op de regeltekst.
 
 | Provincie | Regels restricties | Regels stimuli |
 |---|---|---|

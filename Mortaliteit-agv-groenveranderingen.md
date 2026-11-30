@@ -2,7 +2,7 @@ Terug naar [[Effectmodules en indicatoren]]
 
 ------
 
-Deze indicator schat de verandering in sterfte onder bewoners als gevolg van een toename of afname van groen in hun woonomgeving, op basis van de verandering in de groenindex NDVI binnen 500 meter rond de woning. Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/SterfteAfnameDoorGroenToename`; de afweging achter de opzet staat in #484.
+Deze indicator schat de verandering in sterfte onder bewoners als gevolg van een toename of afname van groen in hun woonomgeving, op basis van de verandering in de groenindex NDVI binnen 500 meter rond de woning. Hij staat per casus en per zichtjaar onder `/Indicatoren/<casus>/Zichtjaren/<jaar>/SterfteAfnameDoorGroenToename`.
 
 ## Achtergrond en bron
 
@@ -104,7 +104,7 @@ De NDVI per cel wordt in volgorde van betrouwbaarheid bepaald. De eerste regel d
 3. Veranderd van type: de NDVI van het type in de [[Stand-administratie landgebruik]], via de best passende LGN-klasse van dat type. Voor opgelegde natuur is dat het beheertype waarmee de levering is aangeleverd (tabel 3), voor een opgelegde omzetting van landbouw het landbouwtype.
 4. Onveranderde cel, en BAG-nieuwbouw: de waargenomen LGN-klasse van het basisjaar.
 
-Een cel geldt als veranderd wanneer haar type in de stand-administratie of haar klasse op de [[Landgebruikskaart]] afwijkt van het basisjaar. Het type vangt de oplegging, ook die van natuur op natuur; de kaart vangt de gealloceerde sectoren, die het type niet veranderen. Onveranderde cellen houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet vervuild raakt door een verschil in meetmethode (#608). Een veranderde cel waarvan de sector of het type buiten de groenindex valt, zoals nieuw water, telt niet mee, net als in het basisjaar. De cellen met nieuwbouw uit de BAG houden de waarneming van het basisjaar: de LGN-jaargang en de BGT zijn jonger dan het basisjaar en zien die woningen al, net als bij [[Verharding]] en de groenfracties van [[Woningwaarde agv groenveranderingen]] (#550).
+Een cel geldt als veranderd wanneer haar type in de stand-administratie of haar klasse op de [[Landgebruikskaart]] afwijkt van het basisjaar. Het type vangt de oplegging, ook die van natuur op natuur; de kaart vangt de gealloceerde sectoren, die het type niet veranderen. Onveranderde cellen houden hun echte basisjaarwaarde, zodat het verschil met het basisjaar niet vervuild raakt door een verschil in meetmethode. Een veranderde cel waarvan de sector of het type buiten de groenindex valt, zoals nieuw water, telt niet mee, net als in het basisjaar. De cellen met nieuwbouw uit de BAG houden de waarneming van het basisjaar: de LGN-jaargang en de BGT zijn jonger dan het basisjaar en zien die woningen al, net als bij [[Verharding]] en de groenfracties van [[Woningwaarde agv groenveranderingen]].
 
 Het NDVI-bereik zelf is op één plek gedefinieerd, de LGN-klassetabel hieronder. Alle andere classificaties verwijzen via een `LGN_code` naar de best passende LGN-klasse; er worden geen NDVI-waarden gedupliceerd. Alleen de ontwikkelpakketten hebben een eigen tabel, omdat een pakket geen landgebruiksklasse is maar een mengsel van oppervlaktesoorten.
 
@@ -295,7 +295,7 @@ Een cel met een gealloceerd ontwikkelpakket krijgt geen enkele landgebruiksklass
 
 De waarden staan in `Classifications/Grondgebruik/OPSubklasseK`, met een kolom per rand en per inrichtingstype (`Stedelijk` en `Natuurinclusief`), naast de koolstofkentallen die dezelfde subklassen gebruiken voor de koolstofindicator.
 
-BAG-nieuwbouwcellen dragen ook een gematcht ontwikkelpakket (#550), maar het model heeft ze niet ingericht en de waarneming van het basisjaar ziet ze al; ze houden daarom de NDVI van het basisjaar, net als bij [[Verharding]] en de groenfracties van [[Woningwaarde agv groenveranderingen]].
+BAG-nieuwbouwcellen dragen ook een gematcht ontwikkelpakket, maar het model heeft ze niet ingericht en de waarneming van het basisjaar ziet ze al; ze houden daarom de NDVI van het basisjaar, net als bij [[Verharding]] en de groenfracties van [[Woningwaarde agv groenveranderingen]].
 
 ## Aannames en beperkingen
 

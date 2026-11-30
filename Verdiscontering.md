@@ -50,7 +50,7 @@ De periodefactor is de som over de jaren sinds het vorige zichtjaar; voor 2040 t
 
 ## Drie soorten bedragen
 
-Een bedrag hoort de factor te krijgen van het jaar waarin het optreedt, en dat is niet voor elke indicator het zichtjaar zelf. Het sjabloon levert daarom per zichtjaar drie factoren: `Factor` voor een eenmalig bedrag in dit zichtjaar, `FactorBeginPeriode` voor een eenmalig bedrag in het vorige zichtjaar, en `PeriodeFactor` voor een jaarlijkse stroom sinds het vorige zichtjaar. De indicatoren gebruiken ze op drie manieren (#651).
+Een bedrag hoort de factor te krijgen van het jaar waarin het optreedt, en dat is niet voor elke indicator het zichtjaar zelf. Het sjabloon levert daarom per zichtjaar drie factoren: `Factor` voor een eenmalig bedrag in dit zichtjaar, `FactorBeginPeriode` voor een eenmalig bedrag in het vorige zichtjaar, en `PeriodeFactor` voor een jaarlijkse stroom sinds het vorige zichtjaar. De indicatoren gebruiken ze op drie manieren.
 
 Een waardering van een toestand op een moment krijgt `Verdiscontering/Factor`, de contantewaardefactor van dit zichtjaar, over het hele bedrag. Dat geldt voor de overstromingsschade bij een doorbraak in dit zichtjaar en voor de waardeverandering van de woningvoorraad door veranderd groen: de indicator zegt hoeveel de voorraad in dit zichtjaar meer waard is, en dat bedrag wordt als geheel naar het basisjaar gebracht. Er is geen opbouw per periode, dus ook het deel van de meerwaarde dat bij groen uit een eerder zichtjaar hoort krijgt de factor van het gerapporteerde zichtjaar.
 

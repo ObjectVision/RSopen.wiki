@@ -30,7 +30,7 @@ Tussen het basisjaar en het eindjaar liggen de zichtjaren: de tijdstippen waarvo
 
 Met de standaardwaarden en een interval van tien jaar zijn dat drie zichtjaren, Y2040, Y2050 en Y2060; in de toepassing NL2120 zijn het er negen, tot en met Y2120. Elk zichtjaar kent een voorganger (`PrevYear`); voor het eerste is dat het basisjaar. De allocatie voor een zichtjaar bouwt voort op de resultaten van zijn voorganger.
 
-Het eerste zichtjaar is instelbaar en staat op 2040 (#658). De TIGRIS-claim voor 2030 ligt in veel regio's onder de stand van het basisjaar, bij de banen zelfs in vrijwel alle regio's. Het model kan geen woningen of banen slopen om een claim te halen, dus daar kan alleen overrealisatie uitkomen; zie [[Claimrealisatie]]. Met 2040 als eerste zichtjaar speelt dat voor het merendeel van de regio's niet. De eerste allocatiestap beslaat dan zeventien jaar in plaats van zeven. De groeifactoren rekenen met de werkelijke periodelengte uit `Zichtjaar/PrevYearRange_rel`, dus dat gaat vanzelf goed, maar het tussenstation 2030 ontbreekt wel in de padafhankelijkheid.
+Het eerste zichtjaar is instelbaar en staat op 2040. De TIGRIS-claim voor 2030 ligt in veel regio's onder de stand van het basisjaar, bij de banen zelfs in vrijwel alle regio's. Het model kan geen woningen of banen slopen om een claim te halen, dus daar kan alleen overrealisatie uitkomen; zie [[Claimrealisatie]]. Met 2040 als eerste zichtjaar speelt dat voor het merendeel van de regio's niet. De eerste allocatiestap beslaat dan zeventien jaar in plaats van zeven. De groeifactoren rekenen met de werkelijke periodelengte uit `Zichtjaar/PrevYearRange_rel`, dus dat gaat vanzelf goed, maar het tussenstation 2030 ontbreekt wel in de padafhankelijkheid.
 
 De claims lopen niet altijd zo ver door als de zichtjaren. TIGRIS levert tot en met 2060, en `ModelParameters/Advanced/FromWhichDoWeKeepTIGRISconstant` (2060) zorgt ervoor dat elk zichtjaar daarna de claimmap van 2060 leest. In een reeks die verder loopt, zoals die van NL2120, groeit de opgave voor wonen en werken vanaf 2070 dus niet meer, en verschillen tussen varianten in die jaren komen uit de ruimtelijke sturing en niet uit extra vraag. Daarom draait de allocatie vanaf `ModelParameters/Advanced/Skeleton/VanafZichtjaar` (2070) verkort: de kolom `RolNaXZichtjaar` van de allocatietabel zegt per regel of hij dan volledig, met minder iteraties of niet meer meedoet.
 
@@ -38,7 +38,7 @@ De claims lopen niet altijd zo ver door als de zichtjaren. TIGRIS levert tot en 
 
 De allocatie rekent altijd alle zichtjaren achter elkaar. De stand na de allocatie van een zichtjaar is de invoer van het volgende, zodat verdichting, verdringing en de aangroei van het bebouwd gebied over de decennia doorwerken.
 
-Sequentieel doorrekenen is niet alleen een kwestie van nauwkeurigheid (#637). De geschiktheid voor wonen weegt de natuur en het water mee die aan het begin van een zichtjaar liggen, en dat mechanisme doet niets wanneer er maar een zichtjaar is. Zie [[Geschiktheid]].
+Sequentieel doorrekenen is niet alleen een kwestie van nauwkeurigheid. De geschiktheid voor wonen weegt de natuur en het water mee die aan het begin van een zichtjaar liggen, en dat mechanisme doet niets wanneer er maar een zichtjaar is. Zie [[Geschiktheid]].
 
 ## Sequences en iteraties
 

@@ -120,7 +120,7 @@ verkeerde plek kijken terwijl GeoDMS in zijn eigen map een andere reeks kan over
 `-DiagnoseNaZichtjaar` laat het diagnoseharnas meedraaien na de genoemde zichtjaren, en daarnaast
 een keer per variant de basisjaarcontroles. Dat kost ongeveer acht minuten per zichtjaar per variant
 en het is de moeite waard: wat er tijdens de run niet is weggeschreven, kun je achteraf niet
-beoordelen zonder opnieuw te rekenen (#724). Het eerste zichtjaar vangt een systematische fout na een uur
+beoordelen zonder opnieuw te rekenen. Het eerste zichtjaar vangt een systematische fout na een uur
 in plaats van na zeven, het laatste is het zichtjaar dat wordt opgeleverd. Een omgevallen
 diagnosestap stopt de reeks niet: hij komt als mislukt in `status.tsv` en het volgende zichtjaar
 gaat door, want de allocatie hangt van de stand af en niet van de meting.
@@ -159,7 +159,7 @@ Voordat de allocatie begint, en bij `-SkipBasedata` ook al voor de variantdata, 
 de ontkoppelde invoer in `LocalData` staat: een representatief bestand per stap, zoals de
 pandtypering, de verwervingskosten, de stand van het basisjaar en per variant de opbrengsten per
 pakket. Ontbreekt er iets, dan zegt het script welk item onder `WriteBasedata` of `WriteVariantData`
-het maakt, in plaats van na een uur rekenen om te vallen op een onbekende identifier (#816).
+het maakt, in plaats van na een uur rekenen om te vallen op een onbekende identifier.
 
 Na de basisdata worden de dictionarybestanden gecontroleerd op relatieve paden. Een vers geschreven
 `0Dictionary.dms` kan een relatief pad krijgen en is dan bij het teruglezen onvindbaar.
@@ -280,7 +280,7 @@ Voordat het script rekent toetst het of alle invoer er staat: de stand van elk z
 het exportzichtjaar, de basisdata voor de indicatoren en de variantdata. Ontbreekt er iets, dan zegt
 het welke stap dat maakt.
 
-`Landschappen` draait de vier aangeleverde landschapsgebieden van #760 na elkaar, een proces per
+`Landschappen` draait de vier aangeleverde landschapsgebieden na elkaar, een proces per
 gebied; de eerste draagt de volledige export, de drie volgende alleen hun tabel, want de kaarten, de
 landelijke tabel en de claimrealisatie hangen niet van de indeling af. De andere waarden van
 `-IndicatorRegio` zijn `NL`, `Provincie`, `COROP`, `Gemeente`, `NVM` en elk van de vier
@@ -292,7 +292,7 @@ RuimteVoorWoningbouw, die op een eigen tak in pbl-nl/model-RSopen staat, schrijf
 woningbouwset; daar staan de twee schakelaars hieronder standaard uit, want de woningbouwtabel leest
 kolommen waarvan de kaart niet in de set zit.
 
-De ketens tussen de zichtjaren lopen standaard ontkoppeld (#824). De cumulatieve indicatoren
+De ketens tussen de zichtjaren lopen standaard ontkoppeld. De cumulatieve indicatoren
 (contante waarden per periode, koolstof, methaan, sterfte, SOMERS) lezen het vorige zichtjaar; in
 een proces, met `-Ontkoppeld:$false`, rekent een export van 2120 daarom alle zichtjaren vanaf 2040
 mee, en elke tabel die je opnieuw wilt is dan weer drie kwartier. Ontkoppeld draait het script per
@@ -306,7 +306,7 @@ ketentifs er staan, want een ontbrekende ketentif geeft exit 0 met alleen een GD
 
 De export van het exportzichtjaar gaat zelf ook in twee processen: eerst alle kaarten, daarna de
 tabellen, die de geschreven kaarten teruglezen in plaats van de indicatoren opnieuw te rekenen
-(`ModelParameters/TabellenUitExport`, #831). Een lezer kent zijn schrijver niet, dus in een proces
+(`ModelParameters/TabellenUitExport`). Een lezer kent zijn schrijver niet, dus in een proces
 zou een tabel een tif kunnen openen voordat hij geschreven is; vandaar de twee processen. Zo kost
 een tabel per indeling geen volledige export meer. Uit met `-TabellenUitExport:$false`; dat is ook
 nodig voor een tabel op een export waarin niet alle kaarten zijn geschreven.

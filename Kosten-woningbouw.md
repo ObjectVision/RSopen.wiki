@@ -72,9 +72,9 @@ De belangrijkste keuzes die zijn gemaakt waar het rapport zwijgt of onduidelijk 
 
 Twee dingen om te weten bij het lezen van de uitkomst. Partieel ophogen wint vrijwel overal, omdat het integraal ophogen is min het ophogen van tuinen, parken en water en verder identiek; op aanlegkosten alleen is het dus per constructie nooit duurder. Beheer en onderhoud kan dat niet rechtzetten, want tabel E-9 kruist alle onderhoudstarieven voor alle zes de alternatieven aan en maakt tussen integraal en partieel ophogen geen enkel verschil. Het argument tegen partieel ophogen, dat een niet opgehoogde tuin op veen wegzakt en periodiek terug omhoog moet, is in het rapport niet in een kental uitgedrukt.
 
-De diepteplafonds per bouwwijze, die bepalen hoeveel er tegen het water moet worden opgehoogd, zijn een expertinschatting en geen kental; de herkomst per plafond staat bij `Classifications/Modellering/DieptevermogenK` en in #726, en hoort vermeld te worden in elke publicatie die de verdeling van nieuwbouw over de gevaarzones gebruikt. De werkenkant kent geen exploitatiesaldo en dus geen doorrekening van de inrichtingsalternatieven; wat een werklocatie aan ophoging kost staat als verantwoordingsgetal in de indicator `KostenWerklocaties`, zie [[Overstromingsschade]].
+De diepteplafonds per bouwwijze, die bepalen hoeveel er tegen het water moet worden opgehoogd, zijn een expertinschatting en geen kental; de herkomst per plafond staat bij `Classifications/Modellering/DieptevermogenK` en hoort vermeld te worden in elke publicatie die de verdeling van nieuwbouw over de gevaarzones gebruikt. De werkenkant kent geen exploitatiesaldo en dus geen doorrekening van de inrichtingsalternatieven; wat een werklocatie aan ophoging kost staat als verantwoordingsgetal in de indicator `KostenWerklocaties`, zie [[Overstromingsschade]].
 
-De volledige aannamelijst staat in #505.
+Verder worden bij drijvend bouwen tuinen en parken vervangen door water, en zijn de ophoogzandposten voor het wegtalud niet meegenomen, omdat die per m³ staan en een dijkgeometrie vragen die het model niet kent.
 
 ## Waar het aan- en uitgaat
 

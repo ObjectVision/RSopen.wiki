@@ -14,7 +14,7 @@ Er is een openbare versie op buurtniveau (`funderingskosten_buurten2020.csv`, bu
 
 ## Methode: van private kalibratie naar publieke toerekening
 
-De verwerking volgt een aanpak in vijf stappen (#408). De private pandkaart wordt uitsluitend gebruikt om geaggregeerde kentallen te schatten; de feitelijke toerekening gebruikt alleen publieke invoer.
+De verwerking volgt een aanpak in vijf stappen. De private pandkaart wordt uitsluitend gebruikt om geaggregeerde kentallen te schatten; de feitelijke toerekening gebruikt alleen publieke invoer.
 
 1. Doelvariabele per pand, op de private set. De verwachte schade per pand, per funderingscomponent:
 
