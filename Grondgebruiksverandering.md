@@ -6,7 +6,7 @@ Deze pagina beschrijft de indicatoren die meten hoe het grondgebruik tussen het 
 
 Er zijn drie soorten uitkomsten:
 
-- Vier bestemmingsindicatoren: verstedelijking, nieuwe natuur, verdwenen natuur en waterberging in het veen (#634, #635, #652).
+- Vier bestemmingsindicatoren: verstedelijking, nieuwe natuur, verdwenen natuur en waterberging in het veen.
 - De verlieskant: verdwenen landbouw en verdwenen vruchtbare landbouwgrond, met per bestemming het deel dat op vruchtbare landbouwgrond terechtkomt. Die staan op [[Vruchtbare landbouwgrond]].
 - De volledige overgangsmatrix van basisjaarklasse naar zichtjaarsector.
 
@@ -16,20 +16,20 @@ Elk van de vier is een kaart met per cel waar of onwaar, met daarnaast een opper
 
 | Indicator | Definitie | Bron |
 |---|---|---|
-| `Verstedelijking` | De cel heeft in het zichtjaar een stedelijke sector en ligt buiten bestaand bebouwd gebied | De stand van de allocatie, via `Sector_rel` en de sectorvlag `IsStedelijk` |
-| `NieuweNatuur` | De cel is natuur in het zichtjaar en was dat in het basisjaar niet | De landgebruikskaart `LandgebruikskaartNL2120` (`Write_Result_SA`), via de vlag `IsNatuur` op `LU_NL2120` |
+| `Verstedelijking` | De cel heeft in het zichtjaar een stedelijke sector en ligt buiten bestaand bebouwd gebied | De stand van de allocatie, via `Sector_rel` en `IsStedelijk` van de sector |
+| `NieuweNatuur` | De cel is natuur in het zichtjaar en was dat in het basisjaar niet | De landgebruikskaart `LandgebruikskaartNL2120` (`Write_Result_SA`), via `IsNatuur` van de klasse `LU_NL2120` |
 | `WaterbergingVeen` | De cel is in het zichtjaar waterberging | De stand van de allocatie, via `Sector_rel` |
-| `VerdwenenNatuur` | De cel was natuur in het basisjaar en is dat in het zichtjaar niet meer | De landgebruikskaart, via dezelfde vlag |
+| `VerdwenenNatuur` | De cel was natuur in het basisjaar en is dat in het zichtjaar niet meer | De landgebruikskaart, via dezelfde `IsNatuur` |
 
 Alle vier zijn cumulatief ten opzichte van het basisjaar: zowel `Sector_rel` als de landgebruikskaart houden vast wat in eerdere zichtjaren is gebeurd. Verstedelijking, nieuwe natuur en waterberging hebben daarnaast een variant die het deel op vruchtbare landbouwgrond telt; verdwenen natuur heeft die niet.
 
-Verstedelijking telt alleen buiten bestaand bebouwd gebied, want binnenstedelijke verdichting is geen ruimtebeslag. Bestaand bebouwd gebied is de eigen begrenzing van het model, `BaseData/Omgeving/UrbanContour`, afgeleid uit `SourceData/RegioIndelingen/BegrenzingBebouwdGebied` met het peiljaar `ModelParameters/BegrenzingBebouwdGebied_jaar`. Dat is dezelfde begrenzing als de zeef, de trede en de inbreidingsindicator lezen, zodat de verstedelijkingscijfers naast de inbreidingscijfers gelegd kunnen worden. Het peiljaar hoort dicht bij het basisjaar te liggen: een begrenzing met een peiljaar ver voor het basisjaar zou alles wat in de tussentijd is gebouwd als buitenstedelijk tellen.
+Verstedelijking telt alleen buiten bestaand bebouwd gebied, want binnenstedelijke verdichting is geen ruimtebeslag. Bestaand bebouwd gebied is de eigen begrenzing van het model, `BaseData/Omgeving/BebouwdGebied/UrbanContour`, afgeleid uit `SourceData/RegioIndelingen/BegrenzingBebouwdGebied` met het peiljaar `ModelParameters/BegrenzingBebouwdGebied_jaar`. Dat is dezelfde begrenzing als de zeef, de trede en de inbreidingsindicator lezen, zodat de verstedelijkingscijfers naast de inbreidingscijfers gelegd kunnen worden. Het peiljaar hoort dicht bij het basisjaar te liggen: een begrenzing met een peiljaar ver voor het basisjaar zou alles wat in de tussentijd is gebouwd als buitenstedelijk tellen.
 
 Natuur is geen sector van de allocatie. Nieuwe natuur komt uit de oplegging in de variantdata (`VariantData/ExogeenOpleggen`), rechtstreeks uit een levering of door de natuurallocatie van de variant over de cellen verdeeld, en verschijnt daarom nooit in `Sector_rel`. Daarom leest de indicator de landgebruikskaart. Als natuur telt daar elk natuurbeheertype dat geen water is, plus de LGN-klassen met de hoofdklasse natuur; riet, moerasbos en natuurlijk beheerd agrarisch grasland zijn in het model landbouw en tellen niet mee. Wat de kaart niet toont is het deel van een levering binnen bestaand bebouwd gebied, want de oplegging laat dat vervallen (`Opleggingsmasker/MagOpleggen`, #641); hoeveel dat is telt `ExogeenOpleggen/Opp_GespaardInBebouwdGebied`.
 
-`VerdwenenNatuur` is de tegenhanger van `NieuweNatuur` en de evenknie van `VerdwenenLandbouw`. Het model legt bestaande natuur buiten het veen niet exogeen op: die grond is beschermd voor zover er een restrictie op ligt, en bos en open natuurlijk terrein staan bovendien op de evident-benut-lijst van wonen en werken (`VariantParameters/EvidentBenut`), maar waar dat niet zo is mag de allocatie er terecht. Deze indicator maakt zichtbaar wat dat kost. Zie [[Uitwerking natuur|Uitwerking-natuur]].
+`VerdwenenNatuur` is de tegenhanger van `NieuweNatuur` en de evenknie van `VerdwenenLandbouw`. Bestaande natuur wordt niet als geheel exogeen opgelegd: die grond is beschermd voor zover er een restrictie op ligt, en bos en open natuurlijk terrein staan bovendien op de evident-benut-lijst van wonen en werken (`VariantParameters/EvidentBenut`), maar waar dat niet zo is mag de allocatie er terecht. Deze indicator maakt zichtbaar wat dat kost. Zie [[Uitwerking natuur|Uitwerking-natuur]].
 
-Waterberging leest de stand en niet de landgebruikskaart (#766). Op de stand tellen deze indicator en de bergingscapaciteit dezelfde cellen; op de kaart gaan de oplegging en bestaand water voor op de gealloceerde sector, zodat een deel van de gealloceerde berging daar niet zichtbaar is en een verschil tussen stand en basisdata als een sprong in de indicator zou verschijnen. Het water van de veenbouwstenen 9a en 9b wordt niet opgelegd maar aan de sector waterberging gelaten (#664), dus dat telt hier alleen mee waar die sector het alloceert. De sector wordt opgezocht op naam in plaats van rechtstreeks naar de klasse te verwijzen. De klassenset hangt aan de actieve sectoren in `ModelParameters/SectorAllocRegio`; staat waterberging uit, dan bestaat die klasse niet en zou een rechtstreekse verwijzing een parsefout geven. De opzoeking is dan leeg en de waterbergingsindicatoren zijn overal onwaar.
+Waterberging leest de stand en niet de landgebruikskaart (#766). Op de stand tellen deze indicator en de bergingscapaciteit dezelfde cellen; op de kaart gaan de oplegging en bestaand water voor op de gealloceerde sector, zodat een deel van de gealloceerde berging daar niet zichtbaar is en een verschil tussen stand en basisdata als een sprong in de indicator zou verschijnen. Het water van de veenbouwstenen 9a en 9b wordt niet opgelegd maar aan de sector waterberging gelaten (#664), dus dat telt hier alleen mee waar die sector het alloceert. De sector wordt opgezocht op naam in plaats van rechtstreeks naar de klasse te verwijzen. De klassenset hangt aan de actieve sectoren in `ModelParameters/SectorAllocRegio`; staat waterberging uit, dan bestaat die klasse niet en zou een rechtstreekse verwijzing een parsefout geven. De opzoeking is dan leeg en de waterbergingsindicatoren zijn overal onwaar. Dat is de stand op `main`, waar `SectorAllocRegio` alleen wonen en werken alloceert; een toepassing die waterberging alloceert, zet die sector er zelf bij.
 
 ### Twee bronnen naast elkaar
 
@@ -43,7 +43,7 @@ De matrix is opgebouwd met een transitiecode: de basisjaarklasse plus tien maal 
 
 De matrix leest andere bronnen dan de bestemmingsindicatoren hierboven, en dat is de waarschuwing die er hoort te staan. De basisjaarkant is de CBS-hoofdklassenkaart uit het Bestand Bodemgebruik en niet de basisjaarlandgebruikskaart. De zichtjaarkant is de allocatiestand, `Stand/SubSector_rel`, en dus evenmin de landgebruikskaart. Alles wat exogeen wordt opgelegd komt daarom niet in de kolom Naar terecht: alle nieuwe natuur, en ook de landbouwstroom die de veenbouwstenen opleggen (#684). De matrix en de bestemmingsindicatoren tellen dus niet naar hetzelfde toe, en dat verschil is groter dan de overlap die hierboven onder Twee bronnen naast elkaar staat.
 
-Daarnaast staat de groenindeling van basisjaar en zichtjaar naast elkaar (`Groen_Basisjaar` en `Groen_Zichtjaar`), waarbij een onveranderde cel zijn basisjaarwaarde houdt, landbouw naar overig agrarisch gebruik gaat en natuur naar natuur.
+Daarnaast staat de groenindeling van basisjaar en zichtjaar naast elkaar (`Groen_Basisjaar` en `Groen_Zichtjaar`), waarbij een onveranderde cel zijn basisjaarwaarde houdt, landbouw naar overig agrarisch gebruik gaat en natuur naar natuur; een veranderde cel met ander landgebruik blijft in het zichtjaar leeg.
 
 ## Uitvoer
 

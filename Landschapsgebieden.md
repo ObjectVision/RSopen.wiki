@@ -4,7 +4,7 @@ De gebieden staan in `SourceData/Landschap.dms` als `Landschapsgebieden`.
 
 ## Ze overlappen elkaar, en dat bepaalt de opzet
 
-Dit is het wezenlijke verschil met de indeling van #705. Die is een partitie: elke cel hoort bij precies een landschap. Deze vier overlappen elkaar wel, gemeten op het raster:
+Dit is het wezenlijke verschil met de indeling van [[Landschapsregio's]]. Die is een partitie: elke cel hoort bij precies een landschap. Deze vier overlappen elkaar wel, gemeten op het raster:
 
 | paar | overlap |
 |---|---|
@@ -38,15 +38,15 @@ Zand heeft geen eigen bestand: de levering van #760 is geometrisch identiek aan 
 
 ## Veen: de peilvakken plus de gebieden zonder peilvak
 
-De veenbegrenzing is `Afbakening_veen_inclzonderpv.gpkg` (levering van 4 september 2026), 608.567 ha als vereniging: de peilvakken en de gebieden zonder peilvak samen. Het geheel ligt volledig binnen de acht deelgebieden van samen 732.022 ha.
+De veenbegrenzing is `Landschap_Veen_20260904.gpkg`, door Deltares op 4 september 2026 geleverd als `Afbakening_veen_inclzonderpv.gpkg`: 608.567 ha als vereniging: de peilvakken en de gebieden zonder peilvak samen. Het geheel ligt volledig binnen de acht deelgebieden van samen 732.022 ha.
 
 De 11.336 polygonen overlappen elkaar onderling: hun oppervlakken tellen op tot 713.285 ha terwijl de vereniging 608.567 is. Voor een masker maakt dat niet uit, want daar telt alleen of een cel erin ligt.
 
-De laag heeft 2.111 gaten, samen 140.134 ha, met een mediaan van 0,31 ha en een grootste van 18.233 ha. Ze worden niet allemaal gedicht: `district_8` op het complement zoekt de aaneengesloten stukken buiten de begrenzing, en alleen stukken kleiner dan `Veen_GatenDrempel` worden opgevuld. Op 10 ha vallen 1.604 gaten binnen de drempel, samen 1.889 ha op de vector en 1.000 ha op het raster. Dat het raster lager uitkomt is het verschil tussen een binnenring en een aaneengesloten stuk van 25 meter: een gat dat via een smalle opening met de buitenwereld verbonden is telt daar niet als gat.
+De laag heeft 2.111 gaten, samen 140.134 ha, met een mediaan van 0,31 ha en een grootste van 18.233 ha. Ze worden niet allemaal gedicht: `district_8` op het complement zoekt de aaneengesloten stukken buiten de begrenzing, en alleen stukken tot en met `Veen_GatenDrempel` in `ModelParameters/Natuur/Landschap` worden opgevuld. Op de standaardwaarde van 10 ha vallen 1.604 gaten binnen de drempel, samen 1.889 ha op de vector en 1.000 ha op het raster. Dat het raster lager uitkomt is het verschil tussen een binnenring en een aaneengesloten stuk van 25 meter: een gat dat via een smalle opening met de buitenwereld verbonden is telt daar niet als gat.
 
 ## Wat er buiten valt
 
-Van Nederland valt 359.905 ha buiten alle vier de landschappen. Anders dan bij de indeling van #705 is dat geen restklasse maar gebied waarover geen enkel team iets zegt. Die hectares komen in de landelijke tabel terug en in geen enkele landschapstabel. Vier landschapstabellen naast elkaar geven dus niet heel Nederland, in twee richtingen niet: er ontbreekt gebied en er is dubbeltelling.
+Van Nederland valt 359.905 ha buiten alle vier de landschappen. Anders dan bij de [[Landschapsregio's]] is dat geen restklasse maar gebied waarover geen enkel team iets zegt. Die hectares komen in de landelijke tabel terug en in geen enkele landschapstabel. Vier landschapstabellen naast elkaar geven dus niet heel Nederland, in twee richtingen niet: er ontbreekt gebied en er is dubbeltelling.
 
 ## Controle
 

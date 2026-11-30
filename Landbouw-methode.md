@@ -84,12 +84,14 @@ De opbrengstderving hangt niet aan deze indeling maar aan de BOFEK-bodemcode, wa
 De geschiktheid van een cel voor een landbouwklasse is het sturingssignaal voor de allocatie. Zij staat in euro per m2 en is opgebouwd uit twee delen:
 
 ```
-Suitability = Net_revenues * Kapitalisatie/factor - Conversion_costs
+Suitability = Net_revenues_Boer * Kapitalisatie/factor - Conversion_costs
 ```
 
 Het eerste deel is het jaarlijkse saldo per hectare, gekapitaliseerd over de afschrijvingsperiode tegen de rentevoet van de boervariant. Het tweede deel zijn de transitiekosten van het huidige gebruik naar deze klasse. De uitkomst is wat een boer hoogstens voor die hectare zou willen betalen, dus een biedprijs.
 
-Beide sjablonen leveren daarnaast een `NPV` met dezelfde formule maar een andere kapitalisatie: de standaard rentevoet in plaats van die van de boervariant, en de lengte van de zichtjaarperiode in plaats van de afschrijvingsperiode. Die tweede uitkomst stuurt de allocatie niet; zij is de indicator die wordt gerapporteerd.
+`Net_revenues_Boer` is het saldo min de CO2-kosten van de veenoxidatie onder het perceel, als de variant die kosten aan de boer doorberekent (`CO2_DoorberekendAanBoer` in `VariantK`). Die kosten zijn de SOMERS-uitstoot per hectare bij de drooglegging van de variant, in de emissieschatting `CO2_EmissieVariant_Boer`, maal de CO2-prijs van de standaardreeks in `ModelParameters/Landbouw/CO2_Prijs` in het zichtjaar; buiten de veenweidepercelen en in een variant die niet doorberekent zijn ze nul. De uitstoot hangt niet af van het gewas, dus elke landbouwklasse op een cel betaalt hetzelfde bedrag: de keuze tussen de gewassen verandert er niet door, alleen die tussen landbouw en de restcategorie NonLandbouw. Zij gaan alleen van het saldo van de boer af en niet van de NPV, want de [[Peiloptimalisatie]] telt de CO2-kosten al als kosten voor de maatschappij.
+
+Beide sjablonen leveren daarnaast een `NPV`. Dat is de netto contante waarde in het basisjaar van het saldo over de jaren sinds het vorige zichtjaar, min de transitiekosten aan het begin van die periode, verdisconteerd met de MKBA-discontovoeten van `Templates/Verdiscontering_T` en niet met de rentevoet van de boervariant. De CO2-kosten van de boer zitten er niet in. Die uitkomst stuurt de allocatie niet; zij is de indicator die wordt gerapporteerd.
 
 ### Wat er wel en niet in het saldo zit
 
@@ -111,7 +113,7 @@ $$F = \sum_{y=1}^{n} e^{-d \cdot y} \qquad \text{met} \qquad d = \ln(1 + r)$$
 
 Hier is $F$ de kapitalisatiefactor in jaren, $r$ de rentevoet en $n$ de periode. Bij 5,5 procent en twintig jaar komt $F$ uit op 11,95.
 
-Het sjabloon staat los van `Suitability_T`, direct onder `Templates/Landbouw`, want het wordt ook door de veenemissie-indicator aangeroepen.
+Het sjabloon rekent alleen de geschiktheid van de boer, in beide sjablonen met de rentevoet van de boervariant. De NPV van de landbouw en de CO2-kosten van de veenemissie verdisconteren met de MKBA-discontovoeten van `Templates/Verdiscontering_T`.
 
 ### Melkvee
 
@@ -125,11 +127,11 @@ Saldo_ha = Saldo_dier + Voerbalans - Grondkosten - Mestafzetkosten + Subsidie
 
 Post 1, het dier. Per hectare staan `Koedichtheid` melkkoeien, en elke koe draagt het KWIN-saldo zonder de grondposten en zonder loonwerk: melk maal melkprijs maal de prijsmultiplier, plus omzet en aanwas, min dierkosten, min afrastering. Met de kentallen van KWIN Veehouderij 2025-2026 (9,0 ton melk per koe, 490 euro per ton, omzet en aanwas 465, dierkosten 1.656, afrastering 70) is dat 3.149 euro per koe. De koedichtheid is een referentiedichtheid per bodemtak, 1,48 koe per hectare op alle drie de takken, maal een klassefactor: nul op natuurlijk beheerd grasland en een op productiegrasland. De aansluiting voor een koedichtheid per gemeente uit de CBS-landbouwtelling ligt op die ene regel klaar.
 
-Post 2, het ruwvoer. Per cel wordt het eigen ruwvoeraanbod berekend als gras plus mais, elk na opbrengstderving. Het maisaandeel volgt uit de bodemtak (0,117 op klei, 0,269 op zand en 0,091 op veen) en de rest is gras; de bruto grasopbrengst per tak wordt gecorrigeerd voor veld-, inkuil- en beweidingsverlies, en waar deep drainage kan komt daar 0,25 ton droge stof per hectare bij. De behoefte is de koedichtheid maal het ruwvoer per koe, 6,5 ton. Het verschil wordt verrekend: een overschot gaat weg als gras op stam (101 euro per ton droge stof, natuurgras 75), een tekort komt binnen als ingekuilde snijmais (160 euro per ton).
+Post 2, het ruwvoer. Per cel wordt het eigen ruwvoeraanbod berekend als gras plus mais, elk na opbrengstderving. Het maisaandeel volgt uit de bodemtak (0,117 op klei, 0,269 op zand en 0,091 op veen) en de rest is gras; de bruto grasopbrengst per tak wordt gecorrigeerd voor veld-, inkuil- en beweidingsverlies. Op productiegrasland waar onderwaterdrainage kan (`SourceData/Landbouw/HELP/DDPossible`) komt daar 0,25 ton droge stof per hectare bij, als de variant een infiltratiemaatregel heeft: `Infiltratiemaatregel` in `VariantK` op AWIS of PWIS geeft onderwaterdrainage, `Geen_infiltratiemaatregel` niet. De extra opbrengst en de jaarkosten onder post 3 zijn een aanname zonder bron. De behoefte is de koedichtheid maal het ruwvoer per koe, 6,5 ton. Het verschil wordt verrekend: een overschot gaat weg als gras op stam (101 euro per ton droge stof, natuurgras 75), een tekort komt binnen als ingekuilde snijmais (160 euro per ton).
 
 Die verrekening is een keuze met gevolgen, en zij staat in het sjabloon toegelicht. Het is het perspectief van de boer: bij opbrengstderving blijft de veestapel staan en koopt hij voer bij. Een ton droge stof derving kost dan 160 euro aankoop, terwijl diezelfde ton circa 485 euro saldo zou kosten als er een koe voor zou verdwijnen. Gevolg is dat melkvee in de allocatie veel minder gevoelig is voor de hydrologie dan akkerbouw: dertig procent derving kost grondgebonden vee op klei circa 450 euro per hectare en aardappelen circa 2.400. Wie de geschiktheid op koeienafbouw wil laten rekenen vervangt de koedichtheid door het minimum van de dichtheid en het aanbod gedeeld door de behoefte per koe; dat is de enige regel die dan verandert.
 
-Post 3, de grond. Graslandkosten maal het grasaandeel plus maiskosten maal het maisaandeel, beide per bodemtak en op de kostenvoet eigen mechanisatie, plus de jaarkosten van deep drainage waar dat kan.
+Post 3, de grond. Graslandkosten maal het grasaandeel plus maiskosten maal het maisaandeel, beide per bodemtak en op de kostenvoet eigen mechanisatie, plus de jaarkosten van onderwaterdrainage, 117 euro per hectare, onder dezelfde voorwaarde als de extra grasopbrengst in post 2.
 
 Post 4, de mest. De stikstofproductie per hectare is de koedichtheid maal de excretie per koe inclusief het bijbehorende jongvee, 154,2 kg N. Wat daarvan boven de gebruiksnorm uitkomt moet worden afgevoerd, omgerekend naar kubieke meters tegen 4,0 kg N per m3 en afgezet tegen de mestprijs van deze variant en dit zichtjaar. De gebruiksnorm is een variantkolom, `Gebruiksnorm_N` in `VariantK`; de wettelijke norm zonder derogatie is 170 kg N per hectare.
 
@@ -156,7 +158,9 @@ De klasse krijgt per cel het beste van haar gewassen via `max_elem`, en `Dominan
 
 Het saldo draagt geen bouwplanaandeel. Het klasseareaal in dit model is al het jaarlijkse gewasareaal uit BRP en LGN, dus een klassehectare draagt het naamgewas op de volle hectare; een rotatiefactor op het saldo zou het bouwplanaandeel twee keer tellen. Het bouwplanaandeel leeft in de claim en niet in het saldo.
 
-Akkerbouw op veen is begrensd: op de bodemtak Veen krijgt een akkerbouwklasse alleen een netto-opbrengst waar de basisjaarkaart daar al een akkerbouwklasse draagt (`Suitability_T/AkkerbouwOpVeen_toegestaan`); elders op die tak is de netto-opbrengst nul, net als op de tak Geen. Op veengrond mag blijvend grasland volgens GLMC 2 niet worden omgezet, en akkerbouw op veen komt in de praktijk alleen voor op de moerige en dalgronden; de basisjaarkaart wijst die zelf aan. Een gewaswissel binnen de akkerbouw blijft daar mogelijk, groei van akkerbouw op veenweide niet. De begrenzing vangt ook twee dingen op die nog open staan: de akkerbouwkolom Veen staat op de zandwaarden omdat KWIN-AGV voor de dalgrond nog niet is gelezen, en de opbrengstderving uit de Water Wijzer Landbouw is op de veentak de laagste van alle takken, terwijl het veenweidegebied dat niet doet vermoeden. Zonder de begrenzing zou het veenweidegebied daardoor het beste akkerbouwland van het model zijn (#785). Waarom de WWL-derving op de veentak zo laag is, ligt als vraag bij Deltares.
+Akkerbouw op veen is begrensd: op de bodemtak Veen krijgt een akkerbouwklasse alleen een netto-opbrengst waar de basisjaarkaart daar al een akkerbouwklasse draagt (`Suitability_T/AkkerbouwOpVeen_toegestaan`); elders op die tak is de netto-opbrengst nul, net als op de tak Geen. Op veengrond mag blijvend grasland volgens GLMC 2 niet worden omgezet, en akkerbouw op veen komt in de praktijk alleen voor op de moerige en dalgronden; de basisjaarkaart wijst die zelf aan. Een gewaswissel binnen de akkerbouw blijft daar mogelijk, groei van akkerbouw op veenweide niet (#785).
+
+De veenkolom van de akkerbouwkentallen is daarom de dalgrond. Aardappelen, bieten en granen dragen daar de KWIN-AGV-kentallen van het Noordoostelijk zand- en dalgrondgebied, met zetmeelaardappelen en zomergerst als teelt; uien, en daarmee ook bollen en boomkwekerij, dragen er de zandkolom zolang KWIN-AGV voor uien op dalgrond niet is gelezen. De begrenzing vangt ook op dat de opbrengstderving uit de Water Wijzer Landbouw op de veentak de laagste van alle takken is, terwijl het veenweidegebied dat niet doet vermoeden; zonder de begrenzing zou het veenweidegebied daardoor het beste akkerbouwland van het model zijn. Waarom de WWL-derving op de veentak zo laag is, ligt als vraag bij Deltares.
 
 De gewasparameters staan in `ModelParameters/Landbouw/Gewas_parameters.dms`, per klasse een container met een of meer gewassen. Opbrengsten en prijzen komen uit de BIJ12-actualisatie van juni 2024 volgens de KWIN-AGV-methodiek (vijfjaarsgemiddelden 2019 tot 2023), de toegerekende kosten uit KWIN-AGV 2026.
 
@@ -166,7 +170,7 @@ Opbrengstderving is de afname van de haalbare opbrengst door bodemfysische, hydr
 
 WWL dynamisch, `WWL_dyn`, voor de gangbare gewassen. Dit is de [Water Wijzer Landbouw](https://waterwijzerlandbouw.wur.nl/) van WUR, geleverd als responssurface waarin per bodem, gewas, beregeningsoptie en klimaatband de schade staat bij elke combinatie van GHG en GLG. De derving wordt per hydrologische levering, zichtjaar en gewas landsdekkend uitgerekend. De volledige uitwerking staat op [[Opbrengstenderving]]; wat droogteschade en natschade zijn en welke beperkingen daarbij gelden op [[Droogteschade en natschade|Droogteschade-en-natschade]].
 
-Exotisch, `Exotisch`, voor riet, lisdodde, cranberry, moerasbomen, rijst en yacon. Hier komt de derving uit de WUR-kansenkaarten, als `1 - kansenkaartscore`. Riet en lisdodde lezen die kaarten niet: hun derving staat op nul via de schakelaar `DervingUitKansenkaartActief` in `ModelParameters/Landbouw/per_Gewas/Rietteelt`, want een kansenkaart zegt niets over de opbrengstfractie, en de natte teelt die een veenlevering oplegt zou anders vrijwel zonder opbrengst staan. Het is een schakelaar omdat de vraag open is: zodra WUR een opbrengst voor deze gewassen levert hoort de derving weer ergens vandaan te komen.
+Exotisch, `Exotisch`, voor riet, lisdodde, cranberry, moerasbomen, rijst en yacon. Hier komt de derving uit de WUR-kansenkaarten, als een min de score van de kansenkaart. Welke kansenkaartlevering een variant leest staat in `Kansenkaart_Levering` in `VariantK`. Riet en lisdodde lezen die kaarten niet: hun derving staat op nul via de schakelaar `DervingUitKansenkaartActief` in `ModelParameters/Landbouw/per_Gewas/Rietteelt`, want een kansenkaart zegt niets over de opbrengstfractie, en de natte teelt die een veenlevering oplegt zou anders vrijwel zonder opbrengst staan. Het is een schakelaar omdat de vraag open is: zodra WUR een opbrengst voor deze gewassen levert hoort de derving weer ergens vandaan te komen.
 
 Bij de kansenkaarten horen twee waarschuwingen. Zij dekken maar een klein deel van het land. Waar zij ontbreken wordt de derving 1, dus opbrengst nul, en kan het gewas daar niet landen; een ontbrekende kaart is dus geen ontbrekende waarde maar een uitsluiting.
 
@@ -188,7 +192,7 @@ De derving is daarmee ook tijdsafhankelijk. De WWL-kaarten bestaan voor drie ank
 
 ### Variant-afhankelijke prijzen
 
-De marktprijzen kunnen per variant verschillen. Per klasse staat in `VariantK` een prijsmultiplier `PriceMult_<klasse>` waarmee de bruto geldopbrengst wordt vermenigvuldigd; voor melkvee is dat `PriceMult_Melk` op de melkprijs. De multipliers voor Cranberry, Moerasbomen, Rijst en Yacon zijn per referentie gelijk aan `PriceMult_Exoten`. De multiplier werkt niet op de kosten en niet op de GLB.
+De marktprijzen kunnen per variant verschillen. Per klasse staat in `VariantK` een prijsmultiplier `Prijsfactor_<klasse>` waarmee de bruto geldopbrengst wordt vermenigvuldigd; voor melkvee is dat `Prijsfactor_Melk` op de melkprijs. De multipliers voor Cranberry, Moerasbomen, Rijst en Yacon zijn per referentie gelijk aan `Prijsfactor_Exoten`. De multiplier werkt niet op de kosten en niet op de GLB.
 
 Welke waarden een variant krijgt hoort bij de toepassing; zie [[Toepassing NL2120|Toepassing-NL2120]].
 
@@ -268,7 +272,7 @@ De conservatieve boer waardeert dezelfde stroom toekomstige opbrengsten dus onge
 
 De boervariant is een instelling voor de hele run, `Boervariant_name` in `ModelParameters/Landbouw`, met `RationeleBoer` als default. Er wordt niet over de drie typen geitereerd; de landbouwallocatie kent maar een iteratie.
 
-De traagheid van het systeem zit niet in zo'n iteratie maar in de vergelijking zelf. Het huidige gewas draagt op de diagonaal van de matrix nul omschakelkosten, dus een alternatief moet eerst zijn eigen omschakelkosten goedmaken voordat het wint. Die kosten zijn de drempel, en de boervariant schaalt hem langs de twee wegen hierboven. Alle drie de varianten lopen door dezelfde mechaniek; ook voor de conservatieve boer is de drempel een drempel en geen uitschakelaar. Wie een variant wil waarin het landgebruik helemaal vastligt gebruikt de kolom `RolNaXZichtjaar` in `ModelParameters/SectorAllocRegio`.
+De traagheid van het systeem zit niet in zo'n iteratie maar in de vergelijking zelf. Het huidige gewas draagt op de diagonaal van de matrix nul omschakelkosten, dus een alternatief moet eerst zijn eigen omschakelkosten goedmaken voordat het wint. Die kosten zijn de drempel, en de boervariant schaalt hem langs de twee wegen hierboven. Alle drie de varianten lopen door dezelfde mechaniek; ook voor de conservatieve boer is de drempel een drempel en geen uitschakelaar. Wie een run wil waarin het landgebruik helemaal vastligt, laat de landbouw weg uit de allocatievolgorde in `ModelParameters/SectorAllocRegio`; de kolom `RolNaXZichtjaar` doet dat alleen voor de zichtjaren vanaf `Advanced/Skeleton/VanafZichtjaar`, en alleen als de verkorte opzet aanstaat.
 
 De vijf getallen in de tabel hierboven zijn een aanname zonder bron en liggen als vraag bij de opdrachtgever. De onderbouwing van de matrix zelf staat bij de bouwstenen, maar de opslag en de rentevoet per boervariant staan daar los van en horen bij de gedragsaanname over de boer.
 
@@ -279,9 +283,9 @@ De vijf getallen in de tabel hierboven zijn een aanname zonder bron en liggen al
 De landbouw loopt door dezelfde zeef als de andere sectoren, maar de meeste toetsen daarin zijn aan wonen en werken gekoppeld en doen voor deze sector niets. Wat er overblijft is deze lijst. De eerste vier komen uit de zeef, de laatste drie staan in de landbouwallocatie zelf.
 
 1. De cel is niet evident benut. Dat is een lijst klassen van de evident-benut-kaart die als al gebruikt gelden, in `VariantParameters/EvidentBenut/Landbouw`: bebouwing, infrastructuur, stedelijk groen, winning en opslag, glastuinbouw en zonneparken. De lijst bevat alleen de klassen die een onomkeerbare verandering aanwijzen die de gewaskaart nog niet kent; zie [Waarom die lijst zo kort is](#waarom-die-lijst-zo-kort-is).
-2. De cel is geen autoweg inclusief klaverblad, geen zeehaven, geen dierentuin of openluchtmuseum. Dat zijn de enige overige zeeftoetsen die niet aan een andere sector zijn gekoppeld.
+2. De cel is geen autoweg inclusief klaverblad, niet de Stichtse Rotonde en geen zeehaven; de zeehaventoets staat aan met `NietBouwenOpZeehaven` in `VariantK`. Dat zijn de enige overige zeeftoetsen die niet aan een andere sector zijn gekoppeld. Dierentuinen en openluchtmusea vallen al onder punt 1, als sociaal-culturele voorziening op de evident-benut-kaart.
 3. Er ligt geen exogene oplegging op de cel. Waar het model nieuwe natuur, water of natte teelt oplegt gaat de cel op slot voor de allocatie; wat daarvan landbouw is komt via een eigen route terug in de stand en de claim, zie [Exogeen opleggen](#exogeen-opleggen).
-4. Er is genoeg onbenut land in de omgeving van de cel. De drempel is `MinimalLandAvailability_Landbouw` in `VariantK` en is gedefinieerd als hectare per cel van 100 meter, dus als aandeel van een hectare. De zeef werkt op 25 meter en past die drempel toe als aandeel van een schijf met een straal van 50 meter rond de cel.
+4. Er is genoeg onbenut land in de omgeving van de cel. De drempel is `MinimaalBeschikbaarLand_Landbouw` in `VariantK` en is gedefinieerd als hectare per cel van 100 meter, dus als aandeel van een hectare. De zeef werkt op 25 meter en past die drempel toe als aandeel van een schijf met een straal van 50 meter rond de cel.
 5. Er staat geen label van een andere sector op de cel, uit dit of een eerder zichtjaar. Een landbouwlabel uit een eerder zichtjaar blokkeert niet, want elk zichtjaar kiest opnieuw welk gewas er ligt; de landbouwstand is geen voorraad maar de uitkomst van dat ene zichtjaar.
 6. Er ligt geen bestaand zonnepark, in een run waarin zon niet als sector wordt gealloceerd.
 7. De cel droeg in het basisjaar al een landbouwklasse. Dit is de belangrijkste toets van de zeven, want zij bepaalt de zoekruimte: er komt geen nieuw landbouwareaal bij, stedelijke functies en natuur komen juist in plaats van landbouw. De basisjaargewaskaart is daarmee de afbakening, en die komt uit de Basisregistratie Gewaspercelen met LGN als achtervang. Zonder deze toets zou het totaal alleen begrensd zijn door de som van de bovengrenzen per klasse en zou landbouw kunnen uitbreiden op elke cel die geen andere sector opeist. De toets begrenst het totaal; de bandbreedte hieronder begrenst de verschuiving tussen gewassen, want binnen het bestaande areaal kan een gewas wel degelijk groeien ten koste van een ander.
@@ -314,11 +318,11 @@ Een meer gedetailleerde beschrijving van het restrictiesysteem staat op [[Beschi
 
 ## Regionale vraag (claims)
 
-De allocatiemodule vereist per landbouwklasse een minimale en een maximale claim per allocatieregio. Welke claimvariant geldt staat per variant in `Claim_agrarisch_Variant` in `VariantK`; er is een claimvariant, `claims_conservatief`.
+De allocatiemodule vereist per landbouwklasse een minimale en een maximale claim per allocatieregio. Welke claimvariant geldt staat per variant in `Claimset_Landbouw` in `VariantK`; er is een claimvariant, `claims_conservatief`.
 
 ### De band rond het basisjaar
 
-In `claims_conservatief` zijn onder- en bovengrens een bandbreedte rond het basisjaarareaal per klasse per regio, gestuurd door een enkele parameter `Claimbandbreedte`: bij 0,05 loopt de band van 95 tot 105 procent van het basisjaarareaal, bij 0 staat elke klasse op haar basisjaarareaal maal de restclaimfactor van de volgende paragraaf. De parameter is ook te zetten met de omgevingsvariabele `RSO_CLAIMBANDBREEDTE`, voor een gevoeligheidsanalyse zonder configwijziging.
+In `claims_conservatief` zijn onder- en bovengrens een bandbreedte rond het basisjaarareaal per klasse per regio, gestuurd door een enkele parameter `Claimbandbreedte`: bij 0,05 loopt de band van 95 tot 105 procent van het basisjaarareaal, bij 0 staat elke klasse op haar basisjaarareaal maal de restclaimfactor van de volgende paragraaf. De parameter staat op 0, op besluit van de opdrachtgever: zolang er geen regionale arealen zijn geleverd verandert de landbouw niets ten opzichte van het basisjaar, en haalt alleen de restclaim er per regio af wat niet meer past. Hij is te zetten met de omgevingsvariabele `RSO_CLAIMBANDBREEDTE`, voor een gevoeligheidsanalyse zonder configwijziging.
 
 Een klasse zonder basisjaarareaal zou met een band per definitie op nul blijven staan. Daarvoor is er `Introductieruimte`, een expliciete bovengrens per allocatieregio, en die geldt alleen voor de klassen met de vlag `IsExotisch`. Dat onderscheid is bewust: een klasse die leeg is omdat zij nieuw is hoort ruimte te krijgen, een klasse die leeg is omdat haar invoer is weggevallen niet. Dat tweede geldt voor grondgebonden vee intensief.
 
@@ -328,7 +332,7 @@ De bandbreedte is een plaatshouder tot de regionale arealen per gebied zijn gele
 
 Landbouw is een restclaim: wat overblijft na verstedelijking en nieuwe natuur, met de basisjaarverdeling als gewasverdeling binnen dat restant. Dat is de afspraak met Deltares uit #780. De bandbreedte hierboven geeft die verdeling, maar zegt niets over het totaal, en een totaal dat vastzit op het basisjaarareaal past niet in een variant die veel landbouwgrond een andere bestemming geeft: landelijk kan er speling zijn terwijl in een regio waar natuur, water en natte teelt samen veel grond nemen de ruimte ontbreekt, en de allocator rekent per allocatieregio.
 
-Daarom meet `Iter_Landbouw_T/Allocatie_Prep/Claims/Restclaim` per allocatieregio wat de allocator daar werkelijk aan landbouw kwijt kan, met dezelfde geschiktheidskaarten die de allocator zelf leest, dus inclusief de zeef van het zichtjaar, de exogene oplegging en wat eerdere sectoren al hebben genomen. Past de som van de ondergrenzen daarin, dan verandert er niets. Past zij niet, dan krimpen onder- en bovengrens van alle klassen met dezelfde factor tot zij passen, zodat de verhouding tussen de gewassen blijft staan en alleen het totaal zakt. De factor is nooit groter dan een: landbouw komt er niet bij. De plek is bewust gekozen, want alleen daar is de ruimte bekend zonder kringverwijzing; de claimcontainer zelf kan de geschiktheidskaarten niet lezen.
+Daarom meet `Iter_Landbouw_T/Allocatie_Prep/Claims/Restclaim` per allocatieregio wat de allocator daar werkelijk aan landbouw kwijt kan, met dezelfde geschiktheidskaarten die de allocator zelf leest, dus inclusief de zeef van het zichtjaar, de exogene oplegging en wat eerdere sectoren al hebben genomen. Past de som van de ondergrenzen daarin, dan verandert er niets. Past zij niet, dan krimpen onder- en bovengrens van alle klassen met dezelfde factor tot zij passen, zodat de verhouding tussen de gewassen blijft staan en alleen het totaal zakt. Dezelfde toets loopt ook per klasse, tegen de ruimte van die klasse zelf; waar die strenger is, geldt voor die klasse haar eigen factor. De factor is nooit groter dan een: landbouw komt er niet bij. De plek is bewust gekozen, want alleen daar is de ruimte bekend zonder kringverwijzing; de claimcontainer zelf kan de geschiktheidskaarten niet lezen.
 
 De factor wordt altijd toegepast, op de onder- en op de bovengrens; er is geen schakelaar. De `Krimpmarge` van 0,98 in `ModelParameters/Landbouw` is er omdat de toets noodzakelijk maar niet voldoende is: dat elke klasse haar ondergrens kwijt kan en alle klassen samen ook, bewijst nog niet dat er een toewijzing bestaat die aan beide tegelijk voldoet, en de omrekening van hectares naar hele cellen rondt af.
 
@@ -336,7 +340,7 @@ Wie de claimrealisatie leest moet weten dat die indicator de stand afzet tegen d
 
 ### De exotische gewassen kunnen worden uitgezet
 
-De schakelaar `ExotenActief` in `ModelParameters/Landbouw/claims_conservatief` bepaalt of Rietteelt, Cranberry, Rijst, Yacon en Moerasbomen meedoen in de allocatie. Staat hij uit, dan vallen die klassen uit de subsectorlijst `Classifications/Actor/LandbouwKlasses/Actief`: zij krijgen geen standvariabele, geen zeef en geen plaats in het allocatieprobleem, en hun onder- en bovengrens zijn nul, ook de introductieruimte. Rietteelt blijft wel subsector, want de natte teelt uit de veenlevering landt op die klasse en moet in de stand geboekt kunnen worden; haar claim blijft nul. De geschiktheidskaarten van alle vijf worden nog wel berekend, voor de indicatoren en om ze zonder configwijziging weer aan te kunnen zetten. De volle lijst `LandbouwKlasses` blijft de basis van de landgebruikskaart en het basisjaarareaal, zodat een basisjaargewas dat niet wordt gealloceerd toch als herkomst in de transitiekosten meetelt.
+De schakelaar `ExotenActief` in `ModelParameters/Landbouw/claims_conservatief` bepaalt of Rietteelt, Cranberry, Rijst, Yacon en Moerasbomen meedoen in de allocatie, en staat uit op besluit van de opdrachtgever. Staat hij uit, dan vallen die klassen uit de subsectorlijst `Classifications/Actor/LandbouwKlasses/Actief`: zij krijgen geen standvariabele, geen zeef en geen plaats in het allocatieprobleem, en hun onder- en bovengrens zijn nul, ook de introductieruimte. Rietteelt blijft wel subsector, want de natte teelt uit de veenlevering landt op die klasse en moet in de stand geboekt kunnen worden; haar claim blijft nul. De geschiktheidskaarten van alle vijf worden nog wel berekend, voor de indicatoren en om ze zonder configwijziging weer aan te kunnen zetten. De volle lijst `LandbouwKlasses` blijft de basis van de landgebruikskaart en het basisjaarareaal, zodat een basisjaargewas dat niet wordt gealloceerd toch als herkomst in de transitiekosten meetelt.
 
 De reden is de bron onder hun geschiktheid. Deze gewassen hebben geen opbrengstdervingscurve maar een kansenkaart die als derving wordt gelezen, en op landbouwgrond komt daar een negatief gemiddeld saldo uit. Een gewas dat alleen in de allocatie komt waar een kansenkaart toevallig een waarde heeft, en daarbuiten honderd procent derving draagt, zegt meer over de kaart dan over de landbouw.
 
@@ -347,6 +351,8 @@ Wat exogeen wordt opgelegd blijft staan, ook met de schakelaar uit: de natte tee
 ## Allocatie
 
 De invoer voor de allocatiemodule bestaat uit geschiktheidskaarten per landbouwklasse, met de beschikbaarheid er al in verwerkt, en de minimale en maximale claims per regio. Het [discrete allocatiealgoritme](https://github.com/ObjectVision/LandUseModelling/wiki/Discrete-Allocation) maximaliseert de totale geschiktheid per regio en weegt daarbij opportuniteitskosten mee: het houdt rekening met wat een stuk land zou opleveren voor een alternatief gewas. Dat is anders dan de stapsgewijze allocatie van wonen en werken, waar een greedy-benadering geen rekening houdt met alternatief landgebruik.
+
+De landbouw wordt alleen gealloceerd als de allocatievolgorde in `ModelParameters/SectorAllocRegio` een regel voor de sector heeft; die regel zegt ook op welke allocatieregio de claims gaan. Welke toepassing de landbouw alloceert, en op welk schaalniveau, staat op de toepassingspagina.
 
 Naast de landbouwklassen die als subsector meedoen doet een restcategorie NonLandbouw mee. Die heeft geschiktheid nul en geen ondergrens, en vangt op wat de klassen laten liggen.
 
@@ -374,7 +380,7 @@ Waterberging is een gealloceerde sector en loopt niet over deze route; zie [[Uit
 
 ## Indicatoren
 
-De landbouwmodule levert zelf twee grootheden aan de indicatorenexport, allebei per landbouwklasse, als kaart en als gemiddelde per hectare naast een totaal over het studiegebied: de jaarlijkse netto-opbrengst en de netto contante waarde daarvan. Daarnaast staat het verschil tussen basisjaar en zichtjaar als eigen kengetal. Let op dat de basisjaarvariant wordt gevuld met de geschiktheid van het exportzichtjaar en dus de GLB en de mestprijs van dat jaar draagt, niet die van het basisjaar.
+De landbouwmodule levert zelf twee grootheden aan de indicatorenexport, allebei per landbouwklasse, als kaart en als gemiddelde per hectare naast een totaal over het studiegebied: het saldo van een jaar en de netto contante waarde in het basisjaar van het saldo over de periode sinds het vorige zichtjaar, min de transitiekosten (zie [Geschiktheid](#geschiktheid)). Daarnaast staat het verschil tussen basisjaar en zichtjaar als eigen kengetal. Let op dat de basisjaarvariant wordt gevuld met de geschiktheid van het exportzichtjaar en dus de GLB en de mestprijs van dat jaar draagt, niet die van het basisjaar.
 
 Daarnaast voedt de gealloceerde klasse deze indicatoren:
 
@@ -395,9 +401,9 @@ De exotische gewassen rusten op kansenkaarten die als opbrengstderving worden ge
 
 De regionale arealen per gebied ontbreken. De claim is daarom een band rond het basisjaar plus een restclaim, en dat is een plaatshouder en geen gebiedsopgave.
 
-De akkerbouwkentallen voor de veentak zijn de zandkentallen, want KWIN-AGV is voor de dalgrond nog niet gelezen. Daarom staat akkerbouw op veen begrensd tot waar zij in het basisjaar al voorkomt.
+Uien, en daarmee bollen en boomkwekerij, dragen op de veentak de zandkentallen, want KWIN-AGV is voor uien op dalgrond niet gelezen. Bollen en boomkwekerij hebben bovendien de economische kentallen van uien en geen eigen getallen. Akkerbouw op veen staat begrensd tot waar zij in het basisjaar al voorkomt.
 
-Zoutschade aan het gewas telt niet mee, want er is geen bruikbare bron voor zoutschade. Wel staat de beregening uit oppervlaktewater uit waar dat water te zout is voor het gewas; zie [[Verzilting en zoutschade|Verzilting-en-zoutschade]].
+Zoutschade aan het gewas telt niet mee, want er is geen bruikbare bron voor zoutschade. Een regel die de beregening uit oppervlaktewater uitzet waar dat water te zout is voor het gewas, staat in de code van de projecttak `dgwb-veenweide` en niet op `main`; zie [[Verzilting en zoutschade|Verzilting-en-zoutschade]].
 
 De vijf gedragsgetallen van de boervarianten zijn niet onderbouwd, en het restwaardeverlies in de transitiekosten is een verwachtingswaarde en geen meting.
 

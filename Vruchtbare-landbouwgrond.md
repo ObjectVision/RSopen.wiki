@@ -37,9 +37,9 @@ In de RuimteScanner wordt vruchtbare landbouwgrond gelijkgesteld aan ABCD-klasse
 
 ## De indicator VerdwenenVruchtbareLandbouw
 
-De indicator telt de cellen waar tussen het basisjaar en het zichtjaar (bijvoorbeeld 2120) vruchtbare landbouwgrond verloren is gegaan. Een cel telt mee als aan beide voorwaarden is voldaan:
+De indicator telt de cellen waar tussen het basisjaar en het zichtjaar (bijvoorbeeld 2050) vruchtbare landbouwgrond verloren is gegaan. Een cel telt mee als aan beide voorwaarden is voldaan:
 
-1. In het basisjaar was het landgebruik landbouw en in het zichtjaar niet meer (de bredere indicator `VerdwenenLandbouw`: de vlag `IsLandbouw` op `LU_NL2120` van de landgebruikskaart, waar in het basisjaar en niet in het zichtjaar).
+1. In het basisjaar was het landgebruik landbouw en in het zichtjaar niet meer. Dat is de bredere indicator `VerdwenenLandbouw`: `IsLandbouw` van de klasse `LU_NL2120` op de landgebruikskaart is waar in het basisjaar en onwaar in het zichtjaar.
 2. De cel ligt in ABCD-klasse A.
 
 `VerdwenenVruchtbareLandbouw` is daarmee de deelverzameling van `VerdwenenLandbouw` die op de meest waardevolle landbouwgrond ligt. De landbouw kan zijn verdwenen door welke functieverandering dan ook (verstedelijking, natuur, water, enzovoort); de indicator kijkt alleen of de grond geen landbouw meer is.
@@ -65,7 +65,7 @@ WaterbergingVeenOpVruchtbareLandbouwgronden = VerdwenenVruchtbareLandbouw AND wa
 
 Die eis op `VerdwenenVruchtbareLandbouw` is wezenlijk (#634). Zonder die eis zouden de drie alleen op ABCD-klasse A maskeren, en dan telt een dorp of een bos op klasse A mee en tellen de drie op tot meer dan er aan vruchtbare landbouw verdwijnt.
 
-Met de eis erbij tellen de drie samen op tot ten hoogste het totale verlies. Het verschil met het verlies is de overlap tussen de bestemmingen: de verstedelijkingsindicator leest de stand van de allocatie via `Sector_rel` en de natuurindicator de landgebruikskaart (#766), en een cel kan in beide bronnen anders staan; zie [[Grondgebruiksverandering]]. Het Diagnose-harnas telt het verlies, de drie bestemmingen en de overlappen per paar in `grondbalans_bestemmingen`. Naast elke bestemming staat ook het aandeel in het totaal van die bestemming (`TovTotaal`), dus welk deel van alle verstedelijking, nieuwe natuur of waterberging op vruchtbare landbouwgrond terechtkomt.
+Met de eis erbij is elk van de drie een deel van het verlies, maar hun som is niet gelijk aan het verlies. Verdwenen grond met een andere bestemming, zoals verstedelijking binnen bestaand bebouwd gebied, telt in geen van de drie. En een cel kan in twee bestemmingen tegelijk vallen: de verstedelijkings- en de waterbergingsindicator lezen de stand van de allocatie via `Sector_rel` en de natuurindicator de landgebruikskaart (#766), en een cel kan in beide bronnen anders staan; zie [[Grondgebruiksverandering]]. Het Diagnose-harnas telt het verlies, de drie bestemmingen en de overlappen per paar in `grondbalans_bestemmingen`. Naast elke bestemming staat ook het aandeel in het totaal van die bestemming (`TovTotaal`), dus welk deel van alle verstedelijking, nieuwe natuur of waterberging op vruchtbare landbouwgrond terechtkomt.
 
 Wie wil weten hoeveel er op klasse A gebeurt ongeacht het vorige gebruik, leest dat af aan de kaarten `VerstedelijkingInABCD`, `NieuweNatuurInABCD` en `WaterbergingVeenInABCD`; als opgetelde indicator zit die variant niet in de configuratie.
 

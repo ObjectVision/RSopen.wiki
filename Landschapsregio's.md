@@ -12,7 +12,7 @@ Geel is kust, blauw rivieren, groen veen, bruin zand en grijs overig. Wit is gro
 
 ## Gebruik in de RuimteScanner
 
-De schakelaar die bepaalt op welke regio-indeling de indicatorentabel aggregeert, `ModelParameters/Advanced/IndicatorRegio_ref`, kent deze indeling niet; voor de landschappen biedt hij alleen de vier gebieden van [[Landschapsgebieden]], omdat de teams hun eigen berekeningen op die grenzen hebben geaggregeerd. Zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]].
+De instelling die bepaalt op welke regio-indeling de indicatorentabel aggregeert, `ModelParameters/Advanced/IndicatorRegio_ref`, kent deze indeling niet; voor de landschappen biedt hij alleen de vier gebieden van [[Landschapsgebieden]], omdat de teams hun eigen berekeningen op die grenzen hebben geaggregeerd. Zie [[Effectmodules en indicatoren|Effectmodules-en-indicatoren]].
 
 Naast de tabel op de gekozen indeling schrijft elke run altijd `NationaleIndicatoren`, op heel Nederland en onafhankelijk van welke indeling gekozen is. Dat is een verzoek van de opdrachtgever bij deze indeling: de landelijke getallen moeten er hoe dan ook zijn.
 
@@ -37,7 +37,7 @@ Twee van de vier begrenzingen kennen een alternatief, en dat staat als schakelaa
 
 De leveringen zijn grillige polygonen, en bij zand zijn het zelfs tienduizenden losse dalen. Een landschapskaart die daar strak omheen ligt is onbruikbaar. De grenzen worden daarom door de oogharen getrokken, met een straal als knop.
 
-Per cel wordt van elk van de vier landschappen bepaald welk aandeel van de omgeving binnen die straal bij dat landschap hoort. De cel gaat naar het landschap met het hoogste aandeel, mits dat boven een ondergrens ligt; anders wordt de cel overig. Met een kleine straal liggen de grenzen op de leveringen zelf, met een grote straal lopen verspreide polygonen in elkaar over tot een aaneengesloten landschap en verdwijnen enclaves vanzelf.
+Per cel wordt van elk van de vier landschappen bepaald welk aandeel van de omgeving binnen die straal bij dat landschap hoort. De cel gaat naar het landschap met het hoogste aandeel, mits dat aandeel minstens `Vereenvoudiging_Drempel` is (standaard 5 procent); anders wordt de cel overig. Bij een gelijke stand geldt dezelfde volgorde als waar twee gebieden elkaar raken. De straal is `Vereenvoudiging_Straal_m`; beide staan in `ModelParameters/Natuur/Landschap`, en met `Vereenvoudigen` op FALSE liggen de grenzen exact op de leveringen. Met een kleine straal liggen de grenzen op de leveringen zelf, met een grote straal lopen verspreide polygonen in elkaar over tot een aaneengesloten landschap en verdwijnen enclaves vanzelf.
 
 De berekening staat op 100 meter en niet op de 25 meter van het `AdminDomain`, omdat een straal van een kilometer op 25 meter een kern van 81 bij 81 cellen over negen miljoen cellen vraagt. Dat is dezelfde afweging als bij de afstandsringen rond het Natuurnetwerk.
 
@@ -70,7 +70,7 @@ Een gevolg voor de volgorde: met de vulling overlappen veen en zand elkaar 95.04
 
 Landsdekkend betekent hier: elke cel binnen de provinciegrenzen behalve de grote wateren volgens de CBS-kaart, plus de cellen daarbuiten waar een team iets doet, zoals de buitendijkse stroken langs de Westerschelde. Waddenzee, IJsselmeer en Noordzee zonder ingreep dragen geen regio, net als het buitenland. Het gaat om 14.364 ha groot water; binnen Nederland blijft geen landcel zonder regio.
 
-De bestaande stad is geen zesde regio maar een doorsnijding. De afbakening is `BaseData/Omgeving/UrbanContour`, de begrenzing bebouwd gebied van het peiljaar in `ModelParameters/BegrenzingBebouwdGebied_jaar`. Elke stadscel ligt dus in een van de vijf landschappen, en dat is met opzet: alleen zo is de vraag te stellen hoeveel verstedelijking er in het veengebied plaatsvindt tegenover het zandgebied. Een eigen stadsregio zou elke stadscel uit haar landschap halen en die vergelijking onmogelijk maken.
+De bestaande stad is geen zesde regio maar een doorsnijding. De afbakening is `BaseData/Omgeving/BebouwdGebied/UrbanContour`, de begrenzing bebouwd gebied van het peiljaar in `ModelParameters/BegrenzingBebouwdGebied_jaar`. Elke stadscel ligt dus in een van de vijf landschappen, en dat is met opzet: alleen zo is de vraag te stellen hoeveel verstedelijking er in het veengebied plaatsvindt tegenover het zandgebied. Een eigen stadsregio zou elke stadscel uit haar landschap halen en die vergelijking onmogelijk maken.
 
 ## Eisen aan een regio-indeling
 

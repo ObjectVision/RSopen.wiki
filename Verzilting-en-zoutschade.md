@@ -2,9 +2,13 @@ Verzilting kan leiden tot opbrengstderving in de landbouw. Zout kan gewassen ber
 
 ## Status
 
-Het model rekent geen zoutschade aan het gewas zelf. Wel telt de verzilting van het oppervlaktewater mee in de beregening: een perceel dat uit oppervlaktewater beregent, beregent een gewas alleen zolang het water niet te zout is voor dat gewas. Is het water te zout, dan rekent de opbrengstderving voor dat gewas op dat perceel zonder beregening (#616). Deze pagina beschrijft die regel, de methoden voor zoutschade die onderzocht zijn en niet bruikbaar bleken, en de aanbevelingen voor vervolg.
+De RuimteScanner rekent geen zoutschade aan het gewas, en verzilting speelt in de opbrengstderving geen rol: welke cellen beregenen, volgt alleen uit het beregeningsscenario en de opgelegde vernatting (zie [[Opbrengstenderving]]). De kaarten van de kans op verzilting van de wortelzone of het oppervlaktewater uit het essay Op Waterbasis van Deltares (`SourceData/Water/TeZout`, huidig, 2050 en 2100) worden ingelezen, maar geen regel of indicator gebruikt ze.
+
+Een regel die de verzilting van het oppervlaktewater laat meetellen in de beregening staat in de code van de projecttak `dgwb-veenweide` (#616): een perceel dat uit oppervlaktewater beregent, beregent een gewas daar alleen zolang het water niet te zout is voor dat gewas, en anders rekent de opbrengstderving voor dat gewas op dat perceel zonder beregening. Deze pagina beschrijft die regel, de methoden voor zoutschade die onderzocht zijn en niet bruikbaar bleken, en de aanbevelingen voor vervolg.
 
 ## Zout beregeningswater
+
+Deze sectie beschrijft de regel zoals hij in de code van de tak `dgwb-veenweide` staat; de items die ze noemt bestaan op `main` niet.
 
 ### Invoer
 
