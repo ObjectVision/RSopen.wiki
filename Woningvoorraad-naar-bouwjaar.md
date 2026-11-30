@@ -2,7 +2,7 @@ Deze indicator verdeelt de woningvoorraad van een zichtjaar over bouwjaarklassen
 
 ## Waarom het een afleiding is
 
-De stand van het model draagt geen bouwjaar. Een woning telt in de stand als aantal per cel en per woningtype, niet als object met een geschiedenis. Het bouwjaar wordt daarom afgeleid uit twee dingen die het model wel kent: de bouwjaren in de BAG van het basisjaar en de verandering van de stand per cel sinds het basisjaar.
+De stand van het model draagt geen bouwjaar. Een woning telt in de stand als aantal per cel en per woningtype, niet als object met een geschiedenis. Het bouwjaar wordt daarom afgeleid uit twee dingen die het model wel kent: de bouwjaren in de BAG van het basisjaar en de verandering van de stand per cel ten opzichte van het basisjaar.
 
 De sleutel is dat een woning uit een klasse voor het basisjaar alleen een woning uit het basisjaar kan zijn. Alles wat de BAG-nieuwbouw en de allocatie toevoegen is na het basisjaar gebouwd, en valt dus in de jongste klasse.
 
@@ -43,4 +43,4 @@ De BAG-telling van het basisjaar hoort gelijk te zijn aan de basisjaarstand. De 
 
 ## Voorbeeld
 
-Als illustratie, uit de NL2120-toepassing (WLO hoog, variant BAU, productierun van september 2026): de BAG-telling in het basisjaar komt uit op de stand, 8,1 miljoen woningen, waarvan 3,2 miljoen van voor 1970. In 2120 staan daar nog 3,15 miljoen van; de jongste klasse groeit van 2,5 naar 5,1 miljoen door alles wat na het basisjaar is gebouwd. Die getallen horen bij de toepassing en niet bij de indicator.
+Als illustratie, uit een productierun van de NL2120-toepassing (WLO hoog, variant BAU): de BAG-telling in het basisjaar komt uit op de stand, 8,1 miljoen woningen, waarvan 3,2 miljoen van voor 1970. In 2120 staan daar nog 3,15 miljoen van; de jongste klasse groeit van 2,5 naar 5,1 miljoen door alles wat na het basisjaar is gebouwd. Die getallen horen bij de toepassing en niet bij de indicator.

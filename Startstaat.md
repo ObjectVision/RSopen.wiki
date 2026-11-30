@@ -29,7 +29,7 @@ De stand van zonne-energie wordt afgeleid uit de zonneparken in de Basisregistra
 
 ### Wind
 
-De stand van windenergie wordt afgeleid uit een bestand met bestaande windturbines op land (Windstats, jaargang `Veldsituatie_Jaar`). Per cel worden het vermogen (MW), de ashoogte, de rotordiameter en de maximale werpafstand vastgelegd; die laatste wordt ballistisch afgeleid uit vermogen, ashoogte en rotordiameter. Het jaar van ingebruikname is een standvariabele, maar de open set draagt geen datums, dus daar staat een vaste waarde.
+De stand van windenergie wordt afgeleid uit een bestand met bestaande windturbines op land (Windstats, jaargang `Veldsituatie_Jaar`). Een turbine met een einddatum is afgebroken en doet niet mee, en evenmin de turbines die worden gesaneerd zonder vervanging op dezelfde plek; anders houdt hun buffer de grond eromheen dicht. Per cel worden het vermogen (MW), de ashoogte, de rotordiameter en de maximale werpafstand vastgelegd; die laatste wordt ballistisch afgeleid uit vermogen, ashoogte en rotordiameter. Het jaar van ingebruikname is een standvariabele, maar de open set draagt geen datums, dus daar staat een vaste waarde.
 
 ### Verblijfsrecreatie
 
@@ -62,7 +62,7 @@ Deze informatie wordt in het eerste zichtjaar verwerkt als aanpassing op de star
 
 ## Ontkoppeling
 
-De startstaat kan worden ontkoppeld (opgeslagen en bij vervolgberekeningen hergebruikt) via de parameter `BaseDataOntkoppeld`. Bij TRUE worden de standbestanden van schijf gelezen, een tif per standvariabele; bij FALSE worden ze opnieuw berekend uit de brondata en met `Write/Generate` in een keer weggeschreven. De leeskant toetst dat een kaart niet volledig leeg of nul is (landbouw en waterberging uitgezonderd, want die kunnen legitiem op nul uitkomen) en dat de fingerprint van de set nog past bij de bronnen waarmee zij is geschreven: onder meer de BAG-levering, het basisjaar, de beheertypenkaart en de jaargangen van BRP, LGN en BBG. Een nieuwe LISA-levering zit niet in die fingerprint. Zie [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] voor de fingerprint en [Tijdsdynamiek](Tijdsdynamiek) voor de ontkoppelingsprocedure.
+De startstaat kan worden ontkoppeld (opgeslagen en bij vervolgberekeningen hergebruikt) via de parameter `BaseDataOntkoppeld`. Bij TRUE worden de standbestanden van schijf gelezen, een tif per standvariabele; bij FALSE worden ze opnieuw berekend uit de brondata en met `Write/Generate` in een keer weggeschreven. De leeskant toetst dat een kaart niet volledig leeg of nul is (landbouw en waterberging uitgezonderd, want die kunnen legitiem op nul uitkomen, en de twee kaarten van het landgebruik alleen op leeg, want type 0 is een geldig landgebruikstype) en dat de fingerprint van de set nog past bij de bronnen waarmee zij is geschreven: onder meer de BAG-levering, het basisjaar, de beheertypenkaart als het basisjaar er een leest, en de jaargangen van BRP, LGN en BBG. Een nieuwe LISA-levering zit niet in die fingerprint. Zie [[Ontkoppelde bestanden|Ontkoppelde-bestanden]] voor de fingerprint en [Tijdsdynamiek](Tijdsdynamiek) voor de ontkoppelingsprocedure.
 
 ## Overzicht bronregistraties
 

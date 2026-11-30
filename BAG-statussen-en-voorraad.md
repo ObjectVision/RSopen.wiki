@@ -19,7 +19,7 @@ De BAG kent tien pandstatussen. De vlaggen:
 | Niet gerealiseerd pand | | | | ✔ | | |
 | Pand ten onrechte opgevoerd | | | | ✔ | ✔ | |
 
-`WordtGebouwd` is verder uitgesplitst in `IsInPlanvorming` (Bouwvergunning verleend, Niet gerealiseerd pand) en `IsInAanbouw` (Bouw gestart).
+Daarnaast kent de classificatie `IsInPlanvorming` (Bouwvergunning verleend en Niet gerealiseerd pand) en `IsInAanbouw` (Bouw gestart). De twee overlappen met `WordtGebouwd` maar splitsen die vlag niet op: Niet gerealiseerd pand valt onder planvorming, maar niet onder `WordtGebouwd`.
 
 `IsAanwezig` zegt of het gebouw er staat: de voorraad plus Sloopvergunning verleend, waar het er nog staat, en Bouw gestart, waar het er al staat. Zo telt ook Hestia de panden. De RuimteScanner gebruikt de vlag voor een woning zonder voorraadpand: staat haar pand er wel, dan krijgt zij in de basisjaarstand het woningtype van dat pand (zie [Startstaat](Startstaat)).
 
@@ -55,7 +55,7 @@ Let op: Sloopvergunning verleend telt niet als voorraad, hoewel het pand op dat 
 
 ## Geldigheid: Begindatum en Einddatum
 
-Elk voorkomen heeft een geldigheidsperiode, opgeslagen als gehele getallen in het formaat `yyyymmdd`:
+Elk voorkomen heeft een geldigheidsperiode, opgeslagen als gehele getallen in de vorm jjjjmmdd:
 
 - `Begindatum`: vanaf wanneer dit voorkomen (deze status) geldt;
 - `Einddatum`: tot wanneer. Een einddatum van 0 betekent "nog steeds geldig" en wordt bij het inlezen vervangen door `MaxDatum` = 20500101;

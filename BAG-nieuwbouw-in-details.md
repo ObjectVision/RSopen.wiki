@@ -29,7 +29,7 @@ Door de twee jaargangen te vergelijken onderscheidt het model vijf categorieën 
 
 De pijplijn (categorie 2) kent een ouderdomsgrens: alleen voorkomens met een begindatum vanaf `ModelParameters/Advanced/PijplijnOndergrensDatum` tellen mee, `MaxLeeftijdPijplijn` jaar voor `BAG_RecentYear`. Een vergunning die nooit tot bouw kwam draagt de status gevormd nog jaren en zou anders als toevoeging in de boeken komen zonder route eruit; de grens ligt waar de bouwtijd van een normaal project ophoudt, en op nul geldt geen ondergrens (#703). Dezelfde grens geldt voor de panden met de status bouw gestart of bouwvergunning verleend.
 
-De toekomstset bevat voorkomens en geen objecten: elke mutatie sinds de peildatum is een eigen rij. Categorie 3 en 5 worden daarom ontdubbeld naar een voorkomen per object, aan beide kanten tegelijk, want een object dat eerst wordt gevormd en daarna in gebruik genomen zou anders twee keer meetellen en een object met twee ingetrokken voorkomens twee keer worden afgetrokken. Een toekomstvoorkomen met een ingetrokken status (niet gerealiseerd, ingetrokken, ten onrechte opgevoerd) zegt dat er niets komt en telt niet als toevoeging.
+De toekomstset bevat voorkomens en geen objecten: elke mutatie na de peildatum is een eigen rij. Categorie 3 en 5 worden daarom ontdubbeld naar een voorkomen per object, aan beide kanten tegelijk, want een object dat eerst wordt gevormd en daarna in gebruik genomen zou anders twee keer meetellen en een object met twee ingetrokken voorkomens twee keer worden afgetrokken. Een toekomstvoorkomen met een ingetrokken status (niet gerealiseerd, ingetrokken, ten onrechte opgevoerd) zegt dat er niets komt en telt niet als toevoeging.
 
 ### Onttrekkingen
 
@@ -50,9 +50,9 @@ Voor panden zijn er drie sets: `NieuwPand_NaRecentJaarWelActief` (op de peildatu
 
 Elke mutatiecategorie wordt vervolgens opgesplitst per BAG-gebruiksdoel (wonen, kantoor, logies, industrie en zo verder) via het sjabloon `CalcNieuwbouw_perDoel_T`. Dit sjabloon:
 
-1. Selecteert de vbo's uit een mutatiecategorie met het betreffende gebruiksdoel, volgens de CBS-afleiding op het object zelf: een woonfunctie gaat voor, een enkele utiliteitsfunctie geeft die functie, meer utiliteitsfuncties geven `utiliteit_combi`. De klasse Logistiek komt van het pand, zie [BAG verwerking](BAG-verwerking).
+1. Selecteert de vbo's uit een mutatiecategorie die bij het gebruiksdoel horen. Bij woon en logies is dat de vlag van de CBS-afleiding op het object zelf: een woonfunctie gaat voor, een enkele utiliteitsfunctie geeft die functie, meer utiliteitsfuncties geven `utiliteit_combi`. Die twee doelen tellen objecten, en een verblijfsobject valt niet te halveren. Bij een doel waarvan de voetafdruk naar werken gaat, telt elk object met een aandeel in dat doel (`aandeel_cbs`), dus ook een combi-object dat over zijn eigen functies is verdeeld. De klasse Logistiek komt van het pand, zie [BAG verwerking](BAG-verwerking).
 2. Koppelt elk vbo aan zijn gerelateerde pand via de `gerelateerdPand`-tabel, zodat pandkenmerken (woningtype, voetafdruk, eigendomsvorm) beschikbaar zijn.
-3. Berekent per vbo zijn aandeel in de pandvoetafdruk van dat gebruiksdoel. In de categorieën van gerealiseerde mutaties (1 en 4) is de verdeelsleutel het vbo-oppervlak: de voetafdruk van het gebruiksdoel in het pand maal het oppervlak van dit object, gedeeld door het oppervlak van alle objecten van dat doel in het hele pand (`VBOopp_InPand_perGebruiksdoel`), dezelfde sleutel als aan de voorraadkant. Delen door het aantal objecten binnen de mutatiecategorie zou een enkel nieuw geregistreerd object in een bestaande hal de hele hal als nieuwbouw laten boeken (#703). In de pijplijn- en toekomstcategorieën (2, 3 en 5) bestaat het pand alleen uit objecten van diezelfde categorie en is de voetafdruk per object de voetafdruk van het doel gedeeld door het aantal objecten van dat doel in het pand (`Footprint_perGebruiksdoel` gedeeld door `Vbos_InPand_perGebruiksdoel`).
+3. Berekent per vbo zijn aandeel in de pandvoetafdruk van dat gebruiksdoel, gewogen met het aandeel van het object in het doel (`aandeel_cbs`). In de categorieën van gerealiseerde mutaties (1 en 4) is de verdeelsleutel het vbo-oppervlak: de voetafdruk van het gebruiksdoel in het pand maal het oppervlak van dit object, gedeeld door het oppervlak van alle objecten van dat doel in het hele pand (`VBOopp_InPand_perGebruiksdoel`), dezelfde sleutel als aan de voorraadkant. Delen door het aantal objecten binnen de mutatiecategorie zou een enkel nieuw geregistreerd object in een bestaande hal de hele hal als nieuwbouw laten boeken (#703). In de categorieën 2, 3 en 5 is de voetafdruk per object de voetafdruk van het doel gedeeld door de gewogen telling van de objecten van dat doel in het pand (`Footprint_perGebruiksdoel` gedeeld door `Vbos_InPand_perGebruiksdoel`).
 4. Smeert de resultaten uit naar het 25m-grid (`CompactedAdminDomain`) via het uitsmeersjabloon.
 
 ## Uitsmeren naar gridcellen: `Uitsmeren_T`
@@ -90,11 +90,11 @@ Netto = NieuwVBO_TussenModelenRecentJaar (WP2→WP2×VSSH)
 
 De uitsplitsing van de toevoegingen naar WP2×VSSH (woningtype en eigendomsvorm) gaat via het gemeentelijke aandeel sociale huur uit de eigendomsstaat (`P_SH_perCompactedAdminDomain`): elke cel in een gemeente krijgt dat aandeel als kans op sociale huur. Bij sloop is de eigendomsvorm van het pand zelf bekend uit de eigendomsstaat en wordt die gebruikt.
 
-De pandvoetafdruk voor wonen is de som van de voetafdrukken van de vijf mutatiecategorieën; de toevoegingen binnen bestaande panden dragen geen voetafdruk.
+De pandvoetafdruk voor wonen is het saldo van de mutatiecategorieën: de voetafdruk van de drie toevoegcategorieën min die van de twee onttrekkingscategorieën. De toevoegingen binnen bestaande panden dragen geen voetafdruk.
 
 ### Werken
 
-Voor de werksectoren wordt de netto pandvoetafdruk per gebruiksdoel per gridcel berekend en gebundeld naar de zes werksubsectoren (Jobs6) volgens de vaste toewijzing van gebruiksdoelen aan subsectoren in `Classifications/Actor`. Vervolgens wordt die voetafdruk gedeeld door de dichtheid in vierkante meter pandvoetafdruk per baan van de betreffende subsector (`BaseData/PandFootprint_baan`, ruimtelijk variërend) om tot een netto aantal banen te komen:
+Voor de werksectoren wordt de netto pandvoetafdruk per gebruiksdoel per gridcel berekend en gebundeld naar de zes werksubsectoren (Jobs6) volgens de vaste toewijzing van gebruiksdoelen aan subsectoren in `Classifications/Actor`. Vervolgens wordt die voetafdruk gedeeld door de dichtheid in vierkante meter pandvoetafdruk per baan van de betreffende subsector (`BaseData/Densities/PandFootprint_baan`, ruimtelijk variërend) om tot een netto aantal banen te komen:
 
 ```
 Netto banen per cel = Netto pandvoetafdruk per cel / pandvoetafdruk_per_baan
@@ -118,7 +118,7 @@ De nettomutaties worden opgeteld bij de oorspronkelijke startstaat per subsector
 StartState_metBAGnieuwbouw = max_elem(StartState + BAG_nieuwbouw, 0)
 ```
 
-De `max_elem(..., 0)` zorgt ervoor dat de stand niet negatief kan worden. Dit kan voorkomen wanneer in een cel meer sloop dan nieuwbouw is geregistreerd.
+De `max_elem(..., 0)` zorgt ervoor dat de stand niet negatief kan worden. Dit kan voorkomen wanneer in een cel meer sloop dan nieuwbouw is geregistreerd. Een som die niet groter is dan `ModelParameters/Advanced/BAGnieuwbouw_Opheffingsmarge` maal de startstand telt bovendien als nul: een volledig gesloopt pand geeft in float32 de startstand min zichzelf, en daar blijft een afrondingsrest over die anders als een minieme voetafdruk in de stand zou blijven staan.
 
 ### Correctie bij overschrijding celoppervlakte
 

@@ -2,7 +2,7 @@ De volledige BAG (in de configuratie de container `VolledigeBAG`) is de BAG-data
 
 ## De stores
 
-De stores staan in `%RSo_DataDir%/Vastgoed/BAG_<BAG_file_date>_History/`, een MMD-store per objecttype. Ze worden buiten de RuimteScanner gemaakt, eenmaal per levering, en zijn compact genoeg om bij elke run rechtstreeks te lezen: identificaties als `uint64`, statussen als code met de labeltabel in de store, registratiedatums als `yyyymmdd`-getal en coördinaten in millimeters. Het model leest er drie:
+De stores staan in `%RSo_DataDir%/Vastgoed/BAG_<BAG_file_date>_History/`, een MMD-store per objecttype. Ze worden buiten de RuimteScanner gemaakt, eenmaal per levering, en zijn compact genoeg om bij elke run rechtstreeks te lezen: identificaties als `uint64`, statussen als code met de labeltabel in de store, registratiedatums als getal in de vorm jjjjmmdd en coördinaten in millimeters. Het model leest er drie:
 
 | Objecttype | Store | Wat het model eruit gebruikt |
 |---|---|---|
@@ -21,7 +21,7 @@ Pand en vbo krijgen via het sjabloon `meta_src_template` dezelfde generieke veld
 | Attribuut | Betekenis |
 |---|---|
 | `status_rel` | De BAG-status van dit voorkomen, gekoppeld aan de statusclassificatie via het label in de labeltabel van de store (hoofdletterongevoelig) en niet via de volgorde van de codes (zie [BAG statussen en voorraad](BAG-statussen-en-voorraad)) |
-| `Begindatum` / `Einddatum` | Geldigheidsperiode van dit voorkomen (`yyyymmdd` als geheel getal) |
+| `Begindatum` / `Einddatum` | Geldigheidsperiode van dit voorkomen (jjjjmmdd als geheel getal) |
 
 Bij panden leest het model daarnaast `TIJDSTIPREGISTRATIE` en `EINDREGISTRATIE`, het registratiemoment in de BAG, als terugval bij implausibele begin- en einddatums.
 
@@ -39,7 +39,7 @@ Per objecttype leest het model de store zoals hij is (`ImportRaw`), geeft enkele
 - de pandhoogte uit de AHN-pandenset van het modeljaar, voor de bovengrens op niet-woonobjecten;
 - een correctie van de draairichting: pandvlakken met een negatieve oppervlakte worden omgekeerd;
 - `Footprint`: oppervlakte van het pandvlak in m², en een met 0,2 meter opgeblazen vlak voor de pandtypering;
-- de studiegebiedvlaggen (`IsNederland`, `IsNoord_Holland`, `IsUtrecht` en zo verder). De stores kennen ze niet, dus het model berekent ze uit de ligging van het pandmidden of het vbo-punt ten opzichte van de provinciegrenzen; `IsNederland` is altijd waar, de landsgrens zit in de selectie hieronder;
+- `IsStudyArea`: ligt het object in het studiegebied? De stores kennen dat niet. Voor een provincie berekent het model het uit de ligging van het pandmidden of het vbo-punt ten opzichte van de provinciegrens; voor Nederland is het altijd waar en begrenst alleen de rechthoek hieronder de selectie;
 - `IsLogistiekFunctie` en `LigtInCBSVerblijfsrecreatie`, de vlaggen voor logistiek en verblijfsrecreatie (zie [BAG verwerking](BAG-verwerking));
 - de relaties tussen vbo en pand: `Import/gerelateerdPand` heeft per relatie het voorkomen van het vbo, en daarop kiezen de jaarsets hun relaties, zodat een vbo alleen hangt aan de panden van zijn voorkomen op de peildatum (#839). `src/gerelateerdPand` is dezelfde tabel teruggebracht tot unieke paren van vbo en pand; daarlangs krijgt een vbo de voetafdruk en de hoogte van zijn pand.
 
