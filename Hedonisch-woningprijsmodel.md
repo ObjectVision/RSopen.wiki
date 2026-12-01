@@ -73,7 +73,7 @@ Fixed effects voor de tijd zitten wel in het model: de transactiejaar-dummy's va
 
 De schattingsuitvoer wordt per woningtype als csv-bestand aangeleverd (`Estimates_<datum>_<type>.csv`, met per variabele de coëfficiënt, standaardfout, t- en p-waarde en het 95%-betrouwbaarheidsinterval). Het inlezen gebeurt in `BaseData/Suitabilities/Wonen/PrijsIndex` (`cfg/main/BaseData/Suitabilities/PrijsIndex.dms`):
 
-- `ModelParameters/NVM_filedate` bepaalt welke bestandsdatum van de coëfficiënten wordt gebruikt, en daarmee ook de map van de regionale en landelijke kenmerken. Het model leest de set `20261014`, de `rs_groen`-specificatie met natuur- en waterfracties.
+- `ModelParameters/NVM_filedate` bepaalt welke bestandsdatum van de coëfficiënten wordt gebruikt, en daarmee ook de map van de regionale en landelijke kenmerken. Het model leest de set `20261130`, de `rs_groen`-specificatie met natuur- en waterfracties.
 - De R-pipeline levert schone termnamen; alleen de bouwperiode- en transactiejaar-dummies worden hernoemd naar modelnamen (`bouwperiode_va2002` wordt `d_constrgt2001`, `trans_year_2023` wordt `Y2023`). Overige termen matchen een op een met de whitelist `Classifications/Vastgoed/HouseCharacteristics_src`.
 - `ModelParameters/NVM_coeff_Year` (`2023`) bepaalt welke jaardummy als prijspeil wordt gehanteerd.
 
@@ -83,18 +83,18 @@ Het volledige stappenplan bij een nieuwe schattingsronde staat in [Koppeling met
 
 ### Geschatte natuur- en watercoëfficiënten
 
-De twee groenblauwtermen uit de set die het model leest, `NVM_filedate` 20261014 met de specificatie `rs_groen`:
+De twee groenblauwtermen uit de set die het model leest, `NVM_filedate` 20261130 met de specificatie `rs_groen`:
 
 | WP4 | natuur (0 tot 2500 m) | water (0 tot 500 m) |
 |---|---|---|
 | appartement | +0,44*** | +0,63*** |
-| rijtjeswoning | +0,38*** | +0,38*** |
-| twee-onder-een-kap | +0,57*** | +0,45*** |
-| vrijstaand | +0,41*** | +0,55*** |
+| rijtjeswoning | +0,38*** | +0,37*** |
+| twee-onder-een-kap | +0,56*** | +0,46*** |
+| vrijstaand | +0,42*** | +0,56*** |
 
 Significantie: `***` op 99 procent, `**` op 95 procent, `*` op 90 procent.
 
-Interpretatie: 10 procentpunt meer natuur binnen 2,5 km komt overeen met 3,9 tot 5,8 procent hogere woningprijs; 10 procentpunt meer water binnen 500 m met 3,9 tot 6,5 procent.
+Interpretatie: 10 procentpunt meer natuur binnen 2,5 km komt overeen met 3,9 tot 5,8 procent hogere woningprijs; 10 procentpunt meer water binnen 500 m met 3,7 tot 6,5 procent.
 
 ## Toepassing 1: potentiële opbrengsten van nieuwbouw
 

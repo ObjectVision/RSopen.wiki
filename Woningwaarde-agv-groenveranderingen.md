@@ -21,18 +21,18 @@ waarin:
 
 De hedonische natuurdefinitie (bos, kwelders, duinen, heide, veen, moeras, natuurgraslanden, struweel; LGN-klassen 11, 12, 30 tot en met 46 en 321 tot en met 333) wijkt bewust af van de indeling die het model intern voor het landgebruik hanteert: riet, moerasbos en natuurlijk beheerde graslanden tellen als natuur (belevingswaarde), terwijl bos en gras binnen bebouwd gebied (stadsgroen) er niet onder vallen. De definitie staat op twee plekken die synchroon moeten blijven: `PriceIndices/main/Classifications/LGNKlasse.dms` (schatting) en `cfg/main/Classifications/Grondgebruik.dms`, `LGNKlasse/IsNatuur_hedonisch` (toepassing).
 
-De coëfficiënten per woningtype (WP4) uit de set `Estimates_<NVM_filedate>`, met `ModelParameters/NVM_filedate` op 20261014:
+De coëfficiënten per woningtype (WP4) uit de set `Estimates_<NVM_filedate>`, met `ModelParameters/NVM_filedate` op 20261130:
 
 | WP4 | β_natuur (0 tot 2500 m) | β_water (0 tot 500 m) |
 |---|---|---|
 | appartement | +0,44*** | +0,63*** |
-| rijtjeswoning | +0,38*** | +0,38*** |
-| twee-onder-één-kap | +0,57*** | +0,45*** |
-| vrijstaand | +0,41*** | +0,55*** |
+| rijtjeswoning | +0,38*** | +0,37*** |
+| twee-onder-één-kap | +0,56*** | +0,46*** |
+| vrijstaand | +0,42*** | +0,56*** |
 
 Significantie: `***` op 99 procent, `**` op 95 procent, `*` op 90 procent.
 
-Interpretatie: 10 procentpunt meer natuur binnen 2,5 km geeft 3,9 tot 5,8 procent hogere woningprijs; 10 procentpunt meer water binnen 500 m geeft 3,9 tot 6,5 procent. Alle coëfficiënten zijn sterk significant (|t| ≥ 65). Omdat de fracties binnen de exp-functie zitten, schaalt de eurowaarde mee met de volledige woningprijs: dezelfde natuuropslag levert bij een dure woning meer euro's op dan bij een goedkope.
+Interpretatie: 10 procentpunt meer natuur binnen 2,5 km geeft 3,9 tot 5,8 procent hogere woningprijs; 10 procentpunt meer water binnen 500 m geeft 3,7 tot 6,5 procent. Alle coëfficiënten zijn sterk significant (|t| ≥ 66). Omdat de fracties binnen de exp-functie zitten, schaalt de eurowaarde mee met de volledige woningprijs: dezelfde natuuropslag levert bij een dure woning meer euro's op dan bij een goedkope.
 
 Alleen natuur en water zitten in de waardering. In de schatting zijn ook fracties stadsgroen, landbouw en overig groen (bermen en dergelijke) binnen 500 m getest. Die krijgen negatieve of wisselende tekens bij stedelijke woningtypen: ze meten vooral buurtopbouw (ruim opgezette suburbane wijk tegenover duur stenig centrum), geen groenwaardering, en zijn daarom niet in de indicator opgenomen. Die varianten staan als sensitiviteiten (`rs_groen_vol`, `rs_groen_donut`) in de PriceIndices-output. De keuze voor een schijf van 2,5 km voor natuur volgt Daams et al. (2016): natuurgebieden werken tot kilometers door in woningprijzen, en uiterwaardnatuur ligt zelden binnen 500 m van woonkernen.
 
