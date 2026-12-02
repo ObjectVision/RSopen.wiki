@@ -2,6 +2,88 @@ Deze pagina zet de belangrijkste veranderingen in de RuimteScanner op een rij, v
 
 Het overzicht gaat over de tak `main`. Het werk dat eerst op de projecttak NL2120 is gedaan, is daar in oktober en november in opgenomen; wat alleen bij de varianten van NL2120 hoort, staat hier niet. Een getal over een effect komt uit een meting in het genoemde issue en hoort bij de casus en het zichtjaar die erbij staan; het is een voorbeeld en geen eigenschap van het model. Nieuwe veranderingen komen maandelijks bovenaan deze pagina.
 
+## December 2026
+
+Dit deel beslaat de stand van `main` op 2 december 2026 (commit `88ec1756`) tegenover die van 21 november (commit `48ea1924`): 135 commits en 38 issues. Sinds deze periode krijgt een versie op `main` een tag met jaar en maand; de eerste is `v2026.11` (#900).
+
+### 1. De kern
+
+- Werken alloceert nu net als wonen eerst per stadregio, dan per pendelregio en dan per provincie. Een stadregio die meer banen krijgt dan haar claim, verrekent dat overschot met de restclaim van haar pendelregio (#907, #910).
+- Werken kent zes nieuwe subsectoren, en de banen in bestaande werkcellen volgen een vaste regel voor verlies en opvang in plaats van groeifactoren per subsector. Verzorgende banen volgen de woningen die het model bouwt (#926, #911, #913).
+- Wonen heeft een groeiplafond per kern naar de grootte van de kern, zodat de overloop uit de steden niet meer in grote wijken bij een paar kleine kernen landt (#929).
+- De verharding komt per BGT-klasse uit de BGT zelf, en ligt daardoor ongeveer een vijfde lager (#884).
+- Werken en verblijfsrecreatie lezen een grondprijs per cel uit de NVM-verkopen van 2023, en de hedonische prijsfunctie van wonen is opnieuw geschat (#671).
+- De piekbuien hebben nieuwe dieptekaarten, met de schade, de weguitval en de woningen boven de drempel, zonder en met maatregelen (#875, #873, #867).
+- Stedelijk groen is als sector gebouwd, maar staat op `main` uit (#480, #906, #925).
+
+### 2. Wat je anders moet doen
+
+Software en scripts
+
+- De runscripts rekenen standaard met GeoDMS 20.30.0.m. De configuratie eist nog steeds minstens 20.24.
+- De preflight stopt als een allocatieregio over de grens van het studiegebied loopt. Voor waterbergingsregio's waarschuwt hij alleen, via `ModelParameters/Advanced/Preflight_GrensAlleenWaarschuwing` (#909).
+- `RunAllocatie.ps1` stopt als `-LocalData` niet de map is die GeoDMS gebruikt (#911).
+
+Ontkoppelde bestanden en brondata
+
+- De claimbestanden per allocatieregio dragen een controlesom van de toewijzing aan de regio's, en `RunAllocatie.ps1` toetst die. Na deze periode moeten de TIGRIS-claims voor wonen en werken opnieuw gemaakt worden met `WriteBasedata/Generate_Run3`, omdat de indeling en de werksectoren veranderd zijn (#585, #392).
+- Nieuw op de share: de coefficienten van werken (`Werken_coeff_date` is `20261130b_werksectoren`), de LISA-trend per gemeente (`v3`), de logistieke aanvulling op de BAG (`v3`, #889), de grondprijs (`Grondprijs_file_date`, #671), de NVM-ronde van 30 november (`NVM_filedate`), de piekbuikaarten in `Omgeving/Water/WaterdiepteBijHevigeNeerslag_v20260810` (#875), de Copernicus-verharding van 2024 (#884), de bomenkaart van het RIVM voor stedelijk groen (#480), de saneringsset van de windturbines van 2024 (#902) en in de privédata de bevolking per cel (`segs.dbf` per scenario, #924).
+- De BGT-kaarten voor groen, water, bruin en verhard, de grondprijskaarten en de afstand tot Natura 2000 krijgen een nieuwe fingerprint en worden opnieuw gemaakt (#884, #671).
+
+Namen en instellingen
+
+- De werksubsectoren heten `Industrie_energie`, `Bouw_installatie`, `Logistiek_vervoer`, `Detailhandel_consumentendiensten`, `Zak_dienstverlening` en `Overheid_kw_diensten`. De rijen en parameters die naar nijverheid en logistiek heetten, zoals de milieuzones en buffers, heten naar de nieuwe subsectoren, en de verdeelsleutel `AllesNaarNijverheid` heet `AllesNaarIndustrieEnBouw`. Een projecttak zet de rijen van zijn eigen varianten in `VariantK.dms` met de hand om.
+- In `VariantK.dms` zijn `DienstverleningVolgtRapporttrend`, `Groeifactor_WanneerToepassen` en de rijen `GroeiFootprintPerBaan_*` vervallen; nieuw zijn `VerliesWerkdichtheid_<subsector>` voor elk van de zes subsectoren en `OpvangWerkdichtheid` (#926). Voor stedelijk groen zijn er nieuwe rijen, waaronder `StedelijkGroenClaimWijze`, die in BAU op `Geen` staat (#480, #925).
+- Nieuwe parameters met hun stand op `main`: `ModelParameters/Wonen/Groeiplafond` (factor 4, nieuwbouw buiten een plan binnen 1 km van een woonkern, #929), `ModelParameters/Wonen/OverloopFactorStadregio` (leeg, dus uit, #904), `ModelParameters/Werken/DichtheidFactor_Bedrijfsterreinen` (1,00, #907), `Groeifactor/JaarVerliesNul` (2040, #926), `ClaimBasisjaar/VerdelingVerzorgend` (`Woningen`, #913) en de container `ModelParameters/PendelregioIndeling` (#392). `batch/Pendelregio_maken.py` is weg.
+- Stedelijk groen alloceer je door de regel `StedelijkGroen` in `ModelParameters/SectorAllocRegioTabel` uit het commentaar te halen (#480).
+- In de piekbuiberging heten de items naar de bui (70 mm in een uur en 155 mm in twee uur) in plaats van T100 en T1000, en `Kans_ref` heet `Bui_ref`. De kolommen met opgave en aanbod in m3 zijn uit de tabellen; er zijn kolommen voor de diepteverlaging en de woningen en bedrijfsvloer boven de drempel voor in de plaats gekomen (#875).
+
+### 3. Allocatie en wonen
+
+Methode: [[Uitwerking wonen|Uitwerking-wonen]], [[Herontwikkelingskans]], [[Allocatie procedure in formules|Allocatie-procedure-in-formules]].
+
+- Een kern krijgt per zichtjaar hooguit vier keer de groei die de snelst groeiende vijf procent van de kernen van zijn grootteklasse in de BAG van 2016–2025 haalde, naar rato van de lengte van de zichtjaarstap. Nieuwbouw in een hard of zacht plan wordt niet afgesneden maar telt mee, en buiten een plan landt nieuwbouw niet verder dan een kilometer van een BRT-woonkern. De factor 4 is zo gekozen dat Noord-Holland in een proefrun tot 2060 (variant WBS) evenveel woningen bouwt als zonder plafond; het issue staat nog open (#929).
+- De indeling in pendelregio's en stadregio's wordt in GeoDMS afgeleid. Dat geeft 95 stadregio's in plaats van 88; Haarlem heeft een eigen pendelregio en de Haarlemmermeer hoort bij Amsterdam (#392).
+- De omzetting van eengezins naar meergezins en de regel voor schaarse grond kijken ook naar het laatste zichtjaar, waar ze dat eerst oversloegen (#918).
+- De vormtoets wijst een cel zonder breedte meteen af (#923).
+- Het model schrijft per zichtjaar een herkomstkaart met het zichtjaar en de regel van elke cel met nieuwe woningen of banen (#904).
+- De herontwikkelingskans van woningen rekent met de coefficienten van de schatting van 30 november 2026, en de beleidswaarde van een sociale huurwoning gaat van 85.300 naar 98.200 euro (#869).
+- Wet proof bouwen is een bouwwijze bij alle ontwikkelpakketten, tot 0,5 meter water en met een restschadefactor van 0,25. Elke bouwwijze heeft vaste meerkosten per woning, die alleen meetellen als `BouwwijzeOpslagInBouwkosten` aan staat; op `main` staat hij uit. Een meting van het effect op BAU ontbreekt (#854).
+- De hedonische prijsfunctie van de NVM is opnieuw geschat (ronde van 30 november 2026). Een meting van het effect op de woningwaarde ontbreekt.
+
+### 4. Werken
+
+Methode: [[Uitwerking werken|Uitwerking-werken]], [[Geschiktheid]].
+
+- Werken verdeelt per stadregio, pendelregio en provincie in plaats van per NVM-regio, COROP en provincie, en verrekent een overschot binnen de volgende indeling. Industrie, logistiek en zakelijke dienstverlening krijgen per gemeente het aandeel uit de LISA-trend van 2023 maal het landelijke totaal. In een landelijke run (WLO hoog, BAU) daalde de nieuwe werkgrond over 2040–2060 door de vaste aandelen, de nieuwe indeling en de regel voor kassen samen van 29.158 naar 24.062 hectare (#913). Het verrekenen van een overschot gaf samen met de regel voor kassen in dezelfde casus in 2040 21.148 banen minder boven de landelijke claim (#907, #910).
+- De werkdichtheid op bedrijfsterrein rekent met een noemer uit IBIS, en de dichtheidsfactor voor bedrijfsterreinen staat op 1,00. Een kas rekent alleen het oppervlak van zijn verblijfsobjecten toe en niets aan werken (#907).
+- De banen in een bestaande werkcel dalen jaarlijks met een verlies per subsector en vangen 0,68 maal de groei van de claim op. Het verlies loopt lineair af naar nul in 2040. De kantoorruimte per baan in het basisjaar gaat van 20 naar 18 m2 (#926).
+- Wat de aanpassing van de werkdichtheid toevoegt, is begrensd op het tekort per stadregio, en combi-objecten in de BAG-nieuwbouw worden over hun eigen functies verdeeld. In een run voor Noord-Holland (BAU) daalden de banen boven de claim voor de allocatie van 2040 van 50.545 naar 35.533 (#921, #922).
+- Verzorgende banen volgen de woningen die het model bouwt. De geschiktheid van werken en verblijfsrecreatie meet vanaf de begrenzing van het bebouwd gebied van 2022, en de schijf rond nieuwbouw telt niet meer als bebouwd gebied (#911).
+- Kantoorbanen per m2 voetafdruk stijgen met de nabijheid van het OV (`ModelParameters/Werken/OVOpslag_BanenPerM2_Zak`). Een meting van het effect ontbreekt.
+- De toets op volle bedrijventerreinen uit IBIS sluit alleen nog een vol terrein in het zeehavengebied uit. In een proefrun voor Noord-Holland tot 2060 (variant WBS) kwam er zonder toets 1.017 hectare nieuwe werkgrond in de Amsterdamse haven, en met de toets alleen in de havens 190 hectare.
+- Werken bouwt in de stad niet op parken en water, behalve in een hard plan (#916).
+- De logistieke aanvulling op de BAG telt panden vanaf bouwjaar 2020 (#889).
+- Windturbines die al afgebroken zijn of gesaneerd worden, staan niet meer in het basisjaar (#902).
+
+### 5. Groen, water en klimaat
+
+Methode: [[Piekbuiberging]], [[Overstromingsschade]], [[Bereikbaarheid groen|Bereikbaarheid-groen]], [[Verharding]].
+
+- Stedelijk groen is een sector met een claim uit het groentekort per stadregio: parken mogen op vrijgekomen percelen, woonterrein, voorzieningen en zonneparken, niet langs snelweg, spoor of metro, en bebouwde cellen alleen met een afweging tegen een baat per m2 opgelost tekort. Op `main` staat de sector uit, en in BAU is er geen claim (#480, #906, #925).
+- De verharding is 1 of 0 voor een klasse die de BGT zelf verhard of onverhard noemt; alleen gemengde klassen houden de Copernicus-meting van 2024. In Noord-Holland daalt de verharding in de basisdata van 59.100 naar 45.950 hectare, en in de diagnose van BAU 2040 van 58.691 naar 46.148 hectare (#884).
+- De schade door piekbuien rekent met de SSM, zonder en met maatregelen, met een vloerpeil van 0,10 meter boven maaiveld. Daarnaast is er de uitval van wegen op het NWB, en de opgave groeit mee met de nieuwe stad (`OpgaveOokInNieuweStad`). In 2040 valt bij een bui van 155 mm zonder maatregelen 20,5 procent van het wegennet uit, en met maatregelen in BAU 19,5 procent (#875, #873, #867).
+- De schadebedragen van de SSM gaan van prijspeil 2011 naar het basisjaar, met een factor 1,418 voor opstal, 1,345 voor de CPI en 1,388 voor de GWW; dat geldt ook voor de piekbuischade. Een run met de nieuwe bedragen is er nog niet (#609).
+- Op nieuwe natuur is geen landbouwschade meer (#744).
+- Vernat grasland krijgt het CO2-kental van zijn bouwsteen (#908).
+- De afstand tot Natura 2000 komt uit de kaart van 2024; dat raakt alleen verblijfsrecreatie, die op `main` niet alloceert.
+
+### 6. Indicatoren
+
+- Een groennormtoets, die elke woning toetst aan 75 m2 groen per woning en aan een groenplek van een hectare binnen 300 meter. In de stand van 2040 in BAU zat 64 procent van de woningen onder de 75 m2 (#400).
+- Een bevolkingslaag met inwoners en huishoudens per cel, met groen per inwoner en de kolommen `Stand_Inwoners` en `Stand_Huishoudens` (#924).
+- Regenwaterhergebruik rekent het onderhoud, de levensduur en de kosten van de tank, en de kostendekkende drinkwaterprijs bij een terugverdientermijn van 5 tot 30 jaar, nu ook 7 jaar (#507).
+
 ## Maart tot en met november 2026
 
 Dit deel beslaat de stand van `main` op 21 november 2026 (commit `48ea1924`) tegenover de tag van 9 maart: 1142 commits en 287 issues.
@@ -9,7 +91,7 @@ Dit deel beslaat de stand van `main` op 21 november 2026 (commit `48ea1924`) teg
 ### 1. De kern
 
 - De allocatie kiest op cellen van 25 meter in plaats van 100 meter, en groepeert de gekozen cellen tot aaneengesloten clusters met een minimale omvang. Versnipperde spikkels en linten langs wegen zijn daarmee uit de uitkomst, en een cluster kan over de iteraties heen aangroeien (#508, #643, #759).
-- Wonen alloceert eerst per stadregio, dan per pendelregio en dan per provincie, in plaats van per NVM-regio, COROP en provincie (#392). Voor werken is dezelfde indeling gebouwd, maar die zit nog niet in `main`; tot dan alloceert werken per NVM-regio, COROP en provincie (#907).
+- Wonen alloceert eerst per stadregio, dan per pendelregio en dan per provincie, in plaats van per NVM-regio, COROP en provincie (#392). Werken doet dat sinds december ook (#907).
 - Het exploitatiesaldo van wonen is een volledige residuele grondwaarde: bouwkosten op bruto vloeroppervlak met een verschil per woningtype, btw, bijkomende kosten, een winst- en risicovergoeding en een prijs voor de grond. Bouwen op slappe grond is geen restrictie meer maar een kostenpost, ook in BAU (#589, #673, #672, #787, #505).
 - Welke bestaande woningen vrijkomen voor herontwikkeling beslist een geschatte kans per kadastraal perceel, en verwerving en sloop gaan per perceel. Vervanging zonder netto groei is een eigen stroom naast de allocatie (#860, #861, #869, #859).
 - De geschiktheid voor werken is in het model zelf opnieuw geschat en voorspelt de recente bouw van werkpanden beter. Verzorgende functies blijven bij de woningbouw en de thuiswerkcorrectie verlaagt de ruimtevraag van kantoren (#708, #647, #710, #668).
@@ -221,7 +303,7 @@ Methode: [[Landgebruikskaart]], [[Klassenindeling landgebruikskaart|Klassenindel
 - Het model rekent met alleen de RSopen-share en de RS_Landbouw-share. Nieuw in `SourceData/Omgevingsrecht` zijn de rijksmonumenten en beschermde stads- en dorpsgezichten van de RCE (#583).
 - Het model onderscheidt grondgebruik (de bodemstatistiek van het CBS), landbedekking (LGN) en landgebruik (wat het model zelf per cel bijhoudt). Op de basisjaarkaart gaat wonen daardoor van 286.513 hectare (BBG) naar 228.590 hectare en werken van 145.882 naar 53.570 hectare, en stedelijk groen komt op 254.328 hectare. De bodemstatistiek wordt alleen nog gelezen waar hij de enige bron is, zoals voor hoofdwegen, spoor en begraafplaatsen (#751, #781, #774).
 - De regio-indelingen staan op een vaste CBS-jaargang, zodat een nieuwe levering de grenzen niet stil verschuift (#691).
-- De pendelregio's volgen de methode voor functional urban areas van de Europese Commissie en de OECD; binnen een pendelregio zijn de stad en het ommeland elk een stadregio. Op `main` gebruikt alleen wonen ze; werken volgt zodra #907 is opgenomen. In een landelijke run tot 2060 halen 31 van de 88 stadregio's minder dan 0,99 van hun claim, tegen 43 zonder deze indeling. De grens van een stadregio is soms als rechte rand in de nieuwbouw te zien (#392).
+- De pendelregio's volgen de methode voor functional urban areas van de Europese Commissie en de OECD; binnen een pendelregio zijn de stad en het ommeland elk een stadregio. Wonen gebruikt ze sinds deze periode en werken sinds december (#907). In een landelijke run tot 2060 halen 31 van de 88 stadregio's minder dan 0,99 van hun claim, tegen 43 zonder deze indeling. De grens van een stadregio is soms als rechte rand in de nieuwbouw te zien (#392).
 - De indicatortabellen aggregeren op NL, provincie, COROP, gemeente, NVM-regio en de vier landschapsgebieden kust, rivieren, veen en zand, zoals de landschapsteams ze aanleveren. De gebieden overlappen, dus elk krijgt een eigen tabel (#760, #571, #705).
 - Het studiegebied kan elke provincie zijn; eerst kende de BAG-lezer er maar vier (#562).
 - De winkelcentra worden weer afgeleid uit de BAG en het OSM-voetgangersnet van het netwerkmodel van PBL (#883).
