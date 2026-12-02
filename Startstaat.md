@@ -19,7 +19,7 @@ De banenstand wordt afgeleid uit het Landelijk Informatiesysteem Arbeidsplaatsen
 
 Het model onderscheidt zes werksubsectoren (Jobs6): industrie, bouw, logistiek, detailhandel en consumentendiensten, zakelijke dienstverlening, en overheid en kwartaire diensten. Per subsector worden zowel het aantal banen als de pandvoetafdruk (m² per subsector) vastgelegd. De BAG kent geen gebruiksdoel voor de bouw, dus de voetafdruk van industrie en utiliteit-combi wordt over industrie en bouw verdeeld naar hun banen in LISA; zie [[Uitwerking werken|Uitwerking-werken]].
 
-De LISA-dataset is niet publiek beschikbaar. Voor wie het model zonder LISA draait, is daarom een alternatief beschikbaar (`Use_AltLISA`) waarbij gemeentelijke banenstatistieken worden gedesaggregeerd naar gridcellen op basis van het vbo-oppervlak per subsector uit de BAG.
+De LISA-dataset is niet publiek beschikbaar. Voor wie het model zonder LISA draait, is daarom een alternatief beschikbaar (`ModelParameters/Werken/Use_AltLISA`) waarbij de banen per gemeente worden gedesaggregeerd naar gridcellen op basis van het vbo-oppervlak per subsector uit de BAG (`BaseData/AlternatieveLISA`). De banen per gemeente komen uit een tabel met een regel per gemeente en sector, in de indeling van de werksubsectoren plus landbouw (`LISA<jaar>_Gem_RuimteScanner_werksectoren.csv`, ingelezen in `SourceData/Actoren/Banen`). Die tabel is uit de LISA-vestigingen van `LISA_StartYear` opgeteld met `WritePrivData/LISA/Make_Alt_LISA_gem_CSV`, zodat de gemeentetotalen gelijk zijn aan die van LISA.
 
 `Model_StartYear` en `LISA_StartYear` moeten gelijk zijn wanneer werken wordt meegealloceerd; een IntegrityCheck dwingt dat af. Zie [Tijdsdynamiek](Tijdsdynamiek) voor de achtergrond. Hoe de banenstand en de pandvoetafdruk daarna in de allocatie worden gebruikt, en waarom een pand over meerdere subsectoren wordt verdeeld, staat op [[Uitwerking werken|Uitwerking-werken]].
 
@@ -46,7 +46,7 @@ Naast de sectorale standen kent het basisjaar twee grondgebruiksbronnen, die naa
 De stand-administratie van het landgebruik (`BaseData/StartState/Landgebruik`) geeft elke cel een landgebruikstype: een natuurbeheertype waar LGN natuur of water ziet, een landbouwtype uit de BRP of LGN waar LGN landbouw ziet, en anders de LGN-klasse zelf. Dat type en het jaar van verandering gaan als twee standvariabelen mee door de allocatie. De landgebruikskaart van het basisjaar wordt uit die stand afgeleid, met daaroverheen de dominante bebouwde functie uit de BAG- en LISA-stand. Zie [[Stand-administratie landgebruik|Stand-administratie-landgebruik]] en [Landgebruikskaart](Landgebruikskaart).
 
 De bodemstatistiek van het CBS (`BaseData/StartState/Bodemstatistiek`, jaargang `BBG_Year`) levert functie in plaats van bedekking, als vlaggen per cel. Zij is van belang voor:
-- De noemer in de dichtheidsberekening voor werken (zie [Dichtheid](Dichtheid))
+- De noemer in de dichtheidsberekening voor detailhandel en consumentendiensten en voor overheid en kwartaire diensten; voor de werksubsectoren op bedrijfsterrein komt die uit IBIS (zie [Dichtheid](Dichtheid))
 - De woonlocatie- en bouwterreintoetsen in de zeef en de tredes, en het exogene grondgebruik dat de landgebruikskaart met rust laat
 
 ## Opnemen recente ontwikkelingen (BAG-nieuwbouw)

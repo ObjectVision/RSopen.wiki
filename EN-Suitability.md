@@ -101,7 +101,7 @@ For each period, the sample consists of all cells with construction and a 10 per
 
 There is one measure of the surroundings per spatial scale: the UAI locally, the travel time to a public transport hub above that, and the travel time to 500,000 inhabitants above that. The travel times to 100,000 and to 500,000 inhabitants are too strongly correlated to include both.
 
-IBIS has its own term, because the construction of employment buildings is strongly concentrated on business sites. Seaport land has a term of its own next to the one for the other business sites, because the services build much less on seaport land than on business parks. The terms do not double count with the sieve: the sieve uses IBIS to exclude full sites and to exempt existing sites from environmental zoning, and neither makes a site more attractive.
+IBIS has its own term, because the construction of employment buildings is strongly concentrated on business sites. Seaport land has a term of its own next to the one for the other business sites, because the services build much less on seaport land than on business parks. The terms do not double count with the sieve: the sieve uses IBIS to exclude full sites in the seaport area and to exempt existing sites from environmental zoning, and neither makes a site more attractive.
 
 Per location, the six probabilities are normalised with the multinomial logit formula:
 

@@ -21,7 +21,7 @@ Grond die al voor iets anders in gebruik is, zoals water, infrastructuur of een 
 De zichtjaarzeef (`Zeef_T`) bouwt voort op de basisjaarzeef en voegt de toetsen toe die per zichtjaar veranderen. Een cel is restrictief als aan ten minste een van de volgende voorwaarden is voldaan:
 
 1. Restrictief in het basisjaar: de cel is restrictief in de basisjaarzeef, in de uitkomst met of zonder planvrijstelling naargelang de plancapaciteit in dit zichtjaar nog geldt. Op een perceel dat de herontwikkelingskans van wonen heeft vrijgelaten leest de zeef een derde uitkomst, zie Herontwikkeling van bestaande woningen hieronder.
-2. Restrictief ook binnen plancapaciteit (`IsRestrictief_OokBinnenPlancapaciteit`), per sector een andere toets: voor zon en wind de pandentoets (een BAG-pand in de cel), voor werken de dichtheidstoename en de vol-toets op IBIS, voor de overige sectoren niets.
+2. Restrictief ook binnen plancapaciteit (`IsRestrictief_OokBinnenPlancapaciteit`), per sector een andere toets: voor zon en wind de pandentoets (een BAG-pand in de cel), voor werken de dichtheidstoename en de vol-toets op IBIS in het zeehavengebied, voor de overige sectoren niets.
 3. Te hoog bouwjaar, voor elke sector behalve wonen: het jongste pand in de cel is te jong om te slopen (zie Sloopbescherming hieronder).
 4. Exogeen opgelegd: het model legt hier een ander landgebruik op, natuur of water, en waar nieuwe natuur komt hoort geen nieuwbouw. Deze toets geldt voor alle sectoren, anders dan het landschapsregime in de basisjaarzeef, dat alleen wonen en werken sluit.
 5. Te ondiep voor waterberging: alleen voor die sector, waar de cel de minimale waterschijf niet haalt.
@@ -183,8 +183,8 @@ Zie [Plancapaciteit](Plancapaciteit) voor meer details.
 
 Voor de sector werken kent de zichtjaarzeef twee extra toetsen, beide ook binnen plancapaciteit:
 
-1. Volle bedrijventerreinen: een IBIS-werklocatie telt als vol wanneer de provinciale registratie dat zegt of wanneer de uitgegeven fractie boven `ModelParameters/Werken/BedrijfsterreinUitgegevenFractieAlsVolBeschouwen` ligt. Volle terreinen zijn voor alle zes werksubsectoren uitgesloten, ook binnen harde plancapaciteit. Het is een binaire drempel per terrein: eronder geen enkele capaciteitsrem, erboven is ook het nog uitgeefbare deel dicht. Zonder deze toets zou elk stukje terrein zonder pandvoetafdruk worden volgebouwd. De vol-status is een momentopname van de IBIS-jaargang (`ModelParameters/IBIS_Year`) en verandert niet gedurende de run; de terreinen zijn op 25 meter gerasterd.
-2. Minimale dichtheidstoename (`VariantK/MinimumDichtheidToename_Werken`): het potentieel van de subsector in de cel moet de zittende werkgelegenheid van de hele cel met minstens die fractie overtreffen. Het potentieel van de cel is de dichtheid van de hectare maal het celoppervlak, vergeleken met de stand van diezelfde cel. Per cel van 25 meter is dat een scherpe toets: een pandcel met meer dan een paar banen faalt, en een lege cel slaagt via de greenfieldvrijstelling. Bestaand werkgebied wordt daarmee een mozaïek van dichte pandcellen en open erfcellen, en wat het opvullen van die erven begrenst is de vol-toets en de vormtoets van de geclusterde allocatie.
+1. Volle terreinen in het zeehavengebied (`HeeftGeenRuimteOpBedrijventerrein`): een IBIS-werklocatie telt als vol wanneer de provinciale registratie dat zegt of wanneer de uitgegeven fractie boven `ModelParameters/Werken/BedrijfsterreinUitgegevenFractieAlsVolBeschouwen` ligt. Een vol terrein in het vaste zeehavengebied (`SourceData/Grondgebruik/IBIS/Y2022/Zeehavens`) is voor alle zes werksubsectoren uitgesloten, ook binnen harde plancapaciteit. Het is een binaire drempel per terrein: eronder geen enkele capaciteitsrem, erboven is ook het nog uitgeefbare deel dicht. In de havens is veel grond zonder pand in gebruik voor overslag en opslag in de open lucht; zonder de toets zou het model die grond met nieuwe werklocaties vullen. Buiten de havens geldt de toets niet, want uitgegeven is niet hetzelfde als bebouwd: lege grond op een vol bedrijventerrein mag een werkpand krijgen. De vol-status is een momentopname van de IBIS-jaargang (`ModelParameters/IBIS_Year`) en verandert niet gedurende de run; de terreinen zijn op 25 meter gerasterd.
+2. Minimale dichtheidstoename (`VariantK/MinimumDichtheidToename_Werken`): het potentieel van de subsector in de cel moet de zittende werkgelegenheid van de hele cel met minstens die fractie overtreffen. Het potentieel van de cel is de dichtheid van de hectare maal het celoppervlak, vergeleken met de stand van diezelfde cel. Per cel van 25 meter is dat een scherpe toets: een pandcel met meer dan een paar banen faalt, en een lege cel slaagt via de greenfieldvrijstelling. Bestaand werkgebied wordt daarmee een mozaïek van dichte pandcellen en open erfcellen, en wat het opvullen van die erven begrenst is de vormtoets van de geclusterde allocatie, en in het zeehavengebied de vol-toets.
 
 Die tweede toets is meer dan een rem op verdunning. De allocatie is celexclusief: wint een subsector de cel, dan gaat de stand van alle andere subsectoren daar op nul, zie de update-expressies in `Templates/Allocatie_T.dms`. De dichtheidstoets is daarmee de afweging of een overname per saldo meer banen oplevert dan hij sloopt; vandaar dat teller en noemer de hele werkstand van de cel zijn en niet die van de subsector zelf. Op een lege cel valt niets te slopen, dus geldt de toets daar niet en is de cel beschikbaar. Dat staat expliciet in de configuratie, met de werkstand van de cel als eigen item (`StateSectorVoorAllocatie`), in plaats van dat het op de uitkomst van een deling door nul leunt. Bij wonen is diezelfde vrijstelling om dezelfde reden expliciet gemaakt in de zeef per ontwikkelpakket.
 
@@ -213,7 +213,7 @@ Een deel van de grond in gebruik komt voor wonen en werken met een kans vrij. `V
 
 ## Minimaal beschikbaar land voor landbouw
 
-Een drempel aan de beschikbare ruimte rond een cel bestaat alleen voor landbouw. Voor werken vervult de vol-toets op IBIS de rol van een ondergrens aan de beschikbare ruimte, voor wonen de zeef per ontwikkelpakket.
+Een drempel aan de beschikbare ruimte rond een cel bestaat alleen voor landbouw. Voor werken vervult de vol-toets op IBIS in het zeehavengebied de rol van een ondergrens aan de beschikbare ruimte, voor wonen de zeef per ontwikkelpakket.
 
 De drempel voor landbouw is `MinimaalBeschikbaarLand_Landbouw` in `VariantK.dms`, gedefinieerd als hectare beschikbaar per cel van 100 meter, dus als aandeel van een hectare. De landbouwallocatie leest hem als schijftoets uit de zichtjaarzeef (`Zeef_T/Src/GeeftOnvoldoendeRuimte_Landbouw`):
 
@@ -288,7 +288,7 @@ Inputdata (restricties, plancapaciteit, BAG, BBG en BGT, IBIS, bouwregime, natuu
     └─→ Zichtjaarzeef (per sector × subsector × zichtjaar, op CompactedAdminDomain 25 m)
           Combineert:
           ├── Basisjaarzeef, met of zonder planvrijstelling naar PlancapaciteitGeldigTotEnMet
-          ├── Dichtheidstoename en volle IBIS-terreinen (alleen werken)
+          ├── Dichtheidstoename en volle IBIS-terreinen in het zeehavengebied (alleen werken)
           ├── Pandentoets (alleen zon en wind)
           ├── Sloopbescherming op pandleeftijd en rijksmonumentpercelen (niet voor wonen)
           ├── Perceel aan de beurt volgens de herontwikkelingskans (alleen wonen)

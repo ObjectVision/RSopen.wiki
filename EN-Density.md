@@ -72,11 +72,23 @@ The core calculation is the building footprint per job (`PandFootprint_baan.dms`
 
 The choice is set through `ModelParameters/Werken/Type_m2perBaan`, which is set to `Smoothed`.
 
+For business services, the building footprint per job is then divided by a factor for the proximity of a rail stop (`BaseData/PandFootprint_baan.dms`, `Smoothed/OVFactor`):
+
+```
+Factor = 1 + OVOpslag_BanenPerM2_Zak × public transport proximity
+```
+
+The public transport proximity is the smoothed travel-time measure to a rail stop (`BaseData/Omgeving/OV_Reistijd/TotRailHalte/Smoothed`), averaged per 100-metre cell: 1 where the proximity is highest in the study area and 0 far from any rail stop. An office near a station thus gets more jobs per m² of footprint; far from a rail stop the footprint per job stays what the surroundings give. `ModelParameters/Werken/OVOpslag_BanenPerM2_Zak` is set to 0.55. It is estimated on LISA 2022 in the BAG buildings of 2022, per 100-metre block with more than 100 m² of office footprint: the slope of office jobs per m² of office footprint on the public transport proximity, divided by what the footprint per job gives without this factor, weighted by the footprint. At 0 the factor does nothing.
+
+The factor needs no normalisation on the base-year jobs, because the jobs in existing employment cells do not read the footprint per job. It acts on new employment cells and on the conversion of BAG new construction into jobs, so that the allocation and the new construction get the same jobs per m².
+
 The calculation year for the building-footprint-per-job ratio is explicitly linked to the LISA reference year (`PandFootprint_per_job_calc_yr`). This ensures that the numerator (building footprint from BAG) and the denominator (jobs from LISA) come from the same year. See [Time dynamics](EN-Time-dynamics) for the background.
 
 ### Maximum employment density
 
-As for housing, the maximum employment density is derived from observed densities in the base year, multiplied by a density factor: the building footprint per hectare per subsector at the same spatial scales as for housing, the maximum of these times the factor, spread over 2000 metres. For employment there is no package density that stays below it: that building footprint per hectare times the jobs per m² of building footprint is the density with which the allocation fills a cell. Which density factor applies depends on the land use class of the subsector. For industry, the construction sector, logistics and business services, which belong to business parks, a fixed factor applies (`ModelParameters/Werken/DichtheidFactor_Bedrijfsterreinen`) instead of the generic factor and the mark-ups for public transport, water and population centre size; it is calibrated on the built footprint per hectare on new business parks. For retail and consumer services and for government and quaternary services, the factors (`DichtheidFactorOV_NietWonen`, `DichtheidFactorWater_NietWonen`, etc.) follow the same structure as for housing; of the three population-centre factors, the highest counts for employment.
+As for housing, the maximum employment density is derived from observed densities in the base year, multiplied by a density factor: the building footprint per hectare per subsector at the same spatial scales as for housing, the maximum of these times the factor, spread over 2000 metres. For employment there is no package density that stays below it: that building footprint per hectare times the jobs per m² of building footprint is the density with which the allocation fills a cell. The hectares over which that footprint per hectare is measured (`NoemerBasisjaar` in `Templates/Densities.dms`) depend on the land use class of the subsector. For industry, the construction sector, logistics and business services, which belong to business parks, they are the cells on a business-type IBIS site (seaport site, business park, platform-bound activity and agribusiness complexes, `IsBedrijfsmatig` in `Classifications/Grondgebruik/IBIS`) from the IBIS edition of `LISA_StartYear`, so that the land comes from the same year as the footprint and the jobs. For retail and consumer services and for government and quaternary services, it is the CBS class of the base year, at 100 metres the dominant class from the land use statistics.
+
+The density factor also depends on that class. On business parks a fixed factor applies (`ModelParameters/Werken/DichtheidFactor_Bedrijfsterreinen`) instead of the generic factor and the mark-ups for public transport, water and population centre size. It is set to 1.00, so that a new cell is built at the highest average density of the business-type sites in the regions around the cell. A calibration on the sites added between IBIS 2016 and IBIS 2023 (`Diagnose/Werken/IjkingDichtheid` and `batch/IjkDichtheidWerken.py`) gives a lower factor, but more than half of the land there has no footprint yet: it is not yet built on or is in use without a building. Where construction does take place, practice builds more densely than the model. For retail and consumer services and for government and quaternary services, the factors (`DichtheidFactorOV_NietWonen`, `DichtheidFactorWater_NietWonen`, etc.) follow the same structure as for housing; of the three population-centre factors, the highest counts for employment.
 
 The parameter `MinimumDichtheidToename_Werken` works in the same way, and here too the reference point is the base-year state and not the state at the start of the projection year. There is one difference with housing: for employment, the denominator is all employment in the cell that lies within reach of the subsector, and not that of the subsector itself. That is deliberate, because the subsector that wins a cell demolishes all others that are there; the test thus works as a balance test that prevents loss. Here too: if there is nothing there, the test does not apply. The threshold is 0.10 in BAU and, for example, in the NL2120 application.
 
@@ -88,7 +100,15 @@ The building footprint per job of a new employment cell stays at the base-year v
 Factor = (1 - Verlies + Opvang × Groei) ^ years
 ```
 
-where `Groei` is the annual growth of the claim of the subsector in the employment region, excluding jobs at home, and `years` is the number of years since the previous projection year, in the first projection year since the base year (`Templates/Allocatie/Zichtjaar_T`, `StateVoorAllocatie/Werkdichtheid`). With zero growth, existing employment cells lose the share `Verlies` per year to new or renewed buildings; of the growth they absorb the share `Opvang`, and the rest goes to new employment cells. Both are set in `ModelParameters/Werken/Groeifactor` and are the same for all six subsectors: `Verlies` at 0.0040 per year and `Opvang` at 0.68. `VariantK.dms` takes them over per variant (`VerliesWerkdichtheid_<subsector>` and `OpvangWerkdichtheid`). With these values an existing employment cell stays the same when the claim grows by 0.59 per cent per year.
+where `Groei` is the annual growth of the claim of the subsector in the employment region, excluding jobs at home, and `years` is the number of years since the previous projection year, in the first projection year since the base year (`Templates/Allocatie/Zichtjaar_T`, `StateVoorAllocatie/Werkdichtheid`). With zero growth, existing employment cells lose the share `Verlies` per year to new or renewed buildings; of the growth they absorb the share `Opvang`, and the rest goes to new employment cells. Both are set in `ModelParameters/Werken/Groeifactor` and are the same for all six subsectors: `Verlies` at 0.0040 per year in the base year and `Opvang` at 0.68. `VariantK.dms` takes them over per variant (`VerliesWerkdichtheid_<subsector>` and `OpvangWerkdichtheid`). With these values an existing employment cell stays the same in the base year when the claim grows by 0.59 per cent per year.
+
+`Verlies` falls linearly from its base-year value to zero in `ModelParameters/Werken/Groeifactor/JaarVerliesNul` (default 2040) and stays zero after that; that year applies to all variants. Per projection year the rule uses the average over the years since the previous projection year, `Verlies` times `DeelVerlies` in `DichtheidZichtjaar_T/Werkdichtheid`:
+
+```
+DeelVerlies = ((T - min(t_prev, T))² - (T - min(t, T))²) / (2 × T × years)
+```
+
+with `T` the years from the base year to `JaarVerliesNul` and `t_prev` and `t` the years since the base year in the previous and in this projection year. That average approximates the product of the annual factors. That the loss levels off in this way is a choice and not an estimate.
 
 What the rule adds is bounded per employment region by the shortfall just before the adjustment, so that the state does not exceed the claim; what it removes stays unbounded and returns to the allocation through the residual claim. A cell without an employment footprint, such as a dwelling with jobs at home, stays the same. The estimation of both values, the jobs at home and the departure of jobs when the claim falls are described on [[Uitwerking werken|Uitwerking-werken]] (in Dutch).
 
@@ -111,7 +131,7 @@ The same construction applies to government and quaternary services (`BaseData/S
 
 The parameter `MinimaalBeschikbaarLand_Landbouw` in `VariantK.dms` sets a threshold on the available space around a cell: if the available share of a disc of 50 metres around the 25-metre cell is smaller than the threshold, the cell is declared restrictive for agriculture (`Zeef_T/GeeftOnvoldoendeRuimte_Landbouw`). The parameter is defined as hectares per 100-metre cell, so as a share of a hectare, and is applied as a share of the disc. The test exists only for agriculture, and the parameter is only read when agriculture is included as a sector; otherwise it is zero.
 
-For the urban functions there is no space test; for employment, the full test on IBIS (`HeeftGeenRuimteOpBedrijventerrein`) fulfils that role. In BAU and, for example, in the NL2120 application, `MinimaalBeschikbaarLand_Landbouw` is set to 0.60 ha, based on expert judgement.
+For the urban functions there is no space test; for employment, the full test on IBIS (`HeeftGeenRuimteOpBedrijventerrein`) fulfils that role in the seaport area. In BAU and, for example, in the NL2120 application, `MinimaalBeschikbaarLand_Landbouw` is set to 0.60 ha, based on expert judgement.
 
 ### Water storage density
 
@@ -135,7 +155,7 @@ The density for holiday accommodation (holiday homes per hectare) is, per region
 
 ## Parameter overview
 
-The column Default shows the values in the NL2120 application as an example; they belong to the project and not to the method. Only the two values for the jobs in existing employment cells come from `ModelParameters/Werken/Groeifactor` on main.
+The column Default shows the values in the NL2120 application as an example; they belong to the project and not to the method. Only the values for the jobs in existing employment cells, the density factor on business parks and the public transport mark-up for office jobs come from `ModelParameters/Werken` on main.
 
 | Parameter | Sector | Unit | Default | Effect |
 |-----------|--------|---------|-----------|--------|
@@ -150,6 +170,9 @@ The column Default shows the values in the NL2120 application as an example; the
 | MinimaalBeschikbaarLand_Landbouw | Agriculture | ha | 0.60 | Min. available share of a disc of 50 metres around the cell |
 | VerliesWerkdichtheid_* (per subsector) | Employment | per year | 0.0040 | Loss of jobs in existing employment cells at zero growth of the claim |
 | OpvangWerkdichtheid | Employment | fraction | 0.68 | Share of the growth of the claim that existing employment cells absorb |
+| Groeifactor/JaarVerliesNul | Employment | year | 2040 | Year in which the loss in existing employment cells reaches zero linearly |
+| DichtheidFactor_Bedrijfsterreinen | Employment | factor | 1.00 | Density factor of the four subsectors on business parks, without mark-ups |
+| OVOpslag_BanenPerM2_Zak | Employment | factor | 0.55 | Extra office jobs per m² of building footprint near a rail stop |
 | Vermogen_ha | Solar | MW/ha | adjustable | Capacity per hectare of solar |
 
 

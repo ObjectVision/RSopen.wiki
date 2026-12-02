@@ -99,7 +99,7 @@ De steekproef bestaat per periode uit alle cellen met bouw en een trekking van 1
 
 Per schaalniveau staat er een maat voor de omgeving in: lokaal de UAI, daarboven de reistijd naar een OV-knooppunt en daarboven die naar 500.000 inwoners. De reistijden naar 100.000 en naar 500.000 inwoners hangen te sterk samen om allebei op te nemen.
 
-IBIS heeft een eigen term, omdat de bouw van werk sterk geconcentreerd is op werklocaties. Zeehaventerrein heeft een eigen term naast die voor de andere werklocaties, omdat de diensten op zeehaventerrein veel minder bouwen dan op bedrijventerrein. De termen tellen niet dubbel met de zeef: die gebruikt IBIS om volle terreinen uit te sluiten en bestaande terreinen vrij te stellen van de milieuzonering, en geen van beide maakt een terrein aantrekkelijker.
+IBIS heeft een eigen term, omdat de bouw van werk sterk geconcentreerd is op werklocaties. Zeehaventerrein heeft een eigen term naast die voor de andere werklocaties, omdat de diensten op zeehaventerrein veel minder bouwen dan op bedrijventerrein. De termen tellen niet dubbel met de zeef: die gebruikt IBIS om volle terreinen in het zeehavengebied uit te sluiten en bestaande terreinen vrij te stellen van de milieuzonering, en geen van beide maakt een terrein aantrekkelijker.
 
 Per locatie worden de zes kansen genormaliseerd via de multinomiale logitformule:
 
