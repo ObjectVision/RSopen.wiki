@@ -4,7 +4,7 @@ Het overzicht gaat over de tak `main`. Het werk dat eerst op de projecttak NL212
 
 ## December 2026
 
-Dit deel beslaat de stand van `main` op 2 december 2026 (commit `88ec1756`) tegenover die van 21 november (commit `48ea1924`): 135 commits en 38 issues. Sinds deze periode krijgt een versie op `main` een tag met jaar en maand; de eerste is `v2026.11` (#900).
+Dit deel beslaat de stand van `main` op 2 december 2026 (commit `88ec1756`) tegenover die van 21 november (commit `48ea1924`): 135 commits en 38 issues. Daarbij komen de omzetting naar meergezins en de kavel van het dorpse vrijstaande pakket uit #928, die later die dag op `main` kwamen (commit `8bcb19b4`). Sinds deze periode krijgt een versie op `main` een tag met jaar en maand; de eerste is `v2026.11` (#900).
 
 ### 1. De kern
 
@@ -34,7 +34,7 @@ Namen en instellingen
 
 - De werksubsectoren heten `Industrie_energie`, `Bouw_installatie`, `Logistiek_vervoer`, `Detailhandel_consumentendiensten`, `Zak_dienstverlening` en `Overheid_kw_diensten`. De rijen en parameters die naar nijverheid en logistiek heetten, zoals de milieuzones en buffers, heten naar de nieuwe subsectoren, en de verdeelsleutel `AllesNaarNijverheid` heet `AllesNaarIndustrieEnBouw`. Een projecttak zet de rijen van zijn eigen varianten in `VariantK.dms` met de hand om.
 - In `VariantK.dms` zijn `DienstverleningVolgtRapporttrend`, `Groeifactor_WanneerToepassen` en de rijen `GroeiFootprintPerBaan_*` vervallen; nieuw zijn `VerliesWerkdichtheid_<subsector>` voor elk van de zes subsectoren en `OpvangWerkdichtheid` (#926). Voor stedelijk groen zijn er nieuwe rijen, waaronder `StedelijkGroenClaimWijze`, die in BAU op `Geen` staat (#480, #925).
-- Nieuwe parameters met hun stand op `main`: `ModelParameters/Wonen/Groeiplafond` (factor 4, nieuwbouw buiten een plan binnen 1 km van een woonkern, #929), `ModelParameters/Wonen/OverloopFactorStadregio` (leeg, dus uit, #904), `ModelParameters/Werken/DichtheidFactor_Bedrijfsterreinen` (1,00, #907), `Groeifactor/JaarVerliesNul` (2040, #926), `ClaimBasisjaar/VerdelingVerzorgend` (`Woningen`, #913) en de container `ModelParameters/PendelregioIndeling` (#392). `batch/Pendelregio_maken.py` is weg.
+- Nieuwe parameters met hun stand op `main`: `ModelParameters/Wonen/Groeiplafond` (factor 4, nieuwbouw buiten een plan binnen 1 km van een woonkern, #929), `ModelParameters/Wonen/EengezinsOmzetting/AandeelMeergezinsMax` (0,90, #928), `ModelParameters/Wonen/OverloopFactorStadregio` (leeg, dus uit, #904), `ModelParameters/Werken/DichtheidFactor_Bedrijfsterreinen` (1,00, #907), `Groeifactor/JaarVerliesNul` (2040, #926), `ClaimBasisjaar/VerdelingVerzorgend` (`Woningen`, #913) en de container `ModelParameters/PendelregioIndeling` (#392). `batch/Pendelregio_maken.py` is weg.
 - Stedelijk groen alloceer je door de regel `StedelijkGroen` in `ModelParameters/SectorAllocRegioTabel` uit het commentaar te halen (#480).
 - In de piekbuiberging heten de items naar de bui (70 mm in een uur en 155 mm in twee uur) in plaats van T100 en T1000, en `Kans_ref` heet `Bui_ref`. De kolommen met opgave en aanbod in m3 zijn uit de tabellen; er zijn kolommen voor de diepteverlaging en de woningen en bedrijfsvloer boven de drempel voor in de plaats gekomen (#875).
 
@@ -45,6 +45,8 @@ Methode: [[Uitwerking wonen|Uitwerking-wonen]], [[Herontwikkelingskans]], [[Allo
 - Een kern krijgt per zichtjaar hooguit vier keer de groei die de snelst groeiende vijf procent van de kernen van zijn grootteklasse in de BAG van 2016–2025 haalde, naar rato van de lengte van de zichtjaarstap. Nieuwbouw in een hard of zacht plan wordt niet afgesneden maar telt mee, en buiten een plan landt nieuwbouw niet verder dan een kilometer van een BRT-woonkern. De factor 4 is zo gekozen dat Noord-Holland in een proefrun tot 2060 (variant WBS) evenveel woningen bouwt als zonder plafond; het issue staat nog open (#929).
 - De indeling in pendelregio's en stadregio's wordt in GeoDMS afgeleid. Dat geeft 95 stadregio's in plaats van 88; Haarlem heeft een eigen pendelregio en de Haarlemmermeer hoort bij Amsterdam (#392).
 - De omzetting van eengezins naar meergezins en de regel voor schaarse grond kijken ook naar het laatste zichtjaar, waar ze dat eerst oversloegen (#918).
+- De omzetting van eengezins naar meergezins mag in een regio waar de grond op is doorgaan tot een aandeel meergezins in de groei van 0,90, het aandeel in de nieuwbouw van de stadregio Amsterdam, ook als de eigen nieuwbouw minder meergezins had. Een pendelregio of provincie zet minstens om wat de stadregio's erin samen omzetten, zodat de meergezins die een stad niet kwijt kan niet als eengezins bij de dorpen terugkomt (#928).
+- DorpsLandLaagEGVS heeft de mediane kadastrale kavel van de vrijstaande nieuwbouw buiten de stedelijke gemeenten, rond 695 m2 in plaats van 724 m2; de FSI en GSI gaan daarvoor naar 0,208 en 0,104, en de dichtheid van 7,6 naar 7,9 woningen per hectare (#928).
 - De vormtoets wijst een cel zonder breedte meteen af (#923).
 - Het model schrijft per zichtjaar een herkomstkaart met het zichtjaar en de regel van elke cel met nieuwe woningen of banen (#904).
 - De herontwikkelingskans van woningen rekent met de coefficienten van de schatting van 30 november 2026, en de beleidswaarde van een sociale huurwoning gaat van 85.300 naar 98.200 euro (#869).
