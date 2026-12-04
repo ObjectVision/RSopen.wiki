@@ -155,25 +155,30 @@ BGT (zonder groenklasse-niveau):
 
 ## Toetsing aan een referentie
 
-Naast de drie maten toetst de container `BereikbaarheidGroen/Normtoets` het groen aan drie referenties. De waarden staan in `ModelParameters/Indicatoren/Groennorm`, met de herkomst van elke referentie in de property `Source`. Geen van de referenties is een wettelijke of landelijk vastgestelde norm.
+Naast de drie maten toetst de container `BereikbaarheidGroen/Normtoets` het groen aan vier referenties. De waarden staan in `ModelParameters/Indicatoren/Groennorm`, met de herkomst van elke referentie in de property `Source`. Geen van de referenties is een wettelijke of landelijk vastgestelde norm.
 
 | Toets | Vraag | Referentie |
 |---|---|---|
 | Beschikbaarheid | hoeveel m2 groen heeft een woning binnen de straal, als ze dat groen deelt met alle woningen die het binnen dezelfde straal hebben? | 75 m2 per woning (`GroenPerWoning`), als gemiddelde over een gebied |
 | Beschikbaarheid per inwoner | dezelfde vraag per inwoner, met het groen gedeeld met alle inwoners binnen de straal | 50 m2 openbaar groen per inwoner (`GroenPerInwoner`), als gemiddelde over een gebied |
-| Bereikbaarheid | ligt er binnen de straal een groenplek van minstens `MinOppervlakteGroenplek`? | 3+30+300: een groenplek binnen 300 m van elke woning |
+| Bereikbaarheid | ligt er binnen de straal een groenplek van minstens `MinOppervlakteGroenplek`? | de 300 uit 3+30+300: een groenplek binnen 300 m van elke woning |
+| Kroonbedekking | welk deel van het land binnen de straal ligt van bovenaf gezien onder een boomkroon? | de 30 uit 3+30+300: 30 procent kroonbedekking (`Kroonbedekking`) |
 
-De straal (`Straal`) geldt voor alle drie de toetsen en is hemelsbreed. Hij kan 300, 500 of 1000 m zijn, omdat daarvoor afstandsmatrices bestaan.
+De 3 uit 3+30+300, drie bomen in zicht vanaf elke woning, toetst het model niet.
 
-Het groen van een cel is de ruimste van twee bestaande maten. De eerste is de klassetak: de hele cel telt als groen als de landgebruikskaart er groen behalve overig agrarisch gebruik heeft, zodat parken, sportvelden en volkstuinen meetellen. De tweede is de natuurfractie van de fractietak, zonder water, zodat nieuwe natuur en het groen in een ontwikkelpakket meetellen en een meer of de zee niet. Elk van de twee mist afzonderlijk een kant: de klassetak ziet de nieuwe natuur van een zichtjaar niet en de natuurfractie ziet stadsparken niet.
+De straal (`Straal`) geldt voor alle vier de toetsen en is hemelsbreed. Hij kan 300, 500 of 1000 m zijn, omdat daarvoor afstandsmatrices bestaan.
+
+Het groen van een cel is voor de toetsen het grootste van drie aandelen. Het eerste komt uit de klassetak: de hele cel telt als groen als de landgebruikskaart er groen behalve overig agrarisch gebruik heeft, zodat parken, sportvelden en volkstuinen meetellen. Het tweede is de natuurfractie van de fractietak, zonder water (`NatuurFractieCel`), zodat nieuwe natuur en het groen in een natuurinclusief ontwikkelpakket meetellen en een meer of de zee niet. Het derde is het openbare groen van een ontwikkelpakket (`OpenbaarGroenCel`): ook een gewone woonwijk heeft openbaar groen, dat niet als natuur telt en dus niet in de natuurfractie zit, en een cel nieuw stedelijk groen telt als volle groene cel. De klassetak ziet de nieuwe natuur van een zichtjaar niet en de natuurfractie ziet stadsparken niet, dus elk van de twee mist afzonderlijk een kant. In het basisjaar zijn er geen pakketten en is het derde aandeel nul.
 
 De beschikbaarheid verdeelt het groen van elke cel over alle woningen binnen de straal en telt per woning op wat zij zo binnen de straal krijgt. Over een regio gemiddeld, gewogen naar woningen, is dat het groen bij de woningen gedeeld door het aantal woningen, de gebiedsmaat van de referentie. De toets per inwoner doet hetzelfde met de inwoners per cel uit de bevolkingslaag, die op [[Mortaliteit agv groenveranderingen]] is beschreven. Een groenplek is een aaneengesloten gebied (8-connectiviteit) van cellen die voor minstens de helft groen zijn en hooguit `MaxWoningenInGroen` woningen per ha hebben, dezelfde grens als in de klassetak.
 
+De kroonbedekking deelt de boomkroon binnen de straal door het land binnen de straal. Water telt niet mee in de noemer, want daar kan geen boom staan, en wat buiten het studiegebied ligt ook niet. De boomkroon komt uit de bomenkaart van 2022 (`KroonFractieCel`); op een cel nieuw stedelijk groen geldt de boomkroon van de inrichting van het park als die hoger is, en een cel waar wonen of werken landt houdt de kroon van de bomenkaart. Een woning voldoet niet als de kroonbedekking rond haar cel onder de referentie blijft.
+
 Anders dan de drie maten tellen de toetsen alle woningen en inwoners van de cel (`Woningen0`), dus ook die op cellen die het model niet heeft gealloceerd. De toets gaat over de hele woningvoorraad.
 
-De indicatorentabel telt de toetsen per regio op, landelijk en op de gekozen regio-indeling, in de kolommen `Groennorm_*`: het aantal woningen, het gemiddelde groen per woning, de referentie en de afwijking ervan, het aantal woningen onder de referentie, en het aantal en aandeel woningen met een groenplek binnen de straal; en daarnaast het aantal inwoners, het gemiddelde groen per inwoner, die referentie en de afwijking ervan, en het aantal inwoners onder de referentie. De kolommen zijn gevuld als het productieprofiel het domein natuur levert.
+De indicatorentabel telt de toetsen per regio op, landelijk en op de gekozen regio-indeling, in de kolommen `Groennorm_*`: het aantal woningen, het gemiddelde groen per woning, de referentie en de afwijking ervan, het aantal woningen onder de referentie, en het aantal en aandeel woningen met een groenplek binnen de straal; het aantal inwoners, het gemiddelde groen per inwoner, die referentie en de afwijking ervan, en het aantal inwoners onder de referentie; de kroonbedekking rond de woningen, gemiddeld over de woningen, met de referentie en het aantal en aandeel woningen eronder; en het groentekort in ha, dat [[Uitwerking stedelijk groen|Uitwerking-stedelijk-groen]] beschrijft. De kolommen zijn gevuld als het productieprofiel het domein natuur levert.
 
-De referentie per inwoner gaat over openbaar groen, maar geen van de twee groenbronnen onderscheidt openbaar van privé groen. De toets per inwoner telt dus al het groen en valt gunstiger uit dan de referentie bedoelt.
+De referentie per inwoner gaat over openbaar groen, maar in de bestaande stad onderscheidt geen van de bronnen openbaar van privé groen. De toets per inwoner telt dus al het groen dat de bronnen zien en valt gunstiger uit dan de referentie bedoelt.
 
 ## Wat de indicator niet ziet
 
