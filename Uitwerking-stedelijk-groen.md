@@ -122,9 +122,10 @@ Elke cel die park wordt, houdt de drempelprijs uit de iteratie waarin hij park w
 
 Stedelijk groen staat als eerste in de allocatietabel, voor wonen en werken, en alloceert met dezelfde procedure en hetzelfde aantal iteraties (`Default_NrOfIters`) als de andere sectoren. Het alloceert alleen in de eerste sequentie (`UseInLaterSequences` staat voor deze regel uit). Doordat groen eerst gaat, kan een park een plek winnen die wonen anders zou nemen, en zetten wonen en werken de woningen en banen die voor een park wijken daarna elders in de regio terug.
 
-De vormtoets is die van [geclusterd alloceren](https://github.com/ObjectVision/RSopen/wiki/Allocatie-procedure-in-formules#geclusterd-alloceren), met drie eigen instellingen:
+De vormtoets is die van [geclusterd alloceren](https://github.com/ObjectVision/RSopen/wiki/Allocatie-procedure-in-formules#geclusterd-alloceren), met vier eigen instellingen:
 
 - Een nieuw park is minstens 50 meter breed: een cel blijft staan als minstens `MorfologischeCleaning_BuurCellen_StedelijkGroen` van zijn acht buren ook park zijn, of als hij naast zo'n cel ligt. Dat is smaller dan de beukmaat van 75 meter van de andere sectoren, want de vrije grond bij een groentekort ligt vooral in stroken en kleine stukken tussen de bebouwing. Een rechte strook van twee cellen blijft staan, een schaakbordpatroon en een schuine strook van twee cellen vallen af.
+- Buiten een BRT-woonkern is een nieuw park bovendien minstens 125 meter breed: een cel blijft alleen staan als hij in een schijf met een straal van `MorfologischeCleaning_Straal_Buitenstedelijk_StedelijkGroen` ligt die helemaal park is, dezelfde toets als die voor werken buiten de kern. Zonder die eis kiest het model buiten de kern goedkope landbouwgrond die nog net binnen loopafstand van woningen met een tekort ligt, en wordt een park een smalle strook langs de stadsrand. In de kern blijft een strook van 50 meter toegestaan, omdat daar de vrije grond tussen de bebouwing ligt. Een veel strengere eis laat buiten de kern vrijwel geen park meer over, omdat de grond binnen loopafstand van het tekort daar zelden zo breed vrij ligt.
 - Een nieuw park is in een BRT-woonkern minstens `Minimum_alloc_group_size_Binnenstedelijk_StedelijkGroen` groot, dezelfde maat als wonen en werken in de kern, en daarbuiten minstens `Minimum_alloc_group_size_Buitenstedelijk_StedelijkGroen`, de omvang waarop de normtoets een groengebied als groenplek telt (`MinOppervlakteGroenplek`).
 - Voor de aanhechting telt alleen het nieuwe groen van stedelijk groen zelf in dit zichtjaar, net als bij waterberging, en niet wat andere sectoren dit zichtjaar aanleggen of de BAG-nieuwbouw. De breedte en de omvang zijn hier een functionele eis: een park moet zelf breed en groot genoeg zijn, en een nieuw woonblok maakt een plantsoen niet groter.
 
@@ -166,6 +167,7 @@ Op de [[Landgebruikskaart]] krijgt een parkcel de sector stedelijk groen als eig
 | `BufferHoekenHoofdinfra` | `ModelParameters/StedelijkGroen` | hoe rond de band zijn uiteinden en knikken benadert |
 | `InrichtingK` | `ModelParameters/StedelijkGroen` | de drie inrichtingstypen met hun fracties |
 | `MorfologischeCleaning_BuurCellen_StedelijkGroen` | `ModelParameters/Advanced` | breedte-eis van de vormtoets (standaard 5 buren, 50 m) |
+| `MorfologischeCleaning_Straal_Buitenstedelijk_StedelijkGroen` | `ModelParameters/Advanced` | straal van de schijf die een park buiten een woonkern helemaal moet vullen (standaard 50 m, een breedte van 125 m; 0 zet de toets uit) |
 | `Minimum_alloc_group_size_Binnenstedelijk_StedelijkGroen` | `ModelParameters/Advanced` | minimale omvang van een park in een woonkern (standaard 0,4 ha) |
 | `Minimum_alloc_group_size_Buitenstedelijk_StedelijkGroen` | `ModelParameters/Advanced` | minimale omvang van een park buiten een woonkern (standaard 1 ha) |
 | regel StedelijkGroen | `ModelParameters/SectorAllocRegio` | of de sector meedoet, en op welke indeling claim, allocatie en prijs liggen |
