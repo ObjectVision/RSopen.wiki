@@ -143,7 +143,23 @@ For solar and wind, densities are expressed in megawatts per hectare and are bas
 
 ### Solar energy
 
-The capacity per hectare is set through `ModelParameters/Zon/Vermogen_ha` and has three classes (low/medium/high). The parameter `ZonCombinerenMetBestaandGroen` in `VariantK.dms` determines whether solar fields may be combined with existing green land use. When they are combined, the capacity per hectare is multiplied by `FractieVermogenHaIndienZonCombinerenMetBestaandGroen`.
+The capacity of a new solar field is the peak capacity per m2 of panel (`ModelParameters/Zon/Vermogen_m2Paneel`, 220 W/m2, from the Photovoltaics Report of Fraunhofer ISE) times the area of the cell and the coverage ratio: the share of the ground covered by panels. The potential state computes this per 25-metre cell and not per hectare (`Templates/PotentieleStates/PerSectorxSubsector_T`), so that a car park or a lake of a few cells gets its own coverage.
+
+The coverage ratio depends on the type of ground and is set in `ModelParameters/Zon/Bedekkingsgraad`. `BaseData/Zonneladder/Bedekkingsgraad` assigns one to every cell; where a cell falls under several types, the first in the table applies. Car parks, road verges and lakes come from the maps of the solar ladder, because the BBG does not distinguish them or only coarsely; main roads, water and agricultural land come from the BBG.
+
+| Type of ground | Source | Coverage ratio | Capacity per hectare of ground |
+|---|---|---|---|
+| Car park | solar ladder | 0.70 | 1.54 MW |
+| Road | road verges from the solar ladder, main roads from the BBG | 0.60 | 1.32 MW |
+| Water | lakes from the solar ladder, water from the BBG | 0.25 | 0.55 MW |
+| Agricultural land | agricultural classes of the BBG | 0.40 | 0.88 MW |
+| Other ground | the rest | 0.40 | 0.88 MW |
+
+The coverage ratios come from Utrecht University. Other ground takes the value of agricultural land, because there is no separate key figure for it.
+
+An existing solar park from the BRT uses a capacity per hectare, `ModelParameters/Zon/Vermogen_ha`. It follows from the key figures of RVO (2016), 0.6, 0.8 or 1.2 MW per hectare, and `Vermogen_ref` selects one; by default the upper bound. When the allocation assigns the cell of an existing park to solar again, the capacity already in place is the lower bound of the potential, so that the park does not fall back to the lower capacity of a new solar field.
+
+The parameter `ZonCombinerenMetBestaandGroen` in `VariantK.dms` determines whether solar fields may be combined with existing green land use. When they are combined, the capacity per hectare of panel on those cells is multiplied by `FractieVermogenHaIndienZonCombinerenMetBestaandGroen`.
 
 ### Wind energy
 
@@ -155,7 +171,7 @@ The density for holiday accommodation (holiday homes per hectare) is, per region
 
 ## Parameter overview
 
-The column Default shows the values in the NL2120 application as an example; they belong to the project and not to the method. Only the values for the jobs in existing employment cells, the density factor on business parks and the public transport mark-up for office jobs come from `ModelParameters/Werken` on main.
+The column Default shows the values in the NL2120 application as an example; they belong to the project and not to the method. Only the values for the jobs in existing employment cells, the density factor on business parks and the public transport mark-up for office jobs come from `ModelParameters/Werken` on main, and those for solar from `ModelParameters/Zon` on main.
 
 | Parameter | Sector | Unit | Default | Effect |
 |-----------|--------|---------|-----------|--------|
@@ -173,7 +189,9 @@ The column Default shows the values in the NL2120 application as an example; the
 | Groeifactor/JaarVerliesNul | Employment | year | 2040 | Year in which the loss in existing employment cells reaches zero linearly |
 | DichtheidFactor_Bedrijfsterreinen | Employment | factor | 1.00 | Density factor of the four subsectors on business parks, without mark-ups |
 | OVOpslag_BanenPerM2_Zak | Employment | factor | 0.55 | Extra office jobs per m² of building footprint near a rail stop |
-| Vermogen_ha | Solar | MW/ha | adjustable | Capacity per hectare of solar |
+| Vermogen_m2Paneel | Solar | W/m² | 220 | Peak capacity per m² of panel of a new solar field |
+| Bedekkingsgraad/* | Solar | fraction | 0.25 to 0.70 | Share of the ground a new solar field covers with panels, per type of ground |
+| Vermogen_ha | Solar | MW/ha | 1.20 | Capacity per hectare of an existing solar park from the BRT |
 
 
 ## The output indicator Dichtheid_Wonen

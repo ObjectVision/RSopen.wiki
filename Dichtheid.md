@@ -141,7 +141,23 @@ Voor zon en wind worden dichtheden uitgedrukt in megawatt per hectare en zijn ze
 
 ### Zonne-energie
 
-Het vermogen per hectare wordt ingesteld via `ModelParameters/Zon/Vermogen_ha` en kent drie klassen (laag/midden/hoog). De parameter `ZonCombinerenMetBestaandGroen` in `VariantK.dms` bepaalt of zonnevelden mogen worden gecombineerd met bestaand groen landgebruik. Bij combinatie wordt het vermogen per hectare vermenigvuldigd met `FractieVermogenHaIndienZonCombinerenMetBestaandGroen`.
+Het vermogen van een nieuw zonneveld is het piekvermogen per m2 paneel (`ModelParameters/Zon/Vermogen_m2Paneel`, 220 W/m2, uit het Photovoltaics Report van Fraunhofer ISE) maal het oppervlak van de cel en de bedekkingsgraad: het deel van de grond dat met panelen bedekt is. De potentiële stand rekent dat per cel van 25 meter en niet op de hectare (`Templates/PotentieleStates/PerSectorxSubsector_T`), zodat een parkeerterrein of een plas van een paar cellen zijn eigen bedekking krijgt.
+
+De bedekkingsgraad hangt af van de soort grond en staat in `ModelParameters/Zon/Bedekkingsgraad`. `BaseData/Zonneladder/Bedekkingsgraad` geeft elke cel er een; valt een cel onder meer soorten, dan geldt de eerste in de tabel. Parkeerterreinen, wegbermen en plassen komen uit de kaarten van de zonneladder, omdat het BBG ze niet of alleen grof kent; hoofdwegen, water en landbouwgrond komen uit het BBG.
+
+| Soort grond | Herkomst | Bedekkingsgraad | Vermogen per hectare grond |
+|---|---|---|---|
+| Parkeerterrein | zonneladder | 0,70 | 1,54 MW |
+| Weg | wegbermen uit de zonneladder, hoofdwegen uit het BBG | 0,60 | 1,32 MW |
+| Water | plassen uit de zonneladder, water uit het BBG | 0,25 | 0,55 MW |
+| Landbouwgrond | landbouwklassen van het BBG | 0,40 | 0,88 MW |
+| Overige grond | de rest | 0,40 | 0,88 MW |
+
+De bedekkingsgraden komen van de Universiteit Utrecht. Voor de overige grond geldt de waarde van landbouwgrond, omdat er voor die grond geen eigen kental is.
+
+Een bestaand zonnepark uit de BRT rekent met een vermogen per hectare, `ModelParameters/Zon/Vermogen_ha`. Dat volgt uit de kentallen van RVO (2016), 0,6, 0,8 of 1,2 MW per hectare, en `Vermogen_ref` kiest er een; standaard is dat de bovengrens. Geeft de allocatie de cel van een bestaand park opnieuw aan zon, dan is het vermogen dat er al staat de ondergrens van het potentieel, zodat het park niet terugvalt naar het lagere vermogen van een nieuw zonneveld.
+
+De parameter `ZonCombinerenMetBestaandGroen` in `VariantK.dms` bepaalt of zonnevelden mogen worden gecombineerd met bestaand groen landgebruik. Bij combinatie wordt het vermogen per hectare paneel op die cellen vermenigvuldigd met `FractieVermogenHaIndienZonCombinerenMetBestaandGroen`.
 
 ### Windenergie
 
@@ -153,7 +169,7 @@ De dichtheid voor verblijfsrecreatie (recreatiewoningen per hectare) is per regi
 
 ## Overzicht parameters
 
-De kolom Standaard toont de waarden in de NL2120-toepassing als voorbeeld; ze horen bij het project en niet bij de methode. Alleen de waarden voor de banen in bestaande werkcellen, de dichtheidsfactor op bedrijfsterreinen en de OV-opslag voor kantoorbanen komen uit `ModelParameters/Werken` op main.
+De kolom Standaard toont de waarden in de NL2120-toepassing als voorbeeld; ze horen bij het project en niet bij de methode. Alleen de waarden voor de banen in bestaande werkcellen, de dichtheidsfactor op bedrijfsterreinen en de OV-opslag voor kantoorbanen komen uit `ModelParameters/Werken` op main, en die voor zon uit `ModelParameters/Zon` op main.
 
 | Parameter | Sector | Eenheid | Standaard | Effect |
 |-----------|--------|---------|-----------|--------|
@@ -171,7 +187,9 @@ De kolom Standaard toont de waarden in de NL2120-toepassing als voorbeeld; ze ho
 | Groeifactor/JaarVerliesNul | Werken | jaar | 2040 | Jaar waarin het verlies in bestaande werkcellen lineair op nul uitkomt |
 | DichtheidFactor_Bedrijfsterreinen | Werken | factor | 1.00 | Dichtheidsfactor van de vier subsectoren op bedrijfsterrein, zonder opslagen |
 | OVOpslag_BanenPerM2_Zak | Werken | factor | 0.55 | Extra kantoorbanen per m² pandvoetafdruk bij een railhalte |
-| Vermogen_ha | Zon | MW/ha | instelbaar | Vermogen per hectare zon |
+| Vermogen_m2Paneel | Zon | W/m² | 220 | Piekvermogen per m² paneel van een nieuw zonneveld |
+| Bedekkingsgraad/* | Zon | fractie | 0.25 tot 0.70 | Deel van de grond dat een nieuw zonneveld met panelen bedekt, per soort grond |
+| Vermogen_ha | Zon | MW/ha | 1.20 | Vermogen per hectare van een bestaand zonnepark uit de BRT |
 
 
 ## De uitvoerindicator Dichtheid_Wonen
