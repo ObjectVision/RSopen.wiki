@@ -141,21 +141,39 @@ Voor zon en wind worden dichtheden uitgedrukt in megawatt per hectare en zijn ze
 
 ### Zonne-energie
 
-Het vermogen van een nieuw zonneveld is het piekvermogen per m2 paneel (`ModelParameters/Zon/Vermogen_m2Paneel`, 220 W/m2, uit het Photovoltaics Report van Fraunhofer ISE) maal het oppervlak van de cel en de bedekkingsgraad: het deel van de grond dat met panelen bedekt is. De potentiële stand rekent dat per cel van 25 meter en niet op de hectare (`Templates/PotentieleStates/PerSectorxSubsector_T`), zodat een parkeerterrein of een plas van een paar cellen zijn eigen bedekking krijgt.
+Het vermogen van een nieuw zonneveld is het piekvermogen per m2 paneel maal het oppervlak van de cel en de bedekkingsgraad: het deel van de grond dat met panelen bedekt is. De potentiële stand rekent dat per cel van 25 meter en niet op de hectare (`Templates/PotentieleStates/PerSectorxSubsector_T`), zodat een parkeerterrein of een plas van een paar cellen zijn eigen bedekking krijgt.
+
+Het piekvermogen per m2 paneel is het rendement van het paneel maal de instraling van 1000 W/m2 waarop het piekvermogen gemeten wordt (`ModelParameters/Zon/Instraling_STC`). Het rendement hangt af van het jaar waarin het paneel geplaatst wordt en komt uit het datasheet voor zon-pv van de Danish Energy Agency (`ModelParameters/Zon/Rendementcurve`):
+
+| Jaar van plaatsing | Rendement | Piekvermogen per m2 paneel |
+|---|---|---|
+| 2025 | 0,24 | 240 W |
+| 2030 | 0,25 | 250 W |
+| 2035 | 0,27 | 270 W |
+| 2040 | 0,29 | 290 W |
+| 2050 | 0,32 | 320 W |
+
+`ModelParameters/Zon/PerJaar` interpoleert lineair tussen deze jaren; een paneel van voor 2025 heeft het rendement van 2025 en een paneel van na 2050 dat van 2050. Een nieuw zonneveld krijgt de panelen van het zichtjaar waarin de allocatie het aan zon geeft.
 
 De bedekkingsgraad hangt af van de soort grond en staat in `ModelParameters/Zon/Bedekkingsgraad`. `BaseData/Zonneladder/Bedekkingsgraad` geeft elke cel er een; valt een cel onder meer soorten, dan geldt de eerste in de tabel. Parkeerterreinen, wegbermen en plassen komen uit de kaarten van de zonneladder, omdat het BBG ze niet of alleen grof kent; hoofdwegen, water en landbouwgrond komen uit het BBG.
 
-| Soort grond | Herkomst | Bedekkingsgraad | Vermogen per hectare grond |
-|---|---|---|---|
-| Parkeerterrein | zonneladder | 0,70 | 1,54 MW |
-| Weg | wegbermen uit de zonneladder, hoofdwegen uit het BBG | 0,60 | 1,32 MW |
-| Water | plassen uit de zonneladder, water uit het BBG | 0,25 | 0,55 MW |
-| Landbouwgrond | landbouwklassen van het BBG | 0,40 | 0,88 MW |
-| Overige grond | de rest | 0,40 | 0,88 MW |
+| Soort grond | Herkomst | Bedekkingsgraad |
+|---|---|---|
+| Parkeerterrein | zonneladder | 0,70 |
+| Weg | wegbermen uit de zonneladder, hoofdwegen uit het BBG | 0,60 |
+| Water | plassen uit de zonneladder, water uit het BBG | 0,25 |
+| Landbouwgrond | landbouwklassen van het BBG | 0,40 |
+| Overige grond | de rest | 0,40 |
 
-De bedekkingsgraden komen van de Universiteit Utrecht. Voor de overige grond geldt de waarde van landbouwgrond, omdat er voor die grond geen eigen kental is.
+De bedekkingsgraden komen van de Universiteit Utrecht. Voor de overige grond geldt de waarde van landbouwgrond, omdat er voor die grond geen eigen kental is. Als voorbeeld: een veld op landbouwgrond dat in 2040 gealloceerd wordt, heeft 1,16 MW per hectare grond.
 
-Een bestaand zonnepark uit de BRT rekent met een vermogen per hectare, `ModelParameters/Zon/Vermogen_ha`. Dat volgt uit de kentallen van RVO (2016), 0,6, 0,8 of 1,2 MW per hectare, en `Vermogen_ref` kiest er een; standaard is dat de bovengrens. Geeft de allocatie de cel van een bestaand park opnieuw aan zon, dan is het vermogen dat er al staat de ondergrens van het potentieel, zodat het park niet terugvalt naar het lagere vermogen van een nieuw zonneveld.
+Een bestaand zonnepark uit de BRT rekent in het basisjaar met een vermogen per hectare, `ModelParameters/Zon/Vermogen_ha`. Dat volgt uit de kentallen van RVO (2016), 0,6, 0,8 of 1,2 MW per hectare, en `Vermogen_ref` kiest er een; standaard is dat de bovengrens.
+
+Panelen gaan mee tot `ModelParameters/Zon/Levensduur`, 25 jaar volgens de Universiteit Utrecht; het datasheet van de Danish Energy Agency noemt een technische levensduur van 40 jaar. Dan krijgt een veld de panelen van het jaar van vervanging, en na elke volgende levensduur opnieuw. Het paneeloppervlak blijft gelijk, dus het vermogen groeit met de verhouding tussen het rendement van het nieuwe en dat van het oude paneel (`ModelParameters/Zon/Vervanging`). Een vervanging telt mee in het eerste zichtjaar op of na het jaar van vervanging.
+
+Een veld dat de allocatie aan zon geeft, is gebouwd in dat zichtjaar. Een park uit de BRT krijgt zijn bouwjaar uit vijf jaargangen van de BRT (`SourceData/Energie/Zon`): het vroegste jaar van de luchtfoto waarop het park is ingetekend, over de parken uit die jaargangen die minstens de helft van het kleinste van de twee bedekken (`ModelParameters/Zon/MinAandeelOverlapBouwjaar`). Dat bouwjaar is een bovengrens: 2019 betekent 2019 of eerder. Een park dat in geen enkele jaargang een tegenhanger heeft, krijgt het jaar van de jaargang die het model leest.
+
+Geeft de allocatie de cel van een bestaand park opnieuw aan zon, dan is het vermogen dat er staat de ondergrens van het potentieel, met de vervangingen tot dat zichtjaar erin, zodat het park niet terugvalt naar het vermogen van een nieuw zonneveld. Zo'n park houdt zijn bouwjaar uit de BRT.
 
 De parameter `ZonCombinerenMetBestaandGroen` in `VariantK.dms` bepaalt of zonnevelden mogen worden gecombineerd met bestaand groen landgebruik. Bij combinatie wordt het vermogen per hectare paneel op die cellen vermenigvuldigd met `FractieVermogenHaIndienZonCombinerenMetBestaandGroen`.
 
@@ -187,9 +205,11 @@ De kolom Standaard toont de waarden in de NL2120-toepassing als voorbeeld; ze ho
 | Groeifactor/JaarVerliesNul | Werken | jaar | 2040 | Jaar waarin het verlies in bestaande werkcellen lineair op nul uitkomt |
 | DichtheidFactor_Bedrijfsterreinen | Werken | factor | 1.00 | Dichtheidsfactor van de vier subsectoren op bedrijfsterrein, zonder opslagen |
 | OVOpslag_BanenPerM2_Zak | Werken | factor | 0.55 | Extra kantoorbanen per m² pandvoetafdruk bij een railhalte |
-| Vermogen_m2Paneel | Zon | W/m² | 220 | Piekvermogen per m² paneel van een nieuw zonneveld |
+| Rendementcurve | Zon | fractie | 0.24 tot 0.32 | Rendement van een paneel naar het jaar van plaatsing, van 2025 tot 2050 |
+| Instraling_STC | Zon | W/m² | 1000 | Instraling waarop het piekvermogen van een paneel gemeten wordt |
 | Bedekkingsgraad/* | Zon | fractie | 0.25 tot 0.70 | Deel van de grond dat een nieuw zonneveld met panelen bedekt, per soort grond |
-| Vermogen_ha | Zon | MW/ha | 1.20 | Vermogen per hectare van een bestaand zonnepark uit de BRT |
+| Levensduur | Zon | jaar | 25 | Na zoveel jaar krijgt een zonneveld nieuwe panelen |
+| Vermogen_ha | Zon | MW/ha | 1.20 | Vermogen per hectare van een bestaand zonnepark uit de BRT in het basisjaar |
 
 
 ## De uitvoerindicator Dichtheid_Wonen

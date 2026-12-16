@@ -143,21 +143,39 @@ For solar and wind, densities are expressed in megawatts per hectare and are bas
 
 ### Solar energy
 
-The capacity of a new solar field is the peak capacity per m2 of panel (`ModelParameters/Zon/Vermogen_m2Paneel`, 220 W/m2, from the Photovoltaics Report of Fraunhofer ISE) times the area of the cell and the coverage ratio: the share of the ground covered by panels. The potential state computes this per 25-metre cell and not per hectare (`Templates/PotentieleStates/PerSectorxSubsector_T`), so that a car park or a lake of a few cells gets its own coverage.
+The capacity of a new solar field is the peak capacity per m2 of panel times the area of the cell and the coverage ratio: the share of the ground covered by panels. The potential state computes this per 25-metre cell and not per hectare (`Templates/PotentieleStates/PerSectorxSubsector_T`), so that a car park or a lake of a few cells gets its own coverage.
+
+The peak capacity per m2 of panel is the efficiency of the panel times the irradiance of 1000 W/m2 at which peak capacity is measured (`ModelParameters/Zon/Instraling_STC`). The efficiency depends on the year in which the panel is installed and comes from the utility-scale PV datasheet of the Danish Energy Agency (`ModelParameters/Zon/Rendementcurve`):
+
+| Year of installation | Efficiency | Peak capacity per m2 of panel |
+|---|---|---|
+| 2025 | 0.24 | 240 W |
+| 2030 | 0.25 | 250 W |
+| 2035 | 0.27 | 270 W |
+| 2040 | 0.29 | 290 W |
+| 2050 | 0.32 | 320 W |
+
+`ModelParameters/Zon/PerJaar` interpolates linearly between these years; a panel from before 2025 has the efficiency of 2025 and a panel from after 2050 that of 2050. A new solar field gets the panels of the target year in which the allocation assigns it to solar.
 
 The coverage ratio depends on the type of ground and is set in `ModelParameters/Zon/Bedekkingsgraad`. `BaseData/Zonneladder/Bedekkingsgraad` assigns one to every cell; where a cell falls under several types, the first in the table applies. Car parks, road verges and lakes come from the maps of the solar ladder, because the BBG does not distinguish them or only coarsely; main roads, water and agricultural land come from the BBG.
 
-| Type of ground | Source | Coverage ratio | Capacity per hectare of ground |
-|---|---|---|---|
-| Car park | solar ladder | 0.70 | 1.54 MW |
-| Road | road verges from the solar ladder, main roads from the BBG | 0.60 | 1.32 MW |
-| Water | lakes from the solar ladder, water from the BBG | 0.25 | 0.55 MW |
-| Agricultural land | agricultural classes of the BBG | 0.40 | 0.88 MW |
-| Other ground | the rest | 0.40 | 0.88 MW |
+| Type of ground | Source | Coverage ratio |
+|---|---|---|
+| Car park | solar ladder | 0.70 |
+| Road | road verges from the solar ladder, main roads from the BBG | 0.60 |
+| Water | lakes from the solar ladder, water from the BBG | 0.25 |
+| Agricultural land | agricultural classes of the BBG | 0.40 |
+| Other ground | the rest | 0.40 |
 
-The coverage ratios come from Utrecht University. Other ground takes the value of agricultural land, because there is no separate key figure for it.
+The coverage ratios come from Utrecht University. Other ground takes the value of agricultural land, because there is no separate key figure for it. As an example: a field on agricultural land allocated in 2040 has 1.16 MW per hectare of ground.
 
-An existing solar park from the BRT uses a capacity per hectare, `ModelParameters/Zon/Vermogen_ha`. It follows from the key figures of RVO (2016), 0.6, 0.8 or 1.2 MW per hectare, and `Vermogen_ref` selects one; by default the upper bound. When the allocation assigns the cell of an existing park to solar again, the capacity already in place is the lower bound of the potential, so that the park does not fall back to the lower capacity of a new solar field.
+An existing solar park from the BRT uses a capacity per hectare in the base year, `ModelParameters/Zon/Vermogen_ha`. It follows from the key figures of RVO (2016), 0.6, 0.8 or 1.2 MW per hectare, and `Vermogen_ref` selects one; by default the upper bound.
+
+Panels last for `ModelParameters/Zon/Levensduur`, 25 years according to Utrecht University; the Danish Energy Agency datasheet gives a technical lifetime of 40 years. A field then gets the panels of the year of replacement, and again after every further lifetime. The panel area stays the same, so the capacity grows with the ratio of the efficiency of the new panel to that of the old one (`ModelParameters/Zon/Vervanging`). A replacement counts in the first target year on or after the year of replacement.
+
+A field that the allocation assigns to solar is built in that target year. A park from the BRT gets its construction year from five editions of the BRT (`SourceData/Energie/Zon`): the earliest year of the aerial photograph on which the park was drawn, over the parks from those editions that cover at least half of the smaller of the two (`ModelParameters/Zon/MinAandeelOverlapBouwjaar`). That construction year is an upper bound: 2019 means 2019 or earlier. A park without a counterpart in any edition gets the year of the edition the model reads.
+
+When the allocation assigns the cell of an existing park to solar again, the capacity in place, including the replacements up to that target year, is the lower bound of the potential, so that the park does not fall back to the capacity of a new solar field. Such a park keeps its construction year from the BRT.
 
 The parameter `ZonCombinerenMetBestaandGroen` in `VariantK.dms` determines whether solar fields may be combined with existing green land use. When they are combined, the capacity per hectare of panel on those cells is multiplied by `FractieVermogenHaIndienZonCombinerenMetBestaandGroen`.
 
@@ -189,9 +207,11 @@ The column Default shows the values in the NL2120 application as an example; the
 | Groeifactor/JaarVerliesNul | Employment | year | 2040 | Year in which the loss in existing employment cells reaches zero linearly |
 | DichtheidFactor_Bedrijfsterreinen | Employment | factor | 1.00 | Density factor of the four subsectors on business parks, without mark-ups |
 | OVOpslag_BanenPerM2_Zak | Employment | factor | 0.55 | Extra office jobs per m² of building footprint near a rail stop |
-| Vermogen_m2Paneel | Solar | W/m² | 220 | Peak capacity per m² of panel of a new solar field |
+| Rendementcurve | Solar | fraction | 0.24 to 0.32 | Efficiency of a panel by year of installation, from 2025 to 2050 |
+| Instraling_STC | Solar | W/m² | 1000 | Irradiance at which the peak capacity of a panel is measured |
 | Bedekkingsgraad/* | Solar | fraction | 0.25 to 0.70 | Share of the ground a new solar field covers with panels, per type of ground |
-| Vermogen_ha | Solar | MW/ha | 1.20 | Capacity per hectare of an existing solar park from the BRT |
+| Levensduur | Solar | year | 25 | After this many years a solar field gets new panels |
+| Vermogen_ha | Solar | MW/ha | 1.20 | Capacity per hectare of an existing solar park from the BRT in the base year |
 
 
 ## The output indicator Dichtheid_Wonen
