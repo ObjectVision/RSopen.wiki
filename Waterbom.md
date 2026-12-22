@@ -73,10 +73,12 @@ Bij een opgegeven volume is de waterstand exact: de laatste cel waarvan het volu
 
 ```
 Waterstand = Bodem(k) + (Volume - Volume(k)) / (k x 625 m2)
-Diepte(cel) = max(Waterstand - Maaiveld(cel), 0)
+Diepte(cel) = max(Waterstand - Bodem(cel), 0)
 ```
 
-Een cel zonder maaiveld krijgt diepte nul: daar staat geen inundatie op land. Dat geldt ook voor een cel die helemaal onder panden ligt, omdat het AHN daar leeg is; zo'n cel telt geen inwoners en geen schade. Een controle rekent het volume terug uit de waterstand en laat de berekening falen als het verschil boven een promille komt.
+De diepte telt dus vanaf dezelfde bodem als het volume. Waar het maaiveld lager ligt dan het uitgangspeil, telt hij vanaf het uitgangspeil, zodat er op de kaart niet meer water staat dan er in de polder is. Een polder heeft één gemiddeld uitgangspeil; in zijn laagste delen is het peil van het eigen peilvak meestal lager, en daar is de diepte waarschijnlijk te klein.
+
+Een cel zonder maaiveld krijgt diepte nul: daar staat geen inundatie op land. Dat geldt ook voor een cel die helemaal onder panden ligt, omdat het AHN daar leeg is; zo'n cel telt geen inwoners en geen schade. Twee controles laten de berekening falen: het volume dat uit de waterstand volgt, mag niet meer dan een promille afwijken van het opgegeven volume, en het water op de dieptekaart mag in geen polder meer dan een promille boven zijn volume uitkomen.
 
 Daarnaast staat per polder een tabel van waterstand tegen volume en nat oppervlak in stappen van `TabelStap` (`BaseData/Water/Waterbom/Tabel`). Die is er om te lezen; het rekenen gebruikt de exacte weg hierboven.
 
@@ -176,7 +178,7 @@ De verbindingen zijn generiek: elke polder heeft een gemaal naar de boezem en ee
 
 De schade komt uit `Templates/Indicatoren/SchadeBijDiepte_T`, hetzelfde sjabloon als de piekbuischade. Dat volgt de Standaardmethode 2017 Schade en Slachtoffers met de tabel voor het regionale watersysteem: 26 categorieën, elk met een maximaal bedrag en een schadefunctie naar diepte, lineair tussen hele centimeters, met de restschade bij waterrobuust bouwen. Bedrijven tellen alleen het vloeroppervlak op de begane grond. De tabel rekent geen bedrijfsuitval en geen indirecte schade. Blootgestelde waarde en schade staan apart, zodat te zien is hoeveel van wat er staat de diepte werkelijk raakt.
 
-Een cel van 25 meter is helemaal nat of helemaal droog: de waterstand van de polder min het maaiveld van de cel geeft een diepte, en die geldt voor de hele cel.
+Een cel van 25 meter is helemaal nat of helemaal droog: de waterstand van de polder min de bodem van de cel geeft een diepte, en die geldt voor de hele cel.
 
 ## Uitvoer
 
@@ -186,7 +188,7 @@ Een cel van 25 meter is helemaal nat of helemaal droog: de waterstand van de pol
 |---|---|
 | `Waterbom_Vergelijking_<jaar>_<gebied>.csv` | per dieptekaart het verplaatste en het niet verplaatste volume, de polders die bergen, en de effecten in het basisjaar, het jaar en het verschil |
 | `Waterbom_VergelijkingPerBoezem_<jaar>_<gebied>.csv` | dezelfde vergelijking per boezem |
-| `Waterbom_Polders_<jaar>_<gebied>.gpkg` en `.parquet` | per dieptekaart en polder de rol (geeft water af, bergt water, ongewijzigd of doet niet mee), het volume in R0 en in de kaart, de waterstand, de peilstijging en de effecten, met de geometrie |
+| `Waterbom_Polders_<jaar>_<gebied>.gpkg` en `.parquet` | per dieptekaart en polder de rol (geeft water af, bergt water, ongewijzigd of doet niet mee), het volume in R0 en in de kaart, de bergingscapaciteit, de score en de plaats in de rangorde van de regel, de waterstand, de peilstijging en de effecten, met de geometrie. De score is in R1 het gemiddelde maaiveld, in V1 de getroffen inwoners en in V2 de schade per m³ bergingscapaciteit; R0 en V3 hebben geen score en geen rangorde |
 | `Waterbom_Diepte_<set>_<regel>_<kaartsoort>_<gebied>.tif` | de diepte per cel van 25 meter, met tfw |
 | `Waterbom_Reservering_<set>_<regel>_<gebied>.tif` | een voor de cellen van de polders die in de gewenste verdeling water bergen, met tfw |
 | `Waterbom_Testwaarden_Basisjaar_<gebied>.csv` | per testwaarde de waarde, het aantal vlakken dat ermee rekent en de bron |

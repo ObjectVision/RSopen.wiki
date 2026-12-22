@@ -4,7 +4,7 @@ Terug naar [[Home]]
 
 De toepassing Waterbom Centraal-Holland is een proof of concept op een vraag vanuit Deltares (#950): voor dezelfde extreme bui in Centraal-Holland vijf manieren vergelijken om wateroverlast tussen polders te verdelen, met de gevolgen voor inwoners, waarde en schade nu en in 2060, en een kaartlaag van bergingsgebieden die later als reservering in de allocatie kan dienen. Hoe de Waterbom rekent, staat op de methodepagina [[Waterbom]]; deze pagina geeft de instellingen, de testwaarden en de uitkomsten.
 
-Instellingen en getallen op deze pagina zijn die van de run van 21 december 2026 op commit `a0c82aaa` van de tak `Waterbom`, casus `WLO_hoog_BAU`. Waar Deltares nog niet geleverd of besloten heeft, rekent de toepassing met testwaarden van Object Vision. De getallen laten zien wat de rekenketen doet en zijn geen uitspraak over de werkelijke verdeling.
+Instellingen en getallen op deze pagina zijn die van de run van 22 december 2026 op commit `d19b3532` van de tak `Waterbom`, casus `WLO_hoog_BAU`. Waar Deltares nog niet geleverd of besloten heeft, rekent de toepassing met testwaarden van Object Vision. De getallen laten zien wat de rekenketen doet en zijn geen uitspraak over de werkelijke verdeling.
 
 ## Rekengebied
 
@@ -68,7 +68,7 @@ Wat elke regel wil verplaatsen en wat binnen 48 uur via de boezem verplaatst wor
 |---|---|---|---|---|---|
 | Onbeperkt | R1 | 212,5 | 0,0 | 212,5 | 36 |
 | Onbeperkt | V1 | 272,1 | 0,0 | 272,1 | 115 |
-| Onbeperkt | V2 | 271,5 | 0,0 | 271,5 | 103 |
+| Onbeperkt | V2 | 269,3 | 0,0 | 269,3 | 103 |
 | Onbeperkt | V3 | 11,1 | 0,0 | 11,1 | 143 |
 | Helft | R1 | 209,3 | 8,7 | 200,6 | 36 |
 | Helft | V1 | 289,8 | 12,8 | 277,0 | 123 |
@@ -81,18 +81,18 @@ De effecten bij de boezem Helft, met het nat oppervlak in ha, de waarde en de sc
 
 | Dieptekaart | Nat (ha) | Inwoners 2023 | Inwoners 2060 | Waarde 2023 | Schade 2023 | Schade 2060 | Woningen erbij |
 |---|---|---|---|---|---|---|---|
-| R0 | 103.324 | 727.734 | 1.185.712 | 169,0 | 10,3 | 13,6 | 0 |
-| R1 gewenst | 72.017 | 377.099 | 623.100 | 86,8 | 11,9 | 15,1 | 52.011 |
-| V1 gewenst | 36.181 | 21.315 | 80.892 | 13,7 | 3,6 | 5,0 | 23.973 |
-| V2 gewenst | 36.597 | 28.939 | 79.739 | 9,8 | 1,9 | 2,9 | 20.410 |
-| V3 gewenst | 103.411 | 749.028 | 1.217.596 | 171,5 | 10,5 | 13,8 | 367.810 |
-| R1 na transport | 103.242 | 702.364 | 1.156.002 | 165,3 | 10,2 | 13,5 | 52.011 |
-| V1 na transport | 102.733 | 688.770 | 1.136.872 | 162,4 | 9,9 | 13,0 | 23.973 |
-| V2 na transport | 102.724 | 688.890 | 1.136.634 | 162,3 | 9,9 | 13,0 | 20.410 |
-| V3 na transport | 103.230 | 731.553 | 1.194.394 | 169,3 | 10,4 | 13,7 | 367.810 |
+| R0 | 103.323 | 727.734 | 1.185.712 | 169,0 | 9,8 | 13,0 | 0 |
+| R1 gewenst | 72.016 | 376.569 | 622.460 | 86,8 | 11,2 | 14,2 | 52.011 |
+| V1 gewenst | 31.070 | 7.081 | 53.424 | 9,2 | 3,0 | 4,2 | 23.973 |
+| V2 gewenst | 31.559 | 14.697 | 52.258 | 4,5 | 1,1 | 2,0 | 20.410 |
+| V3 gewenst | 103.410 | 749.028 | 1.217.596 | 171,5 | 10,0 | 13,2 | 367.810 |
+| R1 na transport | 103.240 | 702.364 | 1.156.002 | 165,3 | 9,7 | 12,8 | 52.011 |
+| V1 na transport | 102.732 | 688.770 | 1.136.872 | 162,4 | 9,4 | 12,4 | 23.973 |
+| V2 na transport | 102.722 | 688.890 | 1.136.634 | 162,3 | 9,4 | 12,4 | 20.410 |
+| V3 na transport | 103.229 | 731.553 | 1.194.394 | 169,3 | 9,9 | 13,1 | 367.810 |
 
 - Als de gewenste verdeling helemaal zou lukken, treffen V1 en V2 een fractie van de inwoners van R0, en geeft V2 de laagste schade. Na transport blijft daar weinig van over, omdat de boezem in 48 uur weinig verplaatst.
-- R1 gewenst geeft meer schade dan R0 op minder nat oppervlak. In de 36 polders die bergen gaat de schade in 2023 van 1,05 miljard euro in R0 naar 9,30 miljard, in de andere polders van 9,30 naar 2,64 miljard. Hetzelfde water staat in die polders op minder oppervlak en dus dieper.
+- R1 gewenst geeft meer schade dan R0 op minder nat oppervlak. In de 36 polders die bergen gaat de schade in 2023 van 1,03 miljard euro in R0 naar 9,29 miljard, in de andere polders van 8,79 naar 1,94 miljard. Hetzelfde water staat in die polders op minder oppervlak en dus dieper.
 - V3 laat 140 polders een beetje bergen, dus de woningen erbij in de polders die bergen zijn bij V3 veel meer dan bij de andere regels en niet met die regels te vergelijken.
 
 De dieptekaarten, de polderlaag en de reserveringslagen staan in `%LocalDataProjDir%/Indicatoren/WLO_hoog_BAU/`, met de bestandsnamen van de methodepagina.
