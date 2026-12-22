@@ -53,6 +53,7 @@ De meeste kosten- en waarde-indicatoren hebben naast het nominale bedrag een teg
 - [[Piekbuiberging in bebouwd gebied|Piekbuiberging]]
 - [[Regenwaterhergebruik]]
 - [[Waterberging: de indicator en de sector|Waterberging]]
+- [[Waterbom]]: de verdeling van wateroverlast bij een extreme bui over polders, met de gevolgen voor inwoners, waarde en schade
 
 ## Groen, bereikbaarheid en gezondheid
 - [[Bereikbaarheid groen]]
