@@ -3,6 +3,7 @@
 **Deel I — Wat is het model?**
 * [Introductie](Introductie)
 * [Modelstructuur op hoofdlijnen](Modelstructuur-op-hoofdlijnen)
+* [Stroomschema van het model](https://www.geodms.nl/rsopen/stroomschema/)
 * [Toepassinggebied](Toepassinggebied)
 * [Waarom GeoDMS](Waarom-GeoDMS)
 

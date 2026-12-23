@@ -10,6 +10,7 @@ Een deel van de pagina's staat ook in het Engels; begin daarvoor op [[English ho
 
 - [[Introductie]] — Geschiedenis, doel en positionering van de RuimteScanner
 - [[Modelstructuur op hoofdlijnen]] — Het drielagenmodel, hybride allocatie, synthese
+- [Stroomschema van het model](https://www.geodms.nl/rsopen/stroomschema/) — Een interactieve kaart van alle stappen: wat er wordt ingelezen, wat ermee gebeurt en waar het resultaat weer gebruikt wordt
 - [[Toepassinggebied]] — Wat kun je wel en niet met het model?
 - [[Waarom GeoDMS]] — Wat het GeoDMS-platform het model oplevert
 

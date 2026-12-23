@@ -12,6 +12,7 @@ Ten pages have an English translation. The other pages are in Dutch; links to th
 
 - [[Introduction|EN-Introduction]]: history, purpose and positioning of the RuimteScanner
 - [[Model structure overview|EN-Model-structure-overview]]: the three-layer model, hybrid allocation, synthesis
+- [Flow chart of the model](https://www.geodms.nl/rsopen/stroomschema/) (in Dutch): an interactive map of all steps, from what is read to where a result is used again
 - [[Scope of application|EN-Scope-of-application]]: what you can and cannot do with the model
 - [[Why GeoDMS|Waarom-GeoDMS]] (in Dutch): what the GeoDMS platform brings to the model
 
