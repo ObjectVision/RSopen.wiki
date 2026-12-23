@@ -19,20 +19,25 @@ Waar een gegeven ontbreekt, rekent de Waterbom met een testwaarde die in de code
 | bronnen | `SourceData/Water/Polders` | de polderkaart en het maaiveld uit het AHN op 25 meter |
 | afleidingen | `BaseData/Water/Waterbom` | de polders van het rekengebied, het uitgangspeil, de gesorteerde cellen, de balans en R0, de volledige vulling |
 | rekenregels | `Templates/Waterbom` | `Balans_T`, `Inundatie_T`, `Verdeling_T` en `Rangorde_T` |
+| verdeling | `Templates/Indicatoren_T/Basisjaar/WaterbomVerdeling` | onder `/Indicatoren/<casus>/Basisjaar/WaterbomVerdeling`: de verdeling per set van de boezem, de effecten bij volledige vulling en de uitvoer die niet van het jaar afhangt |
 | effecten en uitvoer | `Templates/Indicatoren/Waterbom_T` | onder `/Indicatoren/<casus>/Basisjaar/Waterbom` en `/Indicatoren/<casus>/Zichtjaren/<jaar>/Waterbom` |
 
-In elk doorgerekend jaar staan de uitkomsten als kaart per variant onder `Kaarten` in de container `Waterbom`:
+In elk doorgerekend jaar staat de container `Waterbom`, met daarin:
 
 | Container | Wat er staat |
 |---|---|
-| `Kaarten/Diepte` | de waterdiepte per dieptekaart; die is in elk jaar gelijk |
-| `Kaarten/GetroffenInwoners` | de getroffen inwoners per cel, op de stand van het jaar |
-| `Kaarten/Schade` | de schade per cel, op de stand van het jaar |
-| `Kaarten/Reservering` | de cellen van de polders die in de gewenste verdeling water bergen |
+| `Kaarten` | per dieptekaart de waterdiepte, de getroffen inwoners en de schade per cel, en per set en verdeelregel de cellen van de polders die in de gewenste verdeling water bergen (`Reservering`) |
+| `PerPolder` | per dieptekaart en polder de rol van de polder, het volume, de waterstand en de effecten |
+| `PerBoezem` | de effecten per dieptekaart, opgeteld per boezem |
+| `PerRekengebied` | de effecten per dieptekaart over het hele rekengebied, het verplaatste volume, de nieuwbouw in bergingsgebied en het ruimtebeslag |
+| `Effecten` | de berekening per dieptekaart, per cel en opgeteld |
+| `Invoer` | wat de Waterbom uit het jaar leest: `Calc` levend, `Write` en `Read_T` voor de tifs, en `Bron` wijst op `IndicatorenOntkoppeld` naar een van beide |
+| `Write` | de tabellen en de polderlaag van het jaar |
+| `Impl` | de hulpitems |
 
-Met `IndicatorenOntkoppeld` op TRUE staan de inwoners en de schade er pas als de invoer van dat jaar is weggeschreven, zie [Draaien](#draaien). De tabellen staan ernaast, onder `Vergelijking`, `Polderlaag` en `Ruimtebeslag`, en de hulpitems en de meeste schrijvers onder `Impl`.
+Onder `PerPolder`, `PerBoezem` en `PerRekengebied` staan dezelfde effecten in het basisjaar (`Basisjaar`) en het verschil daarmee (`TovBasisjaar`). De diepte en de reservering zijn in elk jaar gelijk; de inwoners en de schade horen bij de stand van het jaar. Met `IndicatorenOntkoppeld` op TRUE staan die er pas als de invoer van dat jaar is weggeschreven, zie [Draaien](#draaien).
 
-De verdeling staat in de container `Waterbom` van het basisjaar en niet in een eigen container in de root, omdat V1 en V2 de getroffen inwoners en de schade van het basisjaar nodig hebben. Een zichtjaar neemt de dieptekaarten van het basisjaar over en legt ze op zijn eigen stand. De verdeling wordt dus op het basisjaar gekozen en in het zichtjaar aangehouden, zodat het verschil tussen de jaren alleen uit de bebouwing komt.
+De verdeling staat in `Basisjaar/WaterbomVerdeling` en niet in een eigen container in de root, omdat V1 en V2 de getroffen inwoners en de schade van het basisjaar nodig hebben. Een zichtjaar neemt de dieptekaarten van het basisjaar over en legt ze op zijn eigen stand. De verdeling wordt dus op het basisjaar gekozen en in het zichtjaar aangehouden, zodat het verschil tussen de jaren alleen uit de bebouwing komt.
 
 ## De verdeelregels
 
@@ -44,7 +49,7 @@ De verdeling staat in de container `Waterbom` van het basisjaar en niet in een e
 | V2 | eerst de polders met de laagste schade per m³ bergingscapaciteit |
 | V3 | elke polder vult tot dezelfde vulgraad van zijn bergingscapaciteit, voor zover die binnen het tijdvenster bereikbaar is |
 
-In de code heten ze verdeelregels en niet varianten, omdat Variant in RSopen de toekomstvariant is, zoals BAU. Elke regel geeft twee dieptekaarten (`Kaartsoort`): de gewenste verdeling, als de regel helemaal zou lukken, en de verdeling na transport, met wat de boezem binnen het tijdvenster werkelijk kan verplaatsen. Dat gebeurt voor elke set van de boezem, dus het aantal dieptekaarten is het aantal sets maal tien. `BaseData/Water/Waterbom/Kaart` nummert ze, in dezelfde volgorde in elk jaar.
+In de code heten ze verdeelregels en niet varianten, omdat Variant in RSopen de toekomstvariant is, zoals BAU. Elke regel geeft twee dieptekaarten (`Kaartsoort`): de gewenste verdeling, als de regel helemaal zou lukken, en de verdeling na transport, met wat de boezem binnen het tijdvenster werkelijk kan verplaatsen. Dat gebeurt voor elke set van de boezem, dus het aantal dieptekaarten is het aantal sets maal tien. `BaseData/Water/Waterbom/Dieptekaart` nummert ze, in dezelfde volgorde in elk jaar.
 
 ## Afbakening
 
@@ -199,6 +204,7 @@ Een cel van 25 meter is helemaal nat of helemaal droog: de waterstand van de pol
 |---|---|
 | `Waterbom_Vergelijking_<jaar>_<gebied>.csv` | per dieptekaart het verplaatste en het niet verplaatste volume, de polders die bergen, en de effecten in het basisjaar, het jaar en het verschil |
 | `Waterbom_VergelijkingPerBoezem_<jaar>_<gebied>.csv` | dezelfde vergelijking per boezem |
+| `Waterbom_Ruimtebeslag_<jaar>_<gebied>.csv` | het natte oppervlak per dieptekaart en landgebruiksklasse, in het basisjaar, het jaar en het verschil |
 | `Waterbom_Polders_<jaar>_<gebied>.gpkg` en `.parquet` | per dieptekaart en polder de rol (geeft water af, bergt water, ongewijzigd of doet niet mee), het volume in R0 en in de kaart, de bergingscapaciteit, de score en de plaats in de rangorde van de regel, de waterstand, de peilstijging en de effecten, met de geometrie. De score is in R1 het gemiddelde maaiveld, in V1 de getroffen inwoners en in V2 de schade per m³ bergingscapaciteit; R0 en V3 hebben geen score en geen rangorde |
 | `Waterbom_Diepte_<set>_<regel>_<kaartsoort>_<gebied>.tif` | de diepte per cel van 25 meter, met tfw |
 | `Waterbom_Reservering_<set>_<regel>_<gebied>.tif` | een voor de cellen van de polders die in de gewenste verdeling water bergen, met tfw |
@@ -212,7 +218,7 @@ Een run gaat in drie processen. `Write_Invoer` schrijft wat de Waterbom uit het 
 
 ## Testwaarden
 
-Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaarde van Object Vision". De tabel `Testwaarde` in `Impl/Write_Basisjaar_T` van `Waterbom_T` somt ze op, en `Write_Testwaarden` schrijft per testwaarde de waarde, het aantal vlakken van het rekengebied dat ermee rekent en de bron weg. Zo zegt elke run hoeveel polders nog op een aanname rekenen.
+Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaarde van Object Vision". De tabel `Testwaarde` in `WaterbomVerdeling` somt ze op, en `Write/Testwaarden` schrijft per testwaarde de waarde, het aantal vlakken van het rekengebied dat ermee rekent en de bron weg. Zo zegt elke run hoeveel polders nog op een aanname rekenen.
 
 | Testwaarde | Plek in `cfg/main` |
 |---|---|
