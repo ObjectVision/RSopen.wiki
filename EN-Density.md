@@ -181,7 +181,7 @@ The parameter `ZonCombinerenMetBestaandGroen` in `VariantK.dms` determines wheth
 
 ### Wind energy
 
-The density of wind turbines is determined by the turbine type (`Turbinetype` in `VariantK.dms`), which specifies the capacity per turbine and the required spacing between turbines. The spatial placement follows a stamp pattern with adjustable parameters for the number of rows, spacing and orientation.
+The density of wind turbines follows from the turbine type, which the variant chooses per projection year (`Turbinetype_<year>` in `VariantK.dms`). The type sets the capacity per turbine and, through its rotor diameter, the spacing between turbines. The spatial placement follows a stamp pattern with adjustable parameters for the number of rows and the space between them; see [[Other sectors elaboration|Uitwerking-overige-sectoren]] (in Dutch).
 
 ## Holiday accommodation
 

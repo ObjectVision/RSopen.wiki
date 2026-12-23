@@ -159,7 +159,7 @@ The rungs of the solar ladder are in `Classifications/Zonneladder`, with the map
 
 ### Wind
 
-The suitability for wind energy combines the capacity factor normalised on the maximum and the (inverted) landscape perception map, each for one half (`BaseData/Suitabilities/Wind`), with a set of placement rules for wind turbines. These rules determine whether a location is physically suitable for placing a turbine, taking into account the distances between turbines, orientation and minimum group size. The placement rules are evaluated with a stamp pattern that is applied in the allocation phase.
+The suitability for wind energy combines the capacity factor normalised on the maximum and the (inverted) landscape perception map, each for one half (`BaseData/Suitabilities/Wind`), with a set of placement rules for wind turbines. These rules determine whether a location is physically suitable for placing a turbine, taking into account the distance between turbines, the orientation and the number of rows behind each other. The placement rules are evaluated with a stamp pattern that is applied in the allocation phase.
 
 ## The rung concept in detail
 

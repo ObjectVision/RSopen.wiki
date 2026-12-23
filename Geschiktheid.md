@@ -157,7 +157,7 @@ De treden van de zonneladder staan in `Classifications/Zonneladder`, met de kaar
 
 ### Wind
 
-De geschiktheid voor windenergie combineert de op het maximum genormeerde capacity factor en de (geinverteerde) belevingskaart landschap, elk voor de helft (`BaseData/Suitabilities/Wind`), met een set plaatsingsregels voor windturbines. Deze regels bepalen of een locatie fysiek geschikt is voor het plaatsen van een turbine, rekening houdend met onderlinge afstanden, orientatie en minimale groepsgrootte. De plaatsingsregels worden geevalueerd via een stempelpatroon dat in de allocatiefase wordt toegepast.
+De geschiktheid voor windenergie combineert de op het maximum genormeerde capacity factor en de (geinverteerde) belevingskaart landschap, elk voor de helft (`BaseData/Suitabilities/Wind`), met een set plaatsingsregels voor windturbines. Deze regels bepalen of een locatie fysiek geschikt is voor het plaatsen van een turbine, rekening houdend met de onderlinge afstand, de orientatie en het aantal rijen achter elkaar. De plaatsingsregels worden geevalueerd via een stempelpatroon dat in de allocatiefase wordt toegepast.
 
 ## Het tredeconcept in detail
 

@@ -29,7 +29,7 @@ De stand van zonne-energie wordt afgeleid uit de zonneparken in de Basisregistra
 
 ### Wind
 
-De stand van windenergie wordt afgeleid uit een bestand met bestaande windturbines op land (Windstats, jaargang `Veldsituatie_Jaar`). Een turbine met een einddatum is afgebroken en doet niet mee, en evenmin de turbines die worden gesaneerd zonder vervanging op dezelfde plek; anders houdt hun buffer de grond eromheen dicht. Per cel worden het vermogen (MW), de ashoogte, de rotordiameter en de maximale werpafstand vastgelegd; die laatste wordt ballistisch afgeleid uit vermogen, ashoogte en rotordiameter. Het jaar van ingebruikname is een standvariabele, maar de open set draagt geen datums, dus daar staat een vaste waarde.
+De stand van windenergie wordt afgeleid uit een bestand met bestaande windturbines op land (Windstats, jaargang `Veldsituatie_Jaar`). Een turbine met een einddatum is afgebroken en doet niet mee, en evenmin de turbines die worden gesaneerd zonder vervanging op dezelfde plek; anders houdt hun buffer de grond eromheen dicht. Per cel worden het vermogen (MW), de ashoogte, de rotordiameter en de maximale werpafstand vastgelegd; die laatste wordt ballistisch afgeleid uit vermogen, ashoogte en rotordiameter. Ook het jaar van ingebruikname is een standvariabele. In de veldsituatie van 2025 komt het uit de startdatum in Windstats; de oudere veldsituaties hebben geen datums, dus daar staat een vaste waarde.
 
 ### Verblijfsrecreatie
 

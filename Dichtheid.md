@@ -179,7 +179,7 @@ De parameter `ZonCombinerenMetBestaandGroen` in `VariantK.dms` bepaalt of zonnev
 
 ### Windenergie
 
-De dichtheid van windturbines wordt bepaald door het turbinetype (`Turbinetype` in `VariantK.dms`) dat het vermogen per turbine en de benodigde onderlinge afstand specificeert. De ruimtelijke plaatsing volgt een stempelpatroon met instelbare parameters voor aantal rijen, tussenruimte en oriëntatie.
+De dichtheid van windturbines volgt uit het turbinetype, dat de variant per zichtjaar kiest (`Turbinetype_<jaar>` in `VariantK.dms`). Het type bepaalt het vermogen per turbine en, met zijn rotordiameter, de onderlinge afstand. De ruimtelijke plaatsing volgt een stempelpatroon met instelbare parameters voor het aantal rijen en de tussenruimte; zie [[Uitwerking overige sectoren|Uitwerking-overige-sectoren]].
 
 ## Verblijfsrecreatie
 
