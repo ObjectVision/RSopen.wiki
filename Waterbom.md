@@ -21,6 +21,17 @@ Waar een gegeven ontbreekt, rekent de Waterbom met een testwaarde die in de code
 | rekenregels | `Templates/Waterbom` | `Balans_T`, `Inundatie_T`, `Verdeling_T` en `Rangorde_T` |
 | effecten en uitvoer | `Templates/Indicatoren/Waterbom_T` | onder `/Indicatoren/<casus>/Basisjaar/Waterbom` en `/Indicatoren/<casus>/Zichtjaren/<jaar>/Waterbom` |
 
+In elk doorgerekend jaar staan de uitkomsten als kaart per variant onder `Kaarten` in de container `Waterbom`:
+
+| Container | Wat er staat |
+|---|---|
+| `Kaarten/Diepte` | de waterdiepte per dieptekaart; die is in elk jaar gelijk |
+| `Kaarten/GetroffenInwoners` | de getroffen inwoners per cel, op de stand van het jaar |
+| `Kaarten/Schade` | de schade per cel, op de stand van het jaar |
+| `Kaarten/Reservering` | de cellen van de polders die in de gewenste verdeling water bergen |
+
+Met `IndicatorenOntkoppeld` op TRUE staan de inwoners en de schade er pas als de invoer van dat jaar is weggeschreven, zie [Draaien](#draaien). De tabellen staan ernaast, onder `Vergelijking`, `Polderlaag` en `Ruimtebeslag`, en de hulpitems en de meeste schrijvers onder `Impl`.
+
 De verdeling staat in de container `Waterbom` van het basisjaar en niet in een eigen container in de root, omdat V1 en V2 de getroffen inwoners en de schade van het basisjaar nodig hebben. Een zichtjaar neemt de dieptekaarten van het basisjaar over en legt ze op zijn eigen stand. De verdeling wordt dus op het basisjaar gekozen en in het zichtjaar aangehouden, zodat het verschil tussen de jaren alleen uit de bebouwing komt.
 
 ## De verdeelregels
@@ -201,7 +212,7 @@ Een run gaat in drie processen. `Write_Invoer` schrijft wat de Waterbom uit het 
 
 ## Testwaarden
 
-Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaarde van Object Vision". De tabel `Testwaarde` in `Kaarten_T` van `Waterbom_T` somt ze op, en `Write_Testwaarden` schrijft per testwaarde de waarde, het aantal vlakken van het rekengebied dat ermee rekent en de bron weg. Zo zegt elke run hoeveel polders nog op een aanname rekenen.
+Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaarde van Object Vision". De tabel `Testwaarde` in `Impl/Write_Basisjaar_T` van `Waterbom_T` somt ze op, en `Write_Testwaarden` schrijft per testwaarde de waarde, het aantal vlakken van het rekengebied dat ermee rekent en de bron weg. Zo zegt elke run hoeveel polders nog op een aanname rekenen.
 
 | Testwaarde | Plek in `cfg/main` |
 |---|---|
