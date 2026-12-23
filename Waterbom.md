@@ -26,7 +26,7 @@ In elk doorgerekend jaar staat de container `Waterbom`, met daarin:
 
 | Container | Wat er staat |
 |---|---|
-| `Kaarten` | per dieptekaart de waterdiepte, de getroffen inwoners en de schade per cel, en per set en verdeelregel de cellen van de polders die in de gewenste verdeling water bergen (`Reservering`) |
+| `Kaarten` | per dieptekaart de waterdiepte, de getroffen inwoners en de schade per cel, en per set en verdeelregel de cellen van de polders die in de gewenste verdeling als bergingsgebied tellen (`Reservering`) |
 | `PerPolder` | per dieptekaart en polder de rol van de polder, het volume, de waterstand en de effecten |
 | `PerBoezem` | de effecten per dieptekaart, opgeteld per boezem |
 | `PerRekengebied` | de effecten per dieptekaart over het hele rekengebied, het verplaatste volume, de nieuwbouw in bergingsgebied en het ruimtebeslag |
@@ -71,30 +71,30 @@ De dieptes en effecten rekenen op een uitsnede van het raster van 25 meter om he
 
 ## Maaiveld en uitgangspeil
 
-Het maaiveld per cel komt uit het AHN op 25 meter: het gemiddelde van het maaiveld op 0,5 meter uit de nieuwste inwinning op die plek (AHN4, AHN5 of AHN6), zonder de pixels onder BAG-panden. Op open water is het leeg. Het gemiddelde maaiveld van een polder is het gemiddelde over zijn cellen.
+Het maaiveld per cel komt uit het AHN op 25 meter: het gemiddelde van het maaiveld op 0,5 meter uit de nieuwste inwinning op die plek (AHN4, AHN5 of AHN6), zonder de pixels onder BAG-panden. Een cel die helemaal onder panden ligt, krijgt het gemiddelde van zijn buren. Een cel zonder maaiveldpixel en zonder pand, zoals open water, blijft leeg. Het gemiddelde maaiveld van een polder is het gemiddelde over zijn cellen.
 
 Het uitgangspeil is het peil waarop een polder bij het begin van de bui staat. Elke cel krijgt het streefpeil van het peilvak waarin hij ligt (`SourceData/Landbouw/SOMERS/Peilvakken`), zomer of winter volgens `ModelParameters/Waterbom/Systeem/Peil`, en het uitgangspeil van de polder is het gemiddelde over de cellen met een peil. Een polder waarvan geen enkele cel een peil heeft, krijgt zijn gemiddelde maaiveld min de gemiddelde drooglegging van de polders met een peil (`Drooglegging_Gemiddeld`, een testwaarde). Een polder heeft dus een peil, ook als hij uit meer peilvakken met verschillende peilen bestaat.
 
 ## Van volume naar waterstand en diepte
 
-`Inundatie_T` vult een polder met een volume boven het uitgangspeil als een badkuip zonder kades binnen de polder: het water staat vlak en vult eerst de laagste cellen. De bodem van een cel is zijn maaiveld, maar niet lager dan het uitgangspeil, want het water dat bij het uitgangspeil al in de sloten staat, telt niet als berging. Een cel zonder maaiveld is water en bergt vanaf het uitgangspeil over zijn hele oppervlak. De bodem van de polder bergt niets meer dan `Bodemberging`.
+`Inundatie_T` vult een polder met een volume boven het uitgangspeil als een badkuip zonder kades binnen de polder: het water staat vlak en vult eerst de laagste delen. Elke cel heeft twee delen. Het waterdeel is het wateroppervlak van de cel in de BGT (`BaseData/Grondgebruik/BGT`), zoals sloten en plassen, en bergt vanaf het uitgangspeil: een peilstijging vult eerst de sloten. Het landdeel is de rest van de cel en bergt vanaf het maaiveld, maar niet lager dan het uitgangspeil. Een cel zonder maaiveld is helemaal water. De bodem van de polder bergt niets meer dan `Bodemberging`.
 
-De cellen van elke polder staan gesorteerd op hun bodem (`BaseData/Water/Waterbom/Gesorteerd`), met per cel het volume dat in de polder past tot die bodem:
-
-```
-Volume(k) = (k x Bodem(k) - som van Bodem(1) tot en met Bodem(k)) x 625 m2
-```
-
-Bij een opgegeven volume is de waterstand exact: de laatste cel waarvan het volume tot zijn bodem binnen het opgegeven volume past, plus het restvolume verdeeld over alle cellen tot en met die cel.
+De delen van elke polder staan gesorteerd op hun bodem (`BaseData/Water/Waterbom/Gesorteerd`), met per deel het volume dat in de polder past tot die bodem. `Oppervlak(k)` is het oppervlak van alle delen tot en met deel k:
 
 ```
-Waterstand = Bodem(k) + (Volume - Volume(k)) / (k x 625 m2)
-Diepte(cel) = max(Waterstand - Bodem(cel), 0)
+Volume(k) = Oppervlak(k) x Bodem(k) - som van het oppervlak x de bodem van deel 1 tot en met k
 ```
 
-De diepte telt dus vanaf dezelfde bodem als het volume. Waar het maaiveld lager ligt dan het uitgangspeil, telt hij vanaf het uitgangspeil, zodat er op de kaart niet meer water staat dan er in de polder is. Een polder heeft één gemiddeld uitgangspeil; in zijn laagste delen is het peil van het eigen peilvak meestal lager, en daar is de diepte waarschijnlijk te klein.
+Bij een opgegeven volume is de waterstand exact: het laatste deel waarvan het volume tot zijn bodem binnen het opgegeven volume past, plus het restvolume verdeeld over het oppervlak van alle delen tot en met dat deel.
 
-Een cel zonder maaiveld krijgt diepte nul: daar staat geen inundatie op land. Dat geldt ook voor een cel die helemaal onder panden ligt, omdat het AHN daar leeg is; zo'n cel telt geen inwoners en geen schade. Twee controles laten de berekening falen: het volume dat uit de waterstand volgt, mag niet meer dan een promille afwijken van het opgegeven volume, en het water op de dieptekaart mag in geen polder meer dan een promille boven zijn volume uitkomen.
+```
+Waterstand = Bodem(k) + (Volume - Volume(k)) / Oppervlak(k)
+Diepte(cel) = max(Waterstand - Bodem van het landdeel(cel), 0)
+```
+
+De diepte is die op het land van de cel en telt vanaf de bodem van het landdeel. Waar het maaiveld lager ligt dan het uitgangspeil, telt hij vanaf het uitgangspeil, zodat er op de kaart niet meer water staat dan er in de polder is. Een polder heeft één gemiddeld uitgangspeil; in zijn laagste delen is het peil van het eigen peilvak meestal lager, en daar is de diepte waarschijnlijk te klein.
+
+Een cel zonder maaiveld krijgt diepte nul: daar staat geen inundatie op land. Twee controles laten de berekening falen: het volume dat uit de waterstand volgt, mag niet meer dan een promille afwijken van het opgegeven volume, en het water op de dieptekaart mag in geen polder meer dan een promille boven zijn volume uitkomen.
 
 Daarnaast staat per polder een tabel van waterstand tegen volume en nat oppervlak in stappen van `TabelStap` (`BaseData/Water/Waterbom/Tabel`). Die is er om te lezen; het rekenen gebruikt de exacte weg hierboven.
 
@@ -132,7 +132,7 @@ De dieptekaart bij volledige vulling krijgt in het basisjaar de effecten (zie Ef
 
 ## De verdeling
 
-`Verdeling_T` verdeelt per set van de boezem het water dat in R0 in de meedoende polders staat over het hele rekengebied, tot de capaciteit van elke polder. Wat nergens past, blijft in de polder waar het viel. Een polder bergt in een regel als hij in de gewenste verdeling meer krijgt dan in R0, en geeft af als hij minder krijgt. Een controle laat de berekening falen als een regel meer of minder water verdeelt dan er in R0 staat.
+`Verdeling_T` verdeelt per set van de boezem het water dat in R0 in de meedoende polders staat over het hele rekengebied, tot de capaciteit van elke polder. Wat nergens past, blijft in de polder waar het viel. Een polder bergt in een regel als hij in de gewenste verdeling meer krijgt dan in R0, en geeft af als hij minder krijgt. Als bergingsgebied telt hij pas als hij meer ontvangt dan een laag van `Berging_Ondergrens` over zijn oppervlak (`ModelParameters/Waterbom/Verdeling`). De reserveringslaag, het aantal polders in berging en de nieuwbouw in bergingsgebied tellen alleen die polders, zodat een regel die veel polders een paar millimeter laat bergen niet het halve rekengebied als bergingsgebied telt. Een controle laat de berekening falen als een regel meer of minder water verdeelt dan er in R0 staat.
 
 De gewenste verdeling kijkt niet naar de boezems: hij kan water van het ene waterschap naar het andere sturen. Het transport gaat wel alleen binnen een boezem, dus een deel van het verschil tussen gewenst en verplaatst kan water zijn dat de andere boezem niet kan bereiken.
 
@@ -150,7 +150,7 @@ De grens van de rangorde ligt bij de polder waar de capaciteit tot en met die po
 Verplaatsbaar(p) = min(CapaciteitTotEnMet(p), WaterNa(p))
 ```
 
-De polders tot en met de grens vullen in volgorde tot hun capaciteit; de polders erna geven hun water af, naar rato als niet alles past. Een polder zonder capaciteit komt achteraan.
+De polders tot en met de grens vullen in volgorde tot hun capaciteit; de polders erna geven hun water af, naar rato als niet alles past. In dat geval houdt elke afgevende polder een dunne laag water. Een polder zonder capaciteit komt achteraan.
 
 ### V3
 
@@ -190,11 +190,11 @@ De verbindingen zijn generiek: elke polder heeft een gemaal naar de boezem en ee
 | schade | het schadebedrag bij de diepte van de cel, voor wonen, bedrijven en overig |
 | woningen boven de drempel | de woningen op de begane grond die water binnen krijgen |
 | ruimtebeslag | het natte oppervlak naar het landgebruik van het jaar |
-| nieuwbouw in bergingsgebied | de woningen en banen die er sinds het basisjaar bij zijn gekomen in de polders die in de gewenste verdeling water bergen |
+| nieuwbouw in bergingsgebied | de woningen en banen die er sinds het basisjaar bij zijn gekomen in de polders die in de gewenste verdeling als bergingsgebied tellen |
 
 De schade komt uit `Templates/Indicatoren/SchadeBijDiepte_T`, hetzelfde sjabloon als de piekbuischade. Dat volgt de Standaardmethode 2017 Schade en Slachtoffers met de tabel voor het regionale watersysteem: 26 categorieën, elk met een maximaal bedrag en een schadefunctie naar diepte, lineair tussen hele centimeters, met de restschade bij waterrobuust bouwen. Bedrijven tellen alleen het vloeroppervlak op de begane grond. De tabel rekent geen bedrijfsuitval en geen indirecte schade. Blootgestelde waarde en schade staan apart, zodat te zien is hoeveel van wat er staat de diepte werkelijk raakt.
 
-Een cel van 25 meter is helemaal nat of helemaal droog: de waterstand van de polder min de bodem van de cel geeft een diepte, en die geldt voor de hele cel.
+Voor de effecten is een cel van 25 meter helemaal nat of helemaal droog: de waterstand van de polder min de bodem van het landdeel geeft een diepte, en die geldt voor de hele cel, ook voor het deel dat in de BGT water is. Een cel telt als nat als die diepte minstens `NatteCel_Ondergrens` is (`ModelParameters/Waterbom/Verdeling`); het natte oppervlak en de blootgestelde waarde tellen alleen die cellen, zodat een laag van een paar millimeter geen nat oppervlak geeft. De getroffen inwoners tellen pas boven het vloerpeil.
 
 ## Uitvoer
 
@@ -202,12 +202,12 @@ Een cel van 25 meter is helemaal nat of helemaal droog: de waterstand van de pol
 
 | Bestand | Wat erin staat |
 |---|---|
-| `Waterbom_Vergelijking_<jaar>_<gebied>.csv` | per dieptekaart het verplaatste en het niet verplaatste volume, de polders die bergen, en de effecten in het basisjaar, het jaar en het verschil |
+| `Waterbom_Vergelijking_<jaar>_<gebied>.csv` | per dieptekaart het verplaatste en het niet verplaatste volume, het aantal polders dat als bergingsgebied telt, en de effecten in het basisjaar, het jaar en het verschil |
 | `Waterbom_VergelijkingPerBoezem_<jaar>_<gebied>.csv` | dezelfde vergelijking per boezem |
 | `Waterbom_Ruimtebeslag_<jaar>_<gebied>.csv` | het natte oppervlak per dieptekaart en landgebruiksklasse, in het basisjaar, het jaar en het verschil |
 | `Waterbom_Polders_<jaar>_<gebied>.gpkg` en `.parquet` | per dieptekaart en polder de rol (geeft water af, bergt water, ongewijzigd of doet niet mee), het volume in R0 en in de kaart, de bergingscapaciteit, de score en de plaats in de rangorde van de regel, de waterstand, de peilstijging en de effecten, met de geometrie. De score is in R1 het gemiddelde maaiveld, in V1 de getroffen inwoners en in V2 de schade per m³ bergingscapaciteit; R0 en V3 hebben geen score en geen rangorde |
 | `Waterbom_Diepte_<set>_<regel>_<kaartsoort>_<gebied>.tif` | de diepte per cel van 25 meter, met tfw |
-| `Waterbom_Reservering_<set>_<regel>_<gebied>.tif` | een voor de cellen van de polders die in de gewenste verdeling water bergen, met tfw |
+| `Waterbom_Reservering_<set>_<regel>_<gebied>.tif` | een voor de cellen van de polders die in de gewenste verdeling als bergingsgebied tellen, met tfw |
 | `Waterbom_Testwaarden_Basisjaar_<gebied>.csv` | per testwaarde de waarde, het aantal vlakken dat ermee rekent en de bron |
 
 Naast elk bestand staat een xml met de commit en de parameters van de Waterbom. De dieptekaarten, de reservering en de testwaarden hangen niet van het jaar af en worden via het basisjaar geschreven. De dieptekaarten hebben buiten het rekengebied NaN zonder nodata-tag; GDAL en QGIS lezen dat als leeg. De reserveringslaag ligt op het raster van RSopen en laat zich op het allocatieraster samenvatten; hoe hij als randvoorwaarde in de allocatie komt, valt buiten de Waterbom.
@@ -218,7 +218,7 @@ Een run gaat in drie processen. `Write_Invoer` schrijft wat de Waterbom uit het 
 
 ## Testwaarden
 
-Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaarde van Object Vision". De tabel `Testwaarde` in `WaterbomVerdeling` somt ze op, en `Write/Testwaarden` schrijft per testwaarde de waarde, het aantal vlakken van het rekengebied dat ermee rekent en de bron weg. Zo zegt elke run hoeveel polders nog op een aanname rekenen.
+Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaarde van Object Vision". De tabel `Testwaarde` in `WaterbomVerdeling` somt ze op, met de keuze voor het peil erbij, en `Write/Testwaarden` schrijft per regel de waarde, het aantal vlakken van het rekengebied dat ermee rekent en de bron weg. Zo zegt elke run hoeveel polders nog op een aanname rekenen.
 
 | Testwaarde | Plek in `cfg/main` |
 |---|---|
@@ -228,6 +228,8 @@ Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaa
 | `MaxWaterstandBovenMaaiveld`, `MaxPeilstijging` | `ModelParameters/Waterbom.dms`, container `Systeem` |
 | `AandeelAanvoer` | `ModelParameters/Waterbom.dms`, `Systeem/BoezemSet/AandeelAanvoer` |
 | `Drooglegging_Gemiddeld` | `BaseData/Water.dms`, `Waterbom/Uitgangspeil/Drooglegging_Gemiddeld` |
+| `Berging_Ondergrens` | `ModelParameters/Waterbom.dms`, `Verdeling/Berging_Ondergrens` |
+| `NatteCel_Ondergrens` | `ModelParameters/Waterbom.dms`, `Verdeling/NatteCel_Ondergrens` |
 
 `Duur` staat alleen in de metadata; de balans rekent met `Tijdvenster`. Een levering per polder of per boezem kan de Waterbom nog niet lezen. Een testwaarde vervangen is dus een andere waarde van de parameter op de plek in de tabel; een lezer in `SourceData/Water` met per polder een kolom die zegt of de waarde uit de levering of uit de testwaarde komt, volgt bij de eerste levering.
 
@@ -241,5 +243,5 @@ Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaa
 - De gewenste verdeling stuurt water over de grens van een boezem, het transport niet.
 - Binnen een boezem verdeelt het transport naar rato en niet volgens de verdeelregel.
 - Een polder heeft een uitgangspeil en een gemiddeld maaiveld; peilvakken met verschillende peilen vallen samen.
-- Een cel van 25 meter is helemaal nat of helemaal droog, en een cel zonder maaiveld in het AHN rekent als water.
+- Voor de effecten is een cel van 25 meter helemaal nat of helemaal droog; het wateroppervlak uit de BGT telt alleen mee in de berging. Een cel zonder maaiveld in het AHN rekent als water.
 - V1 en V2 rangschikken op het basisjaar en houden die rangorde in het zichtjaar.

@@ -4,7 +4,7 @@ Terug naar [[Home]]
 
 De toepassing Waterbom Centraal-Holland is een proof of concept op een vraag vanuit Deltares (#950): voor dezelfde extreme bui in Centraal-Holland vijf manieren vergelijken om wateroverlast tussen polders te verdelen, met de gevolgen voor inwoners, waarde en schade nu en in 2060, en een kaartlaag van bergingsgebieden die later als reservering in de allocatie kan dienen. Hoe de Waterbom rekent, staat op de methodepagina [[Waterbom]]; deze pagina geeft de instellingen, de testwaarden en de uitkomsten.
 
-Instellingen en getallen op deze pagina zijn die van de run van 22 december 2026 op commit `d19b3532` van de tak `Waterbom`, casus `WLO_hoog_BAU`. Waar Deltares nog niet geleverd of besloten heeft, rekent de toepassing met testwaarden van Object Vision. De getallen laten zien wat de rekenketen doet en zijn geen uitspraak over de werkelijke verdeling.
+Instellingen en getallen op deze pagina zijn die van de run van 23 december 2026 met de rekenregels van commit `e91ac90e` van de tak `Waterbom`, casus `WLO_hoog_BAU`. Waar Deltares nog niet geleverd of besloten heeft, rekent de toepassing met testwaarden van Object Vision. De getallen laten zien wat de rekenketen doet en zijn geen uitspraak over de werkelijke verdeling.
 
 ## Rekengebied
 
@@ -28,7 +28,7 @@ Het rekengebied is dijkring 14 (`Dijkringen` op 14): de 467 vlakken van de polde
 
 Het deelgebied voor de eerste toets is het Hoogheemraadschap van Schieland en de Krimpenerwaard (`Deelgebied`), met 39 vlakken en 19.764 ha. Het rekent mee in het hele rekengebied en is na te lopen met de kolom `IsDeelgebied` in de polderlaag.
 
-Van de 467 vlakken doen er 461 mee in de verdeelregels. 2 vlakken hebben geen peilvak met een peil en krijgen hun uitgangspeil uit het maaiveld. In het rekengebied hebben 85.286 van de 3.052.906 cellen geen maaiveld in het AHN (2,8 procent); ze rekenen als water en hebben samen 4 inwoners.
+Van de 467 vlakken doen er 461 mee in de verdeelregels. 2 vlakken hebben geen peilvak met een peil en krijgen hun uitgangspeil uit het maaiveld. In het rekengebied hebben 85.286 van de 3.052.906 cellen geen maaiveld in het AHN (2,8 procent); ze rekenen als water en hebben samen 4 inwoners. De cellen met een maaiveld hebben samen 17.462 ha wateroppervlak in de BGT, dat ook vanaf het uitgangspeil bergt. Samen is dat 11,9 procent van het rekengebied.
 
 ## Testwaarden
 
@@ -46,6 +46,8 @@ De parameters staan in `ModelParameters/Waterbom.dms`, tenzij de plek een ander 
 | `MaxPeilstijging` | 3 m | 461 | `Systeem/MaxPeilstijging` | een hydrologisch oordeel van Deltares |
 | `AandeelAanvoer` | Onbeperkt 1, Helft 0,5 | 467 | `Systeem/BoezemSet/AandeelAanvoer` | de levering van de afvoercapaciteit per boezem |
 | `Drooglegging_Gemiddeld` | 1,04 m | 2 | `BaseData/Water.dms`, `Waterbom/Uitgangspeil` | een peil voor de polders zonder peilvak |
+| `Berging_Ondergrens` | 100 mm | 461 | `Verdeling/Berging_Ondergrens` | een oordeel van Deltares over wanneer een polder een bergingsgebied is |
+| `NatteCel_Ondergrens` | 10 mm | 467 | `Verdeling/NatteCel_Ondergrens` | een oordeel van Deltares over de waterdiepte vanaf waar een cel als nat telt |
 
 De bui is de basisgebeurtenis van de bovenregionale stresstesten van 2025, volgens het kaartverhaal Grootschalige extreme regen van de Klimaateffectatlas: 200 mm in 48 uur, gelijk over het gebied, met een natte uitgangssituatie. De gemaalcapaciteit is dezelfde aanname als achter de waterdieptekaarten van de Klimaateffectatlas die RSopen leest, en ligt binnen de 12 tot 20 mm per dag die Deltares als orde van grootte noemt (#950). De boezem rekent met twee sets: Onbeperkt volgt de inschatting van Deltares dat de boezem niet beperkt zolang de boezemgemalen draaien, Helft laat zien wat een maalstop doet.
 
@@ -64,36 +66,37 @@ De bui brengt 381,6 miljoen m³ op het rekengebied (het rasteroppervlak maal 200
 
 Wat elke regel wil verplaatsen en wat binnen 48 uur via de boezem verplaatst wordt, in miljoen m³:
 
-| Boezem | Regel | Gewenst | Verplaatst | Niet verplaatst | Polders die bergen |
+| Boezem | Regel | Gewenst | Verplaatst | Niet verplaatst | Polders als bergingsgebied |
 |---|---|---|---|---|---|
-| Onbeperkt | R1 | 212,5 | 0,0 | 212,5 | 36 |
-| Onbeperkt | V1 | 272,1 | 0,0 | 272,1 | 115 |
-| Onbeperkt | V2 | 269,3 | 0,0 | 269,3 | 103 |
-| Onbeperkt | V3 | 11,1 | 0,0 | 11,1 | 143 |
-| Helft | R1 | 209,3 | 8,7 | 200,6 | 36 |
-| Helft | V1 | 289,8 | 12,8 | 277,0 | 123 |
-| Helft | V2 | 289,4 | 12,5 | 276,9 | 106 |
-| Helft | V3 | 11,9 | 7,5 | 4,4 | 140 |
+| Onbeperkt | R1 | 226,5 | 0,0 | 226,5 | 36 |
+| Onbeperkt | V1 | 275,1 | 0,0 | 275,1 | 109 |
+| Onbeperkt | V2 | 274,8 | 0,0 | 274,8 | 99 |
+| Onbeperkt | V3 | 11,3 | 0,0 | 11,3 | 0 |
+| Helft | R1 | 223,3 | 8,7 | 214,6 | 36 |
+| Helft | V1 | 293,5 | 12,4 | 281,1 | 117 |
+| Helft | V2 | 291,2 | 12,6 | 278,6 | 104 |
+| Helft | V3 | 12,1 | 7,5 | 4,6 | 0 |
 
-Met de boezem Onbeperkt is er geen maalstop en verplaatst geen regel iets, zoals de methode verwacht. Met de boezem Helft komt van wat R1, V1 en V2 willen verplaatsen maar een klein deel binnen 48 uur aan. V3 wil weinig verplaatsen, waarschijnlijk omdat het water in R0 al ongeveer naar verhouding van de bergingscapaciteit over de polders verdeeld staat.
+Met de boezem Onbeperkt is er geen maalstop en verplaatst geen regel iets, zoals de methode verwacht. Met de boezem Helft komt van wat R1, V1 en V2 willen verplaatsen maar een klein deel binnen 48 uur aan. V3 wil weinig verplaatsen, waarschijnlijk omdat het water in R0 al ongeveer naar verhouding van de bergingscapaciteit over de polders verdeeld staat. Een polder telt als bergend als hij meer ontvangt dan een laag van `Berging_Ondergrens` (100 mm) over zijn oppervlak. Bij V3 ontvangen met de boezem Helft 158 polders water, met een laag van ten hoogste 28 mm, dus geen ervan telt.
 
-De effecten bij de boezem Helft, met het nat oppervlak in ha, de waarde en de schade in miljard euro, en de woningen die tot 2060 bijkomen in de polders die in de gewenste verdeling bergen:
+De effecten bij de boezem Helft, met het nat oppervlak in ha (de cellen met minstens `NatteCel_Ondergrens`, 10 mm, water), de waarde en de schade in miljard euro, en de woningen die tot 2060 bijkomen in de polders die in de gewenste verdeling als bergend tellen:
 
 | Dieptekaart | Nat (ha) | Inwoners 2023 | Inwoners 2060 | Waarde 2023 | Schade 2023 | Schade 2060 | Woningen erbij |
 |---|---|---|---|---|---|---|---|
-| R0 | 103.323 | 727.734 | 1.185.712 | 169,0 | 9,8 | 13,0 | 0 |
-| R1 gewenst | 72.016 | 376.569 | 622.460 | 86,8 | 11,2 | 14,2 | 52.011 |
-| V1 gewenst | 31.070 | 7.081 | 53.424 | 9,2 | 3,0 | 4,2 | 23.973 |
-| V2 gewenst | 31.559 | 14.697 | 52.258 | 4,5 | 1,1 | 2,0 | 20.410 |
-| V3 gewenst | 103.410 | 749.028 | 1.217.596 | 171,5 | 10,0 | 13,2 | 367.810 |
-| R1 na transport | 103.240 | 702.364 | 1.156.002 | 165,3 | 9,7 | 12,8 | 52.011 |
-| V1 na transport | 102.732 | 688.770 | 1.136.872 | 162,4 | 9,4 | 12,4 | 23.973 |
-| V2 na transport | 102.722 | 688.890 | 1.136.634 | 162,3 | 9,4 | 12,4 | 20.410 |
-| V3 na transport | 103.229 | 731.553 | 1.194.394 | 169,3 | 9,9 | 13,1 | 367.810 |
+| R0 | 87.054 | 476.940 | 828.110 | 117,2 | 6,3 | 8,5 | 0 |
+| R1 gewenst | 46.940 | 285.299 | 422.004 | 56,0 | 9,9 | 12,4 | 52.011 |
+| V1 gewenst | 29.674 | 6.212 | 52.158 | 8,8 | 2,8 | 4,1 | 23.763 |
+| V2 gewenst | 30.514 | 11.599 | 48.828 | 3,9 | 1,0 | 1,9 | 20.137 |
+| V3 gewenst | 86.857 | 497.835 | 860.284 | 120,0 | 6,5 | 8,7 | 0 |
+| R1 na transport | 86.964 | 458.267 | 803.626 | 114,0 | 6,2 | 8,4 | 52.011 |
+| V1 na transport | 86.580 | 446.995 | 786.814 | 111,6 | 6,0 | 8,1 | 23.763 |
+| V2 na transport | 86.791 | 446.450 | 784.717 | 111,4 | 6,0 | 8,0 | 20.137 |
+| V3 na transport | 86.702 | 481.738 | 837.784 | 117,4 | 6,4 | 8,6 | 0 |
 
 - Als de gewenste verdeling helemaal zou lukken, treffen V1 en V2 een fractie van de inwoners van R0, en geeft V2 de laagste schade. Na transport blijft daar weinig van over, omdat de boezem in 48 uur weinig verplaatst.
-- R1 gewenst geeft meer schade dan R0 op minder nat oppervlak. In de 36 polders die bergen gaat de schade in 2023 van 1,03 miljard euro in R0 naar 9,29 miljard, in de andere polders van 8,79 naar 1,94 miljard. Hetzelfde water staat in die polders op minder oppervlak en dus dieper.
-- V3 laat 140 polders een beetje bergen, dus de woningen erbij in de polders die bergen zijn bij V3 veel meer dan bij de andere regels en niet met die regels te vergelijken.
+- R1 gewenst geeft meer schade dan R0 op minder nat oppervlak. In de 36 polders die bergen gaat de schade in 2023 van 0,70 miljard euro in R0 naar 9,29 miljard, in de andere polders van 5,63 naar 0,65 miljard. Hetzelfde water staat in die polders op minder oppervlak en dus dieper.
+- V3 heeft geen polder boven de ondergrens en dus geen bergingsgebied: de reserveringslaag van V3 is leeg en er tellen geen woningen erbij.
+- Met de boezem Onbeperkt past bij V1 niet al het water in de polders die bergen. De rest, 0,3 miljoen m³, blijft naar rato in de 351 afgevende polders staan (een peilstijging van 1,7 mm in de middelste polder). Waar die laag onder `NatteCel_Ondergrens` blijft, telt hij niet mee in het natte oppervlak en de blootgestelde waarde.
 
 De dieptekaarten, de polderlaag en de reserveringslagen staan in `%LocalDataProjDir%/Indicatoren/WLO_hoog_BAU/`, met de bestandsnamen van de methodepagina.
 
