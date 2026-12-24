@@ -4,7 +4,7 @@ Terug naar [[Home]]
 
 De toepassing Waterbom Centraal-Holland is een proof of concept op een vraag vanuit Deltares (#950): voor dezelfde extreme bui in Centraal-Holland vijf manieren vergelijken om wateroverlast tussen polders te verdelen, met de gevolgen voor inwoners, waarde en schade nu en in 2060, en een kaartlaag van bergingsgebieden die later als reservering in de allocatie kan dienen. Hoe de Waterbom rekent, staat op de methodepagina [[Waterbom]]; deze pagina geeft de instellingen, de testwaarden en de uitkomsten.
 
-Instellingen en getallen op deze pagina zijn die van de run van 23 december 2026 met de rekenregels van commit `e91ac90e` van de tak `Waterbom`, casus `WLO_hoog_BAU`. Waar Deltares nog niet geleverd of besloten heeft, rekent de toepassing met testwaarden van Object Vision. De getallen laten zien wat de rekenketen doet en zijn geen uitspraak over de werkelijke verdeling.
+Instellingen en getallen op deze pagina zijn die van de run van 24 december 2026 met de rekenregels van commit `97078c65` van de tak `Waterbom`, casus `WLO_hoog_BAU`. Waar Deltares nog niet geleverd of besloten heeft, rekent de toepassing met openbare gegevens van de waterschappen of met testwaarden van Object Vision. De getallen laten zien wat de rekenketen doet en zijn geen uitspraak over de werkelijke verdeling.
 
 ## Rekengebied
 
@@ -30,6 +30,21 @@ Het deelgebied voor de eerste toets is het Hoogheemraadschap van Schieland en de
 
 Van de 467 vlakken doen er 461 mee in de verdeelregels. 2 vlakken hebben geen peilvak met een peil en krijgen hun uitgangspeil uit het maaiveld. In het rekengebied hebben 85.286 van de 3.052.906 cellen geen maaiveld in het AHN (2,8 procent); ze rekenen als water en hebben samen 4 inwoners. De cellen met een maaiveld hebben samen 17.462 ha wateroppervlak in de BGT, dat ook vanaf het uitgangspeil bergt. Samen is dat 11,9 procent van het rekengebied.
 
+## Gemaalcapaciteit
+
+De gemaalcapaciteit komt per polder uit de gemalenkaart van de waterschappen (Kunstwerken IMWA, via PDOK opgehaald op 24 december 2026, CC BY-SA 4.0). Een polder waarvoor de kaart geen bruikbare opgave heeft, rekent met de testwaarde van 14,4 mm per dag. Bij 83 van die polders staat er wel een opgave in de kaart, maar ligt hij buiten de grenzen van 7 en 45 mm per dag.
+
+| Waterschap | Polders met een gemaal | Met een bruikbare opgave | Aandeel van het oppervlak | Gemiddelde van alle polders (mm per dag) |
+|---|---|---|---|---|
+| Hoogheemraadschap van Rijnland | 220 | 91 | 63 procent | 16,3 |
+| Waterschap Amstel, Gooi en Vecht | 50 | 2 | 7 procent | 14,1 |
+| Hoogheemraadschap van Delfland | 108 | 39 | 51 procent | 20,0 |
+| Hoogheemraadschap De Stichtse Rijnlanden | 46 | 15 | 46 procent | 17,0 |
+| Hoogheemraadschap van Schieland en de Krimpenerwaard | 39 | 15 | 68 procent | 17,8 |
+| Samen | 463 | 162 | 49 procent | 16,8 |
+
+Het is een benadering. Voor Rijnland en Delfland komt de capaciteit samen waarschijnlijk te hoog uit: het model telt 153 en 75 m³ per seconde voor de polders in dijkring 14, terwijl Rijnland ongeveer 146 m³ per seconde noemt voor al zijn polders (Nota bemalingsbeleid, 2020) en uit de boezemvisie van Delfland (2016) ongeveer 66 m³ per seconde voor zijn polders volgt (60 procent van 110). In de Haarlemmermeer ontbreekt gemaal Koning Willem I in de kaart, dus daar is de capaciteit waarschijnlijk te laag. Bij Amstel, Gooi en Vecht ontbreekt de opgave bijna overal. De kolom `GemaalcapaciteitUitBron` in de polderlaag zegt per polder waar de capaciteit vandaan komt.
+
 ## Testwaarden
 
 De parameters staan in `ModelParameters/Waterbom.dms`, tenzij de plek een ander bestand noemt. De kolom Vlakken is het aantal vlakken van het rekengebied dat met de waarde rekent, uit `Waterbom_Testwaarden_Basisjaar_Nederland.csv`.
@@ -40,8 +55,10 @@ De parameters staan in `ModelParameters/Waterbom.dms`, tenzij de plek een ander 
 | `Duur` | 48 uur | 467 | `Gebeurtenis/Duur` | de keuze van de bui; de balans rekent met het tijdvenster |
 | `Tijdvenster` | 48 uur | 467 | `Gebeurtenis/Tijdvenster` | de keuze van Deltares |
 | `Bodemberging` | 0 mm | 467 | `Gebeurtenis/Bodemberging` | de startcondities van Deltares |
-| `Gemaalcapaciteit` | 14 mm per dag | 463 | `Systeem/Gemaalcapaciteit` | de levering van de gemaalcapaciteit per polder |
-| `Inlaat` | gelijk aan de gemaalcapaciteit | 461 | `Templates/Waterbom/Verdeling_T.dms`, `Inlaat` | de levering van de verbindingen |
+| `Gemaalcapaciteit` | 14,4 mm per dag | 301 | `Systeem/Gemaalcapaciteit` | de levering van de capaciteit voor de polders zonder bruikbare opgave in de gemalenkaart |
+| `Gemaalcapaciteit_Min`, `Gemaalcapaciteit_Max` | 7 en 45 mm per dag | 463 | `Systeem/Gemaalcapaciteit_Min` en `Systeem/Gemaalcapaciteit_Max` | een controle van de opgaven door Deltares of de waterschappen |
+| `Gemaal_AfstandBuiten`, `Gemaal_AfstandBinnen` | 30 en 250 m | 463 | `Systeem/Gemaal_AfstandBuiten` en `Systeem/Gemaal_AfstandBinnen` | een koppeling van gemaal aan polder door de waterschappen |
+| `Inlaatcapaciteit` | 14 mm per dag | 461 | `Systeem/Inlaatcapaciteit` | de levering van de verbindingen |
 | `MaxWaterstandBovenMaaiveld` | 1 m | 461 | `Systeem/MaxWaterstandBovenMaaiveld` | een hydrologisch oordeel van Deltares |
 | `MaxPeilstijging` | 3 m | 461 | `Systeem/MaxPeilstijging` | een hydrologisch oordeel van Deltares |
 | `AandeelAanvoer` | Onbeperkt 1, Helft 0,5 | 467 | `Systeem/BoezemSet/AandeelAanvoer` | de levering van de afvoercapaciteit per boezem |
@@ -49,56 +66,68 @@ De parameters staan in `ModelParameters/Waterbom.dms`, tenzij de plek een ander 
 | `Berging_Ondergrens` | 100 mm | 461 | `Verdeling/Berging_Ondergrens` | een oordeel van Deltares over wanneer een polder een bergingsgebied is |
 | `NatteCel_Ondergrens` | 10 mm | 467 | `Verdeling/NatteCel_Ondergrens` | een oordeel van Deltares over de waterdiepte vanaf waar een cel als nat telt |
 
-De bui is de basisgebeurtenis van de bovenregionale stresstesten van 2025, volgens het kaartverhaal Grootschalige extreme regen van de Klimaateffectatlas: 200 mm in 48 uur, gelijk over het gebied, met een natte uitgangssituatie. De gemaalcapaciteit is dezelfde aanname als achter de waterdieptekaarten van de Klimaateffectatlas die RSopen leest, en ligt binnen de 12 tot 20 mm per dag die Deltares als orde van grootte noemt (#950). De boezem rekent met twee sets: Onbeperkt volgt de inschatting van Deltares dat de boezem niet beperkt zolang de boezemgemalen draaien, Helft laat zien wat een maalstop doet.
+De bui is de basisgebeurtenis van de bovenregionale stresstesten van 2025, volgens het kaartverhaal Grootschalige extreme regen van de Klimaateffectatlas: 200 mm in 48 uur, gelijk over het gebied, met een natte uitgangssituatie. `Gemaalcapaciteit` is de norm van Rijnland voor onbebouwd agrarisch gebied, 10 m³ per minuut per 100 ha, en ligt binnen de 12 tot 20 mm per dag die Deltares als orde van grootte noemt (#950). Ook de 78 gemengd gerioleerde vlakken zonder bruikbare opgave rekenen ermee, terwijl Rijnland voor bebouwd gebied 15 m³ aanhoudt. `Inlaatcapaciteit` heeft dezelfde orde van grootte. De boezem rekent met twee sets: Onbeperkt volgt de inschatting van Deltares dat de boezem niet beperkt zolang de boezemgemalen draaien, Helft laat zien wat een maalstop doet.
 
 ## Keuzes
 
 | Parameter | Waarde | Wat het vastlegt |
 |---|---|---|
 | `Peil` | zomer | het zomerpeil als uitgangspeil, omdat de bui is afgeleid van die van juli 2021 |
+| `Gemaal_GeenPoldergemaal` | 13 naamdelen | welke gemalen op naam afvallen, omdat ze niet van een polder op de boezem malen: boezemgemalen, inlaten en gemalen van een peilvak |
 | `R1_Aandeel` | 0,1 | de 10 procent diepste polders, de beleidsregel uit de vraag van Deltares (#950) |
 | `R1_Telwijze` | aantal | het aandeel van R1 naar aantal polders; naar oppervlak kiest minder en diepere polders |
 | toekomst | BAU, WLO hoog | de stand van 2060 met alleen wonen en werken; of dat de toekomstvariant is, is gevraagd aan Deltares |
 
 ## Uitkomsten
 
-De bui brengt 381,6 miljoen m³ op het rekengebied (het rasteroppervlak maal 200 mm). Na 48 uur staat daarvan in R0 nog 326,9 miljoen m³ in de polders bij de boezem Onbeperkt en 354,2 miljoen m³ bij de boezem Helft.
+De bui brengt 381,6 miljoen m³ op het rekengebied (het rasteroppervlak maal 200 mm). Na 48 uur staat daarvan in R0 nog 316,3 miljoen m³ in de polders bij de boezem Onbeperkt en 348,9 miljoen m³ bij de boezem Helft.
 
 Wat elke regel wil verplaatsen en wat binnen 48 uur via de boezem verplaatst wordt, in miljoen m³:
 
 | Boezem | Regel | Gewenst | Verplaatst | Niet verplaatst | Polders als bergingsgebied |
 |---|---|---|---|---|---|
-| Onbeperkt | R1 | 226,5 | 0,0 | 226,5 | 36 |
-| Onbeperkt | V1 | 275,1 | 0,0 | 275,1 | 109 |
-| Onbeperkt | V2 | 274,8 | 0,0 | 274,8 | 99 |
-| Onbeperkt | V3 | 11,3 | 0,0 | 11,3 | 0 |
-| Helft | R1 | 223,3 | 8,7 | 214,6 | 36 |
-| Helft | V1 | 293,5 | 12,4 | 281,1 | 117 |
-| Helft | V2 | 291,2 | 12,6 | 278,6 | 104 |
-| Helft | V3 | 12,1 | 7,5 | 4,6 | 0 |
+| Onbeperkt | R1 | 227,7 | 0,0 | 227,7 | 36 |
+| Onbeperkt | V1 | 267,8 | 0,0 | 267,8 | 105 |
+| Onbeperkt | V2 | 267,3 | 0,0 | 267,3 | 96 |
+| Onbeperkt | V3 | 13,4 | 0,0 | 13,4 | 0 |
+| Helft | R1 | 223,9 | 9,4 | 214,5 | 36 |
+| Helft | V1 | 289,8 | 13,3 | 276,5 | 116 |
+| Helft | V2 | 286,7 | 13,2 | 273,5 | 103 |
+| Helft | V3 | 12,4 | 8,1 | 4,4 | 0 |
 
-Met de boezem Onbeperkt is er geen maalstop en verplaatst geen regel iets, zoals de methode verwacht. Met de boezem Helft komt van wat R1, V1 en V2 willen verplaatsen maar een klein deel binnen 48 uur aan. V3 wil weinig verplaatsen, waarschijnlijk omdat het water in R0 al ongeveer naar verhouding van de bergingscapaciteit over de polders verdeeld staat. Een polder telt als bergend als hij meer ontvangt dan een laag van `Berging_Ondergrens` (100 mm) over zijn oppervlak. Bij V3 ontvangen met de boezem Helft 158 polders water, met een laag van ten hoogste 28 mm, dus geen ervan telt.
+Met de boezem Onbeperkt is er geen maalstop en verplaatst geen regel iets, zoals de methode verwacht. Met de boezem Helft komt van wat R1, V1 en V2 willen verplaatsen maar 4,2 tot 4,6 procent binnen 48 uur aan. V3 wil weinig verplaatsen, waarschijnlijk omdat het water in R0 al ongeveer naar verhouding van de bergingscapaciteit over de polders verdeeld staat. Een polder telt als bergend als hij meer ontvangt dan een laag van `Berging_Ondergrens` (100 mm) over zijn oppervlak. Bij V3 ontvangen met de boezem Helft 173 polders water, met een laag van ten hoogste 28 mm. Meer voert de inlaat in 48 uur niet aan, dus met deze testwaarden kan V3 geen bergingsgebied hebben.
 
 De effecten bij de boezem Helft, met het nat oppervlak in ha (de cellen met minstens `NatteCel_Ondergrens`, 10 mm, water), de waarde en de schade in miljard euro, en de woningen die tot 2060 bijkomen in de polders die in de gewenste verdeling als bergend tellen:
 
 | Dieptekaart | Nat (ha) | Inwoners 2023 | Inwoners 2060 | Waarde 2023 | Schade 2023 | Schade 2060 | Woningen erbij |
 |---|---|---|---|---|---|---|---|
-| R0 | 87.054 | 476.940 | 828.110 | 117,2 | 6,3 | 8,5 | 0 |
-| R1 gewenst | 46.940 | 285.299 | 422.004 | 56,0 | 9,9 | 12,4 | 52.011 |
-| V1 gewenst | 29.674 | 6.212 | 52.158 | 8,8 | 2,8 | 4,1 | 23.763 |
-| V2 gewenst | 30.514 | 11.599 | 48.828 | 3,9 | 1,0 | 1,9 | 20.137 |
-| V3 gewenst | 86.857 | 497.835 | 860.284 | 120,0 | 6,5 | 8,7 | 0 |
-| R1 na transport | 86.964 | 458.267 | 803.626 | 114,0 | 6,2 | 8,4 | 52.011 |
-| V1 na transport | 86.580 | 446.995 | 786.814 | 111,6 | 6,0 | 8,1 | 23.763 |
-| V2 na transport | 86.791 | 446.450 | 784.717 | 111,4 | 6,0 | 8,0 | 20.137 |
-| V3 na transport | 86.702 | 481.738 | 837.784 | 117,4 | 6,4 | 8,6 | 0 |
+| R0 | 86.199 | 463.839 | 808.156 | 114,9 | 6,2 | 8,3 | 0 |
+| R1 gewenst | 45.282 | 281.627 | 412.251 | 54,9 | 9,9 | 12,3 | 52.011 |
+| V1 gewenst | 29.370 | 6.044 | 51.994 | 7,6 | 2,4 | 3,6 | 23.760 |
+| V2 gewenst | 30.059 | 11.008 | 48.104 | 3,7 | 1,0 | 1,9 | 19.986 |
+| V3 gewenst | 86.000 | 485.746 | 842.143 | 117,6 | 6,3 | 8,4 | 0 |
+| R1 na transport | 86.063 | 444.926 | 782.743 | 111,4 | 6,1 | 8,2 | 52.011 |
+| V1 na transport | 85.654 | 433.318 | 765.562 | 109,0 | 5,9 | 7,9 | 23.760 |
+| V2 na transport | 85.823 | 433.107 | 763.349 | 108,8 | 5,8 | 7,8 | 19.986 |
+| V3 na transport | 85.883 | 472.135 | 821.758 | 115,3 | 6,2 | 8,3 | 0 |
 
 - Als de gewenste verdeling helemaal zou lukken, treffen V1 en V2 een fractie van de inwoners van R0, en geeft V2 de laagste schade. Na transport blijft daar weinig van over, omdat de boezem in 48 uur weinig verplaatst.
-- R1 gewenst geeft meer schade dan R0 op minder nat oppervlak. In de 36 polders die bergen gaat de schade in 2023 van 0,70 miljard euro in R0 naar 9,29 miljard, in de andere polders van 5,63 naar 0,65 miljard. Hetzelfde water staat in die polders op minder oppervlak en dus dieper.
+- R1 gewenst geeft meer schade dan R0 op minder nat oppervlak. Per saldo zit vrijwel alle extra schade in de polder rond Rotterdam-Alexander (in 2023 van 0,32 miljard euro in R0 naar 3,95 miljard in R1 gewenst). In de 35 andere polders die bergen komt er 5,0 miljard euro bij, maar in de polders die niet bergen gaat er 4,9 miljard euro af. Hetzelfde water staat in de bergende polders op minder oppervlak en dus dieper.
 - V3 heeft geen polder boven de ondergrens en dus geen bergingsgebied: de reserveringslaag van V3 is leeg en er tellen geen woningen erbij.
-- Met de boezem Onbeperkt past bij V1 niet al het water in de polders die bergen. De rest, 0,3 miljoen m³, blijft naar rato in de 351 afgevende polders staan (een peilstijging van 1,7 mm in de middelste polder). Waar die laag onder `NatteCel_Ondergrens` blijft, telt hij niet mee in het natte oppervlak en de blootgestelde waarde.
 
 De dieptekaarten, de polderlaag en de reserveringslagen staan in `%LocalDataProjDir%/Indicatoren/WLO_hoog_BAU/`, met de bestandsnamen van de methodepagina.
+
+### Een tijdvenster van 96 uur
+
+Een tweede run op dezelfde commit rekent met `Tijdvenster` op 96 uur; alle andere waarden zijn gelijk. De bui blijft 200 mm in 48 uur, maar de gemalen en de inlaten lopen twee keer zo lang. Omdat er geen tijdstappen zijn, is dit een tweede balans over een langer venster en geen vervolg op de stand na 48 uur. Bij de boezem Helft staat er in R0 dan nog 317,1 miljoen m³ in de polders, en komt van wat R1, V1 en V2 willen verplaatsen 8,3 tot 9,5 procent aan. Het verplaatste volume in miljoen m³ en de schade in miljard euro:
+
+| Dieptekaart | Verplaatst 48 uur | Verplaatst 96 uur | Inwoners 2023, 48 uur | Inwoners 2023, 96 uur | Schade 2023, 48 uur | Schade 2023, 96 uur |
+|---|---|---|---|---|---|---|
+| R0 | geen | geen | 463.839 | 392.452 | 6,2 | 5,2 |
+| R1 na transport | 9,4 van 223,9 | 18,8 van 227,6 | 444.926 | 361.076 | 6,1 | 5,2 |
+| V1 na transport | 13,3 van 289,8 | 25,4 van 268,4 | 433.318 | 343.042 | 5,9 | 4,7 |
+| V2 na transport | 13,2 van 286,7 | 23,5 van 268,0 | 433.107 | 345.256 | 5,8 | 4,7 |
+| V3 na transport | 8,1 van 12,4 | 11,3 van 15,3 | 472.135 | 403.812 | 6,2 | 5,3 |
 
 ## Leveringen van Deltares
 
@@ -106,7 +135,7 @@ Deltares levert volgens de offerte de verbindingen en capaciteitsregels, de bui 
 
 | Levering | Vorm | Kolommen en eenheden |
 |---|---|---|
-| gemaalcapaciteit per polder | tabel (csv of xlsx) | het veld `idd` van het vlak in de polderkaart, of een punt in RD-coördinaten in de polder; capaciteit (m³/min) |
+| gemaalcapaciteit per polder, als controle op en aanvulling van de gemalenkaart | tabel (csv of xlsx) | het veld `idd` van het vlak in de polderkaart, of een punt in RD-coördinaten in de polder; capaciteit (m³/min) |
 | boezems | tabel | naam, waterschap, afvoercapaciteit naar buiten (m³/min), bergend oppervlak (ha), toelaatbare peilstijging (m) |
 | verbindingen | tabel | van en naar (polder of boezem), type (gemaal, inlaat, overlaat, noodpomp), richting (een of twee), capaciteit (m³/min), maalstop mogelijk (ja of nee), beschikbaar deel van het tijdvenster (0 tot 1) |
 | waterbeelden als toets op R0 | GeoTIFF in RD New | waterdiepte in m bij de basisgebeurtenis van de bovenregionale stresstest |
@@ -120,8 +149,11 @@ R0 komt naast de waterbeelden van de bovenregionale stresstest te liggen: per po
 ## Open vragen aan Deltares
 
 1. Is BAU met alleen wonen en werken tot 2060 de toekomstvariant, of moet het een andere variant zijn of moeten er meer sectoren mee?
-2. Is Centraal-Holland hier dijkring 14, of horen de dijkringen 15 en 44 erbij, zoals in het Deltaprogramma?
-3. De levering van de afvoercapaciteit per boezem en van de verbindingen, die bepalen wat de regels na transport laten zien.
-4. De levering van de waterbeelden van de stresstest voor de regio's die Centraal-Holland dekken.
-5. Mag de gewenste verdeling water van de boezem van het ene waterschap naar die van een ander sturen, of moet ook de gewenste verdeling binnen de boezem blijven?
-6. Zijn de maximale waterstand van 1 m boven het gemiddelde maaiveld en ten hoogste 3 m boven het uitgangspeil verdedigbaar als grens voor een bergingspolder?
+2. Is de bui van 200 mm in 48 uur de gebeurtenis die Deltares wil laten zien, en is een tijdvenster van 48 uur daarbij de goede keuze?
+3. Is Centraal-Holland hier dijkring 14, of horen de dijkringen 15 en 44 erbij, zoals in het Deltaprogramma?
+4. Kan Deltares de gemaalcapaciteit uit de gemalenkaart controleren en aanvullen?
+5. De levering van de afvoercapaciteit per boezem en van de verbindingen, die bepalen wat de regels na transport laten zien. De afvoercapaciteit van de boezemgemalen is openbaar voor Rijnland (199 m³ per seconde, presentatie Slim Malen, 31 oktober 2023) en Delfland (110 m³ per seconde, boezemvisie, 22 februari 2016). Voor Schieland geeft de gemalenkaart de gemalen Schilthuis en Abraham Kroes, samen 36,7 m³ per seconde; is dat de hele boezem? Voor Amstel, Gooi en Vecht en De Stichtse Rijnlanden is hij nog niet gevonden, en de berging ontbreekt voor alle vijf.
+6. De levering van de waterbeelden van de stresstest voor de regio's die Centraal-Holland dekken.
+7. Mag de gewenste verdeling water van de boezem van het ene waterschap naar die van een ander sturen, of moet ook de gewenste verdeling binnen de boezem blijven?
+8. Zijn de maximale waterstand van 1 m boven het gemiddelde maaiveld en ten hoogste 3 m boven het uitgangspeil verdedigbaar als grens voor een bergingspolder?
+9. Mag R1 ook bebouwde polders reserveren, of moeten die buiten de keuze van de 10 procent diepste polders blijven?

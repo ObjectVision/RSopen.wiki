@@ -6,7 +6,7 @@ De Waterbom verdeelt bij een extreme bui het water dat de polders niet kwijt kun
 
 Het is een statische volumeboekhouding met een vertaling naar waterdiepte per cel van 25 meter, geen hydrodynamisch model. De Waterbom staat op de tak `Waterbom` van RSopen en draait niet mee in de allocatie: hij leest de stand van een jaar, maar verandert die niet. Niet te verwarren met de sector waterberging, die gebieden aanwijst om water vast te houden ([[Uitwerking waterberging]]), en met de indicator [[Piekbuiberging in bebouwd gebied|Piekbuiberging]], waarvan hij wel het schadesjabloon deelt.
 
-Waar een gegeven ontbreekt, rekent de Waterbom met een testwaarde die in de code en in de uitvoer gemarkeerd is (zie Testwaarden). Welke waarden er staan en wat eruit komt, staat op de toepassingspagina [[Toepassing: Waterbom Centraal-Holland|Toepassing-Waterbom-Centraal-Holland]].
+Waar een gegeven ontbreekt of niet bruikbaar is, rekent de Waterbom met een testwaarde die in de code en in de uitvoer gemarkeerd is (zie Testwaarden). Welke waarden er staan en wat eruit komt, staat op de toepassingspagina [[Toepassing: Waterbom Centraal-Holland|Toepassing-Waterbom-Centraal-Holland]].
 
 ---
 
@@ -14,10 +14,10 @@ Waar een gegeven ontbreekt, rekent de Waterbom met een testwaarde die in de code
 
 | Onderdeel | Plek | Wat er staat |
 |---|---|---|
-| parameters | `ModelParameters/Waterbom` | de dijkringen van het rekengebied, de bui, de gemaalcapaciteit, de sets van de boezem, de grenzen van de waterstand en de parameters van R1 |
-| codelijsten | `Classifications/Waterbom` | het type vlak, de verdeelregels, de kaartsoort en het type verbinding |
-| bronnen | `SourceData/Water/Polders` | de polderkaart en het maaiveld uit het AHN op 25 meter |
-| afleidingen | `BaseData/Water/Waterbom` | de polders van het rekengebied, het uitgangspeil, de gesorteerde cellen, de balans en R0, de volledige vulling |
+| parameters | `ModelParameters/Waterbom` | de dijkringen van het rekengebied, de bui, de gemalen en de inlaat, de sets van de boezem, de grenzen van de waterstand en de parameters van R1 |
+| codelijsten | `Classifications/Waterbom` | het type vlak, de functie van een gemaal, de verdeelregels, de kaartsoort en het type verbinding |
+| bronnen | `SourceData/Water/Polders` | de polderkaart, de gemalen van de waterschappen en het maaiveld uit het AHN op 25 meter |
+| afleidingen | `BaseData/Water/Waterbom` | de polders van het rekengebied, het uitgangspeil, de gemaalcapaciteit per polder, de gesorteerde cellen, de balans en R0, de volledige vulling |
 | rekenregels | `Templates/Waterbom` | `Balans_T`, `Inundatie_T`, `Verdeling_T` en `Rangorde_T` |
 | verdeling | `Templates/Indicatoren_T/Basisjaar/WaterbomVerdeling` | onder `/Indicatoren/<casus>/Basisjaar/WaterbomVerdeling`: de verdeling per set van de boezem, de effecten bij volledige vulling en de uitvoer die niet van het jaar afhangt |
 | effecten en uitvoer | `Templates/Indicatoren/Waterbom_T` | onder `/Indicatoren/<casus>/Basisjaar/Waterbom` en `/Indicatoren/<casus>/Zichtjaren/<jaar>/Waterbom` |
@@ -98,13 +98,33 @@ Een cel zonder maaiveld krijgt diepte nul: daar staat geen inundatie op land. Tw
 
 Daarnaast staat per polder een tabel van waterstand tegen volume en nat oppervlak in stappen van `TabelStap` (`BaseData/Water/Waterbom/Tabel`). Die is er om te lezen; het rekenen gebruikt de exacte weg hierboven.
 
+## Gemaalcapaciteit
+
+Elke polder heeft een eigen capaciteit waarmee hij op de boezem maalt, als afvoer in mm per dag over zijn oppervlak (`BaseData/Water/Waterbom/Gemalen`). Die komt waar mogelijk uit de openbare gemalenkaart van de waterschappen (Kunstwerken IMWA, via PDOK), met per gemaal een punt, zijn naam, zijn functie en zijn maximale capaciteit (`SourceData/Water/Polders/Gemaal`). De kaart noemt geen eenheid. De Waterbom leest m³ per minuut, want dan tellen de boezemgemalen van Rijnland op tot de afvoer die Rijnland zelf noemt.
+
+Niet elk gemaal in de kaart maalt van een polder op de boezem. Een gemaal telt mee als aan deze voorwaarden is voldaan:
+
+- zijn functie is afvoeren of af- en aanvoeren, of is niet ingevuld, want niet elk waterschap vult de functie in (`Classifications/Waterbom/GemaalFunctie`);
+- zijn capaciteit is bekend en het staat in de legger niet als verwijderd;
+- zijn naam wijst niet op een boezemgemaal, een inlaat of een gemaal van een peilvak (`Gemaal_GeenPoldergemaal`);
+- het staat in een polder, hooguit `Gemaal_AfstandBinnen` van de rand, of buiten de polders, hooguit `Gemaal_AfstandBuiten` van de dichtstbijzijnde polder.
+
+De laatste voorwaarde bepaalt ook bij welke polder het gemaal hoort. Een gemaal staat vaak in de kade, net buiten het vlak van de polderkaart; een gemaal ver binnen de polder verplaatst waarschijnlijk water binnen die polder.
+
+```
+Opgave(p)           = som van de capaciteit van de gemalen van p / Oppervlak(p)
+Gemaalcapaciteit(p) = Opgave(p) tussen Gemaalcapaciteit_Min en Gemaalcapaciteit_Max, anders de testwaarde Gemaalcapaciteit
+```
+
+Onder de ondergrens ontbreekt er waarschijnlijk een gemaal in de kaart, en boven de bovengrens bemaalt een gemaal waarschijnlijk meer dan die polder. In beide gevallen, en als de kaart niets geeft, geldt de testwaarde `Gemaalcapaciteit`. De polderlaag in de uitvoer geeft per polder de capaciteit en of die uit de kaart komt.
+
 ## Waterbalans en R0
 
 `Balans_T` rekent per polder en per boezem over het tijdvenster, een keer per set van de boezem (`ModelParameters/Waterbom/Systeem/BoezemSet`):
 
 ```
 Neerslag(p)   = (Neerslag - Bodemberging) x Oppervlak(p)
-Gemaal(p)     = Gemaalcapaciteit x Tijdvenster x Oppervlak(p)
+Gemaal(p)     = Gemaalcapaciteit(p) x Tijdvenster x Oppervlak(p)
 Aanbod(p)     = Neerslag(p) bij vrije afwatering, anders min(Neerslag(p), Gemaal(p))
 Capaciteit(b) = AandeelAanvoer x (AanbodVrij(b) + AanbodGemalen(b))
 Maalfactor(b) = min(max(Capaciteit(b) - AanbodVrij(b), 0) / AanbodGemalen(b), 1)
@@ -138,7 +158,7 @@ De gewenste verdeling kijkt niet naar de boezems: hij kan water van het ene wate
 
 ### R1
 
-De kandidaten zijn de meedoende polders die volgens hun type gereserveerd kunnen worden, dus geen stedelijk gebied en geen hoge gronden. R1 rangschikt ze op hun gemiddelde maaiveld, de diepste eerst, en reserveert ze tot het aandeel `R1_Aandeel` bereikt is, geteld naar aantal of naar oppervlak (`R1_Telwijze`). Het verplaatste volume is het kleinste van de capaciteit van de reservering en het water van de andere polders. De reservering ontvangt naar rato van de capaciteit, de andere polders geven naar rato van hun water af.
+De kandidaten zijn de meedoende polders die volgens hun type gereserveerd kunnen worden, dus geen gemengd gerioleerd gebied en geen hoge gronden. R1 rangschikt ze op hun gemiddelde maaiveld, de diepste eerst, en reserveert ze tot het aandeel `R1_Aandeel` bereikt is, geteld naar aantal of naar oppervlak (`R1_Telwijze`). Het verplaatste volume is het kleinste van de capaciteit van de reservering en het water van de andere polders. De reservering ontvangt naar rato van de capaciteit, de andere polders geven naar rato van hun water af.
 
 ### V1 en V2
 
@@ -167,6 +187,7 @@ De vulgraad volgt exact uit de punten waar de grens van de inlaat voor een polde
 De container `Transport` in `Verdeling_T` rekent uit hoeveel van de gewenste verdeling binnen het tijdvenster te verplaatsen is. Polders wisselen alleen water uit via de boezem van hun waterschap. Een polder die moet afgeven, kan hooguit pompen wat zijn gemaal in R0 door de maalstop niet kwijt kon. Een polder die moet bergen, kan opnemen wat zijn gemaal in R0 afvoerde en nu binnen houdt, plus wat de inlaat aanvoert.
 
 ```
+Inlaat(p)      = Inlaatcapaciteit x Tijdvenster x Oppervlak(p)
 KanAfgeven(p)  = min(Afgestaan(p), Maalstop(p))
 KanOpnemen(p)  = min(Ontvangen(p), Afgevoerd(p) + Inlaat(p))
 Verplaatst(b)  = min(som KanAfgeven, som KanOpnemen) over de polders van boezem b
@@ -176,7 +197,7 @@ Aan beide kanten wordt het verplaatste volume naar rato verdeeld, dus niet volge
 
 Hieruit volgt dat zonder maalstop geen polder meer kwijt kan dan in R0, en dat dan geen regel iets verplaatst: de regels verschillen dan alleen in de gewenste verdeling. Herverdelen binnen het tijdvenster kan pas als de boezem de beperking is. De capaciteit van de boezem en van de verbindingen bepaalt dus wat de kaarten na transport laten zien.
 
-De verbindingen zijn generiek: elke polder heeft een gemaal naar de boezem en een inlaat terug met dezelfde capaciteit (`Inlaat` in `Verdeling_T`, een testwaarde), zonder overlaten tussen polders en zonder noodpompen. Er is geen optimalisatie van de gemaalinzet en geen tijdstap.
+De verbindingen zijn generiek: elke polder heeft een gemaal naar de boezem en een inlaat terug. De inlaat heeft voor elke polder dezelfde capaciteit per oppervlak (`Inlaatcapaciteit`, een testwaarde). Er zijn geen overlaten tussen polders en geen noodpompen. Er is geen optimalisatie van de gemaalinzet en geen tijdstap.
 
 ## Effecten
 
@@ -184,7 +205,7 @@ De verbindingen zijn generiek: elke polder heeft een gemaal naar de boezem en ee
 
 | Indicator | Definitie |
 |---|---|
-| nat oppervlak | het oppervlak van de cellen met een diepte boven nul |
+| nat oppervlak | het oppervlak van de cellen met een diepte van minstens `NatteCel_Ondergrens` |
 | getroffen inwoners | de inwoners van de cellen waar het water, na aftrek van de bouwwijze, boven het vloerpeil komt (`ModelParameters/Piekbuiberging/VloerpeilBovenMaaiveld`) |
 | blootgestelde waarde | het maximale schadebedrag van alles in de natte cellen, ongeacht de diepte |
 | schade | het schadebedrag bij de diepte van de cel, voor wonen, bedrijven en overig |
@@ -203,9 +224,9 @@ Voor de effecten is een cel van 25 meter helemaal nat of helemaal droog: de wate
 | Bestand | Wat erin staat |
 |---|---|
 | `Waterbom_Vergelijking_<jaar>_<gebied>.csv` | per dieptekaart het verplaatste en het niet verplaatste volume, het aantal polders dat als bergingsgebied telt, en de effecten in het basisjaar, het jaar en het verschil |
-| `Waterbom_VergelijkingPerBoezem_<jaar>_<gebied>.csv` | dezelfde vergelijking per boezem |
+| `Waterbom_VergelijkingPerBoezem_<jaar>_<gebied>.csv` | de effecten per dieptekaart en boezem, in het basisjaar, het jaar en het verschil |
 | `Waterbom_Ruimtebeslag_<jaar>_<gebied>.csv` | het natte oppervlak per dieptekaart en landgebruiksklasse, in het basisjaar, het jaar en het verschil |
-| `Waterbom_Polders_<jaar>_<gebied>.gpkg` en `.parquet` | per dieptekaart en polder de rol (geeft water af, bergt water, ongewijzigd of doet niet mee), het volume in R0 en in de kaart, de bergingscapaciteit, de score en de plaats in de rangorde van de regel, de waterstand, de peilstijging en de effecten, met de geometrie. De score is in R1 het gemiddelde maaiveld, in V1 de getroffen inwoners en in V2 de schade per m³ bergingscapaciteit; R0 en V3 hebben geen score en geen rangorde |
+| `Waterbom_Polders_<jaar>_<gebied>.gpkg` en `.parquet` | per dieptekaart en polder de rol (geeft water af, bergt water, ongewijzigd of doet niet mee), het volume in R0 en in de kaart, de bergingscapaciteit, de score en de plaats in de rangorde van de regel, de waterstand, de peilstijging, de gemaalcapaciteit en of die uit de gemalenkaart komt, en de effecten, met de geometrie. De score is in R1 het gemiddelde maaiveld, in V1 de getroffen inwoners en in V2 de schade per m³ bergingscapaciteit; R0 en V3 hebben geen score en geen rangorde |
 | `Waterbom_Diepte_<set>_<regel>_<kaartsoort>_<gebied>.tif` | de diepte per cel van 25 meter, met tfw |
 | `Waterbom_Reservering_<set>_<regel>_<gebied>.tif` | een voor de cellen van de polders die in de gewenste verdeling als bergingsgebied tellen, met tfw |
 | `Waterbom_Testwaarden_Basisjaar_<gebied>.csv` | per testwaarde de waarde, het aantal vlakken dat ermee rekent en de bron |
@@ -218,27 +239,29 @@ Een run gaat in drie processen. `Write_Invoer` schrijft wat de Waterbom uit het 
 
 ## Testwaarden
 
-Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaarde van Object Vision". De tabel `Testwaarde` in `WaterbomVerdeling` somt ze op, met de keuze voor het peil erbij, en `Write/Testwaarden` schrijft per regel de waarde, het aantal vlakken van het rekengebied dat ermee rekent en de bron weg. Zo zegt elke run hoeveel polders nog op een aanname rekenen.
+Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaarde van Object Vision". De tabel `Testwaarde` in `WaterbomVerdeling` somt ze op, met de keuzes voor het peil en voor de namen van gemalen erbij, en `Write/Testwaarden` schrijft per regel de waarde, het aantal vlakken van het rekengebied dat ermee rekent en de bron weg. Zo zegt elke run hoeveel polders nog op een aanname rekenen.
 
 | Testwaarde | Plek in `cfg/main` |
 |---|---|
 | `Neerslag`, `Duur`, `Tijdvenster`, `Bodemberging` | `ModelParameters/Waterbom.dms`, container `Gebeurtenis` |
-| `Gemaalcapaciteit` | `ModelParameters/Waterbom.dms`, `Systeem/Gemaalcapaciteit` |
-| `Inlaat` | `Templates/Waterbom/Verdeling_T.dms`, attribuut `Inlaat` |
+| `Gemaalcapaciteit`, `Gemaalcapaciteit_Min`, `Gemaalcapaciteit_Max` | `ModelParameters/Waterbom.dms`, container `Systeem` |
+| `Gemaal_AfstandBuiten`, `Gemaal_AfstandBinnen` | `ModelParameters/Waterbom.dms`, container `Systeem` |
+| `Inlaatcapaciteit` | `ModelParameters/Waterbom.dms`, `Systeem/Inlaatcapaciteit` |
 | `MaxWaterstandBovenMaaiveld`, `MaxPeilstijging` | `ModelParameters/Waterbom.dms`, container `Systeem` |
 | `AandeelAanvoer` | `ModelParameters/Waterbom.dms`, `Systeem/BoezemSet/AandeelAanvoer` |
 | `Drooglegging_Gemiddeld` | `BaseData/Water.dms`, `Waterbom/Uitgangspeil/Drooglegging_Gemiddeld` |
 | `Berging_Ondergrens` | `ModelParameters/Waterbom.dms`, `Verdeling/Berging_Ondergrens` |
 | `NatteCel_Ondergrens` | `ModelParameters/Waterbom.dms`, `Verdeling/NatteCel_Ondergrens` |
 
-`Duur` staat alleen in de metadata; de balans rekent met `Tijdvenster`. Een levering per polder of per boezem kan de Waterbom nog niet lezen. Een testwaarde vervangen is dus een andere waarde van de parameter op de plek in de tabel; een lezer in `SourceData/Water` met per polder een kolom die zegt of de waarde uit de levering of uit de testwaarde komt, volgt bij de eerste levering.
+`Duur` staat alleen in de metadata; de balans rekent met `Tijdvenster`. Van de capaciteiten komt alleen die van het gemaal per polder uit een bron; een levering per polder of per boezem kan de Waterbom nog niet lezen. Een testwaarde vervangen is dus een andere waarde van de parameter op de plek in de tabel. Een lezer voor een levering hoort in `SourceData/Water`, met per polder een kolom die zegt of de waarde uit de levering, uit een openbare bron of uit de testwaarde komt.
 
 ## Beperkingen
 
 - Een statische balans en geen hydrodynamica. Er zijn geen tijdstappen, geen stroming en geen verloop van de bui; de Waterbom rekent wat na het tijdvenster waar staat, en het gemaal pompt het hele tijdvenster op volle capaciteit.
 - Een badkuip per polder zonder kades binnen de polder. Het water staat vlak over de hele polder en bereikt elke lage cel, ook achter een kade of weg.
 - Een boezem per waterschap. De boezem is een bak zonder peil, met als enige grens het aandeel van de aanvoer dat hij aankan. Verbindingen tussen boezems, boezemkaden en het peil op de boezem zitten er niet in.
-- Stedelijk gebied zonder riool. Gemengd gerioleerd gebied rekent als een polder met dezelfde gemaalcapaciteit; berging en afvoer via het riool zitten er niet in.
+- De gemaalcapaciteit uit de gemalenkaart is een benadering. Ontbreekt een gemaal in de kaart, dan is de capaciteit van die polder te laag, en een gemaal dat meer polders bemaalt, telt helemaal bij een polder.
+- Stedelijk gebied zonder riool. Gemengd gerioleerd gebied rekent als een polder met een gemaal; berging en afvoer via het riool zitten er niet in.
 - Geen bedrijfsuitval in de schade. De schadetabel voor het regionale watersysteem rekent alleen directe schade, dus de schade is een ondergrens.
 - De gewenste verdeling stuurt water over de grens van een boezem, het transport niet.
 - Binnen een boezem verdeelt het transport naar rato en niet volgens de verdeelregel.
