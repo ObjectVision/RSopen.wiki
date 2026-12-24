@@ -259,10 +259,13 @@ Een testwaarde is een parameter waarvan de property `Source` begint met "Testwaa
 
 - Een statische balans en geen hydrodynamica. Er zijn geen tijdstappen, geen stroming en geen verloop van de bui; de Waterbom rekent wat na het tijdvenster waar staat, en het gemaal pompt het hele tijdvenster op volle capaciteit.
 - Een badkuip per polder zonder kades binnen de polder. Het water staat vlak over de hele polder en bereikt elke lage cel, ook achter een kade of weg.
-- Een boezem per waterschap. De boezem is een bak zonder peil, met als enige grens het aandeel van de aanvoer dat hij aankan. Verbindingen tussen boezems, boezemkaden en het peil op de boezem zitten er niet in.
+- Een boezem per waterschap. De boezem is een bak zonder peil, met als enige grens het aandeel van de aanvoer dat hij aankan. Verbindingen tussen boezems, boezemkaden en het peil op de boezem zitten er niet in, en ook niet het water van het boezemland, dat rechtstreeks op de boezem afwatert.
+- Geen getrapte bemaling. Elke polder loost rechtstreeks op de boezem van zijn waterschap, ook een polder die in werkelijkheid op een andere polder of op een tussenboezem loost.
+- De inlaat kijkt niet naar het boezempeil. Een inlaat werkt onder vrij verval en kan een polder niet tot boven het boezempeil vullen; het transport houdt daar geen rekening mee.
 - De gemaalcapaciteit uit de gemalenkaart is een benadering. Ontbreekt een gemaal in de kaart, dan is de capaciteit van die polder te laag, en een gemaal dat meer polders bemaalt, telt helemaal bij een polder.
 - Stedelijk gebied zonder riool. Gemengd gerioleerd gebied rekent als een polder met een gemaal; berging en afvoer via het riool zitten er niet in.
 - Geen bedrijfsuitval in de schade. De schadetabel voor het regionale watersysteem rekent alleen directe schade, dus de schade is een ondergrens.
+- Een schadetabel voor doorbraken. De tabel uit paragraaf 4.3 van de Standaardmethode 2017 is gemaakt voor overstromingen vanuit het regionale watersysteem na een doorbraak van een regionale kering; voor regenwater dat in de polder blijft staan is hij een benadering.
 - De gewenste verdeling stuurt water over de grens van een boezem, het transport niet.
 - Binnen een boezem verdeelt het transport naar rato en niet volgens de verdeelregel.
 - Een polder heeft een uitgangspeil en een gemiddeld maaiveld; peilvakken met verschillende peilen vallen samen.
